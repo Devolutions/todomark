@@ -1,7 +1,7 @@
 <Project>
     <PropertyGroup>
         <Product>Devolutions Todomark</Product>
-        <!-- One version for the library, the command line and the app; the release zip is named after it. -->
+        <!-- Default version for local builds; release CI overrides it for the library, CLI and app. -->
         <Version>2027.1.2.0</Version>
         <AssemblyVersion>2027.1.2.0</AssemblyVersion>
         <FileVersion>2027.1.2.0</FileVersion>

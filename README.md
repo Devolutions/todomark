@@ -40,6 +40,28 @@ Move-Item publish\cli\todomark.exe <app folder>\Todomark.com
 
 On macOS shortcuts use ⌘ instead of Ctrl. The Win+Alt+N quick-add shortcut exists on Windows only; the tray icon offers quick add everywhere.
 
+## NativeAOT releases
+
+The **NativeAOT release packages** workflow builds these self-contained downloads on .NET 10 for both x64 and ARM64:
+
+| Platform | Packages |
+|---|---|
+| Windows | Portable ZIP and per-user Inno Setup installer. Both include `Todomark.exe` and the `Todomark.com` console twin. |
+| macOS | `.app` in a `.tar.gz` archive and a drag-to-Applications `.dmg`. The app is ad-hoc signed, not notarized. |
+| Linux | Portable `.tar.gz`, `.deb`, and `.rpm` (glibc 2.35 or newer). Installed packages expose `todomark` on `PATH` and in the app menu. |
+
+Both macOS builds use Apple Silicon runners. The Intel build is cross-compiled and smoke-tested with Rosetta. Windows installers are unsigned; Windows and macOS may show trust warnings when opening downloads.
+
+To publish, open **Actions → NativeAOT release packages → Run workflow**, select the default branch, and enter the version without `v` (for example, `2027.1.3` or `2027.1.3.0`). That version is used for the binaries and packages without editing `editor/Todomark.props`. After the tests and all six package builds pass, the workflow tags the commit it built (for example, `v2027.1.3`) and creates a GitHub release with the packages and `SHA256SUMS.txt`. An existing tag is never overwritten.
+
+Select **Build packages without creating a tag or release** to run a dry run, or download the artifacts from a relevant pull request run.
+
+To build a NativeAOT app locally, publish on the target OS with its native toolchain (MSVC C++ tools on Windows, Xcode command-line tools on macOS, or Clang and zlib development headers on Linux):
+
+```powershell
+dotnet publish editor/src/Devolutions.Todomark.Desktop/Devolutions.Todomark.Desktop.csproj -c Release -r win-x64 -p:PublishAot=true
+```
+
 ## License
 
 [MIT](LICENSE)
