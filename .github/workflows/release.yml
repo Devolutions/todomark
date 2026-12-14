@@ -78,8 +78,8 @@ jobs:
         include:
           - { rid: win-x64, runner: windows-2025 }
           - { rid: win-arm64, runner: windows-2025 }
-          - { rid: osx-x64, runner: macos-15-intel }
-          - { rid: osx-arm64, runner: macos-15 }
+          - { rid: osx-x64, runner: macos-latest }
+          - { rid: osx-arm64, runner: macos-latest }
           - { rid: linux-x64, runner: ubuntu-22.04 }
           - { rid: linux-arm64, runner: ubuntu-22.04-arm }
     env:
@@ -117,10 +117,24 @@ jobs:
           Get-ChildItem $stage -Directory -Filter *.dSYM | Remove-Item -Recurse
           Copy-Item LICENSE $stage
           "STAGE=$stage" >> $env:GITHUB_ENV
+      - name: Enable Rosetta for the macOS x64 smoke test
+        if: matrix.rid == 'osx-x64'
+        run: |
+          /usr/bin/arch -x86_64 /usr/bin/true 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            sudo softwareupdate --install-rosetta --agree-to-license
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            /usr/bin/arch -x86_64 /usr/bin/true
+          }
       - name: Smoke-test native CLI
         if: matrix.rid != 'win-arm64'
         run: |
           $binary = Join-Path $env:STAGE ($IsWindows ? 'Todomark.com' : 'Todomark')
+          if ($IsMacOS) {
+            $arch = $env:RID -eq 'osx-x64' ? 'x86_64' : 'arm64'
+            lipo -verify_arch $arch $binary
+            if ($LASTEXITCODE -ne 0) { throw "Expected a macOS $arch executable: $binary" }
+          }
           $sheet = Join-Path $env:RUNNER_TEMP smoke.todo
           Set-Content $sheet '[ ] NativeAOT smoke test'
           $result = & $binary list --json --file $sheet | Out-String
