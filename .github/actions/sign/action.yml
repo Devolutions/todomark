@@ -10,8 +10,8 @@ runs:
     - name: Validate signing configuration and install psign
       shell: pwsh
       env:
-        PSIGN_VERSION: 0.8.2
-        PSIGN_SHA256: 2b4bf740028dc6daa68dccd33a2b1b5ced6d7e26f5775420dbfba042b115cf82
+        PSIGN_VERSION: 0.11.0
+        PSIGN_SHA256: bf124cd6db1103e069598931fbe6bd8bbb82ddad8839f04abe01aec079b24c3e
       run: |
         $ErrorActionPreference = 'Stop'
         foreach ($name in @(
