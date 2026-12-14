@@ -155,12 +155,33 @@ jobs:
             dotnet publish editor/src/Devolutions.Todomark.Cli/Devolutions.Todomark.Cli.csproj `
               -c Release -r $env:RID -p:PublishAot=true @versionArgs -o $cli
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            Copy-Item (Join-Path $cli todomark.exe) (Join-Path $stage Todomark.com)
+            "CLI_EXE=$(Join-Path $cli todomark.exe)" >> $env:GITHUB_ENV
           }
           Get-ChildItem $stage -File -Recurse -Include *.pdb,*.dbg | Remove-Item
           Get-ChildItem $stage -Directory -Filter *.dSYM | Remove-Item -Recurse
           Copy-Item LICENSE $stage
           "STAGE=$stage" >> $env:GITHUB_ENV
+      - name: Sign Windows executables
+        if: env.SIGN == 'true'
+        uses: ./.github/actions/sign
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          TRUSTED_SIGNING_ENDPOINT: ${{ secrets.TRUSTED_SIGNING_ENDPOINT }}
+          TRUSTED_SIGNING_ACCOUNT_NAME: ${{ secrets.TRUSTED_SIGNING_ACCOUNT_NAME }}
+          TRUSTED_SIGNING_PROFILE_NAME: ${{ secrets.TRUSTED_SIGNING_PROFILE_NAME }}
+          TRUSTED_SIGNING_TIMESTAMP_SERVER: ${{ vars.TRUSTED_SIGNING_TIMESTAMP_SERVER }}
+        with:
+          trust-test-root: ${{ needs.preflight.outputs.signing_environment == 'publish-test' }}
+          files: |
+            ${{ env.STAGE }}\Todomark.exe
+            ${{ env.CLI_EXE }}
+      - name: Stage Windows console executable
+        if: runner.os == 'Windows'
+        run: |
+          # psign requires the .exe extension, but Windows command lookup needs the .com twin.
+          Copy-Item -LiteralPath $env:CLI_EXE -Destination (Join-Path $env:STAGE Todomark.com) -ErrorAction Stop
       - name: Enable Rosetta for the macOS x64 smoke test
         if: matrix.rid == 'osx-x64'
         run: |
@@ -185,22 +206,6 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or ($result | ConvertFrom-Json).title -cne 'NativeAOT smoke test') {
             throw "Native CLI did not list the smoke-test task: $result"
           }
-      - name: Sign Windows executables
-        if: env.SIGN == 'true'
-        uses: ./.github/actions/sign
-        env:
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          TRUSTED_SIGNING_ENDPOINT: ${{ secrets.TRUSTED_SIGNING_ENDPOINT }}
-          TRUSTED_SIGNING_ACCOUNT_NAME: ${{ secrets.TRUSTED_SIGNING_ACCOUNT_NAME }}
-          TRUSTED_SIGNING_PROFILE_NAME: ${{ secrets.TRUSTED_SIGNING_PROFILE_NAME }}
-          TRUSTED_SIGNING_TIMESTAMP_SERVER: ${{ vars.TRUSTED_SIGNING_TIMESTAMP_SERVER }}
-        with:
-          trust-test-root: ${{ needs.preflight.outputs.signing_environment == 'publish-test' }}
-          files: |
-            ${{ env.STAGE }}\Todomark.exe
-            ${{ env.STAGE }}\Todomark.com
       - name: Build Windows portable ZIP
         if: runner.os == 'Windows'
         run: |
