@@ -132,7 +132,7 @@ jobs:
           $binary = Join-Path $env:STAGE ($IsWindows ? 'Todomark.com' : 'Todomark')
           if ($IsMacOS) {
             $arch = $env:RID -eq 'osx-x64' ? 'x86_64' : 'arm64'
-            lipo -verify_arch $arch $binary
+            lipo $binary -verify_arch $arch
             if ($LASTEXITCODE -ne 0) { throw "Expected a macOS $arch executable: $binary" }
           }
           $sheet = Join-Path $env:RUNNER_TEMP smoke.todo
