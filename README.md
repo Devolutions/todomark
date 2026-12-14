@@ -48,13 +48,13 @@ The **Release** workflow builds these self-contained NativeAOT downloads on .NET
 
 | Platform | Packages |
 |---|---|
-| Windows | Portable ZIP, per-user Inno Setup `.exe`, per-user `.msi`, and `.msix` with an `.appinstaller` feed. All packages include `Todomark.exe` and the `Todomark.com` console twin. |
+| Windows | Portable ZIP, per-user `.msi`, and `.msix` with an `.appinstaller` feed. All packages include `Todomark.exe` and the `Todomark.com` console twin. |
 | macOS | `.app` in a `.tar.gz` archive and a drag-to-Applications `.dmg`. The app is ad-hoc signed, not notarized. |
 | Linux | Portable `.tar.gz`, `.deb`, and `.rpm` (glibc 2.35 or newer). Installed packages expose `todomark` on `PATH` and in the app menu. |
 
 Both macOS builds use Apple Silicon runners. The Intel build is cross-compiled and smoke-tested with Rosetta. macOS may show trust warnings when opening downloads.
 
-Download names use `Devolutions.Todomark-<version>-<rid>`, for example `Devolutions.Todomark-2027.1.0-win-x64.exe`.
+Download names use `Devolutions.Todomark-<version>-<rid>`, for example `Devolutions.Todomark-2027.1.0-win-x64.msi`.
 
 The MSI installs to `%LOCALAPPDATA%\Devolutions\Todomark` without administrator rights.
 

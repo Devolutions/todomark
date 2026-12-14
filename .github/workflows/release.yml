@@ -201,20 +201,11 @@ jobs:
           files: |
             ${{ env.STAGE }}\Todomark.exe
             ${{ env.STAGE }}\Todomark.com
-      - name: Build Windows installer and ZIP
+      - name: Build Windows portable ZIP
         if: runner.os == 'Windows'
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup --version=6.4.3 --yes --no-progress
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
           $output = (New-Item -ItemType Directory dist).FullName
           $name = "Devolutions.Todomark-$env:VERSION-$env:RID"
-          $arch = $env:RID -eq 'win-arm64' ? 'arm64' : 'x64compatible'
-          & $iscc "/DAppVersion=$env:VERSION" "/DAppArch=$arch" "/DAppSource=$env:STAGE" `
-            "/O$output" "/F$name" packaging\windows.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Compress-Archive -Path "$env:STAGE\*" -DestinationPath "$output\$name.zip"
       - name: Install WiX
         if: runner.os == 'Windows'
@@ -241,7 +232,6 @@ jobs:
           TRUSTED_SIGNING_TIMESTAMP_SERVER: ${{ vars.TRUSTED_SIGNING_TIMESTAMP_SERVER }}
         with:
           files: |
-            dist\*.exe
             dist\*.msi
             dist\*.msix
       - name: Install-test Windows MSI and MSIX
@@ -334,8 +324,8 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $assets = @(Get-ChildItem -File -Filter 'Devolutions.Todomark-*' | Sort-Object Name -CaseSensitive)
-          if ($assets.Count -ne 20) {
-            throw "Expected 20 release assets, found $($assets.Count)."
+          if ($assets.Count -ne 18) {
+            throw "Expected 18 release assets, found $($assets.Count)."
           }
           $assets | ForEach-Object {
             $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName
