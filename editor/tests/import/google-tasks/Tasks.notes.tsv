@@ -1,0 +1,17 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+6	list	Exact	My Tasks	# My Tasks	A Google Tasks list is a heading in Todomark.
+6	sync-stamp	Lost	updated	(removed)	The time Google last changed a list or task is sync data; Todomark keeps no such stamp.
+12	id	Lost	id	(removed)	Google task ids only tie the export to Google's servers; Todomark adds an ^id only when a link needs one.
+12	order	Exact	position	line order	The position of a task is the order of its line.
+12	status-open	Exact	needsAction	[ ]	A Google task that needs action is an open task.
+12	due	Exact	2026-12-20T00:00:00.000Z	-> 2026-12-20	Google Tasks due dates are days (the time in the export is always midnight), the same as a Todomark due date.
+12	text-escape	Approximated	[ ] not a subtask, just text	`[ ] not a subtask, just text`	A Google Tasks description line that starts like a note, a subtask or a property is quoted so Todomark keeps it as description text.
+12	description	Exact	notes	description lines	The Google Tasks notes of a task are its description: indented lines under it.
+12	description-blank-lines	Approximated	(blank line in the description)	(removed)	A blank line would end the task block in Todomark, so blank lines between paragraphs are removed.
+12	link	Approximated	https://mail.google.com/mail/#all/18c2f0a	Renewal notice https://mail.google.com/mail/#all/18c2f0a	A link attached to a Google task (an email, a document) becomes a description line with its text and address.
+12	web-link	KeptAsText	https://tasks.google.com/task/dGFza18wMQ	gtasks.url:: https://tasks.google.com/task/dGFza18wMQ	The address of the task in Google Tasks is kept in a property line.
+30	status-done	Exact	completed	[x]	A completed Google task is a done task.
+30	completed-date	Exact	2026-12-11T15:30:00.000Z	@done=2026-12-11	The day the task was completed is the reserved @done tag.
+49	hidden	KeptAsText	true	@gtasks.hidden=true	Google hides a completed task once the list is cleared; Todomark shows every task, so the flag is kept in a tag.
+59	deleted	KeptAsText	true	@gtasks.deleted=true	The task was deleted in Google Tasks but is still in the export, so it is a dropped task with a tag that says why.
+30	nesting	Exact	parent dGFza18wMQ	subtask of its parent	A Google Tasks subtask is an indented subtask.

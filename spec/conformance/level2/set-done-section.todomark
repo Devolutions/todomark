@@ -1,0 +1,9 @@
+---
+set done = bottom
+set done-section = Finished work
+---
+# Today
+[ ] Open
+
+# Finished work
+[x] Closed @done=2027-01-13T10:00 @from=Today

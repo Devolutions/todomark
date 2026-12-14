@@ -1,0 +1,155 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "task",
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "A",
+      "section": null,
+      "id": null,
+      "due": "2027-01-15",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "month:15"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 2,
+      "status": " ",
+      "kind": "open",
+      "title": "B",
+      "section": null,
+      "id": null,
+      "due": "2027-01-15",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "3rd:friday"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 3,
+      "status": " ",
+      "kind": "open",
+      "title": "C",
+      "section": null,
+      "id": null,
+      "due": "2027-01-31",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "last:day"
+        },
+        {
+          "name": "until",
+          "value": "2027-06-30"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 4,
+      "status": " ",
+      "kind": "open",
+      "title": "D",
+      "section": null,
+      "id": null,
+      "due": "2027-01-29",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "last:friday"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 5,
+      "status": " ",
+      "kind": "open",
+      "title": "E",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "scheduled",
+          "value": "2027-01-04"
+        },
+        {
+          "name": "every",
+          "value": "week"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

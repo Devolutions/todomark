@@ -1,0 +1,42 @@
+{
+  "header": null,
+  "lines": [
+    "heading",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 2,
+      "status": "-",
+      "kind": "active",
+      "title": "Kitchen renovation",
+      "section": "This week",
+      "id": "r4k",
+      "due": "2027-01-15",
+      "start": "2027-01-05",
+      "priority": 2,
+      "estimate": 1440,
+      "category": "home",
+      "people": [
+        "marc"
+      ],
+      "after": [
+        "plm"
+      ],
+      "tags": [
+        {
+          "name": "house",
+          "value": null
+        }
+      ],
+      "links": [
+        "https://example.com/quote"
+      ],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	preamble	Lost	Date: 2026-12-13+0000	(removed)	The rows before the header describe the backup (date, version, status legend) and hold no task.
+8	id	Lost	taskId	(removed)	TickTick ids only tie the backup to TickTick's servers; Todomark adds an ^id only when a link needs one.
+8	status-open	Exact	Status 0	[ ]	A TickTick task with status 0 is an open task.
+8	tag	Exact	report	@report	A TickTick tag or label is a tag.
+8	priority	Exact	Priority 5	!!!	TickTick low, medium and high (1, 3, 5) are !, !! and !!!; 0 has no priority.
+8	due	Exact	2027-01-15T00:00:00+0000	-> 2027-01-15	The TickTick due date is the due date.
+8	created-date	Exact	2026-12-01T09:00:00+0000	@created	The creation day is the reserved @created tag.
+8	board-column	KeptAsText	In progress	@ticktick.column="In progress"	The kanban column of the task in TickTick is kept in a tag; Todomark boards group by status, category or tag.
+8	view-settings	Lost	View Mode, Column Order	(removed)	How TickTick displays a list (list, kanban, timeline) is a view choice, and Todomark keeps no presentation in the file.
+8	text-escape	Approximated	> not a note	`> not a note`	A TickTick description line that starts like a note, a subtask or a property is quoted so Todomark keeps it as description text.
+8	description	Exact	notes	description lines	The TickTick notes of a task are its description: indented lines under it.
+10	status-done	Approximated	Status 2	[x]	An archived TickTick task was completed and then archived; Todomark has no archive, so it is a done task.
+10	completed-date	Exact	2026-12-05T16:20:00+0000	@done	The day the task was completed is the reserved @done tag.
+11	due-time	Exact	2026-12-15T08:30:00+0000	-> 2026-12-15 @at=09:30	TickTick writes the time in UTC with the task's zone beside it; the time is turned into that zone's clock time, which @at holds.
+11	recurrence	Exact	RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR	@every=weekday	The TickTick repeat is the same @every rule.
+11	reminder	KeptAsText	TRIGGER:-PT10M	@ticktick.reminder=TRIGGER:-PT10M	A TickTick reminder is an offset from the due time (TRIGGER:-PT15M); @remind takes a clock time, so the offset is kept in a tag.
+13	checklist-item	Exact	▫Passport	[ ] Passport	A TickTick checklist item is a subtask.
+16	start	Exact	2026-12-14T00:00:00+0000	<- 2026-12-13	The TickTick start date is the start date.
+17	recurrence	Approximated	RRULE:FREQ=WEEKLY;INTERVAL=1;COUNT=10	@every=week	The repeat maps to an @every rule, but a part of it does not; the full TickTick rule is kept in a tag beside it.
+18	note-kind	KeptAsText	note	@ticktick.kind=note	A TickTick note has no checkbox; Todomark has no such item, so it is a task with a tag that says it was a note.
+19	status-done	Exact	Status 1	[x]	A completed TickTick task is a done task.
+19	recurrence	KeptAsText	ERRULE:FREQ=HOURLY;INTERVAL=4	@ticktick.repeat=ERRULE:FREQ=HOURLY;INTERVAL=4	Todomark has no @every rule for this TickTick repeat, so the rule is kept in a tag.
+10	nesting	Exact	parent 64a1f0e1	subtask of its parent	A TickTick subtask is an indented subtask.
+8	folder	Exact	Work	# Work	A TickTick folder is a heading, with its lists as headings under it.
+8	list	Exact	Projects	## Projects	A TickTick list is a heading in Todomark.

@@ -1,0 +1,37 @@
+Inbox:
+	- Call the ISP about the outage @due(2026-12-15) @priority(high)
+	- Buy milk @today
+	- Reply to Marc @waiting @due(2026-12-14 17:30)
+	- Buy @milk and eggs on the way home
+Work: @focus
+	Website redesign:
+		A note for the project: nothing is decided yet.
+		- Collect the brand assets @done(2026-12-02 14:30)
+		- Draft the new home page @start(2026-12-10) @due(tomorrow)
+			Needs input from Ana.
+			A second line of the same note.
+			- Hero section @flag
+			- Pricing table @estimate(2h) @who(ana)
+		- Ship it @due(next friday)
+		- Review PR #1234 and the !! rollout plan @waiting(Ana Lopez)
+	Q1 plan:
+		- Write the Q1 report @due(2027-01-15) @priority(2) @project(Q1)
+		- Book the offsite @cancelled(2026-12-08)
+		- Send mail to bob@example.com about https://example.com/q1?x=1 @due(2027-01-05)
+		- Prepare the review @due(monday 9am) @priority(low)
+Home:
+	- Fix the tap @parallel
+	- Clean the gutters @done
+	- Tidy up @due() @quote(say "hi" now)
+	> a quoted note is not a task
+	- Plan the trip @every(week) @due(2026-12-20) @due(2026-12-21)
+Searches:
+	Today: @search(@due <= today and not @done)
+	Flagged: @search(@flag)
+Reading list: @done(2026-12-01)
+	- Finish the novel
+- A loose task written after the projects
+A plain note line at the root
+	- A task under a root note
+Archive:
+	- Old task @done(2026-01-02)

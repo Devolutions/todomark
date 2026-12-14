@@ -1,0 +1,8 @@
+---
+set archive = old file.todomark
+set archive-after = 7d
+set done-section = Done for good
+set inbox = Quick capture
+set myapp.open-links = tab
+---
+[ ] Task

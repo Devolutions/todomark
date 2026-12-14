@@ -1,0 +1,98 @@
+namespace Devolutions.Todomark;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public enum TodoBulkAction
+{
+    Tag,
+    Category,
+    Person,
+    Due,
+    Status,
+    Priority,
+}
+
+// One change to several tasks at once (selected cards or lines), returned as one new set of lines so one undo reverts it.
+public static class TodoBulk
+{
+    // Null when the value can't be used (a name with no letters, a date that can't be read): nothing changes.
+    public static List<string>? Apply(TodoDocument doc, IEnumerable<int> taskLines, TodoBulkAction action, string value, string who, DateTime now)
+    {
+        List<int> targets = [.. taskLines.Distinct().Where(i => i < doc.LineInfo.Count && doc.LineInfo[i].Kind == TodoLineKind.Task).OrderByDescending(static i => i)];
+        if (targets.Count == 0)
+        {
+            return null;
+        }
+
+        if (action == TodoBulkAction.Status)
+        {
+            return value.Length == 1 ? SetStatus(doc, targets, value[0], who, now) : null;
+        }
+
+        if (action == TodoBulkAction.Priority)
+        {
+            if (value is not ("0" or "1" or "2" or "3"))
+            {
+                return null;
+            }
+
+            List<string> edited = [.. doc.Lines];
+            foreach (int i in targets)
+            {
+                string line = edited[i];
+                int start = Math.Min(TodoParser.IndentOf(line).Length + 3, line.Length);
+                string text = TodoEdits.SetPriority(line[start..].Trim(), value[0] - '0');
+                edited[i] = line[..start] + (text.Length > 0 ? " " + text : string.Empty);
+            }
+
+            return edited;
+        }
+
+        string name = TodoCompletion.ToName(value.TrimStart('@', '#'));
+        string? due = action == TodoBulkAction.Due ? TodoPlanning.TypedDate("x " + value, now)?.Due : null;
+        if ((action == TodoBulkAction.Due && due == null) || (action != TodoBulkAction.Due && name.Length == 0))
+        {
+            return null;
+        }
+
+        List<string> lines = [.. doc.Lines];
+        foreach (int i in targets)
+        {
+            string line = lines[i];
+            int head = Math.Min(TodoParser.IndentOf(line).Length + 3, line.Length);
+            string body = line[head..].Trim();
+            List<TodoMarker> markers = TodoParser.ParseMarkers(body);
+            body = action switch
+            {
+                TodoBulkAction.Tag when !markers.Any(m => m.Type == TodoMarkerType.Tag && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase)) => Append(body, "@" + name),
+                TodoBulkAction.Person when !markers.Any(m => m.Type == TodoMarkerType.Person && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase)) => Append(body, "#" + name),
+                TodoBulkAction.Category => TodoEdits.SetCategory(body, name),
+                TodoBulkAction.Due => TodoEdits.SetDue(body, due!),
+                _ => body,
+            };
+            lines[i] = line[..head] + (body.Length > 0 ? " " + body : string.Empty);
+        }
+
+        return lines;
+    }
+
+    private static string Append(string body, string marker) => body.Length > 0 ? body + " " + marker : marker;
+
+    // Bottom-up, so a task moved to a Done section at the end never shifts the lines of the tasks still to change.
+    private static List<string> SetStatus(TodoDocument doc, List<int> targets, char c, string who, DateTime now)
+    {
+        List<string> lines = [.. doc.Lines];
+        foreach (int i in targets)
+        {
+            TodoDocument current = TodoParser.Parse(lines, doc.Eol);
+            if (TodoEdits.AllTasks(current).FirstOrDefault(t => t.Line == i) is { } task && task.Char != c)
+            {
+                lines = TodoActions.SetStatus(current, task, c, who, now);
+            }
+        }
+
+        return lines;
+    }
+}

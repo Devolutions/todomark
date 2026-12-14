@@ -1,0 +1,287 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "task",
+    "task",
+    "task",
+    "task",
+    "task",
+    "task",
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Daily",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "day"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 2,
+      "status": " ",
+      "kind": "open",
+      "title": "Weekdays",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "weekday"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 3,
+      "status": " ",
+      "kind": "open",
+      "title": "Weekly",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "week"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 4,
+      "status": " ",
+      "kind": "open",
+      "title": "Monthly",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "month"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 5,
+      "status": " ",
+      "kind": "open",
+      "title": "Yearly",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "year"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 6,
+      "status": " ",
+      "kind": "open",
+      "title": "Every two weeks",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "2weeks"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 7,
+      "status": " ",
+      "kind": "open",
+      "title": "Every three days",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "3days"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 8,
+      "status": " ",
+      "kind": "open",
+      "title": "Named days",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "mon,thu"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 9,
+      "status": " ",
+      "kind": "open",
+      "title": "One named day",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "monday"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 10,
+      "status": " ",
+      "kind": "open",
+      "title": "From the close date",
+      "section": null,
+      "id": null,
+      "due": "2027-02-01",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "after:2weeks"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

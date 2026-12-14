@@ -1,0 +1,103 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Water plants",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "day",
+          "value": "2027-01-12"
+        },
+        {
+          "name": "every",
+          "value": "week"
+        },
+        {
+          "name": "remind",
+          "value": "09:00"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 2,
+      "status": " ",
+      "kind": "open",
+      "title": "Stretch",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "mon,thu"
+        },
+        {
+          "name": "remind",
+          "value": "2027-01-18T14:30"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 3,
+      "status": " ",
+      "kind": "open",
+      "title": "Call back",
+      "section": null,
+      "id": null,
+      "due": "2027-02-01",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "every",
+          "value": "after:2weeks"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

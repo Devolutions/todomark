@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Command line access to a Todomark sheet, for scripts and AI agents. -->
+    <Import Project="..\..\Todomark.props" />
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>todomark</AssemblyName>
+        <RootNamespace>Devolutions.Todomark.Cli</RootNamespace>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Devolutions.Todomark\Devolutions.Todomark.csproj" />
+    </ItemGroup>
+
+</Project>

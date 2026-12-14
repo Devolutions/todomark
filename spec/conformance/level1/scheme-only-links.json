@@ -1,0 +1,80 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Mail now",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [
+        "mailto:bob@example.com"
+      ],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 2,
+      "status": " ",
+      "kind": "open",
+      "title": "Call",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [
+        "tel:+15551234"
+      ],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 3,
+      "status": " ",
+      "kind": "open",
+      "title": "note: call back",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

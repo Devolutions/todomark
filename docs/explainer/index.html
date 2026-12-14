@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todomark explained</title>
+<meta name="claude:search" content="An illustrated walk through the Todomark plain-text to-do format, draft 0.1. Each feature shows the line as written in the file beside how the app draws it, with pills for dates, priority, categories and people. Similar to todo.txt, TaskPaper or Markdown task lists.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#3d5964,#9fbcc7);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe6,#1d4a5c);--hot:#ff2e7e;--code:light-dark(#f4fbfd,#082a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",Consolas,monospace;font-size:.92em}
+html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:10px}h3{font-size:19px;margin-bottom:6px}
+a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:44px 0 28px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:center}
+.lead{font-size:18px;color:var(--soft);max-width:60ch;margin:14px 0 18px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+nav.scroll{display:flex;gap:6px;padding:10px 0;white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--hot);outline:none}
+@media(min-width:900px){nav.bar{position:sticky;top:0;z-index:5;background:var(--bg)}}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section>.wrap>p{max-width:72ch;color:var(--soft);margin:0 0 18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel h4{margin:0;padding:8px 14px;font:600 13px Inter,sans-serif;color:var(--soft);border-bottom:1px solid var(--line)}
+.raw{margin:0;padding:12px 14px;font:14px/1.75 "JetBrains Mono",Consolas,monospace;background:var(--code);white-space:pre-wrap}
+.view{padding:10px 14px;font:14px/1.75 "JetBrains Mono",Consolas,monospace}
+.ln{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:26px}
+.hd{font-weight:600;font-size:15px;margin-top:6px}.hd:first-child{margin-top:0}
+.box{width:15px;height:15px;border:1.6px solid #2563eb;border-radius:4px;display:inline-grid;place-items:center;font:700 10px Inter,sans-serif;color:#2563eb;flex:none}
+.box.act{border-color:#d97706;color:#d97706}.box.done{background:#8a9aa3;border-color:#8a9aa3;color:#fff}
+.struck{text-decoration:line-through;color:#8a9aa3}
+.pill{font:600 12px Inter,sans-serif;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.p-due{background:#ffedd5;color:#c2410c}.p-pri{background:#ffe4e6;color:#be123c}.p-cat{background:#dcfce7;color:#15803d}
+.p-who{background:#dbeafe;color:#1d4ed8}.p-tag{background:#f3e8ff;color:#7e22ce}.p-est{background:#e7ecef;color:#40525c}.p-lnk{background:#dbeafe;color:#1d4ed8}
+.note{color:#7b8d96}.ind{padding-left:22px}
+.url{color:#2563eb;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card p{margin:4px 0 0;color:var(--soft);font-size:15px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font:600 13px Inter,sans-serif;color:var(--soft)}
+.hot{color:var(--hot);font-weight:600}
+video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000;display:block}
+.small{font-size:13px;color:var(--soft)}
+footer{padding:28px 0 48px;color:var(--soft);font-size:14px}
+@media(max-width:820px){.hero,.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1>Your to-do list is a text file you own</h1>
+      <p class="lead">Todomark is a plain-text format for tasks. You type lines in any editor; an app draws them as a list, views and a board; scripts and AI agents read and write the same file without breaking it.</p>
+      <ul class="facts">
+        <li>Spec draft 0.1</li><li>One task per line</li><li>Nothing required but a box</li><li>Unknown text is always kept</li>
+      </ul>
+    </div>
+    <div class="pair" data-ex="hero"></div>
+  </div>
+</header>
+
+<nav class="bar"><div class="wrap scroll" aria-label="Sections">
+  <a href="#layers">Layers</a><a href="#tasks">Tasks</a><a href="#statuses">Statuses</a><a href="#markers">Markers</a><a href="#children">Sub-tasks and notes</a><a href="#planning">Planning</a><a href="#links">Links</a><a href="#header">Header and views</a><a href="#import">Import</a><a href="#rules">Rules</a>
+</div></nav>
+
+
+
+<section id="layers"><div class="wrap">
+  <h2>Five layers, and who may touch the file</h2>
+  <p>Todomark keeps five things apart. Every rule belongs to one of them, and a feature goes in the lowest layer that can hold it. This is what lets a phone app, Notepad, a script and an AI agent share one file without stepping on each other.</p>
+  <table>
+    <tr><th>Layer</th><th>What it is</th><th>Where it lives</th><th>May change the file</th></tr>
+    <tr><td><b>Format</b></td><td>What a line means: the spec.</td><td>The spec and its conformance tests.</td><td>No.</td></tr>
+    <tr><td><b>Content</b></td><td>Your tasks, notes, headings and text, plus the header lines that travel with them.</td><td>The file. It is the only thing that syncs.</td><td>It <i>is</i> the file.</td></tr>
+    <tr><td><b>Viewer</b></td><td>Anything that reads and shows: a list, a board, the Today view, a badge for a tag, a count.</td><td>The tool.</td><td>Never. Read-only by definition.</td></tr>
+    <tr><td><b>Editor</b></td><td>Anything that writes: your text editor, the app, the command line, an agent.</td><td>The tool.</td><td>Yes, by line edits only, keeping everything it does not understand.</td></tr>
+    <tr><td><b>Environment</b></td><td>What adapts a tool to a person or a team: settings and extensions.</td><td>Team settings are <code>set</code> lines in the file header; personal ones (theme, font, who "me" is) stay in the tool.</td><td>Only through an editor, like anyone else.</td></tr>
+  </table>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><b>The file reads the same everywhere</b><p>The format never depends on settings or extensions: ignore them all and every line still means the same thing.</p></div>
+    <div class="card"><b>A viewer can't do harm</b><p>A tool that only shows files needs no permission. A board or a dashboard is safe to build on top.</p></div>
+    <div class="card"><b>Editors are judged by what they leave alone</b><p>Two editors with different features can share a file, because each keeps what the other wrote. That is why the app and an agent can edit at the same time.</p></div>
+    <div class="card"><b>Presentation is never stored</b><p>Colours, the sort order of a view, folded lines, the selected tab: none of it goes in the file, so nobody's diff fills with noise.</p></div>
+  </div>
+</div></section>
+
+<section id="tasks"><div class="wrap">
+  <h2>A task is a line that starts with a box</h2>
+  <p>Headings (<code># Name</code>) group tasks into sections. After the box comes free text; anything Todomark has no word for stays as text, so a file written by hand in Notepad is always valid.</p>
+  <div class="pair" data-ex="tasks"></div>
+</div></section>
+
+<section id="statuses"><div class="wrap">
+  <h2>The character in the box is the status</h2>
+  <p>Eight statuses work with no setup. Each has a kind: <b>open</b>, <b>active</b> or <b>closed</b>. A file can rename them or add its own in the header.</p>
+  <div class="pair">
+    <div class="pair" data-ex="statuses" style="grid-column:1/-1"></div>
+  </div>
+</div></section>
+
+<section id="markers"><div class="wrap">
+  <h2>Markers turn into pills</h2>
+  <p>A marker starts after a space and has an exact shape, so ordinary words stay text: <code>bob@example.com</code> and <code>x~2h</code> are not markers. Every shorthand also has a long tag form a script can always write.</p>
+  <div class="pair" data-ex="markers"></div>
+  <div class="scroll" style="margin-top:16px">
+  <table class="stack">
+    <thead><tr><th>Marker</th><th>Write</th><th>Means</th><th>Long form</th></tr></thead>
+    <tbody>
+      <tr><td>Due</td><td><code>-&gt; 2027-01-15</code>, <code>-&gt; 2027-W05</code></td><td>One per task; a week, month or year counts from its last day</td><td><code>@due=</code></td></tr>
+      <tr><td>Start</td><td><code>&lt;- 2027-01-05</code></td><td>Hidden from Today and Planned until then</td><td><code>@start=</code></td></tr>
+      <tr><td>Priority</td><td><code>!</code> <code>!!</code> <code>!!!</code></td><td>Three levels; a lone <code>!</code> at the very end is punctuation</td><td><code>@priority=1..3</code></td></tr>
+      <tr><td>Category</td><td><code>@@ops</code></td><td>One per task, good for board lanes</td><td><code>@category=</code></td></tr>
+      <tr><td>Person</td><td><code>#ana</code></td><td>Assigned to a person or an agent; several allowed</td><td><code>@who=</code></td></tr>
+      <tr><td>Estimate</td><td><code>~30m</code> <code>~2h</code> <code>~1d</code></td><td>Several add up; a day is 8 hours</td><td><code>@estimate=</code></td></tr>
+      <tr><td>Tag</td><td><code>@waiting</code> <code>@env=prod</code></td><td>Free labels, several per task</td><td></td></tr>
+      <tr><td>Id</td><td><code>^r4k</code></td><td>A handle for links and dependencies, added only when needed</td><td></td></tr>
+      <tr><td>After</td><td><code>&lt;&lt; ^r4k</code></td><td>Blocked until that task is closed</td><td><code>@after=</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<section id="children"><div class="wrap">
+  <h2>Indent for sub-tasks, notes and properties</h2>
+  <p>A task and everything indented under it is one <b>block</b>: moving, archiving or copying a task always takes the whole block. Notes starting with <code>&gt;</code> are the task's log.</p>
+  <div class="pair" data-ex="children"></div>
+</div></section>
+
+<section id="planning"><div class="wrap">
+  <h2>Planning tags feed Today and Planned</h2>
+  <p>Planning uses ordinary tag syntax, so a tool that doesn't know a tag still keeps it. A tag with a value it can't read is just a tag.</p>
+  <div class="pair" data-ex="planning"></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>Today</h3><p>Tasks with <code>@day</code> today, <code>@scheduled</code> today or earlier, or due today or earlier. Overdue first.</p></div>
+    <div class="card"><h3>Planned</h3><p>Everything with a date, grouped Overdue, Today, Tomorrow, This week and Later.</p></div>
+    <div class="card"><h3>Important</h3><p>Tasks with a priority.</p></div>
+    <div class="card"><h3>Recurring</h3><p>Closing an <code>@every</code> task reopens it on its next date, skipping missed ones. One line, never a growing list of copies.</p></div>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>Links between sheets cost nothing until used</h2>
+  <p>Double brackets link to another sheet, a heading or an id. Nothing needs to be declared first; a broken link is shown as broken and kept as written.</p>
+  <div class="pair" data-ex="links"></div>
+</div></section>
+
+<section id="header"><div class="wrap">
+  <h2>The file carries its own rules</h2>
+  <p>An optional header between two <code>---</code> lines holds custom statuses, saved views and shared settings, so everyone who opens the file gets the same behaviour. Personal preferences like the theme stay in the app.</p>
+  <div class="pair" data-ex="header"></div>
+</div></section>
+
+<section id="import"><div class="wrap">
+  <h2>Bring your list from another app</h2>
+  <p>The app and the command line import seven formats. Anything Todomark has no word for is kept as a tag such as <code>@todotxt.h=1</code>, never dropped silently. Pasting lines from these apps converts them the same way.</p>
+  <div class="grid">
+    <div class="card"><h3>todo.txt</h3><p><code>(A) Call mom +family @phone due:2027-01-15</code></p></div>
+    <div class="card"><h3>Markdown and Obsidian</h3><p><code>- [ ] Read the RFC 📅 2027-01-15 #reading</code></p></div>
+    <div class="card"><h3>Org-mode</h3><p><code>* TODO Ship it  DEADLINE: &lt;2027-01-15&gt;</code></p></div>
+    <div class="card"><h3>Logseq, TaskPaper, [x]it!, Todoist CSV</h3><p>Each with its own dates, priorities, tags and repeats mapped to markers.</p></div>
+  </div>
+</div></section>
+
+<section id="rules"><div class="wrap">
+  <h2>Five rules every tool keeps</h2>
+  <div class="grid">
+    <div class="card"><h3><span class="hot">1</span> Hand-written is valid</h3><p>Nothing is required beyond lines.</p></div>
+    <div class="card"><h3><span class="hot">2</span> Never lose text</h3><p>Unknown content stays as text.</p></div>
+    <div class="card"><h3><span class="hot">3</span> Touch only your lines</h3><p>Every other byte stays as it was, so two tools can share one file.</p></div>
+    <div class="card"><h3><span class="hot">4</span> The file explains itself</h3><p>Statuses, views and settings live in its header.</p></div>
+    <div class="card"><h3><span class="hot">5</span> Grow through tags</h3><p>New features arrive as tag names, never as new required syntax.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Todomark spec draft 0.1. Examples on this page are made up for illustration.</div></footer>
+
+<script>
+{
+const ex={
+hero:`# This week
+[ ] Call the ISP about the outage -> 2027-01-15 !!
+[-] Write the Q1 report @@work ~3h
+    [x] Collect the numbers
+    [ ] Draft the summary
+    > 2027-01-12 ana: waiting for the sales figures
+[>] Order the new laptop #marc @hardware
+
+# Later
+[ ] Read [[notes#Ideas]] and pick one`,
+tasks:`# Inbox
+[ ] Reply to Marc about the settings API
+[ ] Order a new UPS battery
+
+Groceries
+[ ] Milk
+[ ] Coffee`,
+statuses:`[ ] todo, open
+[-] doing, active
+[?] review, active
+[!] blocked, active
+[>] waiting, active
+[x] done, closed
+[~] dropped, closed`,
+markers:`[ ] Renew the TLS certificate -> 2027-01-15 !! @@ops #ana ~1h
+[ ] Plan the offsite <- 2027-01-05 @@work @venue=montreal
+[ ] Deploy the fix << ^r4k ^dep
+[ ] Email bob@example.com about x~2h`,
+children:`[-] Write the Q1 report @@work ~3h
+    [x] Collect the numbers
+    [ ] Draft the summary
+    ticket:: RDMW-1234
+    > 2027-01-12 ana: waiting for the sales figures`,
+planning:`[ ] Weekly patch review @every=monday -> 2027-01-11 @@ops
+[ ] Pay rent @every=month:1 -> 2027-02-01
+[ ] Prepare the demo @scheduled=2027-01-12 @at=09:30
+[ ] Water the plants @day=2027-01-11`,
+links:`[ ] Read [[notes#Ideas]] and pick one
+[ ] Follow up on [[work#^r4k|the cert task]]
+[ ] Check the plan in [[#Later]]`,
+header:`---
+todomark 0.1
+status ! blocked active
+view Waiting = [>] | @waiting
+set inbox = Capture
+set done = bottom
+---
+# Capture
+[ ] Sketch the new board`
+};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);return m?mon[+m[2]-1]+' '+(+m[3])+', '+m[1]:d};
+function token(t){
+  let m;
+  if(m=/^(->|<-) ?(\S+)$/.exec(t))return `<span class="pill p-due">${m[1]=='->'?'→ ':'starts '}${esc(day(m[2]))}</span>`;
+  if(/^!{1,3}$/.test(t))return `<span class="pill p-pri">${t}</span>`;
+  if(m=/^@@([\w.-]+)$/.exec(t))return `<span class="pill p-cat">${esc(m[1])}</span>`;
+  if(m=/^#([A-Za-z][\w.-]*)$/.exec(t))return `<span class="pill p-who">${esc(m[1])}</span>`;
+  if(/^~\d+(\.\d+)?[mhd]$/.test(t))return `<span class="pill p-est">${t}</span>`;
+  if(m=/^@([\w./-]+)(?:=(.+))?$/.exec(t)){const n=m[1],v=m[2];const lbl=n=='every'?'every '+v.replace(':',' '):n=='scheduled'?'do '+day(v):n=='day'?'day '+day(v):n=='at'?'at '+v:v?n+' '+v:n;return `<span class="pill p-tag">${esc(lbl)}</span>`}
+  if(/^\^[\w-]{2,32}$/.test(t))return '';
+  return null;
+}
+function inline(text){
+  text=text.replace(/<< (\^[\w-]+)/g,'<<$1');
+  const out=[];let rest=text;
+  const parts=rest.match(/\[\[[^\]]+\]\]|-> \S+|<- \S+|\S+/g)||[];
+  for(const p of parts){
+    let m;
+    if(m=/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/.exec(p)){out.push(`<span class="pill p-lnk">↗ ${esc(m[2]||m[1])}</span>`);continue}
+    if(m=/^<<\^([\w-]+)$/.exec(p)){out.push(`<span class="pill p-est">waits for ^${esc(m[1])}</span>`);continue}
+    const t=token(p);
+    if(t===null)out.push(esc(p));else if(t)out.push(t);
+  }
+  return out.join(' ');
+}
+function render(src){
+  const lines=src.split('\n');let inHeader=false;const html=[];
+  lines.forEach((l,i)=>{
+    if(l==='---'){inHeader=!inHeader&&i===0?true:false;return}
+    if(inHeader)return;
+    if(!l.trim()){html.push('<div class="ln"></div>');return}
+    const ind=(/^ */.exec(l)[0].length)>=4?' ind':'';const s=l.trim();let m;
+    if(m=/^#{1,6} (.+)$/.exec(s)){html.push(`<div class="ln hd">${esc(m[1])}</div>`);return}
+    if(m=/^\[(.)\](?: (.*))?$/.exec(s)){
+      const c=m[1],txt=m[2]||'';const closed=c=='x'||c=='X'||c=='~';const act='-?!>'.includes(c);
+      const box=`<span class="box${closed?' done':act?' act':''}">${closed?'✓':c==' '?'':esc(c)}</span>`;
+      html.push(`<div class="ln${ind}">${box}<span class="${closed?'struck':''}">${closed?esc(txt):inline(txt)}</span></div>`);return}
+    if(s.startsWith('> ')){html.push(`<div class="ln${ind} note">${esc(s)}</div>`);return}
+    if(m=/^([\w.-]+):: (.*)$/.exec(s)){html.push(`<div class="ln${ind} note">${esc(m[1])}:: <b style="color:var(--ink)">${esc(m[2])}</b></div>`);return}
+    html.push(`<div class="ln${ind}" style="font-weight:600">${esc(s)}</div>`);
+  });
+  return html.join('');
+}
+for(const el of document.querySelectorAll('[data-ex]')){
+  const src=ex[el.dataset.ex];
+  el.innerHTML=`<div class="panel"><h4>In the file</h4><pre class="raw">${esc(src)}</pre></div><div class="panel"><h4>In the app</h4><div class="view">${render(src)}</div></div>`;
+}
+}
+</script>
+</body>
+</html>

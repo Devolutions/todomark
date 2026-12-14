@@ -1,0 +1,50 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [],
+    "views": [],
+    "settings": {
+      "lanes": "section",
+      "archive": "old.todomark",
+      "weekstart": "sunday",
+      "inbox": "Capture",
+      "indent": "2",
+      "myapp.open-links": "tab"
+    }
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 9,
+      "status": " ",
+      "kind": "open",
+      "title": "Task",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

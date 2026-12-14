@@ -1,0 +1,48 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [],
+    "views": [],
+    "settings": {
+      "archive": "old file.todomark",
+      "archive-after": "7d",
+      "done-section": "Done for good",
+      "inbox": "Quick capture",
+      "myapp.open-links": "tab"
+    }
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 8,
+      "status": " ",
+      "kind": "open",
+      "title": "Task",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

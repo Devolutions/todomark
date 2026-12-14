@@ -1,0 +1,42 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "description",
+    "description",
+    "note"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Plan the trip",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [
+        {
+          "date": "2027-01-12",
+          "who": "me",
+          "text": "started"
+        }
+      ],
+      "properties": [],
+      "description": [
+        "Check passports first.",
+        "Then book flights."
+      ],
+      "children": []
+    }
+  ]
+}

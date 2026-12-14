@@ -1,0 +1,5 @@
+[ ] A @priority=high
+[ ] B @due=soon
+[ ] C @start=later
+[ ] D @estimate=lots
+[ ] E @priority=4 @after=-bad

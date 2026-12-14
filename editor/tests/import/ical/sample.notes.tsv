@@ -1,0 +1,30 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+82	not-a-task	Lost	BEGIN:VEVENT	(removed)	Only tasks (VTODO) are imported; events, journal entries and other calendar items are left out.
+1	timezone-definition	Lost	VTIMEZONE	(removed)	The time zone definitions only explain the times in the file; Todomark times have no zone.
+4	list	Exact	Personal	# Personal	The calendar or reminder list name is a heading in Todomark.
+13	status-open	Exact	STATUS:NEEDS-ACTION	[ ]	NEEDS-ACTION (or no status) is an open task.
+14	sync-data	Lost	UID	(removed)	UID, DTSTAMP, SEQUENCE and LAST-MODIFIED only serve calendar sync; a subtask still finds its parent by UID while importing.
+16	created-date	Exact	20261201T090000Z	@created=2026-12-01	The creation day is the reserved @created tag.
+13	description	Exact	notes	description lines	The iCalendar notes of a task are its description: indented lines under it.
+13	description-blank-lines	Approximated	(blank line in the description)	(removed)	A blank line would end the task block in Todomark, so blank lines between paragraphs are removed.
+21	due	Exact	20270115	-> 2027-01-15	A date is the due date in both formats.
+22	priority	Approximated	PRIORITY:1	!!!	iCalendar priority runs from 1 (highest) to 9; 1 to 4 is !!!, 5 is !!, 6 to 9 is !.
+13	tag	Exact	Admin	@Admin	A iCalendar tag or label is a tag.
+13	tag-renamed	Approximated	Travel plans	@Travel_plans	A tag name holds only letters, digits and _ - . /, so the other signs (spaces too) are written as _.
+26	status-doing	Exact	STATUS:IN-PROCESS	[-]	IN-PROCESS is the doing box.
+26	property	KeptAsText	PERCENT-COMPLETE: 40	ical.percent-complete:: 40	This iCalendar property has no Todomark counterpart, so it is kept in a property line.
+33	priority	Approximated	PRIORITY:5	!!	iCalendar priority runs from 1 (highest) to 9; 1 to 4 is !!!, 5 is !!, 6 to 9 is !.
+39	start-time	Lost	20261215T190000	<- 2026-12-15	A Todomark start is a day; the time of the start is dropped.
+40	due-time	KeptAsText	20261215T200000	@at=20:00 @ical.timezone=America/Toronto	The time is @at; Todomark times have no zone, so the zone is kept in a tag beside it.
+35	recurrence	Exact	FREQ=WEEKLY;BYDAY=TU	@every=tuesday	The iCalendar repeat is the same @every rule.
+35	reminder	KeptAsText	-PT15M	@ical.alarm=-PT15M	An alarm relative to the due time (TRIGGER:-PT15M) has no Todomark form, so the trigger is kept in a tag.
+49	recurrence-end	Exact	UNTIL	@until=2027-12-01	The last day of the repeat is @until.
+55	priority	Approximated	PRIORITY:9	!	iCalendar priority runs from 1 (highest) to 9; 1 to 4 is !!!, 5 is !!, 6 to 9 is !.
+49	property	KeptAsText	LOCATION: Online banking	ical.location:: Online banking	This iCalendar property has no Todomark counterpart, so it is kept in a property line.
+58	status-done	Exact	STATUS:COMPLETED	[x]	COMPLETED is the done box.
+63	completed-date	Exact	20261210T143000Z	@done=2026-12-10	The completion day is the reserved @done tag.
+64	due-time	KeptAsText	20261211T170000Z	@at=17:00 @ical.timezone=UTC	The time is @at; Todomark times have no zone, so the zone is kept in a tag beside it.
+65	link	Exact	https://library.example.com/account	https://library.example.com/account	The address of the task is kept as a link in its description.
+67	status-cancelled	Exact	STATUS:CANCELLED	[~]	CANCELLED is the dropped box: closed, but not done.
+67	property	KeptAsText	CLASS: PRIVATE	ical.class:: PRIVATE	This iCalendar property has no Todomark counterpart, so it is kept in a property line.
+26	nesting	Exact	parent a1b2c3d4-0001@example.com	subtask of its parent	A iCalendar subtask is an indented subtask.

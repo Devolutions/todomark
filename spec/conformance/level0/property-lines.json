@@ -1,0 +1,46 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "property",
+    "property",
+    "property"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Ship it",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [
+        {
+          "name": "ticket",
+          "value": "ABC-1234"
+        },
+        {
+          "name": "ticket",
+          "value": "ABC-9999"
+        },
+        {
+          "name": "crm.account",
+          "value": "4411"
+        }
+      ],
+      "description": [],
+      "children": []
+    }
+  ]
+}

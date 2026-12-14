@@ -1,0 +1,32 @@
+{
+  "header": null,
+  "lines": [
+    "text",
+    "title",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 3,
+      "status": " ",
+      "kind": "open",
+      "title": "real task",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

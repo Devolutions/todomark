@@ -1,0 +1,14 @@
+Groceries:
+○ Milk
+○ Eggs
+✔ Bread
+○ Coffee #2 beans
+
+Work:
+1. Send the report
+2. Book the meeting room
+    - Ask facilities about the projector
+☑ Reply to Ana
+
+Call the plumber
+☐ Renew the car insurance -> next week

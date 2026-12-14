@@ -1,0 +1,154 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:Devolutions.Todomark.Views"
+        xmlns:ae="using:AvaloniaEdit.Editing">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Devolutions.Todomark.Avalonia/Theme/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI, Inter, Helvetica Neue, sans-serif</FontFamily>
+            <FontFamily x:Key="SheetFont">Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+            <CornerRadius x:Key="RadiusSmall">6</CornerRadius>
+            <CornerRadius x:Key="RadiusLarge">10</CornerRadius>
+            <BoxShadows x:Key="FlyoutShadow">0 8 24 0 #26000000, 0 1 3 0 #14000000</BoxShadows>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    </Style>
+
+    <!-- Quiet icon buttons: no chrome until hovered, a soft brand tint when on. -->
+    <Style Selector="Button.ghost, ToggleButton.ghost">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="MinWidth" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource text-300}" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter, ToggleButton.ghost:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource fill-400}" />
+        <Setter Property="Foreground" Value="{DynamicResource text-400}" />
+    </Style>
+    <Style Selector="Button.ghost:pressed /template/ ContentPresenter, ToggleButton.ghost:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource border-200}" />
+    </Style>
+    <Style Selector="ToggleButton.ghost:checked /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
+        <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
+    </Style>
+    <Style Selector="ToggleButton.ghost:checked:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
+        <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
+    </Style>
+
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource text-brand}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource accent-brand-500}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource border-200}" />
+        <Setter Property="Foreground" Value="{DynamicResource text-200}" />
+    </Style>
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{DynamicResource fill-100}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource border-200}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Padding" Value="14,7" />
+    </Style>
+
+    <!-- Fields: rounded, borderless until focus. -->
+    <Style Selector="TextBox.field">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource fill-200}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource border-200}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- Menus and flyouts: a floating card with a soft shadow. -->
+    <Style Selector="MenuFlyoutPresenter, ContextMenu">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
+        <Setter Property="Padding" Value="5" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource border-200}" />
+        <Setter Property="Background" Value="{DynamicResource fill-100}" />
+        <Setter Property="MinWidth" Value="230" />
+    </Style>
+    <Style Selector="MenuFlyoutPresenter /template/ Border#LayoutRoot, ContextMenu /template/ Border#LayoutRoot">
+        <Setter Property="BoxShadow" Value="{StaticResource FlyoutShadow}" />
+    </Style>
+    <Style Selector="MenuItem">
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+    </Style>
+    <Style Selector="FlyoutPresenter">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLarge}" />
+        <Setter Property="Background" Value="{DynamicResource fill-100}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource border-200}" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="MenuFlyoutPresenter > Separator, ContextMenu > Separator">
+        <Setter Property="Margin" Value="6,4" />
+    </Style>
+
+    <!-- Editor selection: a light brand tint that keeps the text, boxes and pills in their own colours. -->
+    <Style Selector="ae|TextArea">
+        <Setter Property="SelectionBrush" Value="#3D3B82F6" />
+        <Setter Property="SelectionForeground" Value="{x:Null}" />
+        <Setter Property="SelectionBorder" Value="{x:Null}" />
+        <Setter Property="SelectionCornerRadius" Value="3" />
+    </Style>
+
+    <!-- Text boxes select the same way as the editor: the theme's dark blue behind black text read poorly. -->
+    <Style Selector="TextBox">
+        <Setter Property="SelectionBrush" Value="#3D3B82F6" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource text-400}" />
+    </Style>
+
+    <!-- Navigation list: pill selection in the brand tint. -->
+    <Style Selector="ListBox.nav > ListBoxItem">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Foreground" Value="{DynamicResource text-300}" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource fill-400}" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem:selected /template/ ContentPresenter, ListBox.nav > ListBoxItem:selected:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
+        <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource text-200}" />
+    </Style>
+    <Style Selector="TextBlock.eyebrow">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="0.6" />
+        <Setter Property="Foreground" Value="{DynamicResource text-200}" />
+    </Style>
+</Styles>

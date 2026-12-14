@@ -1,0 +1,125 @@
+{
+  "id": "5f1a2b3c4d5e6f7a8b9c0d1e",
+  "name": "Website relaunch",
+  "desc": "",
+  "closed": false,
+  "url": "https://trello.com/b/AbCdEf12/website-relaunch",
+  "shortUrl": "https://trello.com/b/AbCdEf12",
+  "labelNames": { "green": "", "red": "urgent", "blue": "design" },
+  "members": [
+    { "id": "m001", "fullName": "Ana Lopez", "username": "analopez" },
+    { "id": "m002", "fullName": "Marc Roy", "username": "marcroy" }
+  ],
+  "lists": [
+    { "id": "l003", "name": "Done", "closed": false, "pos": 49152 },
+    { "id": "l001", "name": "To do", "closed": false, "pos": 16384 },
+    { "id": "l002", "name": "Doing", "closed": false, "pos": 32768 },
+    { "id": "l004", "name": "Parking lot", "closed": true, "pos": 65536 }
+  ],
+  "cards": [
+    {
+      "id": "c001",
+      "name": "Draft the new home page",
+      "desc": "Hero, three features, pricing teaser.\n\nKeep it **short**.",
+      "closed": false,
+      "idList": "l002",
+      "pos": 16384,
+      "start": "2026-12-14T00:00:00.000Z",
+      "due": "2026-12-18T17:00:00.000Z",
+      "dueComplete": false,
+      "idMembers": ["m001"],
+      "idChecklists": ["k001"],
+      "labels": [
+        { "id": "lb1", "idBoard": "5f1a2b3c4d5e6f7a8b9c0d1e", "name": "design", "color": "blue" },
+        { "id": "lb2", "idBoard": "5f1a2b3c4d5e6f7a8b9c0d1e", "name": "", "color": "green" }
+      ],
+      "shortUrl": "https://trello.com/c/Hx1yZ2ab",
+      "url": "https://trello.com/c/Hx1yZ2ab/1-draft-the-new-home-page"
+    },
+    {
+      "id": "c002",
+      "name": "Pick the hosting plan !!",
+      "desc": "",
+      "closed": false,
+      "idList": "l001",
+      "pos": 16384,
+      "due": null,
+      "dueComplete": false,
+      "idMembers": [],
+      "labels": [ { "id": "lb3", "name": "urgent", "color": "red" } ],
+      "shortUrl": "https://trello.com/c/Qw3eRt45"
+    },
+    {
+      "id": "c003",
+      "name": "Set up analytics",
+      "desc": "",
+      "closed": false,
+      "idList": "l003",
+      "pos": 16384,
+      "due": "2026-12-10T00:00:00.000Z",
+      "dueComplete": true,
+      "idMembers": ["m002", "m001"],
+      "labels": [],
+      "shortUrl": "https://trello.com/c/Zx9cVb87"
+    },
+    {
+      "id": "c004",
+      "name": "Old banner",
+      "desc": "",
+      "closed": true,
+      "idList": "l001",
+      "pos": 32768,
+      "dueComplete": false,
+      "idMembers": [],
+      "labels": [],
+      "shortUrl": "https://trello.com/c/Pp0oIi99"
+    },
+    {
+      "id": "c005",
+      "name": "Video background",
+      "desc": "",
+      "closed": false,
+      "idList": "l004",
+      "pos": 16384,
+      "dueComplete": false,
+      "idMembers": [],
+      "labels": [],
+      "shortUrl": "https://trello.com/c/Kk7jJh66"
+    }
+  ],
+  "checklists": [
+    {
+      "id": "k001",
+      "name": "Sections",
+      "idCard": "c001",
+      "pos": 16384,
+      "checkItems": [
+        { "id": "i002", "name": "Features", "state": "incomplete", "pos": 32768 },
+        { "id": "i001", "name": "Hero", "state": "complete", "pos": 16384 },
+        { "id": "i003", "name": "Pricing teaser", "state": "incomplete", "pos": 49152, "due": "2026-12-17T00:00:00.000Z", "idMember": "m002" }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "a002",
+      "type": "commentCard",
+      "date": "2026-12-12T10:20:00.000Z",
+      "data": { "text": "Second draft is in Figma.", "card": { "id": "c001", "name": "Draft the new home page" } },
+      "memberCreator": { "id": "m001", "fullName": "Ana Lopez", "username": "analopez" }
+    },
+    {
+      "id": "a001",
+      "type": "commentCard",
+      "date": "2026-12-11T08:00:00.000Z",
+      "data": { "text": "First draft looks good.\nMove the CTA up.", "card": { "id": "c001", "name": "Draft the new home page" } },
+      "memberCreator": { "id": "m002", "fullName": "Marc Roy", "username": "marcroy" }
+    },
+    {
+      "id": "a003",
+      "type": "updateCard",
+      "date": "2026-12-11T07:00:00.000Z",
+      "data": { "card": { "id": "c001" } }
+    }
+  ]
+}

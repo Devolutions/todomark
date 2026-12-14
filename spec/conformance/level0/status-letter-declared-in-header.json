@@ -1,0 +1,45 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [
+      {
+        "char": "a",
+        "name": "approved",
+        "kind": "closed"
+      }
+    ],
+    "views": [],
+    "settings": {}
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "task",
+    "text"
+  ],
+  "tasks": [
+    {
+      "line": 4,
+      "status": "a",
+      "kind": "closed",
+      "title": "Approved thing",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

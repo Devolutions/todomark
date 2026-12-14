@@ -1,0 +1,34 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	non-task-bullet	KeptAsText	- Grey day, good for focus	- Grey day, good for focus	Todomark has no plain list items, so the block stays as a text line that no tool reads.
+2	heading	Exact	- ## Work	## Work	A Logseq heading block is a Todomark heading.
+3	status-todo	Exact	TODO	[ ]	TODO is an open task.
+3	priority	Exact	[#B]	!!	Logseq has three priorities, A, B and C, which are Todomark's three levels.
+3	due	Exact	DEADLINE: <2027-01-15 Fri>	-> 2027-01-15	A deadline is the due date.
+3	scheduled	Exact	SCHEDULED: <2027-01-13 Wed 09:00>	@scheduled=2027-01-13	A scheduled date is the reserved @scheduled tag: the task shows in Today from that day on and is never overdue.
+3	due-time	KeptAsText	SCHEDULED: <2027-01-13 Wed 09:00>	@logseq.time=2027-01-13T09:00	Todomark has one time of day, on the due date; this second time is kept in a dotted tag that no tool acts on.
+3	tag	Approximated	#finance	@finance	In Logseq a tag is also a page with backlinks; Todomark keeps the label but not the page.
+6	view-state	Lost	collapsed:: true	(dropped)	Folding, colour and icon are how Logseq shows a block; a Todomark file never stores presentation.
+7	status-custom	Approximated	LATER	[ ]	LATER is the open task of the NOW and LATER workflow; Todomark has one workflow, so which one the author used is not kept.
+8	block-ref	Approximated	((6501a2b3-1111-4222-8333-444455556666))	[[#^6501a2b3]]	Logseq shows the referenced text in place; the Todomark link only points at the line, and the line gets a short id.
+8	note	Exact	- Numbers live in ((6501a2b3-1111-4222-8333-444455556666))	> Numbers live in [[#^6501a2b3]]	A plain child block of a task becomes a note line of that task.
+9	status-doing	Exact	DOING	[-]	DOING is the doing box.
+9	tag	Approximated	#work/reports	@work/reports	In Logseq a tag is also a page with backlinks; Todomark keeps the label but not the page.
+9	page-link	Exact	[[Q1 planning]]	[[Q1 planning]]	A double-bracket link reads the same in Todomark and points to a sheet, a heading or an id.
+10	block-ref	Approximated	id:: 6501a2b3-1111-4222-8333-444455556666	^6501a2b3 and logseq.id:: 6501a2b3-1111-4222-8333-444455556666	Other blocks refer to this one, so it gets a short Todomark id; the long id stays in a property so links from other pages can still be found.
+12	time-tracking	KeptAsText	CLOCK: [2027-01-12 Tue 09:35:10]--[2027-01-12 Tue 10:20:44] =>  00:45:34	@logseq.clock=2027-01-12T09:35..10:20	Todomark has no time spent (the name is held for a later draft), so each clock entry is kept as a dotted tag; the duration can be worked out from it.
+13	time-tracking	KeptAsText	CLOCK: [2027-01-12 Tue 14:00:00]	@logseq.clock=2027-01-12T14:00..	Todomark has no time spent (the name is held for a later draft), so each clock entry is kept as a dotted tag; the duration can be worked out from it.
+15	status-waiting	Exact	WAITING	[>]	WAITING is the waiting box.
+16	status-done	Exact	DONE	[x]	DONE is the done box.
+16	completed-date	Exact	CLOSED: [2027-01-12 Tue 11:15]	@done=2027-01-12T11:15	The time a task was closed is the reserved @done tag.
+18	status-cancelled	Exact	CANCELED	[~]	Cancelled is the dropped box, which counts as closed.
+20	recurrence	Exact	SCHEDULED: <2027-01-13 Wed .+1w>	@every=after:1week	A task with a scheduled date and no due date recurs by moving @scheduled, which is how the scheduled repeater works.
+24	recurrence-strict	Approximated	DEADLINE: <2027-02-10 Wed +1y>	@every=year	A plain + repeater adds one step to the old date even when late; Todomark skips the missed dates, like the ++ repeater.
+26	status-custom	Approximated	NOW	[-]	NOW is the doing task of the NOW and LATER workflow; Todomark has one workflow, so which one the author used is not kept.
+27	property	Exact	type:: chore	type:: chore	A Logseq block property is a Todomark property line under the task: both use the double colon.
+28	tag	Approximated	#[[home]]	@home	In Logseq a tag is also a page with backlinks; Todomark keeps the label but not the page.
+28	tag	Approximated	#[[weekend]]	@weekend	In Logseq a tag is also a page with backlinks; Todomark keeps the label but not the page.
+29	status-custom	Approximated	LATER	[ ]	LATER is the open task of the NOW and LATER workflow; Todomark has one workflow, so which one the author used is not kept.
+29	tag	Approximated	#[[Travel ideas]]	@Travel-ideas	A Todomark name cannot hold a space, so the multi-word tag is joined with hyphens.
+30	non-task-bullet	KeptAsText	- Evening notes	- Evening notes	Todomark has no plain list items, so the block stays as a text line that no tool reads.
+31	non-task-bullet	KeptAsText	- Read about [[Deep Work]] #reading	- Read about [[Deep Work]] #reading	Todomark has no plain list items, so the block stays as a text line that no tool reads.
+32	non-task-bullet	KeptAsText	- Remember the `@Inject` example	- Remember the `@Inject` example	Todomark has no plain list items, so the block stays as a text line that no tool reads.

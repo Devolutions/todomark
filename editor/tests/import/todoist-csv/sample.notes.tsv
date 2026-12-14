@@ -1,0 +1,90 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	project	Lost	(the export is one project)	(none)	The CSV holds the tasks of one project but not its name, so the tasks are not under a project heading.
+2	project-view	Lost	meta,view_style=list	(removed)	A Todoist project display setting (list or board) is a view choice, and Todomark keeps no presentation in the file.
+4	section	Exact	Admin	# Admin	A Todoist section is a heading in Todomark.
+5	tag	Exact	@finance	@finance	A Todoist label is a tag.
+5	priority	Exact	PRIORITY 4	!!!	Todoist p1, p2, p3 are !!!, !! and !; p4 is the default and has no marker. The export numbers them backwards (4 is p1).
+5	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+5	due	Approximated	Dec 20	-> 2026-12-20	A relative or year-less date is turned into a real date as of the import day.
+5	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+5	text-escape	Approximated	> not a note in Todoist	`> not a note in Todoist`	A description line that starts like a note, a subtask or a property is quoted so Todomark keeps it as description text.
+5	description-blank-lines	Approximated	(blank line in the description)	(removed)	A blank line would end the task block in Todomark, so blank lines between paragraphs are removed.
+5	markdown-in-text	KeptAsText	DESCRIPTION	description lines	The description is kept line by line; any markdown in it stays as typed.
+5	status-open	Exact	task	[ ]	The export holds only tasks that are not completed, so each is an open task.
+9	assignee	Approximated	Ana Lopez (67890)	#ana-lopez	The assignee becomes a person made from the display name; the Todoist user id is kept only in a property line.
+9	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+9	duration	Approximated	30 minute	~30m	A Todoist duration is a block on the calendar and a Todomark estimate is the effort, which is close but not the same thing.
+9	due	Approximated	tomorrow at 9am	-> 2026-12-15	A relative or year-less date is turned into a real date as of the import day.
+9	due-time	Exact	tomorrow at 9am	@at=09:00	A Todoist time of day is @at, the time on the due date.
+9	timezone	KeptAsText	Europe/Paris	@todoist.timezone=Europe/Paris	Todomark dates have no time zone; it is kept in a tag beside the time it belongs to.
+10	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+10	due	Exact	2027-01-15	-> 2027-01-15	A full date is the due date in both formats.
+10	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+11	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+11	duration	Approximated	1 hour	~1h	A Todoist duration is a block on the calendar and a Todomark estimate is the effort, which is close but not the same thing.
+11	recurrence	Approximated	every other friday	@every=2weeks -> 2026-12-18	Every other Monday (or other day) is every two weeks starting from the next such day; the export does not say which week is the first.
+11	due	Approximated	every other friday	-> 2026-12-18	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+11	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+11	nesting	Exact	INDENT 2	subtask of the task above	A Todoist subtask is an indented subtask.
+12	assignee	Approximated	Marc Roy (24680)	#marc-roy	The assignee becomes a person made from the display name; the Todoist user id is kept only in a property line.
+12	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+13	note	Exact	Marc said he would reply on Monday	> 2026-12-10 marc-roy: Marc said he would reply on Monday	A Todoist comment is a dated note by its author.
+14	note	Approximated	Second thought: ask Ana instead	> Second thought: ask Ana instead	The export gives no date for this comment, so it is a plain note; its author Me (12345) is not kept in the note.
+16	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+16	recurrence	Exact	every mon	@every=monday -> 2026-12-14	A plain repeat is the same rule in Todomark.
+16	due	Approximated	every mon	-> 2026-12-14	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+16	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+17	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+17	recurrence-strict	Exact	every! 3 days	@every=after:3days -> 2026-12-14	Todoist every! counts from the day the task is completed, which is Todomark after.
+17	due	Approximated	every! 3 days	-> 2026-12-14	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+17	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+18	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+18	due	Approximated	every month on the 1st	-> 2027-01-01	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+18	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+19	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+19	duration	Approximated	15 minute	~15m	A Todoist duration is a block on the calendar and a Todomark estimate is the effort, which is close but not the same thing.
+19	due	Approximated	every weekday at 9:30	-> 2026-12-14	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+19	timezone	KeptAsText	Europe/Paris	@todoist.timezone=Europe/Paris	Todomark dates have no time zone; it is kept in a tag beside the time it belongs to.
+20	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+20	due	Approximated	every mon, wed, fri at 7am	-> 2026-12-14	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+20	timezone	KeptAsText	Europe/Paris	@todoist.timezone=Europe/Paris	Todomark dates have no time zone; it is kept in a tag beside the time it belongs to.
+21	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+21	due	Approximated	every 3rd friday	-> 2026-12-18	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+21	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+22	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+22	due	Approximated	every day starting jan 5 until mar 1	-> 2027-01-05	The export holds the repeat rule and not the next date; the first date is the start date given in the rule.
+22	recurrence-end	Approximated	mar 1	@until=2027-03-01	The end of the repeat is a relative or year-less date, turned into a real date as of the import day.
+22	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+23	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+23	due	Approximated	every 2 weeks	-> 2026-12-14	The export holds the repeat rule and not the next date, so the first due date is computed from the import day.
+23	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+25	link	Approximated	[Clean Code](https://example.com/cc)	Clean Code https://example.com/cc	A Todoist markdown link becomes its text followed by the address; Todomark does not tie the two together.
+25	markdown-in-text	KeptAsText	*take notes*	(unchanged)	Todoist bold, italic and strike-through marks stay as typed; Todomark shows them as plain characters.
+25	marker-collision	Approximated	#books	`#books`	Todomark reads this word as a marker but Todoist does not, so it is quoted in backticks to stay plain text.
+25	marker-collision	Approximated	^abc	`^abc`	Todomark reads this word as a marker but Todoist does not, so it is quoted in backticks to stay plain text.
+25	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+26	non-task-item	KeptAsText	* Reading notes are kept below this line	Reading notes are kept below this line	A Todoist item that starts with * has no checkbox; Todomark has no such item, so it stays as a text line.
+27	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+27	duration	Approximated	2 day	~2d	A Todoist duration of days is kept as ~Nd, but Todomark counts a day as 8 working hours.
+27	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+28	marker-collision	Approximated	!!	`!!`	Todomark reads this word as a marker but Todoist does not, so it is quoted in backticks to stay plain text.
+28	marker-collision	Approximated	~3h	`~3h`	Todomark reads this word as a marker but Todoist does not, so it is quoted in backticks to stay plain text.
+28	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+28	due	Approximated	Fri 18 Dec	-> 2026-12-18	A relative or year-less date is turned into a real date as of the import day.
+28	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+29	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+29	timezone	KeptAsText	Europe/Paris	@todoist.timezone=Europe/Paris	Todomark dates have no time zone; it is kept in a tag beside the time it belongs to.
+30	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+30	due	KeptAsText	mardi prochain	@todoist.date	Todomark can only read English date words (fr here), so the text is kept in a tag.
+30	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+31	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+31	due	Approximated	in 2 weeks	-> 2026-12-28	A relative or year-less date is turned into a real date as of the import day.
+31	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+32	marker-collision	Approximated	@@work	`@@work`	Todomark reads this word as a marker but Todoist does not, so it is quoted in backticks to stay plain text.
+32	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+32	due	Approximated	next monday	-> 2026-12-21	A relative or year-less date is turned into a real date as of the import day.
+32	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+33	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.
+33	due	KeptAsText	Feb 30	@todoist.date	Todomark could not read this date text, so it is kept in a tag.
+33	timezone	Lost	Europe/Paris	(removed)	Todomark dates have no time zone; this date has no time of day, so the zone changes nothing.
+34	author	KeptAsText	Me (12345)	todoist.author:: Me (12345)	Todomark does not record who created a task; the name is kept in a property line.

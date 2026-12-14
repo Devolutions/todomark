@@ -1,0 +1,138 @@
+namespace Devolutions.Todomark;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+// What to change on one task. Null leaves a field as it is; "none" (or 0 for priority) removes it.
+public sealed class TodoUpdateRequest
+{
+    public string? Title { get; init; }
+
+    public string? Due { get; init; }
+
+    public int? Priority { get; init; }
+
+    public string? Category { get; init; }
+
+    public IReadOnlyList<string> AddTags { get; init; } = [];
+
+    public IReadOnlyList<string> RemoveTags { get; init; } = [];
+
+    public IReadOnlyList<string> AddPeople { get; init; } = [];
+
+    public IReadOnlyList<string> RemovePeople { get; init; } = [];
+
+    public string? Section { get; init; }
+}
+
+// Changes the fields of one task by editing its own line, and moves its block when a section is given: every other line
+// stays byte for byte, so an agent's update merges with an editor that has the file open.
+public static class TodoUpdate
+{
+    public const string None = "none";
+
+    public static (List<string> Lines, int Line) Apply(TodoDocument doc, TodoTask task, TodoUpdateRequest request)
+    {
+        string text = task.Text;
+        if (request.Title is { } title)
+        {
+            // The words change; every marker the user wrote (dates, tags, links, ids) is kept, in its order.
+            string markers = string.Join(" ", task.Markers.Select(static m => m.Raw));
+            text = markers.Length > 0 ? title.Trim() + " " + markers : title.Trim();
+        }
+
+        if (request.Due is { } due)
+        {
+            text = string.Equals(due, None, StringComparison.OrdinalIgnoreCase)
+                ? TodoEdits.RemoveMarkers(text, static m => m.Type == TodoMarkerType.Due || IsTag(m, "due"))
+                : TodoEdits.SetDue(text, due);
+        }
+
+        if (request.Priority is { } priority)
+        {
+            text = TodoEdits.RemoveMarkers(text, static m => m.Type == TodoMarkerType.Priority || IsTag(m, "priority"));
+            text = priority > 0 ? Append(text, new string('!', Math.Min(priority, 3))) : text;
+        }
+
+        if (request.Category is { } category)
+        {
+            text = TodoEdits.SetCategory(text, string.Equals(category, None, StringComparison.OrdinalIgnoreCase) ? null : category.TrimStart('@'));
+        }
+
+        foreach (string tag in request.RemoveTags)
+        {
+            string name = tag.TrimStart('@').Split('=')[0];
+            text = TodoEdits.RemoveMarkers(text, m => IsTag(m, name));
+        }
+
+        foreach (string tag in request.AddTags)
+        {
+            string[] parts = tag.TrimStart('@').Split('=', 2);
+            text = parts.Length == 2 ? TodoEdits.SetTag(text, parts[0], parts[1]) : HasTag(text, parts[0]) ? text : Append(text, "@" + parts[0]);
+        }
+
+        foreach (string person in request.RemovePeople)
+        {
+            string name = person.TrimStart('#');
+            text = TodoEdits.RemoveMarkers(text, m => m.Type == TodoMarkerType.Person && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        foreach (string person in request.AddPeople)
+        {
+            string name = person.TrimStart('#');
+            bool present = TodoParser.ParseMarkers(text).Any(m => m.Type == TodoMarkerType.Person && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+            text = present ? text : Append(text, "#" + name);
+        }
+
+        List<string> lines = text == task.Text ? [.. doc.Lines] : TodoEdits.SetText(doc.Lines, task.Line, text);
+        return request.Section is { } section ? MoveToSection(lines, task, section) : (lines, task.Line);
+    }
+
+    // Moves the task's block to the end of a section, created at the end of the file when missing. A subtask moved out
+    // of its parent becomes a top-level task.
+    public static (List<string> Lines, int Line) MoveToSection(IReadOnlyList<string> lines, TodoTask task, string sectionName)
+    {
+        string name = sectionName.Trim().TrimStart('#').Trim();
+        List<string> block = lines.Skip(task.Line).Take(task.End - task.Line)
+            .Select(l => TodoParser.IndentOf(l).Length >= task.Indent ? l[Math.Min(task.Indent, l.Length)..] : l.TrimStart())
+            .ToList();
+        if (task.Section != null && task.Parent == null && string.Equals(task.Section.Name.Trim(), name, StringComparison.OrdinalIgnoreCase))
+        {
+            return ([.. lines], task.Line);
+        }
+
+        List<string> output = TodoEdits.RemoveBlock(lines, task.Line, task.End);
+        TodoDocument after = TodoParser.Parse(string.Join("\n", output));
+        TodoHeading? target = after.Sections.FirstOrDefault(s => string.Equals(s.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        if (target != null)
+        {
+            int point = TodoEdits.SectionInsertPoint(after, target);
+            output.InsertRange(point, block);
+            return (output, point);
+        }
+
+        while (output.Count > 0 && TodoParser.IsBlank(output[^1]))
+        {
+            output.RemoveAt(output.Count - 1);
+        }
+
+        if (output.Count > 0)
+        {
+            output.Add(string.Empty);
+        }
+
+        output.Add("# " + name);
+        int line = output.Count;
+        output.AddRange(block);
+        output.Add(string.Empty);
+        return (output, line);
+    }
+
+    private static bool IsTag(TodoMarker marker, string name) =>
+        marker.Type == TodoMarkerType.Tag && string.Equals(marker.Name, name, StringComparison.OrdinalIgnoreCase);
+
+    private static bool HasTag(string text, string name) => TodoParser.ParseMarkers(text).Any(m => IsTag(m, name));
+
+    private static string Append(string text, string marker) => text.Length > 0 ? text + " " + marker : marker;
+}

@@ -1,0 +1,9 @@
+---
+set inbox = Capture
+set done = bottom
+set inbox = Later
+weekstart sunday
+set weekstart = monday
+set done = in-place
+---
+[ ] Task

@@ -1,0 +1,138 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [],
+    "views": [],
+    "settings": {
+      "done": "bottom"
+    }
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "heading",
+    "task",
+    "blank",
+    "heading",
+    "task",
+    "note",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 5,
+      "status": " ",
+      "kind": "open",
+      "title": "Still open",
+      "section": "Today",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 8,
+      "status": "x",
+      "kind": "closed",
+      "title": "Renew the cert",
+      "section": "Done",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": "ops",
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "done",
+          "value": "2027-01-13T14:05"
+        },
+        {
+          "name": "from",
+          "value": "Next week"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [
+        {
+          "date": "2027-01-13",
+          "who": "me",
+          "text": "done"
+        }
+      ],
+      "properties": [],
+      "description": [],
+      "children": [
+        {
+          "line": 10,
+          "status": "x",
+          "kind": "closed",
+          "title": "Order the part",
+          "section": "Done",
+          "id": null,
+          "due": null,
+          "start": null,
+          "priority": null,
+          "estimate": null,
+          "category": null,
+          "people": [],
+          "after": [],
+          "tags": [],
+          "links": [],
+          "sheetLinks": [],
+          "notes": [],
+          "properties": [],
+          "description": [],
+          "children": []
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "status": "X",
+      "kind": "closed",
+      "title": "Patch SQL01",
+      "section": "Done",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "done",
+          "value": "2027-01-12T09:30"
+        },
+        {
+          "name": "from",
+          "value": "Today"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

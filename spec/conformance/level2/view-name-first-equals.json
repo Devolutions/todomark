@@ -1,0 +1,43 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [],
+    "views": [
+      {
+        "name": "Odd",
+        "query": "name = open @a | @b"
+      }
+    ],
+    "settings": {}
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 4,
+      "status": " ",
+      "kind": "open",
+      "title": "Task",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

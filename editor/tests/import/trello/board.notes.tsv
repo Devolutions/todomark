@@ -1,0 +1,26 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	board	Exact	Website relaunch	# Website relaunch	The board is the top heading; its lists are headings under it.
+1	id	Lost	id	(removed)	Trello ids only tie the export to Trello's servers; Todomark adds an ^id only when a link needs one.
+1	order	Exact	pos	line order	The position of a list or card is the order of its lines.
+15	list	Exact	To do	## To do	A Trello list is a heading in Todomark.
+40	marker-collision	Approximated	!!	`!!`	Todomark reads this word as a marker but Trello does not, so it is quoted in backticks to stay plain text.
+40	status-open	Exact	card	[ ]	A Trello card that is not marked complete is an open task.
+40	tag	Exact	urgent	@urgent	A Trello tag or label is a tag.
+40	link	Exact	https://trello.com/c/Qw3eRt45	https://trello.com/c/Qw3eRt45	The address of the card is kept as a link in its description, so it opens the card in Trello.
+66	archived	KeptAsText	true	@trello.archived=true	The card is archived in Trello; Todomark has no archive flag, so it stays in its list with a tag.
+21	label-color	KeptAsText	green	@trello.label=green	A Trello label with a colour and no name has no tag name to use, so the colour is kept in a tag.
+21	assignee	Approximated	Ana Lopez	#ana-lopez	The Trello assignee becomes a person made from the display name, in lowercase with - for spaces.
+21	start	Exact	2026-12-14T00:00:00.000Z	<- 2026-12-14	A Trello start date is the start date: the task stays out of Today until then.
+21	due-time	Approximated	2026-12-18T17:00:00.000Z	-> 2026-12-18 @at=17:00 @trello.timezone=UTC	Trello writes the due time in UTC and not the user's zone, so the day and time are UTC and a tag says so.
+21	description	Exact	notes	description lines	The Trello notes of a task are its description: indented lines under it.
+21	description-blank-lines	Approximated	(blank line in the description)	(removed)	A blank line would end the task block in Todomark, so blank lines between paragraphs are removed.
+21	comment	Exact	First draft looks good. Move the CTA up.	> 2026-12-11 marc-roy: First draft looks good. Move the CTA up.	A Trello comment is a dated note by its author.
+21	checklist	Approximated	Sections	[ ] Sections	A Trello checklist becomes a subtask with its name, and its items are subtasks under it.
+21	checklist-item	Exact	complete	[x]	A checklist item is a subtask; complete is done.
+21	due	Exact	2026-12-17T00:00:00.000Z	-> 2026-12-17	A Trello due date is the due date.
+21	checklist-member	KeptAsText	m002	@trello.member=m002	The export gives the member of a checklist item by id only, so the id is kept in a tag.
+53	status-done	Exact	dueComplete	[x]	A Trello card marked complete is a done task.
+53	assignee	Approximated	Marc Roy	#marc-roy	The Trello assignee becomes a person made from the display name, in lowercase with - for spaces.
+53	assignee	Approximated	Ana Lopez	#ana-lopez	The Trello assignee becomes a person made from the display name, in lowercase with - for spaces.
+17	archived-list	KeptAsText	Parking lot	@trello.archived on its cards	The list is archived in Trello; Todomark has no archived heading, so each of its cards carries the tag.
+78	archived	KeptAsText	true	@trello.archived=true	The card is archived in Trello; Todomark has no archive flag, so it stays in its list with a tag.

@@ -1,0 +1,117 @@
+namespace Devolutions.Todomark.Views;
+
+using System;
+using System.Collections.Generic;
+using global::Avalonia.Media;
+
+// Personal display preferences shared by every open sheet: the editor's text size and the badge colours. They belong to
+// the tool, never to the file (presentation is never stored), so the host loads and saves them with its own settings.
+public static class TodoAppearance
+{
+    public const double DefaultFontSize = 14;
+
+    public const double MinFontSize = 9;
+
+    public const double MaxFontSize = 32;
+
+    // The badge kinds a person can recolour, with the name the menu shows.
+    public static readonly (string Key, string Name)[] Kinds =
+    [
+        ("Tag", "Tags"),
+        ("Category", "Categories"),
+        ("Person", "People"),
+        ("Priority", "Priority"),
+        ("Due", "Due dates"),
+        ("Link", "Links"),
+        ("Other", "Estimates and the rest"),
+    ];
+
+    public const string DefaultFont = "Cascadia Mono,Consolas,Menlo,monospace";
+
+    // Monospace first: the file is plain text and columns line up. Proportional fonts read more like a note.
+    public static readonly (string Name, string Family)[] Fonts =
+    [
+        ("Cascadia Mono (default)", DefaultFont),
+        ("Consolas", "Consolas,Menlo,monospace"),
+        ("JetBrains Mono", "JetBrains Mono,Cascadia Mono,Consolas,monospace"),
+        ("Fira Code", "Fira Code,Cascadia Mono,Consolas,monospace"),
+        ("Courier New", "Courier New,monospace"),
+        ("Segoe UI", "Segoe UI,Inter,Helvetica,Arial,sans-serif"),
+        ("Inter", "Inter,Segoe UI,Helvetica,sans-serif"),
+        ("Georgia", "Georgia,Times New Roman,serif"),
+    ];
+
+    public static string Font { get; private set; } = DefaultFont;
+
+    public static void SetFont(string? family)
+    {
+        Font = string.IsNullOrWhiteSpace(family) ? DefaultFont : family;
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static readonly (string Name, string Hex)[] Swatches =
+    [
+        ("Blue", "#2563EB"),
+        ("Teal", "#0D9488"),
+        ("Green", "#16A34A"),
+        ("Amber", "#D97706"),
+        ("Orange", "#EA580C"),
+        ("Red", "#DC2626"),
+        ("Pink", "#DB2777"),
+        ("Purple", "#7C3AED"),
+        ("Slate", "#475569"),
+    ];
+
+    private static readonly Dictionary<string, string> Colors = new(StringComparer.OrdinalIgnoreCase);
+
+    public static double FontSize { get; private set; } = DefaultFontSize;
+
+    public static event EventHandler? Changed;
+
+    public static IReadOnlyDictionary<string, string> CustomColors => Colors;
+
+    public static void Load(double fontSize, IReadOnlyDictionary<string, string>? colors, string? font = null)
+    {
+        Font = string.IsNullOrWhiteSpace(font) ? Font : font;
+        FontSize = Math.Clamp(fontSize <= 0 ? DefaultFontSize : fontSize, MinFontSize, MaxFontSize);
+        Colors.Clear();
+        foreach ((string key, string hex) in colors ?? new Dictionary<string, string>())
+        {
+            if (Color.TryParse(hex, out _))
+            {
+                Colors[key] = hex;
+            }
+        }
+
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static void Zoom(double steps) => SetFontSize(FontSize + steps);
+
+    public static void SetFontSize(double size)
+    {
+        double clamped = Math.Clamp(Math.Round(size), MinFontSize, MaxFontSize);
+        if (clamped != FontSize)
+        {
+            FontSize = clamped;
+            Changed?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    // A null hex goes back to the theme's colour.
+    public static void SetColor(string kind, string? hex)
+    {
+        if (hex == null)
+        {
+            Colors.Remove(kind);
+        }
+        else
+        {
+            Colors[kind] = hex;
+        }
+
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static Color? ColorFor(string kind) => Colors.TryGetValue(kind, out string? hex) && Color.TryParse(hex, out Color color) ? color : null;
+}

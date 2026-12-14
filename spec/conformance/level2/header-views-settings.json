@@ -1,0 +1,72 @@
+{
+  "header": {
+    "version": "0.1",
+    "statuses": [
+      {
+        "char": "!",
+        "name": "blocked",
+        "kind": "active"
+      }
+    ],
+    "views": [
+      {
+        "name": "Waiting",
+        "query": "[>] | @waiting"
+      },
+      {
+        "name": "This week",
+        "query": "open due<=+7"
+      },
+      {
+        "name": "Home",
+        "query": "@@home -closed in:\"Next week\""
+      }
+    ],
+    "settings": {
+      "inbox": "Capture",
+      "done": "bottom"
+    }
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "heading",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 11,
+      "status": ">",
+      "kind": "active",
+      "title": "Wait for reply",
+      "section": "Capture",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "waiting",
+          "value": null
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

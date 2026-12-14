@@ -1,0 +1,51 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	status-open	Exact	(no x)	[ ]	A line without a leading x is an open task in both formats.
+1	project	Exact	+Home	@@Home	The first +project becomes the Todomark category.
+1	context	Exact	@phone	@phone	An @context is an ordinary Todomark tag.
+1	due	Exact	due:2026-12-15	-> 2026-12-15	A due date is one yyyy-mm-dd date in both formats.
+1	priority	Exact	(A)	!!!	(A), (B) and (C) become the three Todomark levels !!!, !! and !.
+1	created-date	Exact	2026-12-01	@created=2026-12-01	The creation date is the reserved @created tag.
+2	start	Exact	t:2026-12-10	<- 2026-12-10	A threshold date is the Todomark start date: hidden from Today until then.
+2	id	Exact	id:cert	^cert	An id: value becomes the ^id handle other tasks can depend on.
+2	dependency	Exact	dep:backup	<< ^backup	dep: becomes << ^id: blocked until that task is closed.
+4	priority-levels	Approximated	(D)	@todotxt.priority=D	Todomark has three priority levels; D to Z have no equivalent, so the letter is kept as a dotted tag and the task is not marked important.
+5	priority-levels	Approximated	(Z)	@todotxt.priority=Z	Todomark has three priority levels; D to Z have no equivalent, so the letter is kept as a dotted tag and the task is not marked important.
+6	priority	KeptAsText	(F)	(F)	todo.txt only reads a priority that is followed by a space, so this stays plain text.
+7	recurrence-strict	Approximated	rec:+1w	@every=week	Todomark counts from the old due date like todo.txt, but skips occurrences already missed instead of moving one step.
+8	recurrence	Exact	rec:1m	@every=after:1month	Both formats count the next date from the day the task is closed.
+9	recurrence-strict	Approximated	rec:+1w	@every=week	Todomark counts from the old due date like todo.txt, but skips occurrences already missed instead of moving one step.
+10	recurrence-strict	Approximated	rec:+1b	@every=weekday	Todomark counts from the old due date like todo.txt, but skips occurrences already missed instead of moving one step.
+11	recurrence	KeptAsText	rec:3b	@todotxt.rec=3b	Todomark can repeat on every weekday only, not after a number of business days, so the rule is kept as a dotted tag.
+12	status-done	Exact	x 	[x]	A leading x is a closed task in both formats.
+12	completed-date	Exact	2026-12-03	@done=2026-12-03	The completion date is what Todomark keeps in the reserved @done tag.
+13	completed-date	Approximated	2026-12-04	@done=2026-12-04	A single date after the x could be a creation date; it is read as the completion date, as most todo.txt tools write it.
+14	completed-date	Approximated	2026-12-02	@done=2026-12-02	A single date after the x could be a creation date; it is read as the completion date, as most todo.txt tools write it.
+15	project	KeptAsText	+Errands	@todotxt.project=Errands	A task has one category in Todomark; the extra project is kept as a dotted tag that no tool acts on.
+15	project	Approximated	+Home		The same project is written twice on this task, so it is kept once.
+17	hidden	KeptAsText	h:1	@todotxt.h=1	Todomark has no hidden flag, so the task stays visible and the value is kept as a dotted tag.
+19	link	Exact	https://example.com/post?id=1&x=2	https://example.com/post?id=1&x=2	A URL stays in the text and Todomark recognises it as a link.
+20	tag-value	KeptAsText	re:agenda	@todotxt.re=agenda	Todomark has no key:value pairs on a task line, so the pair is kept as a dotted tag that no tool acts on.
+21	hashtag	Approximated	#urgent	`#urgent`	In todo.txt a #word is plain text; in Todomark it would assign a person, so it is wrapped in backticks to stay text.
+22	project	KeptAsText	+C++	`+C++`	The project name has characters a Todomark name can not hold, so it is kept as plain text.
+22	context	KeptAsText	@home/office	`@home/office`	The context name has characters a Todomark name can not hold, so it is kept as plain text.
+24	empty-title	Approximated	+Garden	[ ] @@Garden	The line has no text of its own, only metadata, so the task has no title.
+25	marker-clash	Approximated	->	`->`	This text looks like a Todomark marker but is plain text in todo.txt, so it is wrapped in backticks to stay text.
+25	marker-clash	Approximated	!!	`!!`	This text looks like a Todomark marker but is plain text in todo.txt, so it is wrapped in backticks to stay text.
+25	marker-clash	Approximated	~2h	`~2h`	This text looks like a Todomark marker but is plain text in todo.txt, so it is wrapped in backticks to stay text.
+26	marker-clash	Approximated	[[a	`[[a`	This text looks like a Todomark marker but is plain text in todo.txt, so it is wrapped in backticks to stay text.
+26	marker-clash	Approximated	^abc12	`^abc12`	This text looks like a Todomark marker but is plain text in todo.txt, so it is wrapped in backticks to stay text.
+26	marker-clash	Approximated	<<	`<<`	This text looks like a Todomark marker but is plain text in todo.txt, so it is wrapped in backticks to stay text.
+26	marker-clash	Approximated	^zzz	`^zzz`	This text looks like a Todomark marker but is plain text in todo.txt, so it is wrapped in backticks to stay text.
+27	due	KeptAsText	due:friday	@todotxt.due=friday	The value is not a yyyy-mm-dd date, so Todomark can not plan it.
+27	start	KeptAsText	t:next-week	@todotxt.t=next-week	The value is not a yyyy-mm-dd date, so Todomark can not plan it.
+28	due-time	KeptAsText	2026-12-24T19:30	@todotxt.due-time=19:30	Todomark dates have no time of day, so the time is kept as a dotted tag that no tool acts on.
+29	tag-value	KeptAsText	est:15m	@todotxt.est=15m	Todomark has no key:value pairs on a task line, so the pair is kept as a dotted tag that no tool acts on.
+29	tag-value	KeptAsText	ctx:phone	@todotxt.ctx=phone	Todomark has no key:value pairs on a task line, so the pair is kept as a dotted tag that no tool acts on.
+30	project	KeptAsText	+Work.	`+Work.`	The project name has characters a Todomark name can not hold, so it is kept as plain text.
+30	context	KeptAsText	@home.	`@home.`	The context name has characters a Todomark name can not hold, so it is kept as plain text.
+33	id	Approximated	id:1	^t1	A Todomark id is 2 to 32 letters, digits, - or _, so this id was rewritten (and every dep: that points to it).
+34	dependency	Approximated	dep:1	<< ^t1	The id was rewritten to fit Todomark's 2 to 32 letters, digits, - or _, and so was the id: it points to.
+34	id	Approximated	id:2	^t2	A Todomark id is 2 to 32 letters, digits, - or _, so this id was rewritten (and every dep: that points to it).
+35	dependency	Approximated	dep:2,1	<< ^t2	The id was rewritten to fit Todomark's 2 to 32 letters, digits, - or _, and so was the id: it points to.
+35	dependency	Approximated	dep:2,1	<< ^t1	The id was rewritten to fit Todomark's 2 to 32 letters, digits, - or _, and so was the id: it points to.
+36	due	KeptAsText	due:2026-12-19	@todotxt.due=2026-12-19	The task already has this date, and Todomark keeps one.

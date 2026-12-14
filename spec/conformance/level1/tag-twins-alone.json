@@ -1,0 +1,34 @@
+{
+  "header": null,
+  "lines": [
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Plan",
+      "section": null,
+      "id": null,
+      "due": "2027-02-01",
+      "start": "2027-01-20",
+      "priority": 2,
+      "estimate": 90,
+      "category": "work",
+      "people": [
+        "ana"
+      ],
+      "after": [
+        "plm"
+      ],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

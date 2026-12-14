@@ -1,0 +1,100 @@
+{
+  "header": null,
+  "lines": [
+    "heading",
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 2,
+      "status": "x",
+      "kind": "closed",
+      "title": "Quoted",
+      "section": "Done",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "done",
+          "value": "2027-01-13T14:05"
+        },
+        {
+          "name": "from",
+          "value": "Next week"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 3,
+      "status": "x",
+      "kind": "closed",
+      "title": "Unquoted",
+      "section": "Done",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "done",
+          "value": "2027-01-13T14:06"
+        },
+        {
+          "name": "from",
+          "value": "Today"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 4,
+      "status": "x",
+      "kind": "closed",
+      "title": "No section",
+      "section": "Done",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "done",
+          "value": "2027-01-13T14:07"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

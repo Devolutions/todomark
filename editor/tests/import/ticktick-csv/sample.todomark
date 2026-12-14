@@ -1,0 +1,19 @@
+# Work
+## Projects
+[ ] Write the Q1 report @report @office !!! -> 2027-01-15 @created=2026-12-01 @ticktick.column="In progress"
+    Numbers from the sales site first.
+    `> not a note`
+    [x] Collect the numbers @done=2026-12-05 @created=2026-12-01
+[ ] Team standup ! -> 2026-12-15 @at=09:30 @created=2026-11-02 @every=weekday @ticktick.reminder=TRIGGER:-PT10M
+[ ] Pay the contractors @finance !! -> 2026-12-31 @created=2026-10-01 @every=last:day
+
+# Inbox
+[ ] Packing list @travel -> 2026-12-19 @created=2026-12-10
+    [ ] Passport
+    [x] Chargers
+    [ ] Book #3
+[ ] Water the plants @home <- 2026-12-13 -> 2026-12-13 @created=2026-12-01 @every=3days
+[ ] Backup the NAS -> 2026-12-19 @created=2026-12-01 @every=week @ticktick.repeat=RRULE:FREQ=WEEKLY;INTERVAL=1;COUNT=10
+[ ] Gift ideas @ticktick.kind=note @created=2026-12-02
+    Books, a scarf
+[x] Call mom @done=2026-12-12 @created=2026-12-02 @ticktick.repeat=ERRULE:FREQ=HOURLY;INTERVAL=4

@@ -1,0 +1,7 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	heading	Approximated	Groceries:	# Groceries	A line that ends with a colon and has items after it reads as the name of a group, so it becomes a heading.
+2	bullet	Exact	○	[ ]	A bullet, number or empty box in front of a copied item is removed; the line is an open task.
+2	task	Exact	○ Milk	[ ]	Each copied line is a task.
+4	checked-glyph	Exact	✔	[x]	A ticked box or check mark in front of a copied item is a done task.
+7	heading	Approximated	Work:	# Work	A line that ends with a colon and has items after it reads as the name of a group, so it becomes a heading.
+10	nesting	Approximated	    - Ask facilities about the projector	subtask	An indented line is read as a subtask of the line above it.

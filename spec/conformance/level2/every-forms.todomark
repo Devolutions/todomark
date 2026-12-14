@@ -1,0 +1,10 @@
+[ ] Daily @every=day
+[ ] Weekdays @every=weekday
+[ ] Weekly @every=week
+[ ] Monthly @every=month
+[ ] Yearly @every=year
+[ ] Every two weeks @every=2weeks
+[ ] Every three days @every=3days
+[ ] Named days @every=mon,thu
+[ ] One named day @every=monday
+[ ] From the close date @every=after:2weeks -> 2027-02-01

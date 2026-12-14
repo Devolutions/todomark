@@ -1,0 +1,66 @@
+namespace Devolutions.Todomark.Desktop;
+
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using Devolutions.Todomark.Cli;
+using Avalonia;
+using Avalonia.Threading;
+
+internal static class Program
+{
+    public static string LogPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Devolutions", "Todomark", "errors.log");
+
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        // "Todomark list --file x" runs the command line instead of opening a window; a real file named like a command still opens.
+        if (args.Length > 0 && TodoCli.IsCommand(args[0]) && !File.Exists(args[0]))
+        {
+            // A window app has no console of its own on Windows: write to the terminal it was started from, if any.
+            // Todomark.com is the console twin that also makes the terminal wait and pipes work.
+            if (OperatingSystem.IsWindows())
+            {
+                AttachConsole(-1);
+            }
+
+            string[]? openArgs = null;
+            int code = TodoCli.Run(args, Console.Out, Console.Error, DateTime.Now, (file, line) => openArgs = [file, "--line", (line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+            if (openArgs == null)
+            {
+                return code;
+            }
+
+            args = openArgs;
+        }
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
+        BuildAvaloniaApp().AfterSetup(_ => Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            // The sheets are saved files: a UI error is logged and the window stays up, rather than losing the session.
+            Log(e.Exception);
+            e.Handled = true;
+        }).StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
+        return 0;
+    }
+
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        return AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern bool AttachConsole(int processId);
+
+    public static void Log(Exception? ex)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(LogPath)!);
+            File.AppendAllText(LogPath, DateTime.Now.ToString("u") + " " + ex + Environment.NewLine + Environment.NewLine);
+        }
+        catch (IOException)
+        {
+        }
+    }
+}

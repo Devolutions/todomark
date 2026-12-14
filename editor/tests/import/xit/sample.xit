@@ -1,0 +1,39 @@
+Groceries
+[ ] Milk and eggs #home
+[x] Bread from the corner bakery
+[@] !! Cheese for Friday dinner -> 2026-12-18
+[~] Fancy truffles (too expensive)
+[?] Ask Ana whether to bring wine #party
+
+Work (this week)
+[ ] !!! File the expense report -> 2026-12-31 #finance #quarter=Q4
+[ ] !!. Review Marc's pull request @marc -> 2027/01/15
+    Continue after lunch, see #review ticket
+    -> 2027-01-20
+[ ] .!. Update the wiki, add the ~2h onboarding page
+[ ] !!!! Fix the build NOW #due=friday
+[ ] ... and then call back the vendor
+[ ] ! Email bob@example.com about the invoice !
+[ ] Write the tests !! before the demo
+
+Planning
+[ ] Offsite -> 2027-W05
+[ ] Budget -> 2027-03
+[ ] Roadmap -> 2027-Q1
+[ ] Annual review -> 2027
+[ ] Two dates -> 2027-02-01 and -> 2027-02-15
+[ ] Bad date -> 2027-13-45
+[ ] Read the notes <- see ^abc and << that
+[ ] Tag with quotes #topic="deep work" #mood='tired' #every=week #done
+[ ] Link https://example.com/spec and [[wiki]] mention
+[ ] #2027 goals and `code @here` stay
+    > not a note in xit
+    [ ] not a subtask in xit
+    ref:: not a property either
+
+Ideas
+[ ] Learn Rust #learning #priority=2
+[ ] Tidy the garage -> 2026-12-26
+    Needs the van, so check #who=ana first
+stray text line without group
+[x] Closed with a !! in the middle

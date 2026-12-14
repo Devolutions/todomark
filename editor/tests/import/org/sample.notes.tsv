@@ -1,0 +1,43 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	file-keyword	KeptAsText	#+TITLE: Work and home	#+TITLE: Work and home	Todomark has no file-level keywords; the line is kept as a text line at the top and no tool acts on it.
+3	file-keyword	KeptAsText	#+FILETAGS: :2026:	#+FILETAGS: :2026:	Todomark has no file-level keywords; the line is kept as a text line at the top and no tool acts on it.
+4	tag	KeptAsText	:work:	(kept in the heading text)	A heading cannot carry tags, so they stay in the text and no view finds them.
+4	section	Exact	* Projects	# Projects :work:	An org headline without a keyword is a heading in both.
+5	status-open	Exact	TODO	[ ]	This keyword has the same meaning as the Todomark status.
+5	progress-cookie	Lost	[1/3]	(removed)	Todomark has no progress counter and a copied count would go stale; the subtasks carry the state.
+5	tag	Exact	:report:	@report	An org tag is a tag.
+5	tag	Approximated	:@office:	@office	An org tag with a symbol such as @ or %, or a name Todomark holds for a later draft (spent), is renamed.
+5	priority	Approximated	[#A]	!!!	Org letters are mapped A to !!!, B to !!, C to !; org also treats no letter as B, which Todomark shows as no priority.
+5	due	Exact	DEADLINE: <2027-01-15>	-> 2027-01-15	An org deadline is the due date.
+5	deadline-warning	KeptAsText	<2027-01-15 Fri -3d>	@org.deadline-warning=-3d	Todomark has no early-warning period; it is kept in a tag only.
+5	scheduled	Exact	SCHEDULED: <2026-12-16>	@scheduled=2026-12-16	An org scheduled date is the reserved @scheduled tag: it shows in Today from that day on and is never overdue.
+5	due-time	KeptAsText	<2026-12-16 Wed 09:00>	@org.scheduled-time=09:00	The time belongs to a scheduled day beside a deadline, and Todomark has one time of day, on the due date; it is kept in a tag that no tool acts on.
+8	block-ref	Approximated	:ID: 7d3f9a10-4b2c-4e8f-9a11-0c5d2b7e6f31	^7d3f9a10 and org.id::	The org id is too long or has other characters for a Todomark id (a UUID is 36 characters, the most is 32), so a short id is made, and only because something links to it; the org id stays in a property.
+9	duration	Approximated	:EFFORT: 1d 2h	~26h	Org counts a day as 24 hours and Todomark as 8, so the effort is written in hours to keep its length.
+10	category	Approximated	:CATEGORY: Reports	@@Reports	An org category is a Todomark category; spaces and symbols in its name are replaced.
+12	link	Approximated	[[https://example.com/sales][the sales site]]	the sales site https://example.com/sales	Todomark has no link with a shown text for a web address, so the text is written before the address and the two are no longer tied.
+13	status-done	Exact	- [X]	[x]	A checkbox list item is a subtask with the same state.
+13	nesting	Exact	- [ ] item	indented subtask	A checkbox list under a headline becomes subtasks, nested like the list.
+16	progress-cookie	Lost	[0/2]	(removed)	Todomark has no progress counter and a copied count would go stale; the subtasks carry the state.
+16	status-doing	Approximated	[-]	[-]	A partly checked org box means some of its children are done; the doing status is the nearest Todomark status.
+20	status-custom	Exact	NEXT	[N]	The keyword is declared as a status in the header, with its closed or open kind from the position before or after the bar.
+22	time-tracking	KeptAsText	CLOCK: [2026-12-10 Thu 09:00]--[2026-12-10 Thu 10:30] =>  1:30	org.clock:: [2026-12-10 Thu 09:00]--[2026-12-10 Thu 10:30] =>  1:30	Todomark has no time tracking (the name spent is held back); the clock line is kept in a property.
+23	block-ref	Approximated	[[id:7d3f9a10-4b2c-4e8f-9a11-0c5d2b7e6f31][the report]]	[[#^7d3f9a10|the report]]	An org link to a headline becomes a link to its id in the same sheet; the id is added only because something links to it.
+23	note	Approximated	- Note taken on [2026-12-09 Wed 08:15] \\ Asked IT for a quote, see [[id:7d3f9a10-4b2c-4e8f-9a11-0c5d2b7e6f31][the report]]	> 2026-12-09 logbook: 08:15 Asked IT for a quote, see [[#^7d3f9a10|the report]]	A logbook entry becomes a dated note; org does not say who wrote it, so the author is logbook.
+26	status-waiting	Exact	WAITING	[>]	This keyword has the same meaning as the Todomark status.
+26	marker-collision	Approximated	@bob	`@bob`	Todomark reads this word as a marker but org does not, so it is quoted in backticks to stay plain text.
+28	status-cancelled	Exact	CANCELLED	[~]	This keyword has the same meaning as the Todomark status.
+28	completed-date	Exact	CLOSED: [2026-11-30 17:45]	@done=2026-11-30T17:45	A closing stamp is the reserved @done tag.
+33	recurrence	Exact	.+3d	@every=after:3days	An org .+ repeater counts from the day the task is closed, which is Todomark after.
+35	priority	Approximated	[#B]	!!	Org letters are mapped A to !!!, B to !!, C to !; org also treats no letter as B, which Todomark shows as no priority.
+35	recurrence-strict	Approximated	+1m	@every=month	A plain org repeater moves one step even when the task is still late; Todomark skips to the first date after today.
+39	timestamp-in-text	KeptAsText	<2027-02-01 Mon>	(unchanged)	A date written in the title is not a due or start date; it stays as text and no view acts on it.
+39	date-range	KeptAsText	<2027-01-10 Sun>--<2027-01-12 Tue>	@org.scheduled-end=2027-01-12	Todomark has no date range; the end of the range is kept in a tag only.
+41	block	KeptAsText	#+BEGIN_SRC sh	(kept as text lines)	Todomark has no code, quote or example blocks; the lines stay as text, and blank lines inside them are dropped.
+46	comment	Lost	# a comment line	(removed)	An org comment line is not content, and kept at column 0 it would read as a heading.
+47	table	KeptAsText	| Item | Cost |	(kept as text lines)	Todomark has no tables; the rows stay as text lines.
+49	status-open	Approximated	Dentist appointment	[ ]	A headline with a date but no keyword is an agenda entry in org; it becomes an open task so the date is kept.
+49	due-time	Exact	<2027-01-05 Tue 14:30>	@at=14:30	An org time of day is @at, the time on the due date (on the scheduled day when there is no deadline).
+51	tag	KeptAsText	:someday:	(kept in the heading text)	A heading cannot carry tags, so they stay in the text and no view finds them.
+51	nesting	KeptAsText	*** Heading deep inside	*** Heading deep inside :someday:	A heading without a keyword under a task has no Todomark form, so it stays as a text line of the task.
+54	body-blank-lines	Approximated	(blank line)	(removed)	A blank line would end the task block in Todomark, so blank lines between paragraphs are removed.

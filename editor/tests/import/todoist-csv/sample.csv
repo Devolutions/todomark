@@ -1,0 +1,34 @@
+TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE,DURATION,DURATION_UNIT
+meta,view_style=list,,,,,,,,,,
+,,,,,,,,,,,
+section,Admin,,,,,,,,,,
+task,Pay the electricity bill @finance @home,"Account 4411, due before the 20th.
+Use the **new** portal.
+
+> not a note in Todoist",4,1,Me (12345),,Dec 20,en,Europe/Paris,,
+task,"Call the ISP about the outage, again",,3,1,Me (12345),Ana Lopez (67890),tomorrow at 9am,en,Europe/Paris,30,minute
+task,"Prepare the ""Q1"" figures",,2,1,Me (12345),,2027-01-15,en,Europe/Paris,,
+task,Collect the timesheets,,1,2,Me (12345),,every other friday,en,Europe/Paris,1,hour
+task,Chase the late ones @waiting,,1,3,Me (12345),Marc Roy (24680),,,,,
+note,Marc said he would reply on Monday,,,,Marc Roy (24680),,2026-12-10 08:15,,,,
+note,Second thought: ask Ana instead,,,,Me (12345),,,,,,
+section,Routines,,,,,,,,,,
+task,Send invoices,,1,1,Me (12345),,every mon,en,Europe/Paris,,
+task,Water the plants @home,,1,1,Me (12345),,every! 3 days,en,Europe/Paris,,
+task,Pay rent,,4,1,Me (12345),,every month on the 1st,en,Europe/Paris,,
+task,Team standup,,1,1,Me (12345),,every weekday at 9:30,en,Europe/Paris,15,minute
+task,Gym,,2,1,Me (12345),,"every mon, wed, fri at 7am",en,Europe/Paris,,
+task,Book club,,1,1,Me (12345),,every 3rd friday,en,Europe/Paris,,
+task,Backups,,1,1,Me (12345),,every day starting jan 5 until mar 1,en,Europe/Paris,,
+task,Review goals @done @every,,3,1,Me (12345),,every 2 weeks,en,Europe/Paris,,
+section,Reading and ideas,,,,,,,,,,
+task,"Read [Clean Code](https://example.com/cc) and *take notes* #books ^abc",,1,1,Me (12345),,,,,,
+task,* Reading notes are kept below this line,,1,1,Me (12345),,,,,,
+task,Plan the offsite,,4,1,Me (12345),,15 Jan 2027,en,Europe/Paris,2,day
+task,Buy a gift for Ana !! ~3h,,2,1,Me (12345),,Fri 18 Dec,en,Europe/Paris,,
+task,Anniversary dinner,,1,1,Me (12345),,2027-02-14T19:30:00,en,Europe/Paris,,
+task,Réserver le train pour Noël,,1,1,Me (12345),,mardi prochain,fr,Europe/Paris,,
+task,Renew passport,,3,1,Me (12345),,in 2 weeks,en,Europe/Paris,,
+task,Email bob@example.com @@work,,1,1,Me (12345),,next monday,en,Europe/Paris,,
+task,Fix the 'Edit' button – labelled "Save",,1,1,Me (12345),,Feb 30,en,Europe/Paris,,
+task,Learn `@Inject` use,,1,1,Me (12345),,,,,,

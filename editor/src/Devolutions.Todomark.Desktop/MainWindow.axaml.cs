@@ -1,0 +1,952 @@
+namespace Devolutions.Todomark.Desktop;
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Notifications;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Devolutions.Todomark.Views;
+
+public partial class MainWindow : Window
+{
+    private static readonly FilePickerFileType ImportFiles = new("Tasks from another app") { Patterns = ["*.txt", "*.taskpaper", "*.md", "*.markdown", "*.xit", "*.org", "*.csv", "*.json", "*.ics"] };
+
+    private static readonly FilePickerFileType TodoFiles = new("Todo sheet") { Patterns = ["*.todomark", "*.todo", "*.todo.txt", "*.txt", "*.md"] };
+
+    private readonly DesktopSettings settings = DesktopSettings.Load();
+
+    private readonly MainWindowViewModel model = new();
+
+    private readonly DispatcherTimer reminderTimer = new() { Interval = TimeSpan.FromSeconds(20) };
+
+    private readonly Stack<string> closed = new();
+
+    private WindowNotificationManager? notifications;
+
+    private bool exiting;
+
+    private int pendingLine = -1;
+
+    // The last position and size while neither maximized nor minimized: what a restart restores under a maximized window.
+    private PixelPoint? normalPosition;
+
+    private Size? normalSize;
+
+    private GlobalHotKey? hotKey;
+
+    private QuickAddWindow? quickAdd;
+
+    public MainWindow()
+        : this([])
+    {
+    }
+
+    public MainWindow(string[] args)
+    {
+        this.InitializeComponent();
+        this.DataContext = this.model;
+        this.RestorePlacement();
+        this.PositionChanged += (_, e) =>
+        {
+            if (this.WindowState == WindowState.Normal)
+            {
+                this.normalPosition = e.Point;
+            }
+        };
+        SheetTab.Autosave = this.settings.Autosave;
+        this.AutosaveItem.IsChecked = this.settings.Autosave;
+        this.ApplyLook(this.settings.Look);
+        this.ApplyTheme(this.settings.Theme);
+        Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont);
+        Devolutions.Todomark.Views.TodoAppearance.Changed += (_, _) =>
+        {
+            this.settings.FontSize = Devolutions.Todomark.Views.TodoAppearance.FontSize;
+            this.settings.BadgeColors = new(Devolutions.Todomark.Views.TodoAppearance.CustomColors);
+            this.settings.EditorFont = Devolutions.Todomark.Views.TodoAppearance.Font == Devolutions.Todomark.Views.TodoAppearance.DefaultFont ? null : Devolutions.Todomark.Views.TodoAppearance.Font;
+            this.settings.Save();
+        };
+
+        // Rebuilt when opened, never while open: replacing the clicked item kept the menu from closing.
+        this.FillBadgeColorsMenu();
+        this.EditorFontMenu.SubmenuOpened += (_, e) =>
+        {
+            if (e.Source == this.EditorFontMenu)
+            {
+                this.FillBadgeColorsMenu();
+            }
+        };
+        this.BadgeColorsMenu.SubmenuOpened += (_, e) =>
+        {
+            if (e.Source == this.BadgeColorsMenu)
+            {
+                this.FillBadgeColorsMenu();
+            }
+        };
+        this.reminderTimer.Tick += (_, _) => this.CheckReminders();
+        this.reminderTimer.Start();
+        this.Deactivated += (_, _) =>
+        {
+            this.SaveAll();
+            this.PersistOpenSheets();
+        };
+        this.RecentMenu.SubmenuOpened += (_, _) => this.FillRecentMenu();
+        this.AddHandler(KeyDownEvent, this.OnWindowKeyDown, RoutingStrategies.Tunnel);
+
+        List<string> toOpen = [.. this.settings.Tabs.Count > 0 ? this.settings.Tabs : this.settings.OpenFiles];
+        if (toOpen.Count == 0 && this.settings.FilePath != null)
+        {
+            toOpen.Add(this.settings.FilePath);
+        }
+
+        // "--line n" comes from "Todomark open": the caret lands on that line of the first file once the window shows.
+        int lineFlag = Array.IndexOf(args, "--line");
+        if (lineFlag >= 0 && lineFlag + 1 < args.Length && int.TryParse(args[lineFlag + 1], out int line))
+        {
+            this.pendingLine = line - 1;
+            args = [.. args.Where((_, i) => i != lineFlag && i != lineFlag + 1)];
+        }
+
+        toOpen.AddRange(args.Where(static a => !a.StartsWith('-')).Select(Path.GetFullPath));
+        foreach (string token in toOpen.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (token.StartsWith(UnsavedPrefix, StringComparison.Ordinal))
+            {
+                string id = token[UnsavedPrefix.Length..];
+                if (File.Exists(Path.Combine(SheetTab.BackupFolder, id + ".todomark")))
+                {
+                    this.OpenSheet(null, activate: false, backupId: id);
+                }
+            }
+            else if (File.Exists(token))
+            {
+                this.OpenSheet(token, activate: false);
+            }
+        }
+
+        string? wanted = args.FirstOrDefault(static a => !a.StartsWith('-')) is { } a ? Path.GetFullPath(a) : this.settings.ActiveFile;
+        SheetTab? active = this.model.Tabs.FirstOrDefault(t => string.Equals(TabToken(t), wanted, StringComparison.OrdinalIgnoreCase));
+        this.Activate(active ?? this.model.Tabs.FirstOrDefault());
+        this.RefreshRecent();
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        this.notifications = new WindowNotificationManager(this) { Position = NotificationPosition.BottomRight, MaxItems = 3 };
+        this.normalPosition ??= this.Position;
+        this.normalSize ??= this.ClientSize;
+        this.model.ActiveTab?.View.FocusEditor();
+        if (this.pendingLine >= 0 && this.model.ActiveTab is { } tab)
+        {
+            int line = this.pendingLine;
+            this.pendingLine = -1;
+            Dispatcher.UIThread.Post(() => tab.ViewModel.RevealLine(line), DispatcherPriority.Background);
+        }
+
+        this.CheckReminders();
+        this.hotKey ??= GlobalHotKey.Register(this);
+        if (this.hotKey != null)
+        {
+            this.hotKey.Pressed += (_, _) => this.ShowQuickAdd(nearTray: false);
+        }
+    }
+
+    // Tray click and Win+Alt+N: the box adds to the active sheet, saved or not.
+    public void ShowQuickAdd(bool nearTray = true)
+    {
+        if (this.QuickAddTarget() is not { } target)
+        {
+            this.ShowFromTray();
+            return;
+        }
+
+        if (this.quickAdd != null)
+        {
+            this.quickAdd.Activate();
+            return;
+        }
+
+        this.quickAdd = new QuickAddWindow(target.Title, this.AddQuickTask);
+        this.quickAdd.Closed += (_, _) => this.quickAdd = null;
+        if (nearTray)
+        {
+            this.quickAdd.PlaceNearTray();
+        }
+        else
+        {
+            this.quickAdd.PlaceCentered();
+        }
+
+        this.quickAdd.Show();
+        this.quickAdd.Activate();
+    }
+
+    private SheetTab? QuickAddTarget() => this.model.ActiveTab ?? this.model.Tabs.FirstOrDefault();
+
+    private string? AddQuickTask(string text)
+    {
+        if (this.QuickAddTarget() is not { } target)
+        {
+            return "No sheet is open";
+        }
+
+        if (target.HasConflict)
+        {
+            return target.Title + " has changes on disk to resolve first";
+        }
+
+        target.ViewModel.AddToInbox(text);
+        target.SaveIfAutosave();
+        this.model.RefreshCounts();
+        return null;
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        this.SaveAll();
+        this.PersistOpenSheets();
+        if (!this.exiting && this.settings.CloseToTray && this.model.Tabs.Any(static t => t.Store != null))
+        {
+            // Reminders keep running from the tray, and unsaved edits stay in memory.
+            e.Cancel = true;
+            this.Hide();
+        }
+        else if (!this.exiting && this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
+        {
+            // Really quitting with edits that would be lost: ask first, then exit.
+            e.Cancel = true;
+            this.ExitApp();
+        }
+
+        base.OnClosing(e);
+    }
+
+    public void ShowFromTray()
+    {
+        this.Show();
+        if (this.WindowState == WindowState.Minimized)
+        {
+            this.WindowState = WindowState.Normal;
+        }
+
+        this.Activate();
+    }
+
+    public async void ExitApp()
+    {
+        if (this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
+        {
+            this.ShowFromTray();
+            foreach (SheetTab tab in this.model.Tabs.Where(static t => t.NeedsSaveBeforeExit).ToList())
+            {
+                if (!await this.ConfirmUnsaved(tab))
+                {
+                    return;
+                }
+            }
+        }
+
+        this.exiting = true;
+        this.hotKey?.Dispose();
+        this.SaveAll();
+        this.PersistOpenSheets();
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            tab.Dispose();
+        }
+
+        if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+    }
+
+    // ---------- sheets ----------
+
+    private const string UnsavedPrefix = "unsaved:";
+
+    private static string? TabToken(SheetTab tab) => tab.FilePath ?? (tab.BackupId is { } id ? UnsavedPrefix + id : null);
+
+    private void OpenSheet(string? path, bool activate = true, string? newText = null, string? backupId = null)
+    {
+        SheetTab? existing = newText != null || backupId != null ? null : path == null
+            ? this.model.Tabs.FirstOrDefault(static t => t.Store == null && !t.IsNew)
+            : this.model.Tabs.FirstOrDefault(t => string.Equals(t.FilePath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
+        if (existing == null)
+        {
+            try
+            {
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                existing = new SheetTab(path, this.settings.Me, newText, backupId);
+                Devolutions.Todomark.Views.TodoPerfLog.Write("open-sheet", ("create", start, System.Diagnostics.Stopwatch.GetTimestamp()));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                this.notifications?.Show(new Notification("Could not open the sheet", ex.Message, NotificationType.Error));
+                return;
+            }
+
+            if (existing.FilePath != null && this.settings.Sheets.FirstOrDefault(p => string.Equals(p.Key, existing.FilePath, StringComparison.OrdinalIgnoreCase)).Value is { } state)
+            {
+                // A saved view the file no longer defines falls back to the list.
+                if (state.View != null && existing.ViewModel.NavItems.Any(n => n.Key == state.View))
+                {
+                    existing.ViewModel.CurrentView = state.View;
+                }
+
+                existing.ViewModel.ShowRaw = state.Raw;
+                existing.ViewModel.ShowSidePanel = state.SidePanel;
+            }
+
+            if (existing.IsNew)
+            {
+                HashSet<int> taken = [.. this.model.Tabs.Where(static t => t.IsNew).Select(static t => t.UntitledNumber)];
+                existing.UntitledNumber = Enumerable.Range(1, taken.Count + 1).First(n => !taken.Contains(n));
+            }
+
+            existing.ViewModel.ReminderDue += (_, task) => this.OnReminderDue(existing, task);
+            existing.ViewModel.OpenSheetRequested += (_, request) => this.OpenLinkedSheet(request.Path, request.Link);
+            this.model.Tabs.Add(existing);
+            existing.View.IsVisible = false;
+            this.SheetHost.Children.Add(existing.View);
+            if (existing.FilePath != null)
+            {
+                this.settings.AddRecent(existing.FilePath);
+            }
+
+            this.model.RefreshCounts();
+        }
+
+        if (activate)
+        {
+            this.Activate(existing);
+            this.PersistOpenSheets();
+            this.RefreshRecent();
+        }
+    }
+
+    private void OpenLinkedSheet(string path, TodoSheetLink link)
+    {
+        this.OpenSheet(path);
+        SheetTab? tab = this.model.Tabs.FirstOrDefault(t => string.Equals(t.FilePath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
+        tab?.ViewModel.RevealLink(link);
+    }
+
+    private void Activate(SheetTab? tab)
+    {
+        this.model.ActiveTab?.SaveIfAutosave();
+        this.model.ActiveTab = tab;
+        foreach (SheetTab t in this.model.Tabs)
+        {
+            t.View.IsVisible = ReferenceEquals(t, tab);
+        }
+
+        this.Title = tab == null ? "Todomark" : tab.Title + " - Todomark";
+        tab?.View.FocusEditor();
+    }
+
+    private void CloseSheet(SheetTab tab)
+    {
+        int index = this.model.Tabs.IndexOf(tab);
+
+        // Only reached once the user agreed or nothing would be lost: the backup of a sheet without a file goes with the tab.
+        tab.DiscardBackup();
+        tab.Dispose();
+        if (tab.FilePath != null)
+        {
+            this.closed.Push(tab.FilePath);
+        }
+
+        this.model.Tabs.Remove(tab);
+        this.SheetHost.Children.Remove(tab.View);
+        this.model.RefreshCounts();
+        if (ReferenceEquals(this.model.ActiveTab, tab))
+        {
+            this.model.ActiveTab = null;
+            this.Activate(this.model.Tabs.Count == 0 ? null : this.model.Tabs[Math.Min(index, this.model.Tabs.Count - 1)]);
+        }
+
+        this.PersistOpenSheets();
+        this.RefreshRecent();
+    }
+
+    private void SaveAll()
+    {
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            tab.SaveIfAutosave();
+            tab.WriteBackup();
+        }
+    }
+
+    // Closing a sheet that would lose edits asks first: Save, Don't save or Cancel. False when the user cancelled.
+    private async Task<bool> ConfirmUnsaved(SheetTab tab)
+    {
+        if (!tab.NeedsSaveBeforeClose)
+        {
+            return true;
+        }
+
+        this.Activate(tab);
+        string? choice = await this.AskSave(tab.Title);
+        return choice switch
+        {
+            "save" => await this.SaveTab(tab),
+            "discard" => true,
+            _ => false,
+        };
+    }
+
+    private async Task RequestClose(SheetTab tab)
+    {
+        if (await this.ConfirmUnsaved(tab) && this.model.Tabs.Contains(tab))
+        {
+            this.CloseSheet(tab);
+        }
+    }
+
+    // Save (Ctrl+S): writes the file now, or asks where for a sheet that has none. True when nothing is left unsaved.
+    private async Task<bool> SaveTab(SheetTab tab)
+    {
+        if (tab.Store != null)
+        {
+            tab.SaveNow();
+            return !tab.IsDirty;
+        }
+
+        string? path = await this.PickSavePath("tasks.todomark", tab.IsNew ? "Save the new sheet" : "Save the sheet as");
+        if (path == null)
+        {
+            return false;
+        }
+
+        await File.WriteAllTextAsync(path, tab.ViewModel.Text);
+        this.CloseSheet(tab);
+        this.OpenSheet(path);
+        return true;
+    }
+
+    private Task<string?> AskSave(string title)
+    {
+        TaskCompletionSource<string?> result = new();
+        Window dialog = new()
+        {
+            Title = "Todomark",
+            Width = 420,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        Button save = new() { Content = "Save", IsDefault = true };
+        Button discard = new() { Content = "Don't save" };
+        Button cancel = new() { Content = "Cancel", IsCancel = true };
+        save.Click += (_, _) => { result.TrySetResult("save"); dialog.Close(); };
+        discard.Click += (_, _) => { result.TrySetResult("discard"); dialog.Close(); };
+        cancel.Click += (_, _) => dialog.Close();
+        dialog.Closed += (_, _) => result.TrySetResult(null);
+
+        // The keys start on Save: Enter saves, Tab reaches Don't save, Esc cancels.
+        dialog.Opened += (_, _) => Dispatcher.UIThread.Post(() => save.Focus(NavigationMethod.Tab), DispatcherPriority.Input);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 16,
+            Children =
+            {
+                new TextBlock { Text = "Save the changes to '" + title + "'?", TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
+                new StackPanel { Orientation = global::Avalonia.Layout.Orientation.Horizontal, Spacing = 8, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right, Children = { save, discard, cancel } },
+            },
+        };
+        _ = dialog.ShowDialog(this);
+        return result.Task;
+    }
+
+    private void PersistOpenSheets()
+    {
+        this.settings.OpenFiles = this.model.Tabs.Select(static t => t.FilePath).OfType<string>().ToList();
+        this.settings.Tabs = this.model.Tabs.Select(TabToken).OfType<string>().ToList();
+        this.settings.ActiveFile = this.model.ActiveTab is { } activeTab ? TabToken(activeTab) : null;
+        this.settings.FilePath = null;
+        foreach (SheetTab tab in this.model.Tabs.Where(static t => t.FilePath != null))
+        {
+            this.settings.Sheets[tab.FilePath!] = new SheetState
+            {
+                View = tab.ViewModel.CurrentView == TodoWorkspaceViewModel.SearchKey ? null : tab.ViewModel.CurrentView,
+                Raw = tab.ViewModel.ShowRaw,
+                SidePanel = tab.ViewModel.ShowSidePanel,
+            };
+        }
+
+        // A minimized window keeps the placement it had before.
+        if (this.WindowState != WindowState.Minimized && this.normalPosition is { } position && this.normalSize is { } size)
+        {
+            this.settings.Window = new WindowPlacement { X = position.X, Y = position.Y, Width = size.Width, Height = size.Height, Maximized = this.WindowState == WindowState.Maximized };
+        }
+
+        this.settings.Save();
+    }
+
+    private void RestorePlacement()
+    {
+        if (this.settings.Window is not { Width: >= 300, Height: >= 200 } saved)
+        {
+            return;
+        }
+
+        this.Width = Math.Max(saved.Width, this.MinWidth);
+        this.Height = Math.Max(saved.Height, this.MinHeight);
+        this.normalSize = new Size(this.Width, this.Height);
+
+        // A screen unplugged since then would leave the window out of reach: keep the default centring unless its title bar shows.
+        PixelRect titleBar = new(saved.X, saved.Y, 120, 40);
+        if (this.Screens.All.Any(screen => screen.WorkingArea.Intersects(titleBar)))
+        {
+            this.WindowStartupLocation = WindowStartupLocation.Manual;
+            this.Position = new PixelPoint(saved.X, saved.Y);
+            this.normalPosition = this.Position;
+        }
+
+        if (saved.Maximized)
+        {
+            this.WindowState = WindowState.Maximized;
+        }
+    }
+
+    private void RefreshRecent()
+    {
+        this.model.SetRecent(this.settings.RecentFiles);
+    }
+
+    private void FillRecentMenu()
+    {
+        List<MenuItem> items = this.settings.RecentFiles.Select(path =>
+        {
+            MenuItem item = new() { Header = Path.GetFileName(path) + "   " + Path.GetDirectoryName(path), IsEnabled = File.Exists(path) };
+            item.Click += (_, _) => this.OpenSheet(path);
+            return item;
+        }).ToList();
+        this.RecentMenu.ItemsSource = items.Count > 0 ? items : [new MenuItem { Header = "No recent sheets", IsEnabled = false }];
+    }
+
+    private void CheckReminders()
+    {
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            tab.ViewModel.CheckReminders();
+        }
+    }
+
+    private void OnReminderDue(SheetTab tab, TodoTask task)
+    {
+        this.notifications?.Show(new Notification("Reminder · " + tab.Title, task.Title, NotificationType.Information, TimeSpan.FromSeconds(30), () => this.Activate(tab)));
+        if (!this.IsVisible)
+        {
+            this.ShowFromTray();
+        }
+    }
+
+    // One submenu per badge kind: the theme's colour, or a swatch. A check marks the current choice.
+    private void FillBadgeColorsMenu()
+    {
+        // Each font name is drawn in its own font, so the menu doubles as a preview.
+        this.EditorFontMenu.Items.Clear();
+        foreach ((string fontName, string family) in Devolutions.Todomark.Views.TodoAppearance.Fonts)
+        {
+            MenuItem font = new() { Header = fontName, FontFamily = new Avalonia.Media.FontFamily(family), ToggleType = MenuItemToggleType.Radio, IsChecked = family == Devolutions.Todomark.Views.TodoAppearance.Font };
+            font.Click += (_, _) => Devolutions.Todomark.Views.TodoAppearance.SetFont(family);
+            this.EditorFontMenu.Items.Add(font);
+        }
+
+        this.BadgeColorsMenu.Items.Clear();
+        foreach ((string kind, string name) in Devolutions.Todomark.Views.TodoAppearance.Kinds)
+        {
+            Avalonia.Media.Color? current = Devolutions.Todomark.Views.TodoAppearance.ColorFor(kind);
+            MenuItem sub = new() { Header = name, Icon = Swatch(current) };
+            MenuItem theme = new() { Header = "Theme colour", ToggleType = MenuItemToggleType.Radio, IsChecked = current == null };
+            theme.Click += (_, _) => Devolutions.Todomark.Views.TodoAppearance.SetColor(kind, null);
+            sub.Items.Add(theme);
+            sub.Items.Add(new Separator());
+            foreach ((string swatchName, string hex) in Devolutions.Todomark.Views.TodoAppearance.Swatches)
+            {
+                Avalonia.Media.Color color = Avalonia.Media.Color.Parse(hex);
+                MenuItem item = new() { Header = swatchName, Icon = Swatch(color), ToggleType = MenuItemToggleType.Radio, IsChecked = current == color };
+                item.Click += (_, _) => Devolutions.Todomark.Views.TodoAppearance.SetColor(kind, hex);
+                sub.Items.Add(item);
+            }
+
+            this.BadgeColorsMenu.Items.Add(sub);
+        }
+
+        MenuItem reset = new() { Header = "Reset all colours", IsEnabled = Devolutions.Todomark.Views.TodoAppearance.CustomColors.Count > 0 };
+        reset.Click += (_, _) => Devolutions.Todomark.Views.TodoAppearance.Load(Devolutions.Todomark.Views.TodoAppearance.FontSize, null);
+        this.BadgeColorsMenu.Items.Add(new Separator());
+        this.BadgeColorsMenu.Items.Add(reset);
+    }
+
+    private static Avalonia.Controls.Shapes.Rectangle? Swatch(Avalonia.Media.Color? color) => color is { } c
+        ? new Avalonia.Controls.Shapes.Rectangle { Width = 14, Height = 14, RadiusX = 4, RadiusY = 4, Fill = new Avalonia.Media.SolidColorBrush(c) }
+        : null;
+    private void ApplyTheme(string theme)
+    {
+        this.settings.Theme = theme;
+        if (Application.Current != null)
+        {
+            Application.Current.RequestedThemeVariant = theme switch
+            {
+                "Light" => ThemeVariant.Light,
+                "Dark" => ThemeVariants.DarkBlue,
+                _ => Application.Current.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark ? ThemeVariants.DarkBlue : ThemeVariant.Light,
+            };
+        }
+
+        this.ThemeSystem.IsChecked = theme == "System";
+        this.ThemeLight.IsChecked = theme == "Light";
+        this.ThemeDark.IsChecked = theme == "Dark";
+    }
+
+    // Picks the base control theme at startup; swapping it live leaves controls half-restyled, so a change waits for a restart.
+    private void ApplyLook(string look)
+    {
+        this.settings.Look = look;
+        Avalonia.Styling.Styles? styles = Application.Current?.Styles;
+        if (styles != null && styles.Count > 0)
+        {
+            bool winUI = look == "WinUI";
+            if (winUI && styles[0] is not Avalonia.Themes.Fluent2.Fluent2Theme)
+            {
+                styles[0] = new Avalonia.Themes.Fluent2.Fluent2Theme();
+            }
+            else if (!winUI && styles[0] is not Avalonia.Themes.Fluent.FluentTheme)
+            {
+                styles[0] = new Avalonia.Themes.Fluent.FluentTheme();
+            }
+        }
+
+        this.LookFluent.IsChecked = look != "WinUI";
+        this.LookWinUI.IsChecked = look == "WinUI";
+    }
+
+    private void OnLook(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string look })
+        {
+            this.settings.Look = look;
+            this.settings.Save();
+            this.LookFluent.IsChecked = look != "WinUI";
+            this.LookWinUI.IsChecked = look == "WinUI";
+            this.notifications?.Show(new Notification("Look changed", "Restart Todomark to apply it to every control.", NotificationType.Information));
+        }
+    }
+
+    // ---------- commands ----------
+
+    private void OnPinSearch(object? sender, RoutedEventArgs e) => this.model.ActiveSheet?.PinSearch();
+
+    private void OnMinimize(object? sender, RoutedEventArgs e) => this.WindowState = WindowState.Minimized;
+
+    private void OnMaximize(object? sender, RoutedEventArgs e) =>
+        this.WindowState = this.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnCloseWindow(object? sender, RoutedEventArgs e) => this.Close();
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ClientSizeProperty && this.WindowState == WindowState.Normal && this.IsVisible)
+        {
+            this.normalSize = this.ClientSize;
+        }
+
+        if (change.Property == WindowStateProperty && this.MaximizeButton != null)
+        {
+            bool maximized = this.WindowState == WindowState.Maximized;
+            this.MaximizeButton.Content = maximized ? "" : "";
+            global::Avalonia.Automation.AutomationProperties.SetName(this.MaximizeButton, maximized ? "Restore" : "Maximize");
+        }
+    }
+
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        KeyModifiers ctrlShift = TodoKeys.Command | KeyModifiers.Shift;
+
+        // The focus was on something an edit removed: the sheet takes it back, and this key.
+        IInputElement? focused = this.FocusManager?.GetFocusedElement();
+        bool lost = focused is not Visual visual || !global::Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(visual) || ReferenceEquals(focused, this);
+        if (lost && this.model.ActiveTab is { } active && active.View.HandleLostKey(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.O)
+        {
+            this.OnOpen(null, new RoutedEventArgs());
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.F && this.model.HasTabs)
+        {
+            this.SearchBox.Focus();
+            this.SearchBox.SelectAll();
+        }
+        else if (e.Key == Key.Escape && this.SearchBox.IsKeyboardFocusWithin && this.model.ActiveSheet != null)
+        {
+            this.model.ActiveSheet.SearchText = string.Empty;
+            this.model.ActiveTab?.View.FocusEditor();
+        }
+        else if (e.KeyModifiers == ctrlShift && e.Key == Key.N)
+        {
+            this.OnNew(null, new RoutedEventArgs());
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.S && this.model.ActiveTab is { } saving)
+        {
+            _ = this.SaveTab(saving);
+        }
+        else if (e.KeyModifiers == ctrlShift && e.Key == Key.S)
+        {
+            this.OnSaveAs(null, new RoutedEventArgs());
+        }
+        else if (e.KeyModifiers == ctrlShift && e.Key == Key.T)
+        {
+            this.OnReopenClosed(null, new RoutedEventArgs());
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.W && this.model.ActiveTab != null)
+        {
+            _ = this.RequestClose(this.model.ActiveTab);
+        }
+        else if ((e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)) && e.Key == Key.Tab && this.model.Tabs.Count > 1)
+        {
+            int step = e.KeyModifiers == ctrlShift ? -1 : 1;
+            int index = (this.model.Tabs.IndexOf(this.model.ActiveTab!) + step + this.model.Tabs.Count) % this.model.Tabs.Count;
+            this.Activate(this.model.Tabs[index]);
+        }
+        else
+        {
+            return;
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnTabClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SheetTab tab })
+        {
+            this.Activate(tab);
+        }
+    }
+
+    private void OnTabPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton == MouseButton.Middle && sender is Control { DataContext: SheetTab tab })
+        {
+            _ = this.RequestClose(tab);
+            e.Handled = true;
+        }
+    }
+
+    private void OnTabClose(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SheetTab tab })
+        {
+            _ = this.RequestClose(tab);
+            e.Handled = true;
+        }
+    }
+
+    private void OnCloseActive(object? sender, RoutedEventArgs e)
+    {
+        if (this.model.ActiveTab != null)
+        {
+            _ = this.RequestClose(this.model.ActiveTab);
+        }
+    }
+
+    private void OnSave(object? sender, RoutedEventArgs e)
+    {
+        if (this.model.ActiveTab is { } tab)
+        {
+            _ = this.SaveTab(tab);
+        }
+    }
+
+    private void OnAutosave(object? sender, RoutedEventArgs e)
+    {
+        this.settings.Autosave = sender is MenuItem { IsChecked: true };
+        SheetTab.Autosave = this.settings.Autosave;
+        this.settings.Save();
+
+        // Turning it back on writes what was waiting.
+        this.SaveAll();
+    }
+
+    private void OnRecentClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: RecentSheet recent })
+        {
+            if (recent.Exists)
+            {
+                this.OpenSheet(recent.Path);
+            }
+            else
+            {
+                this.settings.RecentFiles.Remove(recent.Path);
+                this.settings.Save();
+                this.RefreshRecent();
+                this.notifications?.Show(new Notification("Sheet not found", recent.Path + " was moved or deleted; it is removed from Recent.", NotificationType.Warning));
+            }
+        }
+    }
+
+    private void OnReopenClosed(object? sender, RoutedEventArgs e)
+    {
+        while (this.closed.Count > 0)
+        {
+            string path = this.closed.Pop();
+            if (File.Exists(path))
+            {
+                this.OpenSheet(path);
+                return;
+            }
+        }
+    }
+
+    private void OnUseDisk(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.UseDiskVersion();
+
+    private void OnKeepMine(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.KeepMine();
+
+    private void OnTheme(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string theme })
+        {
+            this.ApplyTheme(theme);
+            this.settings.Save();
+        }
+    }
+
+    private void OnShowInFolder(object? sender, RoutedEventArgs e)
+    {
+        string? path = this.model.ActiveTab?.FilePath;
+        if (path != null && OperatingSystem.IsWindows())
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
+        }
+        else if (path != null && OperatingSystem.IsMacOS())
+        {
+            Process.Start("open", ["-R", path]);
+        }
+        else if (path != null)
+        {
+            this.Launcher.LaunchUriAsync(new Uri(Path.GetDirectoryName(path)!));
+        }
+    }
+
+    private async void OnOpen(object? sender, RoutedEventArgs e)
+    {
+        IReadOnlyList<IStorageFile> files = await this.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Open a sheet",
+            AllowMultiple = true,
+            FileTypeFilter = [TodoFiles, FilePickerFileTypes.All],
+        });
+        foreach (string path in files.Select(static f => f.TryGetLocalPath()).OfType<string>())
+        {
+            this.OpenSheet(path);
+        }
+    }
+
+    private void OnNew(object? sender, RoutedEventArgs e) => this.OpenSheet(null, newText: string.Empty);
+
+    // Converts another app's list into a new sheet beside it; the source file is never changed.
+    private async void OnImport(object? sender, RoutedEventArgs e)
+    {
+        ImportChoice? choice = await new ImportDialog().ShowDialog<ImportChoice?>(this);
+        if (choice == null)
+        {
+            return;
+        }
+
+        string source = choice.SourcePath;
+        Devolutions.Todomark.Import.ITodoImporter importer = choice.Importer;
+        Devolutions.Todomark.Import.TodoImportResult result = choice.Result;
+        string name = Path.GetFileName(source);
+        string stem = name.EndsWith(".todo.txt", StringComparison.OrdinalIgnoreCase) ? name[..^9] : Path.GetFileNameWithoutExtension(name);
+        string? path = await this.PickSavePath(stem + ".todomark", "Save the imported sheet as");
+        if (path == null)
+        {
+            return;
+        }
+
+        await File.WriteAllTextAsync(path, result.Text);
+        this.OpenSheet(path);
+        int kept = result.Notes.Count(static n => n.Fidelity is Devolutions.Todomark.Import.TodoImportFidelity.Approximated or Devolutions.Todomark.Import.TodoImportFidelity.KeptAsText);
+        int lost = result.Notes.Count(static n => n.Fidelity == Devolutions.Todomark.Import.TodoImportFidelity.Lost);
+        if (this.model.ActiveTab is { } tab)
+        {
+            tab.ViewModel.Status = "Imported from " + importer.Name
+                + (kept > 0 ? "  ·  " + kept + " kept in another form" : string.Empty)
+                + (lost > 0 ? "  ·  " + lost + " left out" : string.Empty);
+        }
+    }
+
+    private async void OnSaveAs(object? sender, RoutedEventArgs e)
+    {
+        SheetTab? tab = this.model.ActiveTab;
+        if (tab == null)
+        {
+            return;
+        }
+
+        string? path = await this.PickSavePath(tab.FilePath != null ? Path.GetFileName(tab.FilePath) : "tasks.todomark", tab.IsNew ? "Save the new sheet" : "Save the sheet as");
+        if (path != null)
+        {
+            await File.WriteAllTextAsync(path, tab.ViewModel.Text);
+            if (tab.Store == null)
+            {
+                this.CloseSheet(tab);
+            }
+
+            this.OpenSheet(path);
+        }
+    }
+
+    private async Task<string?> PickSavePath(string suggested, string title)
+    {
+        IStorageFile? file = await this.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggested,
+            FileTypeChoices = [TodoFiles],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    private void ShowMessage(string title, string text)
+    {
+        Button ok = new() { Content = "OK", HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right, IsDefault = true };
+        Window dialog = new()
+        {
+            Title = title,
+            Width = 420,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel { Margin = new Thickness(20), Spacing = 16, Children = { new TextBlock { Text = text, TextWrapping = global::Avalonia.Media.TextWrapping.Wrap }, ok } },
+        };
+        ok.Click += (_, _) => dialog.Close();
+        _ = dialog.ShowDialog(this);
+    }
+
+    private void OnSample(object? sender, RoutedEventArgs e) => this.OpenSheet(null);
+
+    private void OnAbout(object? sender, RoutedEventArgs e) => _ = new AboutWindow().ShowDialog(this);
+
+    private void OnExit(object? sender, RoutedEventArgs e) => this.ExitApp();
+}

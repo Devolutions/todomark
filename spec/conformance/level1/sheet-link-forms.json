@@ -1,0 +1,187 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "task",
+    "task",
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Read work first",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [
+        {
+          "file": "work",
+          "heading": null,
+          "id": null,
+          "label": null
+        }
+      ],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 2,
+      "status": " ",
+      "kind": "open",
+      "title": "See ../team/q1 now",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [
+        {
+          "file": "../team/q1",
+          "heading": null,
+          "id": null,
+          "label": null
+        }
+      ],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 3,
+      "status": " ",
+      "kind": "open",
+      "title": "Go #Next week soon",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [
+        {
+          "file": null,
+          "heading": "Next week",
+          "id": null,
+          "label": null
+        }
+      ],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 4,
+      "status": " ",
+      "kind": "open",
+      "title": "Open work#Next week too",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [
+        {
+          "file": "work",
+          "heading": "Next week",
+          "id": null,
+          "label": null
+        }
+      ],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 5,
+      "status": " ",
+      "kind": "open",
+      "title": "Ref #^r4k here",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [
+        {
+          "file": null,
+          "heading": null,
+          "id": "r4k",
+          "label": null
+        }
+      ],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 6,
+      "status": " ",
+      "kind": "open",
+      "title": "Ref work#^r4k there",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [
+        {
+          "file": "work",
+          "heading": null,
+          "id": "r4k",
+          "label": null
+        }
+      ],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

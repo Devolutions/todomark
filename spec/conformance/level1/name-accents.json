@@ -1,0 +1,37 @@
+{
+  "header": null,
+  "lines": [
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Revoir",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": "café",
+      "people": [
+        "émile"
+      ],
+      "after": [],
+      "tags": [
+        {
+          "name": "équipe",
+          "value": null
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

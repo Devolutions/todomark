@@ -1,0 +1,5 @@
+[ ] A @due @every @done @day
+[ ] B @at=25:00 @scheduled=2027-02-30 @until=soon @created=yesterday
+[ ] C @at=09:30 @scheduled=2027-01-05 @created=2027-01-01 @until=2027-12-31
+[x] D @done=2027-01-05T14:30 @day=2027-01-06T09:00
+[ ] E @priority=1

@@ -1,0 +1,28 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+2	id	Lost	Task ID	(removed)	Asana task ids only tie the export to Asana's servers; Todomark adds an ^id only when a link needs one.
+2	sync-stamp	Lost	Last Modified	(removed)	The time Asana last changed a task is sync data; Todomark keeps no such stamp.
+2	status-open	Exact	(no Completed At)	[ ]	An Asana task with no completion date is an open task.
+2	assignee	Approximated	Ana Lopez	#ana-lopez	The Asana assignee becomes a person made from the display name, in lowercase with - for spaces.
+2	assignee-email	KeptAsText	assignee-email: ana@example.com	asana.assignee-email:: ana@example.com	Todomark people are names only; the assignee's email is kept in a property line.
+2	tag	Exact	event	@event	A Asana tag or label is a tag.
+2	start	Exact	2026-12-14	<- 2026-12-14	An Asana start date is the start date: the task stays out of Today until then.
+2	due	Exact	2027-01-20	-> 2027-01-20	An Asana due date is the due date.
+2	created-date	Exact	2026-12-01	@created=2026-12-01	The creation day is the reserved @created tag.
+2	description	Exact	notes	description lines	The Asana notes of a task are its description: indented lines under it.
+2	custom-field	KeptAsText	Estimated time: 8	asana.estimated-time:: 8	An Asana custom field has no Todomark counterpart, so it is kept in a property line.
+2	custom-field	KeptAsText	Effort: High	asana.effort:: High	An Asana custom field has no Todomark counterpart, so it is kept in a property line.
+4	status-done	Exact	Completed At	[x]	An Asana task with a completion date is a done task.
+4	completed-date	Exact	2026-12-05	@done=2026-12-05	The day the task was completed is the reserved @done tag.
+4	assignee	Approximated	Marc Roy	#marc-roy	The Asana assignee becomes a person made from the display name, in lowercase with - for spaces.
+4	assignee-email	KeptAsText	assignee-email: marc@example.com	asana.assignee-email:: marc@example.com	Todomark people are names only; the assignee's email is kept in a property line.
+5	dependency	KeptAsText	blocked-by: Shortlist venues	asana.blocked-by:: Shortlist venues	Asana names the other task; a Todomark dependency needs an ^id on it, so the names are kept in a property line.
+6	marker-collision	Approximated	#draft	`#draft`	Todomark reads this word as a marker but Asana does not, so it is quoted in backticks to stay plain text.
+6	assignee	Approximated	Jean-Pierre Tremblay	#jean-pierre-tremblay	The Asana assignee becomes a person made from the display name, in lowercase with - for spaces.
+6	assignee-email	KeptAsText	assignee-email: jp@example.com	asana.assignee-email:: jp@example.com	Todomark people are names only; the assignee's email is kept in a property line.
+6	custom-field	KeptAsText	Effort: Medium	asana.effort:: Medium	An Asana custom field has no Todomark counterpart, so it is kept in a property line.
+7	assignee	Approximated	Ana Lopez	#ana-lopez	The Asana assignee becomes a person made from the display name, in lowercase with - for spaces.
+7	assignee-email	KeptAsText	assignee-email: ana@example.com	asana.assignee-email:: ana@example.com	Todomark people are names only; the assignee's email is kept in a property line.
+7	dependency	KeptAsText	blocking: Write the press release #draft	asana.blocking:: Write the press release #draft	Asana names the other task; a Todomark dependency needs an ^id on it, so the names are kept in a property line.
+4	nesting	Exact	Parent task Plan the launch event	subtask of its parent	An Asana subtask is an indented subtask.
+2	project	Exact	Marketing launch	# Marketing launch	The Asana project is the top heading; its sections are headings under it.
+2	section	Exact	Planning	## Planning	An Asana section or board column is a heading in Todomark.

@@ -1,0 +1,36 @@
+(A) 2026-12-01 Call the ISP about the outage +Home @phone due:2026-12-15
+(B) 2026-12-02 Renew the TLS certificate +Ops @laptop due:2026-12-20 t:2026-12-10 id:cert dep:backup
+(C) Pick up the dry cleaning @errands
+(D) Read "Designing Data-Intensive Applications" +Learning
+(Z) Someday: learn the cello +Music @home
+(F)Glued priority without a space is plain text @home
+2026-12-05 Water the plants rec:+1w due:2026-12-14 +Home
+2026-12-05 Pay rent rec:1m due:2027-01-01 +Finance
+Take out the bins rec:+1w due:2026-12-16 @home
+Standup notes rec:+1b +Work
+Check the mail rec:3b
+x 2026-12-03 2026-12-01 Back up the NAS +Ops @home id:backup
+x 2026-12-04 Reply to Marc about the invoice +Finance @email
+x (A) 2026-12-02 Old finished item with a priority after the x
+Ship the parcel +Home +Errands +Home @post pri:B
+x 2026-12-06 2026-12-01 Fix the login bug +Work pri:A due:2026-12-05
+Draft the Q1 plan +Work h:1
+Email bob@example.com about the C++ talk +Talks
+Read https://example.com/post?id=1&x=2 and mailto:ann@example.com
+Meet at 10:30 re:agenda +Work
+2026-12-10 Review PR #1234 (see issue#12) #urgent
+Plan the trip +Spain-2027 +C++ @home/office
+
++Garden
+Write -> 2026-12-31 report !! ~2h
+A task with [[a link]] and ^abc12 and << ^zzz
+Order a keyboard due:friday t:next-week
+Dinner at 19:30 due:2026-12-24T19:30 +Family
+Call the dentist est:15m ctx:phone
+Project with a trailing dot +Work. and @home.
+x Done with a context named @every and +Work
+Mix of dates 2026-12-25 in the text and a later 2026-12-26 date
+Task A id:1
+Task B dep:1 id:2
+Task C dep:2,1
+Fix the printer @home due:2026-12-18 due:2026-12-19

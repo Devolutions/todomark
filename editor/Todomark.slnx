@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/Devolutions.Todomark/Devolutions.Todomark.csproj" />
+  <Project Path="src/Devolutions.Todomark.Cli/Devolutions.Todomark.Cli.csproj" />
+  <Project Path="src/Devolutions.Todomark.Avalonia/Devolutions.Todomark.Avalonia.csproj" />
+  <Project Path="src/Devolutions.Todomark.Desktop/Devolutions.Todomark.Desktop.csproj" />
+  <Project Path="tests/Devolutions.Todomark.Tests/Devolutions.Todomark.Tests.csproj" />
+</Solution>

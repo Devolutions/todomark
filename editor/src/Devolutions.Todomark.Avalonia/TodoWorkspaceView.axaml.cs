@@ -1,0 +1,1520 @@
+namespace Devolutions.Todomark.Views;
+
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using global::Avalonia.VisualTree;
+using global::Avalonia;
+using global::Avalonia.Controls;
+using global::Avalonia.Input;
+using global::Avalonia.Input.Platform;
+using global::Avalonia.Interactivity;
+using global::Avalonia.Media;
+using global::Avalonia.Threading;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+
+public partial class TodoWorkspaceView : UserControl
+{
+    private TodoWorkspaceViewModel? viewModel;
+
+    private bool applying;
+
+    private int caretLine = 1;
+
+    public TodoWorkspaceView()
+    {
+        this.InitializeComponent();
+        this.NavList.ContainerPrepared += static (_, e) =>
+        {
+            // Separator rows stay thin and out of keyboard navigation.
+            if (e.Container is ListBoxItem { DataContext: TodoNavItem { IsSeparator: true } } item)
+            {
+                item.Padding = new Thickness(10, 4);
+                item.MinHeight = 0;
+                item.Focusable = false;
+            }
+        };
+        TextEditor editor = this.Editor;
+        editor.Options.EnableHyperlinks = false;
+        editor.Options.EnableEmailHyperlinks = false;
+        editor.Options.IndentationSize = 4;
+        editor.Options.ConvertTabsToSpaces = true;
+        editor.TextChanged += this.OnEditorTextChanged;
+        editor.Document.Changing += this.OnDocumentChanging;
+        editor.DocumentChanged += (_, _) => editor.Document.Changing += this.OnDocumentChanging;
+        editor.TextArea.AddHandler(KeyDownEvent, this.RefuseKeysWhenHidden, RoutingStrategies.Tunnel);
+        editor.TextArea.AddHandler(TextInputEvent, this.RefuseKeysWhenHidden, RoutingStrategies.Tunnel);
+        editor.TextArea.AddHandler(KeyDownEvent, this.OnEditorKeyDown, RoutingStrategies.Tunnel);
+        editor.TextArea.TextView.AddHandler(PointerPressedEvent, this.OnEditorPointerPressed, RoutingStrategies.Tunnel);
+        editor.TextArea.Caret.PositionChanged += this.OnCaretPositionChanged;
+        editor.TextArea.GotFocus += (_, _) =>
+        {
+            this.RedrawCaretLine();
+            Dispatcher.UIThread.Post(this.KeepFocusOutOfHiddenEditor, DispatcherPriority.Background);
+        };
+        editor.TextArea.LostFocus += (_, _) => this.RedrawCaretLine();
+        this.AddHandler(KeyDownEvent, this.OnKeyDown, RoutingStrategies.Tunnel);
+        this.InitializeAssist();
+        this.InitializeBoardDrag();
+        this.SyntaxList.ItemsSource = SyntaxGuide;
+        this.ShortcutsButton.Flyout = new Flyout { Placement = PlacementMode.TopEdgeAlignedRight, Content = BuildShortcutSheet() };
+    }
+
+    private static readonly (string Keys, string Action)[] Shortcuts =
+    [
+        ("Enter", "New task below"),
+        ("Shift+Enter", "Split the line"),
+        ("Ctrl+Enter", "Done / reopen"),
+        ("Ctrl+1…9", "Set a status"),
+        ("Ctrl+Shift+1…3", "Set the priority; again removes it"),
+        ("Shift+↑ ↓, then a key", "Change every selected task"),
+        ("F6", "Go to the selection's bar (← → Esc)"),
+        ("Click [ ], right-click", "Done / choose a status"),
+        ("Shift+F10", "Choose a status"),
+        ("Ctrl+T", "Add to / remove from Today"),
+        ("Tab, Shift+Tab", "Make subtask / undo"),
+        ("Alt+↑ ↓", "Move the task"),
+        ("Ctrl+Z", "Undo anything"),
+        ("Ctrl+N", "Quick add"),
+        ("Ctrl+F", "Search"),
+        ("Alt+1…9", "Open a view: List, Board, Today…"),
+        ("Ctrl+L", "Back to the list"),
+        ("Esc", "Close a view"),
+        ("↑ ↓ ← →", "Move between cards and rows"),
+        ("Ctrl+← →", "Board: move the card to the next column"),
+        ("Ctrl+Space", "Board: select several cards"),
+        ("F2", "Today, Planned…: edit the task"),
+        ("Ctrl+B", "Views panel"),
+        ("Ctrl+,", "List settings"),
+        ("Ctrl+R", "Raw text"),
+        ("Ctrl+Tab", "Next sheet"),
+        ("F1", "Guide"),
+        ("Shift+F1, Ctrl+/", "This list"),
+    ];
+
+    private static readonly TodoGuideLine[] SyntaxGuide =
+    [
+        new("[ ] [x]", "Open, done; other boxes are the statuses above"),
+        new("-> friday", "Due date"),
+        new("<- mon", "Don't start before"),
+        new("!  !!  !!!", "Priority"),
+        new("~30m  ~2h", "Estimate"),
+        new("@@ops", "Category"),
+        new("#ana", "Person"),
+        new("@tag  @tag=v", "Tag, with an optional value"),
+        new("@every=monday", "Repeats; closing it reopens the next one"),
+        new("@remind=9:00", "Reminder"),
+        new("^id  << ^id", "Name a task; wait for another one"),
+        new("[[work#Heading]]", "Link to a sheet, heading or ^id; right-click a line to copy one"),
+        new("key:: value", "Property line under a task"),
+        new("# Heading", "Section"),
+    ];
+
+    private static Control BuildShortcutSheet()
+    {
+        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), Margin = new Thickness(4) };
+        for (int i = 0; i < Shortcuts.Length; i++)
+        {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            TextBlock keys = new() { Text = Shortcuts[i].Keys, FontWeight = global::Avalonia.Media.FontWeight.Bold, Margin = new Thickness(0, 2, 16, 2) };
+            TextBlock action = new() { Text = Shortcuts[i].Action, Margin = new Thickness(0, 2) };
+            Grid.SetRow(keys, i);
+            Grid.SetRow(action, i);
+            Grid.SetColumn(action, 1);
+            grid.Children.Add(keys);
+            grid.Children.Add(action);
+        }
+
+        return grid;
+    }
+
+    private TodoHeaderHider? headerHider;
+
+    private TodoColorizer? colorizer;
+
+    private TodoPreviewGenerator? preview;
+
+    private void RedrawCaretLine()
+    {
+        TextDocument document = this.Editor.Document;
+        if (this.preview != null && this.caretLine >= 1 && this.caretLine <= document.LineCount)
+        {
+            this.Editor.TextArea.TextView.Redraw(document.GetLineByNumber(this.caretLine));
+        }
+    }
+
+    private readonly Dictionary<string, IBrush> tokenBrushes = [];
+
+    private IBrush TokenBrush(string key)
+    {
+        if (!this.tokenBrushes.TryGetValue(key, out IBrush? brush))
+        {
+            brush = key.StartsWith('#') && Color.TryParse(key, out Color picked)
+                ? new SolidColorBrush(picked)
+                : this.TryFindResource(key, this.ActualThemeVariant, out object? value) && value is Color color
+                ? new SolidColorBrush(color)
+                : Brushes.Gray;
+            this.tokenBrushes[key] = brush;
+        }
+
+        return brush;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ThemeVariantScope.ActualThemeVariantProperty)
+        {
+            this.tokenBrushes.Clear();
+            this.Editor?.TextArea.TextView.Redraw();
+        }
+    }
+
+    // Hides the settings header so the list starts with tasks; Raw shows the file as saved.
+    private void UpdatePresentation()
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        TextView textView = this.Editor.TextArea.TextView;
+        bool raw = this.viewModel.ShowRaw;
+        if (raw && this.colorizer != null)
+        {
+            textView.LineTransformers.Remove(this.colorizer);
+            this.colorizer = null;
+            if (this.preview != null)
+            {
+                textView.ElementGenerators.Remove(this.preview);
+                this.preview = null;
+            }
+
+            if (this.headerHider != null)
+            {
+                this.headerHider.Release();
+                textView.ElementGenerators.Remove(this.headerHider);
+                this.headerHider = null;
+            }
+
+            textView.Redraw();
+        }
+        else if (!raw && this.colorizer == null)
+        {
+            TodoWorkspaceViewModel vm = this.viewModel;
+            this.colorizer = new TodoColorizer(() => vm.Document, () => vm.Now, this.TokenBrush);
+            textView.LineTransformers.Add(this.colorizer);
+            if (this.preview != null)
+            {
+                textView.ElementGenerators.Remove(this.preview);
+            }
+
+            this.preview = new TodoPreviewGenerator(() => vm.Document, () => this.Editor.TextArea.IsKeyboardFocusWithin ? this.caretLine : -1, this.TokenBrush, () => vm.Now, () => this.Editor.FontSize)
+            {
+                IsBroken = link => link.File == null ? TodoLinks.FindLine(vm.Document, link) < 0 : TodoLinks.ResolveFile(link.File, vm.FilePath) == null,
+            };
+            textView.ElementGenerators.Add(this.preview);
+            this.headerHider = new TodoHeaderHider(() => vm.Document, () => vm.ShowRaw);
+            textView.ElementGenerators.Insert(0, this.headerHider);
+            textView.Redraw();
+        }
+
+        this.KeepCaretOutOfHeader();
+    }
+
+    // Typing inside the hidden header would change settings unseen, so the caret stays below it.
+    private void KeepCaretOutOfHeader()
+    {
+        if (this.viewModel == null || this.headerHider == null)
+        {
+            return;
+        }
+
+        if (TodoHeaderHider.Range(this.Editor.Document, this.viewModel.Document) is { } range && this.Editor.CaretOffset < range.End)
+        {
+            this.Editor.CaretOffset = range.End;
+        }
+    }
+
+    private void OnExplainHeader(object? sender, RoutedEventArgs e)
+    {
+        if (this.viewModel != null)
+        {
+            this.viewModel.ShowGuide = true;
+        }
+    }
+
+    private void OnCloseGuide(object? sender, RoutedEventArgs e)
+    {
+        if (this.viewModel != null)
+        {
+            this.viewModel.ShowGuide = false;
+        }
+    }
+
+    // The settings live in the file's header; they are edited in their own window, not among the tasks.
+    private async void OnEditHeader(object? sender, RoutedEventArgs e)
+    {
+        if (this.viewModel == null || TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        TodoDocument doc = this.viewModel.Document;
+        TodoHeader header = doc.Header;
+        bool hasHeader = header.Start >= 0 && header.End > header.Start;
+        List<string> inner = hasHeader ? doc.Lines.Skip(header.Start + 1).Take(header.End - header.Start - 2).ToList() : [];
+
+        string? edited = await new TodoSettingsWindow(string.Join("\n", inner), this.viewModel.HeaderGuide).ShowDialog<string?>(owner);
+        if (edited == null)
+        {
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        doc = this.viewModel.Document;
+        header = doc.Header;
+        hasHeader = header.Start >= 0 && header.End > header.Start;
+        List<string> body = hasHeader ? doc.Lines.Skip(header.End).ToList() : [.. doc.Lines];
+        List<string> settings = edited.Replace("\r\n", "\n").Split('\n').Select(static l => l.TrimEnd()).ToList();
+        while (settings.Count > 0 && settings[^1].Length == 0)
+        {
+            settings.RemoveAt(settings.Count - 1);
+        }
+
+        List<string> lines = settings.Count == 0 ? body : ["---", .. settings, "---", .. body];
+        this.ApplyLines(lines, Math.Min(lines.Count - 1, settings.Count == 0 ? 0 : settings.Count + 2), 0);
+        this.viewModel.Status = "Settings saved";
+    }
+
+    private void ShowGuideIfHidden()
+    {
+        if (this.viewModel != null && !this.viewModel.ShowGuide)
+        {
+            this.viewModel.ShowGuide = true;
+        }
+    }
+
+    private void UpdateContextHint()
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        if (!this.viewModel.IsListView)
+        {
+            this.viewModel.ContextHint = "Click a box for done · right-click it to choose a status · click a task to edit it here · Esc closes the view";
+            return;
+        }
+
+        (int index, string _, TodoLineInfo info) = this.CurrentLine();
+        TodoHeader header = this.viewModel.Document.Header;
+        this.viewModel.ContextHint = index >= header.Start && index < header.End && header.Start >= 0
+            ? "List settings: statuses, board lanes and saved views. F1 explains them."
+            : info.Kind switch
+            {
+                TodoLineKind.Task => "Task · Ctrl+Enter done · Ctrl+T today · Tab subtask · Alt+↑↓ move · Enter new task",
+                TodoLineKind.Heading or TodoLineKind.Title => "Section · Enter adds a task under it",
+                TodoLineKind.Blank => "Empty line · Enter starts a task, or type # for a section",
+                _ => "Note under the task above · Enter adds a line",
+            };
+    }
+
+    public TextEditor TextEditor => this.Editor;
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (this.viewModel != null)
+        {
+            this.viewModel.LinesEdited -= this.OnLinesEdited;
+            this.viewModel.RevealLineRequested -= this.OnRevealLine;
+            this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+        }
+
+        this.viewModel = this.DataContext as TodoWorkspaceViewModel;
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.viewModel.LinesEdited += this.OnLinesEdited;
+        this.viewModel.RevealLineRequested += this.OnRevealLine;
+        this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+        this.LoadText(this.viewModel.Text);
+        this.SyncNavSelection();
+    }
+
+    // Replaces the whole document, e.g. when a file is opened or changed on disk. Clears undo.
+    public void LoadText(string text)
+    {
+        int caret = this.Editor.CaretOffset;
+        this.applying = true;
+        this.Editor.Document = new TextDocument(text);
+        this.Editor.CaretOffset = Math.Min(caret, text.Length);
+        this.applying = false;
+        this.Editor.TextArea.TextView.LineTransformers.Clear();
+        this.colorizer = null;
+        if (this.viewModel != null)
+        {
+            this.viewModel.SetText(text);
+            this.UpdatePresentation();
+            this.UpdateContextHint();
+        }
+    }
+
+    // On the board or a task view the keys go to its rows instead: the editor is hidden there.
+    public void FocusEditor()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (this.viewModel is { IsListView: false })
+            {
+                this.FocusFirstRow();
+            }
+            else
+            {
+                this.Editor.TextArea.Focus();
+            }
+        }, DispatcherPriority.Input);
+    }
+
+    private void OnEditorTextChanged(object? sender, EventArgs e)
+    {
+        if (this.applying || this.viewModel == null)
+        {
+            return;
+        }
+
+        // Parsed before the next frame is drawn: a frame ahead of the parse loses the line's colours and box, a flicker.
+        // A parse takes well under a millisecond; only a very large file still batches a burst of keys into one.
+        if (this.Editor.Document.TextLength < 500_000)
+        {
+            this.ParseAfterTyping();
+            return;
+        }
+
+        if (!this.parsePending)
+        {
+            this.parsePending = true;
+            Dispatcher.UIThread.Post(this.ParseAfterTyping, DispatcherPriority.Input);
+        }
+    }
+
+    // Replacing or deleting the hidden header would leave AvaloniaEdit collapsing lines that are gone, and the lines then
+    // draw over each other; uncollapsing first is safe, and the next render hides whatever header is left.
+    private void OnDocumentChanging(object? sender, DocumentChangeEventArgs e)
+    {
+        if (this.headerHider != null && this.headerHider.Covers(e.Offset))
+        {
+            this.headerHider.Release();
+        }
+    }
+
+    private bool parsePending;
+
+    private void ParseAfterTyping()
+    {
+        this.parsePending = false;
+        if (this.viewModel != null)
+        {
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            string text = this.Editor.Text;
+            long copied = System.Diagnostics.Stopwatch.GetTimestamp();
+            this.viewModel.SetText(text);
+            long parsed = System.Diagnostics.Stopwatch.GetTimestamp();
+            this.UpdatePresentation();
+            if (this.preview is { SkippedStaleLine: true } || this.colorizer is { SkippedStaleLine: true })
+            {
+                this.preview?.SkippedStaleLine = false;
+                this.colorizer?.SkippedStaleLine = false;
+                TodoPerfLog.Note("full-redraw\tafter stale line");
+                this.Editor.TextArea.TextView.Redraw();
+            }
+
+            TodoPerfLog.Write("keystroke", ("copy", start, copied), ("parse+nav", copied, parsed), ("presentation", parsed, System.Diagnostics.Stopwatch.GetTimestamp()));
+        }
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.CurrentView) || e.PropertyName == nameof(TodoWorkspaceViewModel.ViewTitle))
+        {
+            this.SyncNavSelection();
+            this.UpdateContextHint();
+            Dispatcher.UIThread.Post(this.KeepFocusOutOfHiddenEditor, DispatcherPriority.Background);
+        }
+        else if (e.PropertyName == nameof(TodoWorkspaceViewModel.ShowRaw))
+        {
+            this.UpdatePresentation();
+        }
+    }
+
+    private void SyncNavSelection()
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        TodoNavItem? item = this.viewModel.NavItems.FirstOrDefault(n => n.Key == this.viewModel.CurrentView);
+        if (!ReferenceEquals(this.NavList.SelectedItem, item))
+        {
+            this.NavList.SelectedItem = item;
+        }
+    }
+
+    private void OnUnpinView(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: TodoNavItem item })
+        {
+            this.viewModel?.UnpinView(item.Key);
+        }
+    }
+
+    private void OnCloseFilter(object? sender, RoutedEventArgs e)
+    {
+        if (this.viewModel != null)
+        {
+            this.viewModel.CurrentView = TodoWorkspaceViewModel.ListKey;
+            this.FocusEditor();
+        }
+    }
+
+    private void OnRowEdit(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: TodoRowViewModel row } && this.viewModel != null)
+        {
+            this.viewModel.StartEdit(row);
+        }
+    }
+
+    private void OnRowEditShown(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (sender is TextBox box)
+        {
+            box.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == IsVisibleProperty && box.IsVisible)
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        box.Focus();
+                        box.CaretIndex = box.Text?.Length ?? 0;
+                    });
+                }
+            };
+        }
+    }
+
+    private void OnRowEditKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not Control { DataContext: TodoRowViewModel row } || this.viewModel == null)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Enter)
+        {
+            this.viewModel.CommitEdit(row);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            row.IsEditing = false;
+            e.Handled = true;
+        }
+    }
+
+    private void OnRowEditLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: TodoRowViewModel row } && this.viewModel != null)
+        {
+            this.viewModel.CommitEdit(row);
+        }
+    }
+
+    private void OnNavSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (this.viewModel != null && this.NavList.SelectedItem is TodoNavItem item)
+        {
+            this.viewModel.CurrentView = item.Key;
+        }
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        // The board and filtered views edit the sheet too, but the editor that keeps the undo history is hidden there:
+        // Ctrl+Z and Ctrl+Y outside any text box go to it. Text boxes keep their own undo.
+        // The hidden editor doesn't count: keys it still gets on the board belong to the board.
+        bool inText = (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is TextBox || (v is AvaloniaEdit.Editing.TextArea && this.viewModel?.IsListView != false)) == true;
+        if (e.Key == Key.Escape && this.ShortcutsButton.Flyout is { IsOpen: true } sheet)
+        {
+            // The sheet doesn't take the focus, so Esc reaches it from here.
+            sheet.Hide();
+            e.Handled = true;
+        }
+        else if (this.HandleWorkspaceKeys(e, inText))
+        {
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && this.boardSelection.Count > 0)
+        {
+            this.ClearBoardSelection();
+            e.Handled = true;
+        }
+        else if (!inText && e.KeyModifiers.HasFlag(TodoKeys.Command) && (e.Key == Key.Z || e.Key == Key.Y))
+        {
+            bool redo = e.Key == Key.Y || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            if (redo ? this.Editor.CanRedo : this.Editor.CanUndo)
+            {
+                _ = redo ? this.Editor.Redo() : this.Editor.Undo();
+
+                // The board and task views are rebuilt by the undo: the keys stay on the same task.
+                int line = (e.Source as Control)?.GetSelfAndVisualAncestors().OfType<Control>().Select(static c => c.DataContext).OfType<TodoRowViewModel>().FirstOrDefault()?.Task.Line ?? 0;
+                this.FocusRowLater(line);
+            }
+
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.N)
+        {
+            this.QuickAddBox.Focus();
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.L && this.viewModel != null)
+        {
+            this.viewModel.CurrentView = TodoWorkspaceViewModel.ListKey;
+            this.FocusEditor();
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.B && this.viewModel != null)
+        {
+            this.viewModel.ShowSidePanel = !this.viewModel.ShowSidePanel;
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.R && this.viewModel != null)
+        {
+            this.viewModel.ShowRaw = !this.viewModel.ShowRaw;
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.None && e.Key == Key.F1 && this.viewModel != null)
+        {
+            this.viewModel.ShowGuide = !this.viewModel.ShowGuide;
+            e.Handled = true;
+        }
+        // By the character as well as the key: / is elsewhere on French and other layouts.
+        // A digit key that gives / (Shift+3 on some layouts) stays Ctrl+Shift+3, the priority; Shift+F1 works on any layout.
+        else if ((e.KeyModifiers == TodoKeys.Command && (e.Key is Key.Oem2 or Key.Divide || (e.KeySymbol == "/" && e.Key is not (>= Key.D0 and <= Key.D9))))
+            || (e.KeyModifiers == KeyModifiers.Shift && e.Key == Key.F1))
+        {
+            this.ShortcutsButton.Flyout?.ShowAt(this.ShortcutsButton);
+            e.Handled = true;
+        }
+    }
+
+    // ---------- applying edits as one undoable replace ----------
+
+    // Edits are computed from the last parse: applied over newer text (a paste, a burst of keys) they would silently undo
+    // it. Then nothing is changed, the parse catches up, and the same command works on the next try.
+    private bool ParseIsCurrent()
+    {
+        if (this.viewModel == null)
+        {
+            return false;
+        }
+
+        string text = this.Editor.Text;
+        if (this.viewModel.Document.Text == text)
+        {
+            return true;
+        }
+
+        this.viewModel.SetText(text);
+        this.viewModel.Status = "The sheet was still updating, so nothing was changed: try again";
+        return false;
+    }
+
+    private void OnLinesEdited(object? sender, List<string> lines)
+    {
+        if (!this.ParseIsCurrent())
+        {
+            return;
+        }
+
+        this.ApplyText(string.Join(this.viewModel?.Document.Eol ?? "\n", lines));
+    }
+
+    // Replaces the text with the smallest change, keeping undo, the caret and the folding: used for merged versions.
+    public void ReplaceText(string text)
+    {
+        this.ApplyText(text);
+    }
+
+    private void ApplyText(string text)
+    {
+        TextDocument document = this.Editor.Document;
+        string current = document.Text;
+        if (current == text)
+        {
+            return;
+        }
+
+        int prefix = 0;
+        int max = Math.Min(current.Length, text.Length);
+        while (prefix < max && current[prefix] == text[prefix])
+        {
+            prefix++;
+        }
+
+        int suffix = 0;
+        while (suffix < max - prefix && current[current.Length - 1 - suffix] == text[text.Length - 1 - suffix])
+        {
+            suffix++;
+        }
+
+        document.Replace(prefix, current.Length - prefix - suffix, text.Substring(prefix, text.Length - prefix - suffix));
+    }
+
+    private void ApplyLines(List<string> lines, int caretLineIndex, int caretColumn = int.MaxValue)
+    {
+        if (!this.ParseIsCurrent())
+        {
+            return;
+        }
+
+        using (this.Editor.Document.RunUpdate())
+        {
+            this.ApplyText(string.Join(this.viewModel!.Document.Eol, lines));
+        }
+
+        this.MoveCaret(caretLineIndex, caretColumn);
+    }
+
+    private void MoveCaret(int lineIndex, int column = int.MaxValue)
+    {
+        TextDocument document = this.Editor.Document;
+        DocumentLine line = document.GetLineByNumber(Math.Clamp(lineIndex + 1, 1, document.LineCount));
+        this.Editor.CaretOffset = line.Offset + Math.Min(column, line.Length);
+        this.Editor.TextArea.Caret.BringCaretToView();
+    }
+
+    private void OnRevealLine(object? sender, int line)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            this.MoveCaret(line);
+            this.Editor.ScrollToLine(line + 1);
+            this.Editor.TextArea.Focus();
+        }, DispatcherPriority.Background);
+    }
+
+    // ---------- the keyboard ----------
+
+    private (int Index, string Text, TodoLineInfo Info) CurrentLine()
+    {
+        DocumentLine line = this.Editor.Document.GetLineByOffset(this.Editor.CaretOffset);
+        int index = line.LineNumber - 1;
+        TodoDocument doc = this.viewModel!.Document;
+        TodoLineInfo info = index < doc.LineInfo.Count ? doc.LineInfo[index] : new TodoLineInfo(TodoLineKind.Blank);
+        return (index, this.Editor.Document.GetText(line), info);
+    }
+
+    private void OnEditorKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers == TodoKeys.Command && e.Key is Key.OemPlus or Key.Add or Key.OemMinus or Key.Subtract or Key.D0 or Key.NumPad0)
+        {
+            e.Handled = true;
+            if (e.Key is Key.D0 or Key.NumPad0)
+            {
+                TodoAppearance.SetFontSize(TodoAppearance.DefaultFontSize);
+            }
+            else
+            {
+                TodoAppearance.Zoom(e.Key is Key.OemPlus or Key.Add ? 1 : -1);
+            }
+
+            return;
+        }
+
+        // Enter, Tab and the arrows belong to an open completion list, not to the task shortcuts.
+        if (this.viewModel == null || this.completion != null)
+        {
+            return;
+        }
+
+        if ((e.Key == Key.V && e.KeyModifiers == TodoKeys.Command) || (e.Key == Key.Insert && e.KeyModifiers == KeyModifiers.Shift))
+        {
+            e.Handled = true;
+            this.PasteConverted();
+            return;
+        }
+
+        if (e.Key == Key.V && e.KeyModifiers == (TodoKeys.Command | KeyModifiers.Shift))
+        {
+            e.Handled = true;
+            this.Editor.Paste();
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        (int index, string text, TodoLineInfo info) = this.CurrentLine();
+        TodoTask? task = info.Kind == TodoLineKind.Task ? info.Task : null;
+        TodoDocument doc = this.viewModel.Document;
+        DateTime now = this.viewModel.Now;
+        KeyModifiers mods = e.KeyModifiers;
+
+        if (this.HandleSelectionKeys(e, task))
+        {
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && mods == KeyModifiers.None)
+        {
+            e.Handled = this.OnEnter(index, text, info, task);
+        }
+        else if (task != null && task.Line == index && mods == KeyModifiers.None && this.Editor.SelectionLength == 0 && e.Key is Key.Home or Key.Back or Key.Delete)
+        {
+            e.Handled = this.OnTaskEditKey(e.Key, doc, index, text, task);
+        }
+        else if (e.Key == Key.Enter && mods == TodoKeys.Command && task != null)
+        {
+            this.ApplyLines(TodoActions.ToggleDone(doc, task, this.viewModel.Me, now), index, this.ColumnInLine());
+            e.Handled = true;
+        }
+        else if (task != null && ((e.Key == Key.F10 && mods == KeyModifiers.Shift) || (e.Key == Key.Apps && mods == KeyModifiers.None)))
+        {
+            // The keyboard's right-click on a task line: the same status list as right-clicking its box.
+            e.Handled = true;
+            this.ShowStatusMenu(this.Editor, task, c =>
+            {
+                this.viewModel.SetText(this.Editor.Text);
+                TodoDocument now = this.viewModel.Document;
+                if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
+                {
+                    this.ApplyLines(TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now), index, this.ColumnInLine());
+                }
+
+                this.Editor.TextArea.Focus();
+            }, atPointer: false, this.CaretPoint());
+        }
+        else if (e.Key == Key.T && mods == TodoKeys.Command && task != null)
+        {
+            this.ApplyLines(TodoActions.ToggleDay(doc, task, now), index);
+            e.Handled = true;
+        }
+        else if (mods == TodoKeys.Command && task != null && e.Key >= Key.D1 && e.Key <= Key.D9)
+        {
+            int n = e.Key - Key.D1;
+            if (n < doc.Statuses.Count)
+            {
+                this.ApplyLines(TodoActions.SetStatus(doc, task, doc.Statuses[n].Char, this.viewModel.Me, now), index, this.ColumnInLine());
+            }
+
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Tab && task != null && (mods == KeyModifiers.None || mods == KeyModifiers.Shift))
+        {
+            e.Handled = this.Indent(doc, task, mods == KeyModifiers.Shift);
+        }
+        else if (e.Key == Key.Tab && task == null && text.Trim().Length == 0 && (mods == KeyModifiers.None || mods == KeyModifiers.Shift))
+        {
+            // Tab on an empty line starts a subtask of the task above, never invisible spaces.
+            e.Handled = true;
+            if (mods == KeyModifiers.None && index > 0 && doc.LineInfo[index - 1] is { Kind: TodoLineKind.Task })
+            {
+                List<string> lines = [.. doc.Lines];
+                lines[index] = lines[index - 1][..TodoParser.IndentOf(lines[index - 1]).Length] + TodoSettings.IndentUnit(doc) + "[ ] ";
+                this.ApplyLines(lines, index);
+            }
+        }
+        else if ((e.Key == Key.Up || e.Key == Key.Down) && mods == KeyModifiers.Alt && task != null)
+        {
+            this.MoveTask(doc, task, e.Key == Key.Up);
+            e.Handled = true;
+        }
+    }
+
+    // The bottom of the caret, in the editor's coordinates.
+    private Point? CaretPoint()
+    {
+        TextView view = this.Editor.TextArea.TextView;
+        Point caret = view.GetVisualPosition(this.Editor.TextArea.Caret.Position, AvaloniaEdit.Rendering.VisualYPosition.LineBottom) - view.ScrollOffset;
+        return view.TranslatePoint(caret, this.Editor);
+    }
+
+    private int ColumnInLine()
+    {
+        return this.Editor.CaretOffset - this.Editor.Document.GetLineByOffset(this.Editor.CaretOffset).Offset;
+    }
+
+    // Enter adds a task below, like a new row; Shift+Enter keeps the editor's own split.
+    private bool OnEnter(int index, string text, TodoLineInfo info, TodoTask? task)
+    {
+        TodoDocument doc = this.viewModel!.Document;
+        List<string> lines = [.. doc.Lines];
+        if (task != null)
+        {
+            (int _, int indentLength) = TodoParser.IndentOf(text);
+            string indent = text[..indentLength];
+            if (task.Text.Trim().Length == 0)
+            {
+                // Enter on an empty task ends the list, like a bullet list in a word processor.
+                lines[index] = string.Empty;
+                this.ApplyLines(lines, index, 0);
+                return true;
+            }
+
+            if (TodoSettings.Get(doc, TodoSettings.Enter) == "newline")
+            {
+                return false;
+            }
+
+            string? typed = TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(task.Text, this.viewModel.Now) : null;
+            if (typed != null)
+            {
+                lines = TodoEdits.SetText(lines, index, typed);
+            }
+
+            // Like Notion: Enter before the text adds a task above, Enter inside the text splits it.
+            int textStart = indentLength + 4;
+            int caret = this.ColumnInLine();
+            string body = text.TrimEnd();
+            if (typed == null && caret <= textStart && text.Length > textStart)
+            {
+                lines.Insert(index, indent + "[ ] ");
+                this.ApplyLines(lines, index + 1, textStart);
+                return true;
+            }
+
+            int at = task.End;
+            if (typed == null && caret > textStart && caret < body.Length)
+            {
+                lines[index] = text[..caret].TrimEnd();
+                lines.Insert(at, indent + "[ ] " + text[caret..].Trim());
+                this.ApplyLines(lines, at, textStart);
+                return true;
+            }
+
+            lines.Insert(at, indent + "[ ] ");
+            this.ApplyLines(lines, at);
+            return true;
+        }
+
+        if (info.Kind is TodoLineKind.Blank)
+        {
+            lines[index] = "[ ] ";
+            this.ApplyLines(lines, index);
+            return true;
+        }
+
+        if (info.Kind is TodoLineKind.Heading or TodoLineKind.Title)
+        {
+            // A heading typed right under a task gets the blank line before it that sections have everywhere else.
+            if (info.Kind is TodoLineKind.Heading && index > 0 && lines[index - 1].Trim().Length > 0)
+            {
+                lines.Insert(index, string.Empty);
+                index++;
+            }
+
+            lines.Insert(index + 1, "[ ] ");
+            this.ApplyLines(lines, index + 1);
+            return true;
+        }
+
+        // A "* " list goes on like in any editor ("- " is typed as a task); Enter on an empty bullet ends it.
+        string trimmed = text.TrimStart();
+        if ((trimmed.StartsWith("* ") || trimmed is "*") && this.ColumnInLine() >= text.TrimEnd().Length)
+        {
+            string bulletIndent = text[..(text.Length - trimmed.Length)];
+            if (trimmed.Length <= 2 || trimmed[2..].Trim().Length == 0)
+            {
+                lines[index] = string.Empty;
+                this.ApplyLines(lines, index, 0);
+                return true;
+            }
+
+            lines.Insert(index + 1, bulletIndent + trimmed[..2]);
+            this.ApplyLines(lines, index + 1);
+            return true;
+        }
+
+        return false;
+    }
+
+    // Home, Backspace and Delete treat "[ ] " as the task's handle, not as text to type into.
+    private bool OnTaskEditKey(Key key, TodoDocument doc, int index, string text, TodoTask task)
+    {
+        (int _, int indentLength) = TodoParser.IndentOf(text);
+        int textStart = indentLength + 4;
+        int caret = this.ColumnInLine();
+        if (text.Length < textStart - 1)
+        {
+            return false;
+        }
+
+        switch (key)
+        {
+            // First Home goes to the text, a second one to the start of the line.
+            case Key.Home:
+                this.MoveCaret(index, caret == textStart ? 0 : Math.Min(textStart, text.Length));
+                return true;
+
+            // At the start of the text: a subtask moves out one level, a top task becomes a plain line.
+            case Key.Back when caret == textStart:
+                if (task.Indent > 0)
+                {
+                    this.Indent(doc, task, outdent: true);
+                    this.MoveCaret(index, Math.Max(0, textStart - TodoSettings.IndentUnit(doc).Length));
+                    return true;
+                }
+
+                List<string> plain = [.. doc.Lines];
+                plain[index] = text[textStart..];
+                this.ApplyLines(plain, index, 0);
+                return true;
+
+            // At the end of a task, Delete joins the next task's words, not its box.
+            case Key.Delete when caret >= text.Length && index + 1 < doc.Lines.Count && doc.LineInfo[index + 1] is { Kind: TodoLineKind.Task, Task: { } next } && next.Line == index + 1:
+                string nextText = doc.Lines[index + 1];
+                int nextStart = TodoParser.IndentOf(nextText).Length + 4;
+                List<string> joined = [.. doc.Lines];
+                string words = nextText.Length > nextStart ? nextText[nextStart..].Trim() : string.Empty;
+                joined[index] = text.TrimEnd() + (words.Length > 0 ? " " + words : string.Empty);
+                joined.RemoveAt(index + 1);
+                this.ApplyLines(joined, index, text.TrimEnd().Length);
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    private bool Indent(TodoDocument doc, TodoTask task, bool outdent)
+    {
+        List<string> lines = [.. doc.Lines];
+        if (outdent && task.Indent == 0)
+        {
+            return true;
+        }
+
+        if (!outdent && task.Parent == null && task.Line > 0 && doc.LineInfo[task.Line - 1].Kind is TodoLineKind.Blank or TodoLineKind.Heading or TodoLineKind.Title)
+        {
+            // Nothing above to become the parent.
+            return true;
+        }
+
+        int column = this.ColumnInLine();
+        string unit = TodoSettings.IndentUnit(doc);
+        for (int i = task.Line; i < task.End; i++)
+        {
+            if (outdent)
+            {
+                (int _, int length) = TodoParser.IndentOf(lines[i]);
+                lines[i] = lines[i][Math.Min(unit.Length, length)..];
+            }
+            else
+            {
+                lines[i] = unit + lines[i];
+            }
+        }
+
+        this.ApplyLines(lines, task.Line, Math.Max(0, column + (outdent ? -unit.Length : unit.Length)));
+        return true;
+    }
+
+    private void MoveTask(TodoDocument doc, TodoTask task, bool up)
+    {
+        IReadOnlyList<TodoTask> siblings = task.Parent?.Children ?? doc.Tasks.Where(t => t.Section == task.Section).ToList();
+        int position = siblings.ToList().IndexOf(task);
+        int column = this.ColumnInLine();
+        if (up && position > 0)
+        {
+            TodoTask previous = siblings[position - 1];
+            this.ApplyLines(TodoEdits.MoveBlock(doc.Lines, task.Line, task.End, previous.Line), previous.Line, column);
+        }
+        else if (!up && position >= 0 && position < siblings.Count - 1)
+        {
+            TodoTask next = siblings[position + 1];
+            int size = task.End - task.Line;
+            this.ApplyLines(TodoEdits.MoveBlock(doc.Lines, task.Line, task.End, next.End), next.End - size, column);
+        }
+    }
+
+    // ---------- the mouse: clicking a status box advances the status ----------
+
+    // Left click on a box: every status of the file to choose from. Right click: done, or back to open.
+    private void ShowStatusMenu(Control target, TodoTask task, Action<char> apply, bool atPointer, Point? at = null)
+    {
+        MenuFlyout menu = new() { Placement = atPointer ? PlacementMode.Pointer : PlacementMode.BottomEdgeAlignedLeft };
+        if (at is { } point)
+        {
+            // Opened from the keyboard in the editor: under the caret, where the eyes already are.
+            menu.Placement = PlacementMode.AnchorAndGravity;
+            menu.PlacementAnchor = global::Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
+            menu.PlacementGravity = global::Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+            menu.HorizontalOffset = point.X;
+            menu.VerticalOffset = point.Y;
+        }
+
+        foreach (TodoStatus status in this.viewModel!.Document.Statuses)
+        {
+            MenuItem item = new()
+            {
+                Header = "[" + status.Char + "]  " + status.Name,
+                ToggleType = MenuItemToggleType.Radio,
+                IsChecked = status.Char == task.Char,
+            };
+            char c = status.Char;
+            item.Click += (_, _) => apply(c);
+            menu.Items.Add(item);
+        }
+
+        menu.ShowAt(target);
+    }
+
+    private void OnBoxClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: TodoRowViewModel row } && this.viewModel != null)
+        {
+            this.viewModel.ToggleDone(row.Task);
+        }
+    }
+
+    // Right-click on a box lists the statuses; Shift+F10 or the menu key does the same from the keyboard.
+    private void OnBoxPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton == MouseButton.Right && sender is Button { DataContext: TodoRowViewModel row } button && this.viewModel != null)
+        {
+            this.ShowStatusMenu(button, row.Task, c => this.viewModel.SetTaskStatus(row.Task, c), atPointer: false);
+            e.Handled = true;
+        }
+    }
+
+    private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        PointerPointProperties pointer = e.GetCurrentPoint(this.Editor).Properties;
+        if (this.viewModel == null || !(pointer.IsLeftButtonPressed || pointer.IsRightButtonPressed))
+        {
+            return;
+        }
+
+        TextViewPosition? position = this.Editor.GetPositionFromPoint(e.GetPosition(this.Editor));
+        if (position == null)
+        {
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        int index = position.Value.Line - 1;
+        TodoDocument doc = this.viewModel.Document;
+        if (index >= doc.LineInfo.Count)
+        {
+            return;
+        }
+
+        int column = position.Value.Column - 1;
+        if (pointer.IsLeftButtonPressed && e.KeyModifiers.HasFlag(TodoKeys.Command)
+            && this.LinksOn(doc, index).FirstOrDefault(l => column >= l.Start && column <= l.End) is { Marker: not null } hit)
+        {
+            e.Handled = true;
+            this.Follow(hit.Marker);
+            return;
+        }
+
+        bool onBox = doc.LineInfo[index] is { Kind: TodoLineKind.Task } && column >= TodoParser.IndentOf(doc.Lines[index]).Length && column <= TodoParser.IndentOf(doc.Lines[index]).Length + 3;
+        if (pointer.IsRightButtonPressed && !onBox)
+        {
+            e.Handled = true;
+            this.ShowLineMenu(doc, index, column);
+            return;
+        }
+
+        if (doc.LineInfo[index] is not { Kind: TodoLineKind.Task, Task: { } task })
+        {
+            return;
+        }
+
+        (int _, int indent) = TodoParser.IndentOf(doc.Lines[index]);
+
+        // Columns are 1-based caret positions, so a click anywhere on "[x]" lands between indent and indent + 3.
+        if (onBox)
+        {
+            e.Handled = true;
+
+            // Right-click lists the statuses; a click released in place checks the box, a press that moves drags the task.
+            if (pointer.IsRightButtonPressed)
+            {
+                this.ShowStatusMenu(this.Editor, task, c =>
+                {
+                    this.viewModel.SetText(this.Editor.Text);
+                    TodoDocument now = this.viewModel.Document;
+                    if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
+                    {
+                        this.ApplyLines(TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now), index, indent + 4);
+                    }
+
+                    this.Editor.TextArea.Focus();
+                }, atPointer: true);
+                return;
+            }
+
+            this.BeginBoxPress(e, task, () =>
+            {
+                this.viewModel.SetText(this.Editor.Text);
+                TodoDocument now = this.viewModel.Document;
+                if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
+                {
+                    this.ApplyLines(TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now), index, indent + 4);
+                }
+
+                this.Editor.TextArea.Focus();
+            });
+        }
+    }
+
+    // ---------- links ----------
+
+    // Links on one line, with columns in the line; task markers are offsets in the text after the box.
+    private List<(int Start, int End, TodoMarker? Marker)> LinksOn(TodoDocument doc, int index)
+    {
+        string line = doc.Lines[index];
+        int offset = 0;
+        IReadOnlyList<TodoMarker> markers;
+        if (doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } task } && task.Line == index)
+        {
+            offset = TodoParser.IndentOf(line).Length + 4;
+            markers = task.Markers;
+        }
+        else if (doc.LineInfo[index].Kind is TodoLineKind.Header or TodoLineKind.Blank)
+        {
+            return [];
+        }
+        else
+        {
+            markers = TodoParser.ParseMarkers(line);
+        }
+
+        return markers.Where(static m => m.Type is TodoMarkerType.SheetLink or TodoMarkerType.Link)
+            .Select(m => (offset + m.Start, offset + m.End, (TodoMarker?)m))
+            .ToList();
+    }
+
+    private void Follow(TodoMarker marker)
+    {
+        if (marker.Type == TodoMarkerType.SheetLink)
+        {
+            this.viewModel?.FollowLink(TodoLinks.Parse(marker.Value!));
+        }
+        else if (Uri.TryCreate(marker.Value, UriKind.Absolute, out Uri? uri))
+        {
+            if (uri.Scheme is "http" or "https")
+            {
+                _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(uri);
+            }
+            else
+            {
+                this.ConfirmOpen(uri);
+            }
+        }
+    }
+
+    // The spec asks before opening a link that is not a web page: it may start another app.
+    private void ConfirmOpen(Uri uri)
+    {
+        Flyout flyout = new() { Placement = PlacementMode.Pointer };
+        Button open = new() { Content = "Open", Margin = new Thickness(0, 0, 8, 0) };
+        Button cancel = new() { Content = "Cancel" };
+        open.Click += (_, _) =>
+        {
+            flyout.Hide();
+            _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(uri);
+        };
+        cancel.Click += (_, _) => flyout.Hide();
+        flyout.Content = new StackPanel
+        {
+            Spacing = 10,
+            MaxWidth = 360,
+            Children =
+            {
+                new TextBlock { Text = "Open this " + uri.Scheme + ": link? It may start another app.", TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = uri.OriginalString, TextWrapping = TextWrapping.Wrap, Opacity = 0.7 },
+                new StackPanel { Orientation = global::Avalonia.Layout.Orientation.Horizontal, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right, Children = { open, cancel } },
+            },
+        };
+        flyout.ShowAt(this.Editor);
+    }
+
+    private void ShowLineMenu(TodoDocument doc, int index, int column)
+    {
+        MenuFlyout menu = new() { Placement = PlacementMode.Pointer };
+        List<(int Start, int End, TodoMarker? Marker)> links = this.LinksOn(doc, index);
+
+        // The link under the pointer comes first, so the usual right-click lands on it.
+        foreach ((int start, int end, TodoMarker? marker) in links.OrderBy(l => column >= l.Start && column <= l.End ? 0 : 1))
+        {
+            string label = marker!.Type == TodoMarkerType.SheetLink ? TodoLinks.Parse(marker.Value!).DisplayLabel : TodoUrls.ShortLabel(marker.Value!);
+            MenuItem open = new() { Header = "Open " + (label.Length > 48 ? label[..47] + "…" : label) };
+            open.Click += (_, _) => this.Follow(marker);
+            menu.Items.Add(open);
+        }
+
+        if (links.Count > 0)
+        {
+            menu.Items.Add(new Separator());
+        }
+
+        if (doc.LineInfo[index].Kind is not (TodoLineKind.Header or TodoLineKind.Blank))
+        {
+            MenuItem copyLine = new() { Header = "Copy link to this line" };
+            copyLine.Click += (_, _) => this.CopyLinkTo(index);
+            menu.Items.Add(copyLine);
+        }
+
+        MenuItem copySheet = new() { Header = "Copy link to this sheet", IsEnabled = this.viewModel?.FilePath != null };
+        copySheet.Click += (_, _) => this.CopyText("[[" + this.SheetReference() + "]]");
+        menu.Items.Add(copySheet);
+        if (doc.LineInfo[index] is { Kind: TodoLineKind.Task })
+        {
+            MenuItem due = new() { Header = "Due date…" };
+            due.Click += (_, _) => this.ShowDuePicker(index);
+            menu.Items.Add(due);
+        }
+
+        if (doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } moving } && doc.Sections.Count > 0)
+        {
+            MenuItem move = new() { Header = "Move to section" };
+            foreach (TodoHeading heading in doc.Sections)
+            {
+                bool here = moving.Parent == null && ReferenceEquals(moving.Section, heading);
+                string name = heading.Name.Trim();
+                MenuItem item = new() { Header = new string(' ', (heading.Level - 1) * 3) + name, IsEnabled = !here };
+                item.Click += (_, _) =>
+                {
+                    (List<string> lines, int line) = TodoUpdate.MoveToSection(doc.Lines, moving, name);
+                    this.ApplyLines(lines, line, 4);
+                    if (this.viewModel != null)
+                    {
+                        this.viewModel.Status = "Moved to " + name + "  ·  Ctrl+Z undoes it";
+                    }
+                };
+                move.Items.Add(item);
+            }
+
+            menu.Items.Add(move);
+        }
+
+        if (TodoSort.RunAt(doc, index) is { } run)
+        {
+            MenuItem sort = new() { Header = "Sort these " + run.Count + " tasks" };
+            foreach ((string label, TodoSortKey key) in new[] { ("By status: doing, to do, done", TodoSortKey.Status), ("By priority", TodoSortKey.Priority), ("By due date", TodoSortKey.Due), ("By category", TodoSortKey.Category), ("By name", TodoSortKey.Title) })
+            {
+                MenuItem item = new() { Header = label };
+                item.Click += (_, _) =>
+                {
+                    this.ApplyLines(TodoSort.Sort(doc, index, key), run.Start, 0);
+                    if (this.viewModel != null)
+                    {
+                        this.viewModel.Status = "Sorted " + run.Count + " tasks " + label.ToLowerInvariant().Split(':')[0] + "  ·  Ctrl+Z undoes it";
+                    }
+                };
+                sort.Items.Add(item);
+            }
+
+            menu.Items.Add(sort);
+        }
+
+        if (Devolutions.Todomark.Import.TodoBracePrefixes.HasAny(doc.Lines))
+        {
+            MenuItem braces = new() { Header = "Turn {Group} prefixes into categories" };
+            braces.Click += (_, _) => this.ConvertBracePrefixes();
+            menu.Items.Add(braces);
+        }
+
+        menu.Items.Add(new Separator());
+        MenuItem cut = new() { Header = "Cut", InputGesture = new KeyGesture(Key.X, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
+        cut.Click += (_, _) => this.Editor.Cut();
+        menu.Items.Add(cut);
+        MenuItem copy = new() { Header = "Copy", InputGesture = new KeyGesture(Key.C, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
+        copy.Click += (_, _) => this.Editor.Copy();
+        menu.Items.Add(copy);
+        MenuItem paste = new() { Header = "Paste", InputGesture = new KeyGesture(Key.V, TodoKeys.Command) };
+        paste.Click += (_, _) => this.PasteConverted();
+        menu.Items.Add(paste);
+        MenuItem pasteRaw = new() { Header = "Paste as plain text", InputGesture = new KeyGesture(Key.V, TodoKeys.Command | KeyModifiers.Shift) };
+        pasteRaw.Click += (_, _) => this.Editor.Paste();
+        menu.Items.Add(pasteRaw);
+        menu.ShowAt(this.Editor);
+    }
+
+    // Lines copied from Markdown, Logseq, Org, TaskPaper, todo.txt or a Todoist export arrive as Todomark lines.
+    private async void PasteConverted()
+    {
+        IClipboard? clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        string? text = clipboard == null ? null : await clipboard.TryGetTextAsync();
+        if (text == null || this.viewModel == null)
+        {
+            return;
+        }
+
+        Devolutions.Todomark.Import.TodoPasteResult? converted = Devolutions.Todomark.Import.TodoPasteConverter.Convert(text, this.viewModel.Now);
+        if (converted == null)
+        {
+            this.Editor.Paste();
+            return;
+        }
+
+        string eol = this.viewModel.Document.Eol;
+
+        // Pasted under an indented line, every pasted line takes that indent, so the lines stay in one block.
+        AvaloniaEdit.Document.DocumentLine caretLine = this.Editor.Document.GetLineByOffset(this.Editor.SelectionStart);
+        string before = this.Editor.Document.GetText(caretLine.Offset, this.Editor.SelectionStart - caretLine.Offset);
+        string indent = before.Length > 0 && before.Trim().Length == 0 ? before : string.Empty;
+        string insert = converted.Text.Replace("\n", eol + indent);
+        if (text.EndsWith('\n'))
+        {
+            insert += eol;
+        }
+
+        this.Editor.Document.Replace(this.Editor.SelectionStart, this.Editor.SelectionLength, insert);
+        this.Editor.TextArea.Caret.BringCaretToView();
+        this.viewModel.Status = (converted.Importer == null ? "Pasted: {Group} prefixes became categories" : "Pasted as Todomark from " + converted.Source)
+            + (converted.NotExact > 0 ? " (" + converted.NotExact + " kept as tags or text)" : string.Empty)
+            + "  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is";
+    }
+
+    // One undo step for the whole sheet; only the lines that change are replaced, so the rest stays byte for byte.
+    private void ConvertBracePrefixes()
+    {
+        AvaloniaEdit.Document.TextDocument text = this.Editor.Document;
+        int changed = 0;
+        text.BeginUpdate();
+        try
+        {
+            foreach (AvaloniaEdit.Document.DocumentLine line in text.Lines.ToList())
+            {
+                string before = text.GetText(line);
+                string after = Devolutions.Todomark.Import.TodoBracePrefixes.Convert(before);
+                if (after != before)
+                {
+                    text.Replace(line.Offset, line.Length, after);
+                    changed++;
+                }
+            }
+        }
+        finally
+        {
+            text.EndUpdate();
+        }
+
+        if (this.viewModel != null)
+        {
+            this.viewModel.Status = changed + " {Group} prefixes became categories  ·  Ctrl+Z undoes it";
+        }
+    }
+
+    // Links are copied by file name: the usual paste target is a sheet in the same folder.
+    private string SheetReference()
+    {
+        string? path = this.viewModel?.FilePath;
+        return path == null ? string.Empty : TodoLinks.FileReference(System.IO.Path.GetFileName(path), null);
+    }
+
+    private void CopyLinkTo(int index)
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        TodoDocument doc = this.viewModel.Document;
+        (string link, List<string> lines) = TodoLinks.LinkTo(doc, index, null, null);
+        link = "[[" + this.SheetReference() + link[2..];
+
+        if (!lines.SequenceEqual(doc.Lines))
+        {
+            int caret = this.Editor.CaretOffset;
+            using (this.Editor.Document.RunUpdate())
+            {
+                this.ApplyText(string.Join(doc.Eol, lines));
+            }
+
+            this.Editor.CaretOffset = Math.Min(caret, this.Editor.Document.TextLength);
+        }
+
+        this.CopyText(link);
+        this.viewModel.Status = "Copied " + link;
+    }
+
+    private void CopyText(string text)
+    {
+        _ = TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(text);
+    }
+
+    // ---------- typed dates when the caret leaves a line ----------
+
+    private void OnCaretPositionChanged(object? sender, EventArgs e)
+    {
+        this.KeepCaretOutOfHeader();
+        int line = this.Editor.TextArea.Caret.Line;
+        int previous = this.caretLine;
+        this.caretLine = line;
+        if (previous != line)
+        {
+            this.UpdateContextHint();
+
+            // The line left goes back to its preview; the line entered shows its source.
+            if (this.preview != null)
+            {
+                TextDocument document = this.Editor.Document;
+                foreach (int number in new[] { previous, line })
+                {
+                    if (number >= 1 && number <= document.LineCount)
+                    {
+                        this.Editor.TextArea.TextView.Redraw(document.GetLineByNumber(number));
+                    }
+                }
+            }
+        }
+
+        if (previous == line || this.viewModel == null || this.applying)
+        {
+            return;
+        }
+
+        Dispatcher.UIThread.Post(() => this.ConvertTypedDate(previous - 1), DispatcherPriority.Background);
+    }
+
+    private void ConvertTypedDate(int index)
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        TodoDocument doc = this.viewModel.Document;
+        if (index < 0 || index >= doc.LineInfo.Count || doc.LineInfo[index] is not { Kind: TodoLineKind.Task, Task: { } task })
+        {
+            return;
+        }
+
+        string? typed = TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(task.Text, this.viewModel.Now) : null;
+        if (typed == null)
+        {
+            return;
+        }
+
+        int caret = this.Editor.CaretOffset;
+        DocumentLine line = this.Editor.Document.GetLineByNumber(index + 1);
+        string newLine = TodoEdits.SetText(doc.Lines, index, typed)[index];
+        int delta = newLine.Length - line.Length;
+        this.Editor.Document.Replace(line.Offset, line.Length, newLine);
+        this.Editor.CaretOffset = caret > line.Offset ? caret + delta : caret;
+    }
+}

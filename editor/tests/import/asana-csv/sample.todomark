@@ -1,0 +1,24 @@
+# Marketing launch
+
+## Planning
+[ ] Plan the launch event #ana-lopez @event @q1 <- 2026-12-14 -> 2027-01-20 @created=2026-12-01
+    Venue for 80 people.
+    Budget is in the shared sheet.
+    asana.assignee-email:: ana@example.com
+    asana.estimated-time:: 8
+    asana.effort:: High
+    [x] Shortlist venues #marc-roy @done=2026-12-05 -> 2026-12-06 @created=2026-12-01
+        asana.assignee-email:: marc@example.com
+    [ ] Send invitations -> 2027-01-05 @created=2026-12-02
+        asana.blocked-by:: Shortlist venues
+
+## Content
+[ ] Write the press release `#draft` #jean-pierre-tremblay @writing -> 2026-12-22 @created=2026-12-03
+    asana.assignee-email:: jp@example.com
+    asana.effort:: Medium
+[x] Brief the agency #ana-lopez @done=2026-12-01 @created=2026-11-20
+    asana.assignee-email:: ana@example.com
+    asana.blocking:: Write the press release #draft
+
+## Untitled section
+[ ] Order swag @created=2026-12-04

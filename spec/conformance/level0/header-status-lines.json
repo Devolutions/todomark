@@ -1,0 +1,102 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [
+      {
+        "char": "1",
+        "name": "phase-one",
+        "kind": "open"
+      },
+      {
+        "char": "_",
+        "name": "parked",
+        "kind": "closed"
+      },
+      {
+        "char": "?",
+        "name": "asking",
+        "kind": "active"
+      }
+    ],
+    "views": [],
+    "settings": {}
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 6,
+      "status": "1",
+      "kind": "open",
+      "title": "Phase",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 7,
+      "status": "_",
+      "kind": "closed",
+      "title": "Parked",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 8,
+      "status": "?",
+      "kind": "active",
+      "title": "Question",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

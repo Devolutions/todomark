@@ -1,0 +1,15 @@
+# Personal
+[ ] Renew passport @Admin @Travel_plans !!! @created=2026-12-01 -> 2027-01-15
+    Photos are in the drawer.
+    Form B, page 2; sign twice.
+    -bring the old one
+    [-] Fill in the form !!
+        ical.percent-complete:: 40
+[ ] Take the bins out @Home <- 2026-12-15 -> 2026-12-15 @at=20:00 @ical.timezone=America/Toronto @every=tuesday @ical.alarm=-PT15M
+[ ] Pay rent ! -> 2027-01-01 @every=month:1 @until=2027-12-01
+    ical.location:: Online banking
+[x] Return the library books @done=2026-12-10 -> 2026-12-11 @at=17:00 @ical.timezone=UTC
+    https://library.example.com/account
+[~] Sell the old bike
+    ical.class:: PRIVATE
+[ ] Check the smoke alarm @every=1st:saturday -> 2027-01-02

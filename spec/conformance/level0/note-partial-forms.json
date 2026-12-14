@@ -1,0 +1,43 @@
+{
+  "header": null,
+  "lines": [
+    "task",
+    "note",
+    "note"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Write report",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [
+        {
+          "date": null,
+          "who": null,
+          "text": "2027-01-13 no colon here"
+        },
+        {
+          "date": null,
+          "who": null,
+          "text": "ana: no date"
+        }
+      ],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

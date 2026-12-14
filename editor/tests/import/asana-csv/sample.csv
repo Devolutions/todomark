@@ -1,0 +1,8 @@
+Task ID,Created At,Completed At,Last Modified,Name,Section/Column,Assignee,Assignee Email,Start Date,Due Date,Tags,Notes,Projects,Parent task,Blocked By (Dependencies),Blocking (Dependencies),Estimated time,Effort
+1206123456789001,2026-12-01,,2026-12-10,Plan the launch event,Planning,Ana Lopez,ana@example.com,2026-12-14,2027-01-20,"event, q1","Venue for 80 people.
+Budget is in the shared sheet.",Marketing launch,,,,8,High
+1206123456789002,2026-12-01,2026-12-05,2026-12-05,Shortlist venues,Planning,Marc Roy,marc@example.com,,2026-12-06,,,,Plan the launch event,,,,
+1206123456789003,2026-12-02,,2026-12-09,Send invitations,Planning,,,,2027-01-05,,,,Plan the launch event,Shortlist venues,,,
+1206123456789004,2026-12-03,,2026-12-11,Write the press release #draft,Content,Jean-Pierre Tremblay,jp@example.com,,2026-12-22,writing,,Marketing launch,,,,,Medium
+1206123456789005,2026-11-20,2026-12-01,2026-12-01,Brief the agency,Content,Ana Lopez,ana@example.com,,,,,Marketing launch,,,Write the press release #draft,,
+1206123456789006,2026-12-04,,2026-12-04,Order swag,Untitled section,,,,,,,Marketing launch,,,,,

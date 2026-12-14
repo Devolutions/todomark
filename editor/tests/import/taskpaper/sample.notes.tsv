@@ -1,0 +1,37 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	project	Exact	Inbox:	# Inbox	A TaskPaper project (a line ending in a colon) becomes a Todomark heading and its tasks stay under it.
+2	due	Exact	@due(2026-12-15)	-> 2026-12-15	A due date is one date per task in both formats.
+2	priority	Exact	@priority(high)	!!!	The words high, medium and low become the three Todomark priority levels.
+2	status-open	Exact	- task	[ ]	A task without @done is an open task in both formats.
+3	planned-day	Approximated	@today	@day=2026-12-13	@today has no date; Todomark plans a task for a day, so it gets the day of the import, and it will not follow later days.
+4	tag	Exact	@waiting	@waiting	A TaskPaper tag without a value is an ordinary Todomark tag.
+4	due-time	Exact	@due(2026-12-14 17:30)	@at=17:30	A time of day is @at, the time on the due date.
+6	project-tags	KeptAsText	@focus	Work @focus	A heading has no tags in Todomark, so the tags stay in the heading text as written and no tool acts on them.
+8	note	Approximated	A note for the project: nothing is decided yet.	A note for the project: nothing is decided yet.	A note at a project has no task to describe, so it is kept as a plain text line.
+9	status-done	Exact	@done(2026-12-02 14:30)	[x]	A task with @done is closed in both formats.
+9	completed-date	Exact	@done(2026-12-02 14:30)	@done=2026-12-02T14:30	The closing date and time become the reserved @done tag.
+10	start	Exact	@start(2026-12-10)	<- 2026-12-10	A start date is the Todomark start date: hidden from Today until then.
+10	due	Approximated	@due(tomorrow)	-> 2026-12-14	A relative word (today, tomorrow, a day name) was turned into a fixed date on the import day.
+11	note	Exact	Needs input from Ana.	    Needs input from Ana.	A note under a task becomes a description line under it.
+13	flag	KeptAsText	@flag	@taskpaper.flag	Todomark has no flag; the tag is kept as a dotted tag that no tool acts on.
+13	nesting	Exact	Hero section @flag	indented 4 spaces	A task indented under a task becomes a subtask, to any depth.
+14	tag	Approximated	@estimate(2h)	@taskpaper.estimate=2h	Todomark would read this tag name and value as its own, so the tag is renamed with the taskpaper prefix.
+14	tag	Approximated	@who(ana)	@taskpaper.who=ana	Todomark would read this tag name and value as its own, so the tag is renamed with the taskpaper prefix.
+15	due	KeptAsText	@due(next friday)	@taskpaper.due="next friday"	The value is not a date Todomark can read, so it is kept as a dotted tag.
+16	marker-clash	Approximated	!!	`!!`	This text looks like a Todomark marker but is plain text in TaskPaper, so it is wrapped in backticks to stay text.
+16	tag-value	Exact	@waiting(Ana Lopez)	@waiting="Ana Lopez"	@tag(value) becomes @tag=value, quoted when the value has spaces.
+18	priority-levels	KeptAsText	@priority(2)	@taskpaper.priority=2	TaskPaper does not say whether 1 is the highest or the lowest, so a number is kept as a dotted tag instead of guessing.
+19	status-cancelled	Approximated	@cancelled(2026-12-08)	[~]	TaskPaper has no cancelled state; the common @cancelled tag becomes the Todomark dropped status.
+20	link	Exact	https://example.com/q1?x=1	https://example.com/q1?x=1	A URL stays in the text and Todomark recognises it as a link.
+21	due	Approximated	@due(monday 9am)	-> 2026-12-14	A relative word (today, tomorrow, a day name) was turned into a fixed date on the import day.
+23	parallel	KeptAsText	@parallel	@taskpaper.parallel	TaskPaper acts on this tag itself; Todomark has no such behaviour, so it is kept as a dotted tag.
+25	due	KeptAsText	@due()	@taskpaper.due	The value is not a date Todomark can read, so it is kept as a dotted tag.
+25	tag-value	Approximated	@quote(say "hi" now)	@quote="say 'hi' now"	A quoted Todomark tag value can not hold a double quote, so the quotes inside it became single quotes.
+26	note	Approximated	> a quoted note is not a task	> a quoted note is not a task	A note at a project has no task to describe, so it is kept as a plain text line.
+27	tag	Approximated	@every(week)	@taskpaper.every=week	Todomark would read this tag name and value as its own, so the tag is renamed with the taskpaper prefix.
+27	due	KeptAsText	@due(2026-12-21)	@taskpaper.due=2026-12-21	The task already has this date, and Todomark keeps one.
+29	saved-search	KeptAsText	Today: @search(@due <= today and not @done)	Today: @search(@due <= today and not @done)	A TaskPaper saved search can not be turned into a Todomark view (the query languages differ), so the line is kept as text.
+30	saved-search	KeptAsText	Flagged: @search(@flag)	Flagged: @search(@flag)	A TaskPaper saved search can not be turned into a Todomark view (the query languages differ), so the line is kept as text.
+31	project-tags	KeptAsText	@done(2026-12-01)	Reading list @done(2026-12-01)	A heading has no tags in Todomark, so the tags stay in the heading text as written and no tool acts on them.
+33	project	Approximated	A loose task written after the projects	under the heading Reading list	A Todomark section runs until the next heading, so a task that came after a project at the same level now sits under that project.
+34	note	Approximated	A plain note line at the root	A plain note line at the root	A note at the top of the file has no task to describe, so it is kept as a plain text line.

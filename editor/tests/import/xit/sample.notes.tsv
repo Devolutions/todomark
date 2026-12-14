@@ -1,0 +1,38 @@
+SourceLine	Feature	Fidelity	Source	Result	Why
+1	section	Approximated	Groceries	# Groceries	A [x]it! group title becomes a heading, which also opens a section that Todomark can link to.
+2	status-open	Exact	[ ]	[ ]	An empty box is an open task in both formats.
+2	tag	Exact	#home	@home	A [x]it! #tag is an @tag; in Todomark # alone would mean a person.
+3	status-done	Exact	[x]	[x]	A checked box is a closed task in both formats.
+4	status-doing	Exact	[@]	[-]	Ongoing in [x]it! is doing in Todomark, written with the standard box.
+4	priority	Exact	!!	!!	One to three exclamation marks are the same priority in both formats.
+4	due	Exact	-> 2026-12-18	-> 2026-12-18	A due day is written the same way in both formats.
+5	status-cancelled	Exact	[~]	[~]	Obsolete in [x]it! is dropped in Todomark: closed, but not done.
+6	status-custom	Exact	[?]	[?] and a header line 'status ? question active'	[x]it! means in question, not review, so the header renames the box to keep its meaning.
+8	section	Approximated	Work (this week)	# Work (this week)	A [x]it! group title becomes a heading, which also opens a section that Todomark can link to.
+9	tag-value	Exact	#quarter=Q4	@quarter=Q4	A [x]it! #tag=value is an @tag=value; in [x]it! it is a tag, in Todomark # alone would mean a person.
+10	priority-padding	Approximated	!!.	!!	The dots only align the text in [x]it! and mean nothing, so they are removed.
+11	continuation-markers	Approximated	#review	@review	Todomark reads markers only on the task line, so a tag found on a continuation line moves up to the task line.
+12	due	KeptAsText	-> 2027-01-20	@xit.due-extra=2027-01-20	[x]it! reads one due date per item; a second one is kept in a tag so Todomark does not pick between them.
+10	marker-collision	Approximated	@marc	`@marc`	Todomark reads this word as a marker but [x]it! does not, so it is quoted in backticks to stay plain text.
+13	priority-padding	Approximated	.!.	!	The dots only align the text in [x]it! and mean nothing, so they are removed.
+13	marker-collision	Approximated	~2h	`~2h`	Todomark reads this word as a marker but [x]it! does not, so it is quoted in backticks to stay plain text.
+14	priority-levels	Approximated	!!!!	!!! @xit.priority=4	[x]it! has no limit on priority, Todomark has three levels, so the number is kept in a tag.
+15	priority-padding	Approximated	...	(none)	The dots only align the text in [x]it! and mean nothing, so they are removed.
+17	marker-collision	Approximated	!!	`!!`	Todomark reads this word as a marker but [x]it! does not, so it is quoted in backticks to stay plain text.
+19	section	Approximated	Planning	# Planning	A [x]it! group title becomes a heading, which also opens a section that Todomark can link to.
+20	due-period	Exact	-> 2027-W05	-> 2027-W05	A due week is written the same way in both formats.
+22	due-quarter	Approximated	-> 2027-Q1	-> 2027-03-31 @xit.due-quarter=2027-Q1	Todomark has no due quarter, so the due date is the last day of the quarter and the quarter itself is kept in a tag.
+24	due	KeptAsText	-> 2027-02-15	@xit.due-extra=2027-02-15	[x]it! reads one due date per item; a second one is kept in a tag so Todomark does not pick between them.
+26	marker-collision	Approximated	^abc	`^abc`	Todomark reads this word as a marker but [x]it! does not, so it is quoted in backticks to stay plain text.
+27	tag-reserved	Approximated	#every=week	@xit.every=week	A [x]it! tag whose name and value Todomark would read as its own (due=2027-01-15, every=week...) or whose name it cannot hold is renamed so it does not start meaning something else.
+28	marker-collision	Approximated	[[wiki]]	`[[wiki]]`	Todomark reads this word as a marker but [x]it! does not, so it is quoted in backticks to stay plain text.
+28	link	Exact	https://example.com/spec	https://example.com/spec	A web address is a link in both formats; Todomark leaves it in the text.
+30	text-escape	Approximated	> not a note in xit	`> not a note in xit`	A [x]it! continuation line that starts like a note, a subtask or a property is quoted so Todomark keeps it as description text.
+31	text-escape	Approximated	[ ] not a subtask in xit	`[ ] not a subtask in xit`	A [x]it! continuation line that starts like a note, a subtask or a property is quoted so Todomark keeps it as description text.
+32	text-escape	Approximated	ref:: not a property either	`ref:: not a property either`	A [x]it! continuation line that starts like a note, a subtask or a property is quoted so Todomark keeps it as description text.
+34	section	Approximated	Ideas	# Ideas	A [x]it! group title becomes a heading, which also opens a section that Todomark can link to.
+35	tag-reserved	Approximated	#priority=2	@xit.priority=2	A [x]it! tag whose name and value Todomark would read as its own (due=2027-01-15, every=week...) or whose name it cannot hold is renamed so it does not start meaning something else.
+37	tag-reserved	Approximated	#who=ana	@xit.who=ana	A [x]it! tag whose name and value Todomark would read as its own (due=2027-01-15, every=week...) or whose name it cannot hold is renamed so it does not start meaning something else.
+37	continuation-markers	Approximated	#who=ana	@xit.who=ana	Todomark reads markers only on the task line, so a tag found on a continuation line moves up to the task line.
+38	text	KeptAsText	stray text line without group	stray text line without group	[x]it! allows only a group title and items; this stray line is kept as text.
+39	marker-collision	Approximated	!!	`!!`	Todomark reads this word as a marker but [x]it! does not, so it is quoted in backticks to stay plain text.

@@ -1,0 +1,62 @@
+{
+  "header": null,
+  "lines": [
+    "heading",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 2,
+      "status": " ",
+      "kind": "open",
+      "title": "Report",
+      "section": "Work",
+      "id": null,
+      "due": "2027-01-20",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": "work",
+      "people": [
+        "ana"
+      ],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": [
+        {
+          "line": 3,
+          "status": " ",
+          "kind": "open",
+          "title": "Collect",
+          "section": "Work",
+          "id": null,
+          "due": null,
+          "start": null,
+          "priority": null,
+          "estimate": null,
+          "category": null,
+          "people": [],
+          "after": [],
+          "tags": [
+            {
+              "name": "x",
+              "value": null
+            }
+          ],
+          "links": [],
+          "sheetLinks": [],
+          "notes": [],
+          "properties": [],
+          "description": [],
+          "children": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+namespace Devolutions.Todomark.Views;
+
+using System;
+using System.Collections.Generic;
+using global::Avalonia.Media;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+
+// Colours the file in place: the text on screen stays the file itself, so the caret and undo behave like Notepad++.
+// Colours come from design-system tokens through brush, so they follow the light or dark theme.
+public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> clock, Func<string, IBrush> brush) : DocumentColorizingTransformer
+{
+    private IBrush Muted => brush("text-200");
+
+    private IBrush Box => brush("text-brand");
+
+    private IBrush BoxActive => brush("accent-warning-500");
+
+    private IBrush Heading => brush("text-400");
+
+    private IBrush Red => brush("accent-danger-500");
+
+    private (IBrush Fore, IBrush Back) Chip(TodoMarkerType type) => type switch
+    {
+        TodoMarkerType.Tag => (brush("accent-purple-500"), brush("accent-purple-100")),
+        TodoMarkerType.Category => (brush("accent-success-500"), brush("accent-success-100")),
+        TodoMarkerType.Person => (brush("text-brand"), brush("accent-brand-100")),
+        TodoMarkerType.Priority => (brush("accent-danger-500"), brush("accent-danger-100")),
+        TodoMarkerType.Due => (brush("accent-warning-500"), brush("accent-warning-100")),
+        TodoMarkerType.Link or TodoMarkerType.SheetLink => (brush("text-brand"), Brushes.Transparent),
+        _ => (brush("text-300"), brush("fill-400")),
+    };
+
+    protected override void ColorizeLine(DocumentLine line)
+    {
+        TodoDocument doc = document();
+        int index = line.LineNumber - 1;
+        if (index >= doc.LineInfo.Count || line.Length == 0)
+        {
+            return;
+        }
+
+        // The parse can lag a keystroke or a paste behind the editor: its offsets would point past this line and throw
+        // while the editor draws, so a line it has not seen stays plain until the next parse redraws it.
+        string text = this.CurrentContext.Document.GetText(line);
+        if (index >= doc.Lines.Count || text != doc.Lines[index])
+        {
+            TodoPerfLog.Note("stale-colour\tline=" + line.LineNumber);
+            this.SkippedStaleLine = true;
+            return;
+        }
+
+        this.lineStart = line.Offset;
+        this.lineEnd = line.EndOffset;
+        TodoLineInfo info = doc.LineInfo[index];
+        switch (info.Kind)
+        {
+            case TodoLineKind.Header:
+            case TodoLineKind.Note:
+            case TodoLineKind.Description:
+                this.Paint(line.Offset, line.EndOffset, fore: this.Muted);
+                break;
+            case TodoLineKind.Property:
+                this.Paint(line.Offset, line.Offset + text.IndexOf("::", StringComparison.Ordinal) + 2, fore: this.Muted);
+                break;
+            case TodoLineKind.Heading:
+            case TodoLineKind.Title:
+                this.Paint(line.Offset, line.EndOffset, fore: this.Heading, bold: true, scale: 1.2);
+                break;
+            case TodoLineKind.Task when info.Task != null:
+                this.ColorizeTask(line, text, doc, info.Task);
+                break;
+        }
+    }
+
+    private void ColorizeTask(DocumentLine line, string text, TodoDocument doc, TodoTask task)
+    {
+        (int _, int indent) = TodoParser.IndentOf(text);
+        int boxStart = line.Offset + indent;
+        bool blocked = !task.IsClosed && TodoPlanning.BlockedBy(task, doc.TasksById()).Count > 0;
+        if (task.IsClosed || blocked)
+        {
+            this.Paint(boxStart + 3, line.EndOffset, fore: this.Muted, strike: task.IsClosed);
+        }
+
+        this.Paint(boxStart, boxStart + 3, fore: task.Status.Kind == TodoStatusKind.Active ? this.BoxActive : task.IsClosed ? this.Muted : this.Box, bold: true);
+        if (task.IsClosed)
+        {
+            return;
+        }
+
+        int textStart = boxStart + 4;
+        string today = TodoPlanning.Today(clock());
+        foreach (TodoMarker marker in task.Markers)
+        {
+            (IBrush fore, IBrush back) = this.Chip(marker.Type);
+            if (marker.Type == TodoMarkerType.Due && TodoPlanning.ParseIso(marker.Value) != null && string.CompareOrdinal(marker.Value, today) < 0)
+            {
+                fore = this.Red;
+            }
+
+            if (marker.Type == TodoMarkerType.After && blocked)
+            {
+                fore = this.Red;
+            }
+
+            int start = textStart + marker.Start;
+            int end = Math.Min(textStart + marker.End, line.EndOffset);
+            if (start < end)
+            {
+                this.Paint(start, end, fore, back, underline: marker.Type is TodoMarkerType.Link or TodoMarkerType.SheetLink);
+            }
+        }
+    }
+
+    // Set when a line was left plain because the parse had not caught up; the view redraws once it has.
+    public bool SkippedStaleLine { get; set; }
+
+    private int lineStart;
+
+    private int lineEnd;
+
+    private void Paint(int start, int end, IBrush? fore = null, IBrush? back = null, bool bold = false, bool strike = false, bool underline = false, double scale = 1)
+    {
+        start = Math.Max(start, this.lineStart);
+        end = Math.Min(end, this.lineEnd);
+        if (start >= end)
+        {
+            return;
+        }
+
+        this.ChangeLinePart(start, end, element =>
+        {
+            if (fore != null)
+            {
+                element.TextRunProperties.SetForegroundBrush(fore);
+            }
+
+            if (back != null)
+            {
+                element.TextRunProperties.SetBackgroundBrush(back);
+            }
+
+            if (bold)
+            {
+                Typeface face = element.TextRunProperties.Typeface;
+                element.TextRunProperties.SetTypeface(new Typeface(face.FontFamily, face.Style, FontWeight.Bold));
+            }
+
+            if (scale != 1)
+            {
+                element.TextRunProperties.SetFontRenderingEmSize(element.TextRunProperties.FontRenderingEmSize * scale);
+            }
+
+            if (strike || underline)
+            {
+                element.TextRunProperties.SetTextDecorations(strike ? TextDecorations.Strikethrough : TextDecorations.Underline);
+            }
+        });
+    }
+}

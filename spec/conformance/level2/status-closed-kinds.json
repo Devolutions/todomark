@@ -1,0 +1,119 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [
+      {
+        "char": "v",
+        "name": "verified",
+        "kind": "closed"
+      },
+      {
+        "char": "~",
+        "name": "parked",
+        "kind": "open"
+      }
+    ],
+    "views": [],
+    "settings": {}
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "task",
+    "task",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 5,
+      "status": "v",
+      "kind": "closed",
+      "title": "Verified",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 6,
+      "status": "~",
+      "kind": "open",
+      "title": "Parked",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 7,
+      "status": "x",
+      "kind": "closed",
+      "title": "Done",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 8,
+      "status": "*",
+      "kind": "active",
+      "title": "Unknown punctuation",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

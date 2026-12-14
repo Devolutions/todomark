@@ -1,0 +1,3 @@
+[ ] Call #bob @who=ana
+[ ] Work ~1h @estimate=30m
+[ ] Wait << ^a1 @after=b2

@@ -1,0 +1,42 @@
+---
+status ? question active
+---
+
+# Groceries
+[ ] Milk and eggs @home
+[x] Bread from the corner bakery
+[-] Cheese for Friday dinner !! -> 2026-12-18
+[~] Fancy truffles (too expensive)
+[?] Ask Ana whether to bring wine @party
+
+# Work (this week)
+[ ] File the expense report @finance @quarter=Q4 !!! -> 2026-12-31
+[ ] Review Marc's pull request `@marc` @review !! -> 2027-01-15 @xit.due-extra=2027-01-20
+    Continue after lunch, see ticket
+[ ] ! Update the wiki, add the `~2h` onboarding page
+[ ] Fix the build NOW @due=friday !!! @xit.priority=4
+[ ] and then call back the vendor
+[ ] ! Email bob@example.com about the invoice !
+[ ] Write the tests `!!` before the demo
+
+# Planning
+[ ] Offsite -> 2027-W05
+[ ] Budget -> 2027-03
+[ ] Roadmap -> 2027-03-31 @xit.due-quarter=2027-Q1
+[ ] Annual review -> 2027
+[ ] Two dates and -> 2027-02-01 @xit.due-extra=2027-02-15
+[ ] Bad date -> 2027-13-45
+[ ] Read the notes <- see `^abc` and << that
+[ ] Tag with quotes @topic="deep work" @mood=tired @xit.every=week @done
+[ ] Link https://example.com/spec and `[[wiki]]` mention
+[ ] goals and `code @here` stay @2027
+    `> not a note in xit`
+    `[ ] not a subtask in xit`
+    `ref:: not a property either`
+
+# Ideas
+[ ] Learn Rust @learning @xit.priority=2
+[ ] Tidy the garage @xit.who=ana -> 2026-12-26
+    Needs the van, so check first
+stray text line without group
+[x] Closed with a `!!` in the middle

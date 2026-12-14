@@ -1,0 +1,43 @@
+{
+  "header": null,
+  "lines": [
+    "heading",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 2,
+      "status": " ",
+      "kind": "open",
+      "title": "Kitchen",
+      "section": "Work",
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": "home",
+      "people": [
+        "marc",
+        "claude"
+      ],
+      "after": [],
+      "tags": [
+        {
+          "name": "house",
+          "value": null
+        },
+        {
+          "name": "urgent",
+          "value": "yes"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

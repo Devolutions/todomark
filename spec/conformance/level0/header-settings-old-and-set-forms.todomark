@@ -1,0 +1,9 @@
+---
+lanes section
+archive old.todomark
+weekstart sunday
+set inbox = Capture
+set indent = 2
+set myapp.open-links = tab
+---
+[ ] Task

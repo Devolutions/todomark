@@ -1,0 +1,55 @@
+# Admin
+[ ] Pay the electricity bill @finance @home !!! -> 2026-12-20
+    Account 4411, due before the 20th.
+    Use the **new** portal.
+    `> not a note in Todoist`
+    todoist.author:: Me (12345)
+[ ] Call the ISP about the outage, again #ana-lopez !! -> 2026-12-15 @at=09:00 @todoist.timezone=Europe/Paris ~30m
+    todoist.responsible:: Ana Lopez (67890)
+    todoist.author:: Me (12345)
+[ ] Prepare the "Q1" figures ! -> 2027-01-15
+    todoist.author:: Me (12345)
+    [ ] Collect the timesheets -> 2026-12-18 @every=2weeks ~1h
+        todoist.author:: Me (12345)
+        [ ] Chase the late ones @waiting #marc-roy
+            > 2026-12-10 marc-roy: Marc said he would reply on Monday
+            > Second thought: ask Ana instead
+            todoist.responsible:: Marc Roy (24680)
+            todoist.author:: Me (12345)
+# Routines
+[ ] Send invoices -> 2026-12-14 @every=monday
+    todoist.author:: Me (12345)
+[ ] Water the plants @home -> 2026-12-14 @every=after:3days
+    todoist.author:: Me (12345)
+[ ] Pay rent !!! -> 2027-01-01 @every=month:1
+    todoist.author:: Me (12345)
+[ ] Team standup -> 2026-12-14 @every=weekday @at=09:30 @todoist.timezone=Europe/Paris ~15m
+    todoist.author:: Me (12345)
+[ ] Gym ! -> 2026-12-14 @every=monday,wednesday,friday @at=07:00 @todoist.timezone=Europe/Paris
+    todoist.author:: Me (12345)
+[ ] Book club -> 2026-12-18 @every=3rd:friday
+    todoist.author:: Me (12345)
+[ ] Backups -> 2027-01-05 @every=day @until=2027-03-01
+    todoist.author:: Me (12345)
+[ ] Review goals @done @every !! -> 2026-12-14 @every=2weeks
+    todoist.author:: Me (12345)
+# Reading and ideas
+[ ] Read Clean Code https://example.com/cc and *take notes* `#books` `^abc`
+    Reading notes are kept below this line
+    todoist.author:: Me (12345)
+[ ] Plan the offsite !!! -> 2027-01-15 ~2d
+    todoist.author:: Me (12345)
+[ ] Buy a gift for Ana `!!` `~3h` ! -> 2026-12-18
+    todoist.author:: Me (12345)
+[ ] Anniversary dinner -> 2027-02-14 @at=19:30 @todoist.timezone=Europe/Paris
+    todoist.author:: Me (12345)
+[ ] Réserver le train pour Noël @todoist.date="mardi prochain"
+    todoist.author:: Me (12345)
+[ ] Renew passport !! -> 2026-12-28
+    todoist.author:: Me (12345)
+[ ] Email bob@example.com `@@work` -> 2026-12-21
+    todoist.author:: Me (12345)
+[ ] Fix the 'Edit' button – labelled "Save" @todoist.date="Feb 30"
+    todoist.author:: Me (12345)
+[ ] Learn `@Inject` use
+    todoist.author:: Me (12345)

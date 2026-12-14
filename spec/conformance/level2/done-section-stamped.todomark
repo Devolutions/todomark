@@ -1,0 +1,11 @@
+---
+set done = bottom
+---
+# Today
+[ ] Still open
+
+# Done
+[x] Renew the cert @@ops @done=2027-01-13T14:05 @from="Next week"
+    > 2027-01-13 me: done
+    [x] Order the part
+[X] Patch SQL01 @done=2027-01-12T09:30 @from=Today

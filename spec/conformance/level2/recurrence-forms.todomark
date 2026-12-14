@@ -1,0 +1,5 @@
+[ ] A -> 2027-01-15 @every=month:15
+[ ] B -> 2027-01-15 @every=3rd:friday
+[ ] C -> 2027-01-31 @every=last:day @until=2027-06-30
+[ ] D -> 2027-01-29 @every=last:friday
+[ ] E @scheduled=2027-01-04 @every=week

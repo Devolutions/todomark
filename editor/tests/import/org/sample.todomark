@@ -1,0 +1,39 @@
+---
+status N next active
+---
+
+#+TITLE: Work and home
+#+FILETAGS: :2026:
+
+# Projects :work:
+[ ] Write the Q1 report @report @office !!! @scheduled=2026-12-16 -> 2027-01-15 @org.deadline-warning=-3d @org.scheduled-time=09:00 ~26h @@Reports ^7d3f9a10
+    Collect the numbers from the sales site https://example.com/sales first.
+    - plain list item about ~2h of work
+    org.id:: 7d3f9a10-4b2c-4e8f-9a11-0c5d2b7e6f31
+    [x] Collect the numbers
+    [ ] Draft the summary
+        with a second line of detail
+    [-] Review with Ana
+        [ ] Ana
+        [ ] Marc
+[N] Order the new laptop @hardware
+    > 2026-12-09 logbook: 08:15 Asked IT for a quote, see [[#^7d3f9a10|the report]]
+    org.clock:: [2026-12-10 Thu 09:00]--[2026-12-10 Thu 10:30] =>  1:30
+[>] Vendor reply on the invoice `@bob` -> 2026-12-20
+[~] Old migration plan @done=2026-11-30T17:45
+[x] Pay the cloud bill @done=2026-12-01T08:00
+# Home
+[ ] Water the plants @scheduled=2026-12-14 @every=after:3days
+[ ] Pay rent !! -> 2027-01-01 @every=month
+[ ] Backup the NAS @scheduled=2026-12-19 @every=week
+[ ] Plan the trip <2027-02-01 Mon>--<2027-02-07 Sun> @travel @scheduled=2027-01-10 @org.scheduled-end=2027-01-12
+    #+BEGIN_SRC sh
+    echo "not a * headline"
+    echo done
+    #+END_SRC
+    | Item | Cost |
+    | Tent | 120  |
+[ ] Dentist appointment @scheduled=2027-01-05 @at=14:30
+    *** Heading deep inside :someday:
+    Plain text under a heading, with *bold* words.
+    Second paragraph after a blank line.

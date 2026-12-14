@@ -1,0 +1,63 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [],
+    "views": [
+      {
+        "name": "Waiting",
+        "query": "[>] | @waiting"
+      },
+      {
+        "name": "Next week",
+        "query": "open in:\"Next week\" !"
+      },
+      {
+        "name": "Late",
+        "query": "open due<date -closed"
+      },
+      {
+        "name": "Odd",
+        "query": "est>2h \"exact phrase\""
+      }
+    ],
+    "settings": {}
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 7,
+      "status": ">",
+      "kind": "active",
+      "title": "Wait",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [
+        {
+          "name": "waiting",
+          "value": null
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

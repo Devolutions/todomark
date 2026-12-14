@@ -1,0 +1,35 @@
+[ ] Call the ISP about the outage @@Home @phone -> 2026-12-15 !!! @created=2026-12-01
+[ ] Renew the TLS certificate @@Ops @laptop -> 2026-12-20 <- 2026-12-10 ^cert << ^backup !! @created=2026-12-02
+[ ] Pick up the dry cleaning @errands @priority=1
+[ ] Read "Designing Data-Intensive Applications" @@Learning @todotxt.priority=D
+[ ] Someday: learn the cello @@Music @home @todotxt.priority=Z
+[ ] (F)Glued priority without a space is plain text @home
+[ ] Water the plants @every=week -> 2026-12-14 @@Home @created=2026-12-05
+[ ] Pay rent @every=after:1month -> 2027-01-01 @@Finance @created=2026-12-05
+[ ] Take out the bins @every=week -> 2026-12-16 @home
+[ ] Standup notes @every=weekday @@Work
+[ ] Check the mail @todotxt.rec=3b
+[x] Back up the NAS @@Ops @home ^backup @done=2026-12-03 @created=2026-12-01
+[x] Reply to Marc about the invoice @@Finance @email @done=2026-12-04
+[x] Old finished item with a priority after the x !!! @done=2026-12-02
+[ ] Ship the parcel @@Home @todotxt.project=Errands @post !!
+[x] Fix the login bug @@Work -> 2026-12-05 !!! @done=2026-12-06 @created=2026-12-01
+[ ] Draft the Q1 plan @@Work @todotxt.h=1
+[ ] Email bob@example.com about the C++ talk @@Talks
+[ ] Read https://example.com/post?id=1&x=2 and mailto:ann@example.com
+[ ] Meet at 10:30 @todotxt.re=agenda @@Work
+[ ] Review PR #1234 (see issue#12) `#urgent` @created=2026-12-10
+[ ] Plan the trip @@Spain-2027 `+C++` `@home/office`
+[ ] @@Garden
+[ ] Write `->` 2026-12-31 report `!!` `~2h`
+[ ] A task with `[[a` link]] and `^abc12` and `<<` `^zzz`
+[ ] Order a keyboard @todotxt.due=friday @todotxt.t=next-week
+[ ] Dinner at 19:30 -> 2026-12-24 @todotxt.due-time=19:30 @@Family
+[ ] Call the dentist @todotxt.est=15m @todotxt.ctx=phone
+[ ] Project with a trailing dot `+Work.` and `@home.`
+[x] Done with a context named @every and @@Work
+[ ] Mix of dates 2026-12-25 in the text and a later 2026-12-26 date
+[ ] Task A ^t1
+[ ] Task B << ^t1 ^t2
+[ ] Task C << ^t2 << ^t1
+[ ] Fix the printer @home -> 2026-12-18 @todotxt.due=2026-12-19

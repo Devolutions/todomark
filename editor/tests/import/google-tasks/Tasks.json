@@ -1,0 +1,92 @@
+{
+  "kind": "tasks#taskLists",
+  "items": [
+    {
+      "kind": "tasks#taskList",
+      "id": "MTA2NzE4OTk3NjQ0MzQ3NjkxMDE6MDow",
+      "title": "My Tasks",
+      "updated": "2026-12-12T18:04:11.512Z",
+      "items": [
+        {
+          "kind": "tasks#task",
+          "id": "dGFza18wMQ",
+          "title": "Renew the car insurance",
+          "updated": "2026-12-10T09:12:00.000Z",
+          "position": "00000000000000000000",
+          "notes": "Policy 88-4411.\nCompare with the broker quote first.\n\n[ ] not a subtask, just text",
+          "status": "needsAction",
+          "due": "2026-12-20T00:00:00.000Z",
+          "links": [
+            {
+              "type": "email",
+              "description": "Renewal notice",
+              "link": "https://mail.google.com/mail/#all/18c2f0a"
+            }
+          ],
+          "webViewLink": "https://tasks.google.com/task/dGFza18wMQ"
+        },
+        {
+          "kind": "tasks#task",
+          "id": "dGFza18wMg",
+          "title": "Get two quotes",
+          "updated": "2026-12-10T09:13:00.000Z",
+          "parent": "dGFza18wMQ",
+          "position": "00000000000000000001",
+          "status": "completed",
+          "completed": "2026-12-11T15:30:00.000Z"
+        },
+        {
+          "kind": "tasks#task",
+          "id": "dGFza18wMw",
+          "title": "Call the broker #2 about it",
+          "updated": "2026-12-10T09:14:00.000Z",
+          "parent": "dGFza18wMQ",
+          "position": "00000000000000000002",
+          "status": "needsAction"
+        },
+        {
+          "kind": "tasks#task",
+          "id": "dGFza18wNA",
+          "title": "Book the dentist",
+          "updated": "2026-12-01T08:00:00.000Z",
+          "position": "00000000000000000003",
+          "status": "completed",
+          "completed": "2026-12-02T10:00:00.000Z",
+          "hidden": true
+        },
+        {
+          "kind": "tasks#task",
+          "id": "dGFza18wNQ",
+          "title": "Old idea",
+          "updated": "2026-11-20T08:00:00.000Z",
+          "position": "00000000000000000004",
+          "status": "needsAction",
+          "deleted": true
+        }
+      ]
+    },
+    {
+      "kind": "tasks#taskList",
+      "id": "MTA2NzE4OTk3NjQ0MzQ3NjkxMDE6MTow",
+      "title": "Groceries",
+      "updated": "2026-12-13T07:45:00.000Z",
+      "items": [
+        {
+          "kind": "tasks#task",
+          "id": "Z3JvXzAy",
+          "title": "Coffee beans",
+          "position": "00000000000000000001",
+          "status": "needsAction"
+        },
+        {
+          "kind": "tasks#task",
+          "id": "Z3JvXzAx",
+          "title": "Milk ~1L",
+          "position": "00000000000000000000",
+          "status": "needsAction",
+          "due": "2026-12-15T00:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}

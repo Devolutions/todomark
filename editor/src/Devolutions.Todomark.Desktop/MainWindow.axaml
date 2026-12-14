@@ -1,0 +1,334 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Devolutions.Todomark.Desktop"
+        xmlns:v="using:Devolutions.Todomark.Views"
+        x:Class="Devolutions.Todomark.Desktop.MainWindow"
+        x:DataType="local:MainWindowViewModel"
+        Title="Todomark" Width="1180" Height="780" MinWidth="680" MinHeight="420"
+        Icon="/Assets/todo.ico" Background="{DynamicResource fill-300}"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="40" WindowDecorations="BorderOnly">
+    <Window.Styles>
+        <Style Selector="Button.caption">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons,Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{DynamicResource text-400}" />
+        </Style>
+        <Style Selector="Button.caption:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource fill-400}" />
+        </Style>
+        <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#C42B1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.caption">
+            <Setter Property="Height" Value="46" />
+        </Style>
+        <Style Selector="Button.tab">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,5,6,5" />
+            <Setter Property="Foreground" Value="{DynamicResource text-300}" />
+        </Style>
+        <Style Selector="Button.tab:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource fill-400}" />
+        </Style>
+        <Style Selector="Button.tab.active /template/ ContentPresenter, Button.tab.active:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource fill-100}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource border-200}" />
+            <Setter Property="Foreground" Value="{DynamicResource text-400}" />
+        </Style>
+        <Style Selector="Button.tab.active">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.tabclose">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="Foreground" Value="{DynamicResource text-300}" />
+        </Style>
+        <Style Selector="Button.tabclose:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.tabclose:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource fill-400}" />
+        </Style>
+        <Style Selector="Button.plain">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- One bar: the app menu, the sheet tabs and search share the title bar; the empty part drags the window. -->
+        <Border DockPanel.Dock="Top" Height="46" Background="{DynamicResource fill-300}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                <Border Grid.Column="2" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+
+                <Button Classes="ghost appmenu" Margin="8,0,4,0" Padding="8,6" VerticalAlignment="Center"
+                        ToolTip.Tip="Sheets, import and appearance" AutomationProperties.Name="Todomark menu">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Image Source="/Assets/logo-64.png" Width="20" Height="20" />
+                        <TextBlock Text="Todomark" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource text-400}" VerticalAlignment="Center" />
+                        <v:TodoIcon Kind="chevron" Width="12" Height="12" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuItem Header="New sheet…" InputGesture="Ctrl+Shift+N" Click="OnNew"><MenuItem.Icon><v:TodoIcon Kind="new" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="Open sheet…" InputGesture="Ctrl+O" Click="OnOpen"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="RecentMenu" Header="Open recent"><MenuItem.Icon><v:TodoIcon Kind="recent" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="Reopen closed sheet" InputGesture="Ctrl+Shift+T" Click="OnReopenClosed"><MenuItem.Icon><v:TodoIcon Kind="reopen" /></MenuItem.Icon></MenuItem>
+                            <Separator />
+                            <MenuItem Header="Import from another app…" Click="OnImport"><MenuItem.Icon><v:TodoIcon Kind="import" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="Save" InputGesture="Ctrl+S" Click="OnSave" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="save" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="Save as…" InputGesture="Ctrl+Shift+S" Click="OnSaveAs" IsEnabled="{Binding HasTabs}" />
+                        <MenuItem x:Name="AutosaveItem" Header="Autosave" ToggleType="CheckBox" Click="OnAutosave" />
+                            <MenuItem Header="Show in folder" Click="OnShowInFolder" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
+                            <Separator />
+                            <MenuItem Header="View" IsEnabled="{Binding HasTabs}">
+                                <MenuItem.Icon><v:TodoIcon Kind="sidebar" /></MenuItem.Icon>
+                                <MenuItem Header="List" InputGesture="Ctrl+L" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="list"><MenuItem.Icon><v:TodoIcon Kind="list" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="Board" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="board"><MenuItem.Icon><v:TodoIcon Kind="board" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="Today" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="Today"><MenuItem.Icon><v:TodoIcon Kind="today" /></MenuItem.Icon></MenuItem>
+                                <Separator />
+                                <MenuItem Header="Views panel" InputGesture="Ctrl+B" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowSidePanel, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem Header="Raw text" InputGesture="Ctrl+R" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowRaw, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem Header="Guide" InputGesture="F1" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowGuide, Mode=TwoWay, FallbackValue=False}" />
+                            </MenuItem>
+                            <MenuItem Header="Appearance">
+                                <MenuItem.Icon><v:TodoIcon Kind="theme" /></MenuItem.Icon>
+                                <MenuItem x:Name="ThemeSystem" Header="Match system" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="System" />
+                                <MenuItem x:Name="ThemeLight" Header="Light" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Light" />
+                                <MenuItem x:Name="ThemeDark" Header="Dark" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Dark" />
+                                <Separator />
+                                <MenuItem x:Name="LookFluent" Header="Default look" ToggleType="Radio" GroupName="look" Click="OnLook" Tag="Fluent" />
+                                <MenuItem x:Name="LookWinUI" Header="Windows 11 look" ToggleType="Radio" GroupName="look" Click="OnLook" Tag="WinUI" />
+                                <Separator />
+                                <MenuItem x:Name="EditorFontMenu" Header="Font" />
+                                <MenuItem x:Name="BadgeColorsMenu" Header="Badge colours" />
+                                <MenuItem Header="Text size: Ctrl+wheel, Ctrl+0 resets" IsEnabled="False" />
+                            </MenuItem>
+                            <MenuItem Header="Open the sample sheet" Click="OnSample"><MenuItem.Icon><v:TodoIcon Kind="sample" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="About Todomark" Click="OnAbout" />
+                            <Separator />
+                            <MenuItem Header="Close sheet" InputGesture="Ctrl+W" Click="OnCloseActive" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="close" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="Exit" Click="OnExit"><MenuItem.Icon><v:TodoIcon Kind="exit" /></MenuItem.Icon></MenuItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasTabs}">
+                    <ItemsControl ItemsSource="{Binding Tabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:SheetTab">
+                                <Button Classes="tab" Classes.active="{Binding IsActive}" Click="OnTabClick" ToolTip.Tip="{Binding ToolTip}"
+                                        AutomationProperties.Name="{Binding Title}" PointerReleased="OnTabPointerReleased">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <v:TodoIcon Kind="warning" Width="13" Height="13" Foreground="{DynamicResource accent-warning-500}" IsVisible="{Binding HasConflict}" VerticalAlignment="Center" />
+                                        <v:TodoIcon Kind="file" Width="14" Height="14" IsVisible="{Binding !HasConflict}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource accent-brand-500}" VerticalAlignment="Center" IsVisible="{Binding IsDirty}" ToolTip.Tip="Not saved (Ctrl+S)" />
+                                        <Button Classes="tabclose" Click="OnTabClose" ToolTip.Tip="Close (Ctrl+W)" AutomationProperties.Name="Close sheet">
+                                            <v:TodoIcon Kind="close" Width="11" Height="11" Thickness="2" />
+                                        </Button>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="ghost" MinWidth="28" MinHeight="28" Padding="6" VerticalAlignment="Center"
+                            ToolTip.Tip="New or open a sheet" AutomationProperties.Name="Add a sheet">
+                        <v:TodoIcon Kind="plus" Width="15" Height="15" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Header="New sheet…" Click="OnNew"><MenuItem.Icon><v:TodoIcon Kind="new" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="Open sheet…" Click="OnOpen"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="Import from another app…" Click="OnImport"><MenuItem.Icon><v:TodoIcon Kind="import" /></MenuItem.Icon></MenuItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Classes="ghost" MinWidth="28" MinHeight="28" Padding="6" VerticalAlignment="Center" Click="OnSave" BorderThickness="1" BorderBrush="{DynamicResource border-200}" CornerRadius="6"
+                            IsVisible="{Binding ActiveTab.IsDirty, FallbackValue=False}" ToolTip.Tip="Save (Ctrl+S)" AutomationProperties.Name="Save">
+                        <v:TodoIcon Kind="save" Width="15" Height="15" />
+                    </Button>
+                </StackPanel>
+
+                <TextBox x:Name="SearchBox" Grid.Column="3" Classes="field" Width="280" VerticalAlignment="Center" Margin="8,0" MinHeight="32"
+                         IsVisible="{Binding HasTabs}" Text="{Binding ActiveSheet.SearchText, Mode=TwoWay, FallbackValue=''}"
+                         PlaceholderText="Search  (Ctrl+F)" AutomationProperties.Name="Search this sheet"
+                         ToolTip.Tip="Words, or @tag @@category #person [x] open closed in:Section. Esc clears.">
+                    <TextBox.InnerLeftContent>
+                        <v:TodoIcon Kind="search" Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource text-200}" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.InnerRightContent>
+                        <Button Classes="ghost" Content="Pin" Padding="8,2" Margin="0,0,4,0" Click="OnPinSearch"
+                                IsVisible="{Binding ActiveSheet.SearchText.Length, FallbackValue=0}"
+                                ToolTip.Tip="Add this search to the side panel. Right-click it there to remove it."
+                                AutomationProperties.Name="Pin search to side panel" />
+                    </TextBox.InnerRightContent>
+                </TextBox>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Classes="caption" Content="&#xE921;" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton" AutomationProperties.Name="Minimize" />
+                    <Button x:Name="MaximizeButton" Classes="caption" Content="&#xE922;" Click="OnMaximize" WindowDecorationProperties.ElementRole="MaximizeButton" AutomationProperties.Name="Maximize" />
+                    <Button Classes="caption close" Content="&#xE8BB;" Click="OnCloseWindow" WindowDecorationProperties.ElementRole="CloseButton" AutomationProperties.Name="Close" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- The file changed on disk while the active sheet had unsaved edits -->
+        <Border DockPanel.Dock="Top" IsVisible="{Binding ActiveTab.HasConflict, FallbackValue=False}" Background="{DynamicResource accent-warning-100}"
+                BorderBrush="{DynamicResource accent-warning-500}" BorderThickness="0,0,0,1" Padding="12,6">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding ActiveTab.Conflict, FallbackValue=''}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                    <Button Content="Use the disk version" Click="OnUseDisk" />
+                    <Button Content="Keep mine" Click="OnKeepMine" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid>
+            <!-- One editor per open sheet, so undo and the caret survive tab switches -->
+            <Panel x:Name="SheetHost" />
+
+            <!-- Empty state: nothing open -->
+            <ScrollViewer IsVisible="{Binding !HasTabs}" Background="{DynamicResource fill-200}">
+                <Grid MaxWidth="880" Margin="40,64,40,40" ColumnDefinitions="*,32,300" HorizontalAlignment="Center">
+                    <StackPanel Spacing="22">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource fill-100}" BoxShadow="0 1 3 0 #14000000">
+                                <Image Source="/Assets/logo-64.png" Width="28" Height="28" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Todomark" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource text-brand}" />
+                                <TextBlock Text="Plain-text to-do sheets" Classes="caption" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Your lists, in a file you own." FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" TextWrapping="Wrap" />
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource text-300}" FontSize="14" LineHeight="22" MaxWidth="500" HorizontalAlignment="Left"
+                                       Text="A sheet is a plain text file. Keep it in a synced folder and it follows you; it still opens in Notepad, and an AI agent can read it too." />
+                        </StackPanel>
+
+                        <!-- Actions as cards -->
+                        <UniformGrid Columns="2" Margin="0,4,0,0">
+                            <UniformGrid.Styles>
+                                <Style Selector="Button.card">
+                                    <Setter Property="Background" Value="{DynamicResource fill-100}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource border-200}" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="CornerRadius" Value="12" />
+                                    <Setter Property="Padding" Value="16,14" />
+                                    <Setter Property="Margin" Value="0,0,10,10" />
+                                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                </Style>
+                                <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="{DynamicResource fill-100}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource text-brand}" />
+                                </Style>
+                                <Style Selector="Border.cardicon">
+                                    <Setter Property="Width" Value="34" />
+                                    <Setter Property="Height" Value="34" />
+                                    <Setter Property="CornerRadius" Value="9" />
+                                    <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
+                                    <Setter Property="Margin" Value="0,0,12,0" />
+                                    <Setter Property="VerticalAlignment" Value="Top" />
+                                </Style>
+                            </UniformGrid.Styles>
+                            <Button Classes="card" Click="OnNew" AutomationProperties.Name="Create a sheet">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Classes="cardicon"><v:TodoIcon Kind="new" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="Create a sheet" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text="Start from a short example" Classes="caption" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button Classes="card" Click="OnOpen" AutomationProperties.Name="Open a sheet">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Classes="cardicon"><v:TodoIcon Kind="open" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="Open a sheet" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text=".todomark, .txt or .md" Classes="caption" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button Classes="card" Click="OnImport" AutomationProperties.Name="Import from another app">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Classes="cardicon"><v:TodoIcon Kind="import" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="Import from another app" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text="todo.txt, Markdown, Org, Todoist…" Classes="caption" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button Classes="card" Click="OnSample" AutomationProperties.Name="Try the sample">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Classes="cardicon"><v:TodoIcon Kind="sample" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="Try the sample" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text="A tour of what a sheet can do" Classes="caption" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </UniformGrid>
+
+                        <StackPanel IsVisible="{Binding HasRecent}" Spacing="6">
+                            <TextBlock Text="RECENT" Classes="eyebrow" Margin="2,0,0,2" />
+                            <Border Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,10,0">
+                                <ItemsControl ItemsSource="{Binding Recent}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="local:RecentSheet">
+                                            <Button Classes="ghost" Click="OnRecentClick" Opacity="{Binding Opacity}" AutomationProperties.Name="{Binding Name}"
+                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,8">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <v:TodoIcon Kind="file" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1" Spacing="1">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                                        <TextBlock Text="{Binding Folder}" Classes="caption" TextTrimming="PrefixCharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <v:TodoIcon Grid.Column="2" Kind="arrow" Width="14" Height="14" VerticalAlignment="Center" Opacity="0.5" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- What a sheet looks like -->
+                    <StackPanel Grid.Column="2" Spacing="10" Margin="0,70,0,0">
+                        <TextBlock Text="WHAT A SHEET LOOKS LIKE" Classes="eyebrow" Margin="2,0,0,0" />
+                        <Border Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="12" Padding="18,16" BoxShadow="0 2 8 0 #0F000000">
+                            <TextBlock FontFamily="{StaticResource SheetFont}" FontSize="12.5" LineHeight="22" Foreground="{DynamicResource text-300}"
+                                       Text="# This week&#10;[ ] Renew the cert !! @@ops&#10;[ ] Ask #ana for the keys&#10;[-] Review the backup ~30m&#10;[x] Call the ISP&#10;&#10;# Later&#10;[ ] Plan the offsite @work" />
+                        </Border>
+                        <TextBlock Classes="caption" TextWrapping="Wrap" LineHeight="18"
+                                   Text="Boxes are statuses, -> is a due date, !! a priority, @@ a category, # a person and ~ an estimate. Everything else is yours." />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

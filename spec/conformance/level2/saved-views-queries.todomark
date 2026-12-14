@@ -1,0 +1,7 @@
+---
+view Waiting = [>] | @waiting
+view Next week = open in:"Next week" !
+view Late = open due<date -closed
+view Odd = est>2h "exact phrase"
+---
+[>] Wait @waiting

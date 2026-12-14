@@ -1,0 +1,47 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [],
+    "views": [],
+    "settings": {
+      "inbox": "Later",
+      "done": "in-place",
+      "weekstart": "monday"
+    }
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 9,
+      "status": " ",
+      "kind": "open",
+      "title": "Task",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

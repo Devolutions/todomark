@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todo Text</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Todo Text</div>
+  <div class="file">
+    <span id="fileName" class="file-name">Browser storage</span>
+    <span id="saveState" class="save-state"></span>
+  </div>
+  <div class="spacer"></div>
+  <button id="btnReconnect" class="btn" hidden>Reconnect file</button>
+  <button id="btnOpen" class="btn">Open file…</button>
+  <button id="btnSaveAs" class="btn">Save as…</button>
+  <button id="btnPaste" class="btn">Paste list…</button>
+  <button id="btnNew" class="btn">New</button>
+  <button id="btnBell" class="btn" title="Turn on reminder notifications">🔔</button>
+  <input id="fileInput" type="file" accept=".todo,.txt,.md,.xit,text/plain" hidden>
+</header>
+
+<div id="conflict" class="banner" hidden>
+  <span>The file changed on disk while you had unsaved edits.</span>
+  <button id="btnTakeDisk" class="btn">Load the file</button>
+  <button id="btnKeepMine" class="btn">Keep my version</button>
+</div>
+
+<nav class="toolbar">
+  <div class="tabs" role="tablist"></div>
+  <label class="field" id="lanesField">Lanes
+    <select id="lanes">
+      <option value="state">Status</option>
+      <option value="section">Section</option>
+      <option value="category">Category</option>
+    </select>
+  </label>
+  <input id="filter" class="search" type="search" placeholder="Filter: text, @tag, @@category, #person">
+  <label class="check"><input id="hideClosed" type="checkbox"> Hide closed</label>
+  <label class="check"><input id="mono" type="checkbox"> Monospace</label>
+</nav>
+
+<div class="quickadd">
+  <input id="quickText" type="text" placeholder="Add a task and press Enter. Try: Patch SQL01 @patching #marc !! -> 2026-12-19. Start with # to add a section." autocomplete="off">
+  <label class="field">in
+    <select id="quickSection"></select>
+  </label>
+</div>
+
+<main id="main"></main>
+
+<div id="statusMenu" class="menu" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<dialog id="pasteDialog">
+  <form method="dialog" class="dialog">
+    <h2>Paste a list</h2>
+    <p class="hint">Paste lines from Notepad++, Markdown (<code>- [ ]</code>), [x]it! or todo.txt. Markdown and todo.txt lines are converted.</p>
+    <textarea id="pasteText" rows="14" spellcheck="false"></textarea>
+    <div class="dialog-buttons">
+      <button value="cancel" class="btn">Cancel</button>
+      <button id="btnPasteAppend" value="append" class="btn">Add to my list</button>
+      <button id="btnPasteReplace" value="replace" class="btn primary">Replace my list</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="parser.js"></script>
+<script src="planning.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

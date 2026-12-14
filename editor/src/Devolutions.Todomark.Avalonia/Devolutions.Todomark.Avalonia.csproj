@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- The Todomark screens: the line editor and the Today / Planned / Important / saved views. Hosted by the
+         standalone app and, later, the RDM module; references neither. -->
+    <Import Project="..\..\Todomark.props" />
+
+    <PropertyGroup>
+        <AssemblyName>Devolutions.Todomark.Avalonia</AssemblyName>
+        <RootNamespace>Devolutions.Todomark.Views</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia" />
+        <PackageReference Include="Avalonia.AvaloniaEdit" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Devolutions.Todomark\Devolutions.Todomark.csproj" />
+    </ItemGroup>
+
+</Project>

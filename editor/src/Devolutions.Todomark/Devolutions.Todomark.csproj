@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- The Todomark format (SPEC.md): parser, line edits, planning and views. No UI and no RDM reference, so the
+         standalone app and the RDM module share it. -->
+    <Import Project="..\..\Todomark.props" />
+
+    <PropertyGroup>
+        <AssemblyName>Devolutions.Todomark</AssemblyName>
+        <RootNamespace>Devolutions.Todomark</RootNamespace>
+    </PropertyGroup>
+
+</Project>

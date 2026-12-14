@@ -1,0 +1,49 @@
+{
+  "header": null,
+  "lines": [
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 1,
+      "status": " ",
+      "kind": "open",
+      "title": "Mix",
+      "section": null,
+      "id": null,
+      "due": "2027-01-01",
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [
+        "ana"
+      ],
+      "after": [],
+      "tags": [
+        {
+          "name": "a",
+          "value": null
+        },
+        {
+          "name": "day",
+          "value": "2027-01-12"
+        },
+        {
+          "name": "b",
+          "value": "2"
+        },
+        {
+          "name": "every",
+          "value": "week"
+        }
+      ],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

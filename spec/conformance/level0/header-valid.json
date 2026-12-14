@@ -1,0 +1,45 @@
+{
+  "header": {
+    "version": "0.1",
+    "statuses": [
+      {
+        "char": "!",
+        "name": "blocked",
+        "kind": "active"
+      }
+    ],
+    "views": [],
+    "settings": {}
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 5,
+      "status": "!",
+      "kind": "active",
+      "title": "Stuck",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

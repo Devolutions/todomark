@@ -1,0 +1,117 @@
+namespace Devolutions.Todomark.Desktop;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public sealed class DesktopSettings
+{
+    // Kept so a settings file from the single-sheet version still reopens its sheet.
+    public string? FilePath { get; set; }
+
+    public List<string> OpenFiles { get; set; } = [];
+
+    public string? ActiveFile { get; set; }
+
+    // The open tabs in order: a full path, or "unsaved:" and the backup name of a sheet without a file.
+    public List<string> Tabs { get; set; } = [];
+
+    public List<string> RecentFiles { get; set; } = [];
+
+    // System, Light or Dark.
+    public string Theme { get; set; } = "System";
+
+    // Fluent (Avalonia's theme, shown as the Default look) or WinUI (Avalonia's Fluent 2 theme, closer to Windows 11).
+    public string Look { get; set; } = "Fluent";
+
+    public string Me { get; set; } = "me";
+
+    public bool CloseToTray { get; set; } = true;
+
+    // Sheets with a file save a moment after each change; off, only Save (Ctrl+S) writes them.
+    public bool Autosave { get; set; } = true;
+
+    // The editor's text size (Ctrl+wheel) and badge colours by kind: personal display, never written to a sheet.
+    public double FontSize { get; set; } = 14;
+
+    public Dictionary<string, string> BadgeColors { get; set; } = [];
+
+    public string? EditorFont { get; set; }
+
+    // Where the window was, in screen pixels for the position and DIPs for the size, so a restart puts it back.
+    public WindowPlacement? Window { get; set; }
+
+    // What each sheet showed (view, source mode, side panel), by full path.
+    public Dictionary<string, SheetState> Sheets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    private static string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Devolutions", "Todomark", "settings.json");
+
+    public static DesktopSettings Load()
+    {
+        try
+        {
+            return File.Exists(SettingsPath)
+                ? JsonSerializer.Deserialize(File.ReadAllText(SettingsPath), DesktopSettingsContext.Default.DesktopSettings) ?? new DesktopSettings()
+                : new DesktopSettings();
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return new DesktopSettings();
+        }
+    }
+
+    public void AddRecent(string path)
+    {
+        this.RecentFiles.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+        this.RecentFiles.Insert(0, path);
+        if (this.RecentFiles.Count > 10)
+        {
+            this.RecentFiles.RemoveRange(10, this.RecentFiles.Count - 10);
+        }
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+            string temp = SettingsPath + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(this, DesktopSettingsContext.Default.DesktopSettings));
+            File.Move(temp, SettingsPath, true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Settings are a convenience: a locked file must not stop the app.
+        }
+    }
+}
+
+public sealed class WindowPlacement
+{
+    public int X { get; set; }
+
+    public int Y { get; set; }
+
+    public double Width { get; set; }
+
+    public double Height { get; set; }
+
+    public bool Maximized { get; set; }
+}
+
+public sealed class SheetState
+{
+    public string? View { get; set; }
+
+    public bool Raw { get; set; }
+
+    public bool SidePanel { get; set; } = true;
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSerializable(typeof(DesktopSettings))]
+internal sealed partial class DesktopSettingsContext : JsonSerializerContext
+{
+}

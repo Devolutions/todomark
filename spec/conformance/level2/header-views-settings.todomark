@@ -1,0 +1,11 @@
+---
+todomark 0.1
+status ! blocked active
+view Waiting = [>] | @waiting
+view This week = open due<=+7
+view Home = @@home -closed in:"Next week"
+set inbox = Capture
+set done = bottom
+---
+# Capture
+[>] Wait for reply @waiting
