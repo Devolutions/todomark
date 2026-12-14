@@ -48,13 +48,15 @@ The **Release** workflow builds these self-contained NativeAOT downloads on .NET
 
 | Platform | Packages |
 |---|---|
-| Windows | Portable ZIP, per-user Inno Setup `.exe`, per-machine `.msi`, and `.msix` with an `.appinstaller` feed. All packages include `Todomark.exe` and the `Todomark.com` console twin. |
+| Windows | Portable ZIP, per-user Inno Setup `.exe`, per-user `.msi`, and `.msix` with an `.appinstaller` feed. All packages include `Todomark.exe` and the `Todomark.com` console twin. |
 | macOS | `.app` in a `.tar.gz` archive and a drag-to-Applications `.dmg`. The app is ad-hoc signed, not notarized. |
 | Linux | Portable `.tar.gz`, `.deb`, and `.rpm` (glibc 2.35 or newer). Installed packages expose `todomark` on `PATH` and in the app menu. |
 
 Both macOS builds use Apple Silicon runners. The Intel build is cross-compiled and smoke-tested with Rosetta. macOS may show trust warnings when opening downloads.
 
 Download names use `Devolutions.Todomark-<version>-<rid>`, for example `Devolutions.Todomark-2027.1.0-win-x64.exe`.
+
+The MSI installs to `%LOCALAPPDATA%\Devolutions\Todomark` without administrator rights.
 
 To publish, open **Actions → Release → Run workflow**, select the default branch, and enter a three-part version without `v` (for example, `2027.1.0`). Use a year from 2000 through 2255, a second part from 0 through 255, and a third part from 0 through 65534, without leading zeros. The MSI maps the year to `year - 2000` internally to fit Windows Installer's version limits. Assembly, file, and MSIX versions add `.0`. After the tests and all six package builds pass, the workflow tags the commit it built (for example, `v2027.1.0`) and creates a GitHub release with the packages and `SHA256SUMS.txt`. An existing tag is never overwritten.
 

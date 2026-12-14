@@ -250,12 +250,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $name = "dist\Devolutions.Todomark-$env:VERSION-$env:RID"
           $msi = (Resolve-Path "$name.msi").Path
+          $installDir = Join-Path $env:LOCALAPPDATA Devolutions\Todomark
           $log = Join-Path $env:RUNNER_TEMP msi.log
           foreach ($action in '/i', '/x') {
             $process = Start-Process msiexec.exe "$action `"$msi`" /qn /l*v `"$log`"" -Wait -PassThru
             if ($process.ExitCode -ne 0) { Get-Content $log -Tail 50; throw "msiexec $action failed with $($process.ExitCode)." }
             if ($action -eq '/i') {
-              $cli = Join-Path $env:ProgramFiles Todomark\Todomark.com
+              $cli = Join-Path $installDir Todomark.com
               $sheet = Join-Path $env:RUNNER_TEMP msi.todo
               Set-Content $sheet '[ ] MSI smoke test'
               $result = & $cli list --json --file $sheet | Out-String
@@ -264,7 +265,7 @@ jobs:
               }
             }
           }
-          if (Test-Path (Join-Path $env:ProgramFiles Todomark\Todomark.exe)) { throw 'Uninstalling the MSI left Todomark.exe behind.' }
+          if (Test-Path (Join-Path $installDir Todomark.exe)) { throw 'Uninstalling the MSI left Todomark.exe behind.' }
 
           $msix = (Resolve-Path "$name.msix").Path
           if ((Get-AuthenticodeSignature -LiteralPath $msix).Status -ne 'Valid') {
