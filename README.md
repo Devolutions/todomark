@@ -162,6 +162,10 @@ The **Release** workflow (`.github/workflows/release.yml`) builds self-contained
 
 </details>
 
+## Author
+
+Created by [David Hervieux](https://github.com/dhervieux).
+
 ## License
 
 [MIT](LICENSE)
