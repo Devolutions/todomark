@@ -46,6 +46,18 @@ public sealed class TodoNavItem(string key, string name) : ObservableObject
     public string CountText => this.Key == TodoWorkspaceViewModel.ListKey || this.count == 0 ? string.Empty : this.count.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
+// A heading or title in the side panel's Sections list; a click goes to its line in the list.
+public sealed class TodoSectionItem(TodoOutlineEntry entry)
+{
+    public TodoOutlineEntry Entry { get; } = entry;
+
+    public string Name => this.Entry.Name;
+
+    public string CountText => this.Entry.Open == 0 ? string.Empty : this.Entry.Open.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public global::Avalonia.Thickness Indent => new(Math.Max(0, this.Entry.Level - 1) * 12, 0, 0, 0);
+}
+
 public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, string? blockedBy, bool showSection = true) : ObservableObject
 {
     private bool isEditing;
@@ -696,9 +708,68 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
 
     private bool countsPending;
 
+    public global::Avalonia.Collections.AvaloniaList<TodoSectionItem> Sections { get; } = [];
+
+    private bool sectionsExpanded = true;
+
+    public bool SectionsExpanded
+    {
+        get => this.sectionsExpanded;
+        set
+        {
+            if (this.SetProperty(ref this.sectionsExpanded, value))
+            {
+                this.OnPropertyChanged(nameof(this.SectionsChevron));
+                this.OnPropertyChanged(nameof(this.ShowSectionList));
+            }
+        }
+    }
+
+    public string SectionsChevron => this.sectionsExpanded ? "▾" : "▸";
+
+    public bool HasSections => this.Sections.Count > 0;
+
+    public bool ShowSectionList => this.sectionsExpanded && this.Sections.Count > 0;
+
+    // Replaced only when an entry changed, so typing inside a section keeps the list, its scroll and its selection still.
+    private void RefreshSections()
+    {
+        List<TodoOutlineEntry> outline = TodoOutline.Build(this.document);
+        if (outline.SequenceEqual(this.Sections.Select(static s => s.Entry)))
+        {
+            return;
+        }
+
+        int at = 0;
+        while (at < outline.Count && at < this.Sections.Count && outline[at] == this.Sections[at].Entry)
+        {
+            at++;
+        }
+
+        this.Sections.RemoveRange(at, this.Sections.Count - at);
+        this.Sections.AddRange(outline.Skip(at).Select(static e => new TodoSectionItem(e)));
+
+        this.OnPropertyChanged(nameof(this.HasSections));
+        this.OnPropertyChanged(nameof(this.ShowSectionList));
+        this.SectionsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // The section's line in the current text: the list refreshes when idle, so lines typed just before a click are not in
+    // it yet. Found again by name, the n-th of that name.
+    public int CurrentLineOf(TodoSectionItem item)
+    {
+        int nth = this.Sections.TakeWhile(s => !ReferenceEquals(s, item)).Count(s => s.Name == item.Name);
+        TodoOutlineEntry? entry = TodoOutline.Build(this.document).Where(e => e.Name == item.Name).Skip(nth).FirstOrDefault();
+        return entry?.Line ?? item.Entry.Line;
+    }
+
+    // The view marks the section the caret is in again once the list changed.
+    public event EventHandler? SectionsChanged;
+
     private void RefreshCounts()
     {
         this.countsPending = false;
+        this.RefreshSections();
         DateTime now = this.Now;
         foreach (TodoNavItem item in this.NavItems)
         {

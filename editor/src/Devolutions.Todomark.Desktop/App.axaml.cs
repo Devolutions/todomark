@@ -29,6 +29,7 @@ public partial class App : Application
             this.window = new MainWindow(desktop.Args ?? []);
             desktop.MainWindow = this.window;
             this.window.Show();
+            QuitSignal.Listen(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => this.window?.ExitApp()));
         }
 
         base.OnFrameworkInitializationCompleted();

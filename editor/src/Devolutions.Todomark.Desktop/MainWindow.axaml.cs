@@ -241,17 +241,33 @@ public partial class MainWindow : Window
         this.Activate();
     }
 
+    // Set while ExitApp waits on the unsaved-changes questions: a second Exit (the tray, --quit again) adds no prompt.
+    private bool exitAsking;
+
     public async void ExitApp()
     {
+        if (this.exitAsking)
+        {
+            return;
+        }
+
         if (this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
         {
             this.ShowFromTray();
-            foreach (SheetTab tab in this.model.Tabs.Where(static t => t.NeedsSaveBeforeExit).ToList())
+            this.exitAsking = true;
+            try
             {
-                if (!await this.ConfirmUnsaved(tab))
+                foreach (SheetTab tab in this.model.Tabs.Where(static t => t.NeedsSaveBeforeExit).ToList())
                 {
-                    return;
+                    if (!await this.ConfirmUnsaved(tab))
+                    {
+                        return;
+                    }
                 }
+            }
+            finally
+            {
+                this.exitAsking = false;
             }
         }
 

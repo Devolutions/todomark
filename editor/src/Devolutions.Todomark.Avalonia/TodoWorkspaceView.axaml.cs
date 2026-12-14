@@ -50,6 +50,7 @@ public partial class TodoWorkspaceView : UserControl
         editor.TextArea.AddHandler(KeyDownEvent, this.OnEditorKeyDown, RoutingStrategies.Tunnel);
         editor.TextArea.TextView.AddHandler(PointerPressedEvent, this.OnEditorPointerPressed, RoutingStrategies.Tunnel);
         editor.TextArea.Caret.PositionChanged += this.OnCaretPositionChanged;
+        editor.TextArea.Caret.PositionChanged += (_, _) => this.MarkCurrentSection();
         editor.TextArea.GotFocus += (_, _) =>
         {
             this.RedrawCaretLine();
@@ -59,6 +60,8 @@ public partial class TodoWorkspaceView : UserControl
         this.AddHandler(KeyDownEvent, this.OnKeyDown, RoutingStrategies.Tunnel);
         this.InitializeAssist();
         this.InitializeBoardDrag();
+        // Tunnel: the list item takes Enter before it bubbles.
+        this.SectionList.AddHandler(KeyDownEvent, this.OnSectionKeyDown, RoutingStrategies.Tunnel);
         this.SyntaxList.ItemsSource = SyntaxGuide;
         this.ShortcutsButton.Flyout = new Flyout { Placement = PlacementMode.TopEdgeAlignedRight, Content = BuildShortcutSheet() };
     }
@@ -72,6 +75,7 @@ public partial class TodoWorkspaceView : UserControl
         ("Ctrl+Shift+1…3", "Set the priority; again removes it"),
         ("Shift+↑ ↓, then a key", "Change every selected task"),
         ("F6", "Go to the selection's bar (← → Esc)"),
+        ("Ctrl+Shift+O", "Go to a section"),
         ("Click [ ], right-click", "Done / choose a status"),
         ("Shift+F10", "Choose a status"),
         ("Ctrl+T", "Add to / remove from Today"),
@@ -320,7 +324,7 @@ public partial class TodoWorkspaceView : UserControl
             {
                 TodoLineKind.Task => "Task · Ctrl+Enter done · Ctrl+T today · Tab subtask · Alt+↑↓ move · Enter new task",
                 TodoLineKind.Heading or TodoLineKind.Title => "Section · Enter adds a task under it",
-                TodoLineKind.Blank => "Empty line · Enter starts a task, or type # for a section",
+                TodoLineKind.Blank => "Empty line · - and a space start a task, # a section",
                 _ => "Note under the task above · Enter adds a line",
             };
     }
@@ -335,6 +339,7 @@ public partial class TodoWorkspaceView : UserControl
             this.viewModel.LinesEdited -= this.OnLinesEdited;
             this.viewModel.RevealLineRequested -= this.OnRevealLine;
             this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+            this.viewModel.SectionsChanged -= this.OnSectionsChanged;
         }
 
         this.viewModel = this.DataContext as TodoWorkspaceViewModel;
@@ -346,6 +351,7 @@ public partial class TodoWorkspaceView : UserControl
         this.viewModel.LinesEdited += this.OnLinesEdited;
         this.viewModel.RevealLineRequested += this.OnRevealLine;
         this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+        this.viewModel.SectionsChanged += this.OnSectionsChanged;
         this.LoadText(this.viewModel.Text);
         this.SyncNavSelection();
     }
@@ -557,6 +563,10 @@ public partial class TodoWorkspaceView : UserControl
         {
             // The sheet doesn't take the focus, so Esc reaches it from here.
             sheet.Hide();
+            e.Handled = true;
+        }
+        else if (this.HandleSectionKeys(e))
+        {
             e.Handled = true;
         }
         else if (this.HandleWorkspaceKeys(e, inText))
@@ -905,13 +915,8 @@ public partial class TodoWorkspaceView : UserControl
             return true;
         }
 
-        if (info.Kind is TodoLineKind.Blank)
-        {
-            lines[index] = "[ ] ";
-            this.ApplyLines(lines, index);
-            return true;
-        }
-
+        // A blank line stays a plain new line, as after ending a list in a word processor: that is how space is added
+        // between tasks and sections. "- " starts a task.
         if (info.Kind is TodoLineKind.Heading or TodoLineKind.Title)
         {
             // A heading typed right under a task gets the blank line before it that sections have everywhere else.
@@ -1132,6 +1137,37 @@ public partial class TodoWorkspaceView : UserControl
             e.Handled = true;
             this.ShowLineMenu(doc, index, column);
             return;
+        }
+
+        // Selected whole lines, or a heading held by its #, are dragged like a task by its box; a click in place still
+        // puts the caret there.
+        if (pointer.IsLeftButtonPressed && e.KeyModifiers == KeyModifiers.None && !onBox)
+        {
+            int offset = this.Editor.Document.GetOffset(position.Value.Location);
+            string text = doc.Lines[index];
+            int markStart = text.Length - text.TrimStart().Length;
+            int marks = markStart;
+            while (marks < text.Length && text[marks] == '#')
+            {
+                marks++;
+            }
+
+            // Only a press on the # marks themselves: a press before them (the margin) still starts a text selection.
+            Point inView = e.GetPosition(this.Editor.TextArea.TextView);
+            bool onMarks = doc.LineInfo[index].Kind == TodoLineKind.Heading && marks > markStart
+                && inView.X >= this.ColumnLeft(index, markStart) && inView.X < this.ColumnLeft(index, marks);
+            (int From, int To)? block = this.SelectedWholeLines(offset) ?? (onMarks ? (index, index + 1) : null);
+            if (block is { } lines)
+            {
+                e.Handled = true;
+                this.BeginLinesPress(e, lines.From, lines.To, () =>
+                {
+                    this.Editor.TextArea.ClearSelection();
+                    this.Editor.CaretOffset = Math.Min(offset, this.Editor.Document.TextLength);
+                    this.Editor.TextArea.Focus();
+                });
+                return;
+            }
         }
 
         if (doc.LineInfo[index] is not { Kind: TodoLineKind.Task, Task: { } task })

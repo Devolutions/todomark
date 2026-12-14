@@ -2,9 +2,11 @@
 
 A plain-text to-do format: one task per line, readable in any text editor, with tools that add views on top.
 
+**Start here: [Todomark format specification (SPEC.md)](spec/SPEC.md)**, currently draft 0.1.
+
 | Folder | What it holds |
 |---|---|
-| [`spec/`](spec) | The format: [`SPEC.md`](spec/SPEC.md) (draft 0.1) and the [`conformance`](spec/conformance) files, the expected reading of each example as JSON. Both are part of the spec. |
+| [`spec/`](spec) | The format specification and its [`conformance`](spec/conformance) examples, with expected readings as JSON. |
 | [`docs/`](docs) | For people and agents: the illustrated [explainer](docs/explainer/index.html), and the [agent skill](docs/agent-skill/SKILL.md) that teaches an AI agent to read and edit a sheet. |
 | [`web/`](web) | The first browser prototype (plain HTML and JavaScript), on an earlier draft of the format. |
 | [`editor/`](editor) | The reference implementation in .NET: the format library, the command line, the Avalonia editor and desktop app, and the tests. |
@@ -42,17 +44,27 @@ On macOS shortcuts use ⌘ instead of Ctrl. The Win+Alt+N quick-add shortcut exi
 
 ## NativeAOT releases
 
-The **NativeAOT release packages** workflow builds these self-contained downloads on .NET 10 for both x64 and ARM64:
+The **Release** workflow builds these self-contained NativeAOT downloads on .NET 10 for both x64 and ARM64:
 
 | Platform | Packages |
 |---|---|
-| Windows | Portable ZIP and per-user Inno Setup installer. Both include `Todomark.exe` and the `Todomark.com` console twin. |
+| Windows | Portable ZIP, per-user `.msi`, and `.msix` with an `.appinstaller` feed. All packages include `Todomark.exe` and the `Todomark.com` console twin. |
 | macOS | `.app` in a `.tar.gz` archive and a drag-to-Applications `.dmg`. The app is ad-hoc signed, not notarized. |
 | Linux | Portable `.tar.gz`, `.deb`, and `.rpm` (glibc 2.35 or newer). Installed packages expose `todomark` on `PATH` and in the app menu. |
 
-Both macOS builds use Apple Silicon runners. The Intel build is cross-compiled and smoke-tested with Rosetta. Windows installers are unsigned; Windows and macOS may show trust warnings when opening downloads.
+Both macOS builds use Apple Silicon runners. The Intel build is cross-compiled and smoke-tested with Rosetta. macOS may show trust warnings when opening downloads.
 
-To publish, open **Actions → NativeAOT release packages → Run workflow**, select the default branch, and enter the version without `v` (for example, `2027.1.3` or `2027.1.3.0`). That version is used for the binaries and packages without editing `editor/Todomark.props`. After the tests and all six package builds pass, the workflow tags the commit it built (for example, `v2027.1.3`) and creates a GitHub release with the packages and `SHA256SUMS.txt`. An existing tag is never overwritten.
+Download names use `Devolutions.Todomark-<version>-<rid>`, for example `Devolutions.Todomark-2027.1.0-win-x64.msi`.
+
+The MSI installs to `%LOCALAPPDATA%\Devolutions\Todomark` without administrator rights.
+
+To publish, open **Actions → Release → Run workflow**, select the default branch, and enter a three-part version without `v` (for example, `2027.1.0`). Use a year from 2000 through 2255, a second part from 0 through 255, and a third part from 0 through 65534, without leading zeros. The MSI maps the year to `year - 2000` internally to fit Windows Installer's version limits. Assembly, file, and MSIX versions add `.0`. After the tests and all six package builds pass, the workflow tags the commit it built (for example, `v2027.1.0`) and creates a GitHub release with the packages and `SHA256SUMS.txt`. An existing tag is never overwritten.
+
+On Windows, install through the [x64 App Installer feed](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-x64.appinstaller) or [ARM64 App Installer feed](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-arm64.appinstaller) to get automatic MSIX updates. The feed always points at the latest GitHub release, and Windows checks it at every launch and in the background, then installs newer versions without prompting. The MSIX embeds the same feed, so Windows 11 version 24H2 or later also keeps a directly installed `.msix` up to date.
+
+Manual runs sign the Windows binaries and installers with Azure Trusted Signing. The **GitHub environment** selector defaults to `auto`: it uses `publish-prod` on the default branch and `publish-test` elsewhere. Select `test` to use `publish-test` on the default branch too. `prod` uses `publish-prod` only on the default branch; other branches always use `publish-test`. Test signing requires a dry run and never publishes to GitHub Releases.
+
+Configure `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `TRUSTED_SIGNING_ENDPOINT`, `TRUSTED_SIGNING_ACCOUNT_NAME`, and `TRUSTED_SIGNING_PROFILE_NAME` in each signing environment you use. The workflow also reads the organization's `AZURE_TENANT_ID`. Keep the production certificate subject stable so Windows can update installed MSIX packages. Pull request packages are unsigned.
 
 Select **Build packages without creating a tag or release** to run a dry run, or download the artifacts from a relevant pull request run.
 

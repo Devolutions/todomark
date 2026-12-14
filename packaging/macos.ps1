@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-$name = "Todomark-$Version-$Rid"
+$name = "Devolutions.Todomark-$Version-$Rid"
 $bundleVersion = ($Version -split '\.')[0..2] -join '.'
 $stagePath = (Resolve-Path -LiteralPath $Stage).Path
 $outputPath = (New-Item -ItemType Directory -Force $OutputDirectory).FullName

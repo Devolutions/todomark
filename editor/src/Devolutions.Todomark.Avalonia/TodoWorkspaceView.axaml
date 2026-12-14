@@ -12,6 +12,12 @@
             <Setter Property="IsEnabled" Value="{Binding IsItem}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
         </Style>
+        <Style Selector="ListBox.sections > ListBoxItem">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name, DataType=vm:TodoSectionItem}" />
+        </Style>
         <Style Selector="Button.box">
             <Setter Property="Width" Value="22" />
             <Setter Property="Height" Value="22" />
@@ -77,7 +83,8 @@
         <!-- Views -->
         <Border Grid.Column="0" Width="210" Background="{DynamicResource fill-300}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,1,0"
                 IsVisible="{Binding ShowSidePanel}">
-            <ListBox x:Name="NavList" Classes="nav" Background="Transparent" Margin="10,12"
+          <Grid RowDefinitions="Auto,Auto,*">
+            <ListBox x:Name="NavList" Classes="nav" Background="Transparent" Margin="10,12,10,4"
                      ItemsSource="{Binding NavItems}" SelectionChanged="OnNavSelectionChanged"
                      AutomationProperties.Name="Views">
                 <ListBox.ItemTemplate>
@@ -98,6 +105,33 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+
+            <!-- Sections: the sheet's headings and titles, to jump to one; collapses to its header -->
+            <Border Grid.Row="1" IsVisible="{Binding HasSections}" Margin="10,4,10,0" Padding="0,8,0,0"
+                    BorderBrush="{DynamicResource border-200}" BorderThickness="0,1,0,0">
+                <Button Classes="link" Click="OnToggleSections" Padding="10,4" Cursor="Hand"
+                        ToolTip.Tip="Show or hide the sections of this sheet (Ctrl+Shift+O jumps to one)"
+                        AutomationProperties.Name="Sections">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="SECTIONS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding SectionsChevron}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+            </Border>
+            <ListBox x:Name="SectionList" Grid.Row="2" Classes="sections" Background="Transparent" Margin="10,2,10,12"
+                     ItemsSource="{Binding Sections}" IsVisible="{Binding ShowSectionList}"
+                     Tapped="OnSectionTapped" TextInput="OnSectionTextInput"
+                     AutomationProperties.Name="Sections">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TodoSectionItem">
+                        <Grid ColumnDefinitions="*,Auto" Margin="{Binding Indent}" Background="Transparent" ToolTip.Tip="{Binding Name}">
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13" />
+                            <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
         </Border>
 
         <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
@@ -139,7 +173,7 @@
                            FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="14"
                            Padding="20,10,20,10" ShowLineNumbers="False" WordWrap="True"
                            HorizontalScrollBarVisibility="Disabled" Background="{DynamicResource fill-100}" Foreground="{DynamicResource text-400}"
-                           Watermark="- and a space starts a task, Enter adds the next one · # starts a section · plain text stays a note · F1: how it works" />
+                           Watermark="- and a space start a task, Enter adds the next one, Enter on an empty one ends the list · # starts a section · plain text stays a note · F1: how it works" />
 
             <!-- Today, Planned, Important and saved views -->
             <ScrollViewer x:Name="TaskViewScroller" Grid.Row="2" Focusable="True" IsVisible="{Binding IsTaskView}" Background="{DynamicResource fill-100}">
