@@ -14,6 +14,16 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == QuitSignal.Argument)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                AttachConsole(-1);
+            }
+
+            return QuitSignal.Send(TimeSpan.FromSeconds(15));
+        }
+
         // "Todomark list --file x" runs the command line instead of opening a window; a real file named like a command still opens.
         if (args.Length > 0 && TodoCli.IsCommand(args[0]) && !File.Exists(args[0]))
         {

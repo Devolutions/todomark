@@ -1,0 +1,24 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Todomark" Manufacturer="Devolutions Inc." Version="$(var.MsiVersion)"
+           UpgradeCode="0A86C33F-5322-4D7B-A386-B72D5B4E2D13" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Todomark is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Todomark.ico" SourceFile="$(sys.SOURCEFILEDIR)..\editor\src\Devolutions.Todomark.Desktop\Assets\todo.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Todomark.ico" />
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="Todomark" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="TodomarkShortcut" Name="Todomark" Target="[INSTALLFOLDER]Todomark.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKMU" Key="Software\Devolutions\Todomark" Name="Installed"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Todomark" Title="Todomark">
+      <Files Directory="INSTALLFOLDER" Include="$(var.Stage)\**" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

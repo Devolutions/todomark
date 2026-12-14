@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-$name = "Todomark-$Version-$Rid"
+$name = "Devolutions.Todomark-$Version-$Rid"
 $debArch, $rpmArch = if ($Rid -eq 'linux-x64') { 'amd64', 'x86_64' } else { 'arm64', 'aarch64' }
 $stagePath = (Resolve-Path -LiteralPath $Stage).Path
 $outputPath = (New-Item -ItemType Directory -Force $OutputDirectory).FullName

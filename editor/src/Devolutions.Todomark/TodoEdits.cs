@@ -232,6 +232,37 @@ public static class TodoEdits
         return (lines, at);
     }
 
+    // Moves whole lines (a heading, or a selection of lines) before or after a target line, as they are. A drop inside a
+    // task's block lands after that task, so a task never loses its notes or subtasks to the lines dropped between them.
+    // Lines taken from inside a task can still be reordered within it.
+    public static (List<string> Lines, int Line) DropLines(TodoDocument doc, int from, int to, int targetLine, bool after)
+    {
+        List<string> lines = [.. doc.Lines];
+        to = Math.Min(to, lines.Count);
+        if (from < 0 || from >= to)
+        {
+            return (lines, from);
+        }
+
+        int insert = Math.Min(targetLine + (after ? 1 : 0), lines.Count);
+        if (AllTasks(doc).Where(t => t.Line < insert && insert < t.End && (t.Line < from || t.Line >= to) && !(t.Line < from && to <= t.End))
+            .OrderBy(static t => t.Line).FirstOrDefault() is { } owner)
+        {
+            insert = owner.End;
+        }
+
+        if (insert >= from && insert <= to)
+        {
+            return (lines, from);
+        }
+
+        List<string> block = lines.GetRange(from, to - from);
+        lines.RemoveRange(from, block.Count);
+        int at = insert > from ? insert - block.Count : insert;
+        lines.InsertRange(at, block);
+        return (lines, at);
+    }
+
     // Every task, subtasks included, in line order: doc.Tasks holds the top-level ones only.
     public static IEnumerable<TodoTask> AllTasks(TodoDocument doc)
     {

@@ -586,15 +586,63 @@ public partial class TodoWorkspaceView
 
     private readonly DropMarker dropMarker = new();
 
-    private (TodoTask Task, Point Start, Action Click)? press;
+    // A task is dragged by its box with its subtasks; other lines (a heading by its #, a selection of whole lines) as they are.
+    private (TodoTask? Task, int From, int To, Point Start, Action Click)? press;
 
     private bool dragging;
 
     private void BeginBoxPress(PointerPressedEventArgs e, TodoTask task, Action click)
     {
-        this.press = (task, e.GetPosition(this.Editor.TextArea.TextView), click);
+        this.press = (task, task.Line, task.End, e.GetPosition(this.Editor.TextArea.TextView), click);
         this.dragging = false;
         e.Pointer.Capture(this.Editor.TextArea.TextView);
+    }
+
+    // Left edge of a 0-based column of a 0-based line, in the text view's coordinates.
+    private double ColumnLeft(int lineIndex, int column)
+    {
+        TextView view = this.Editor.TextArea.TextView;
+        return view.GetVisualPosition(new TextViewPosition(lineIndex + 1, column + 1), VisualYPosition.LineTop).X - view.ScrollOffset.X;
+    }
+
+    // The pressed lines' text: if the sheet changed under the drag (reloaded from disk), the drop gives up.
+    private List<string>? pressedLines;
+
+    private void BeginLinesPress(PointerPressedEventArgs e, int from, int to, Action click)
+    {
+        this.pressedLines = this.viewModel?.Document.Lines.Skip(from).Take(to - from).ToList();
+        this.press = (null, from, to, e.GetPosition(this.Editor.TextArea.TextView), click);
+        this.dragging = false;
+        e.Pointer.Capture(this.Editor.TextArea.TextView);
+    }
+
+    // The whole lines a selection covers, when it starts at a line's text and ends at a line's end: those can be dragged.
+    private (int From, int To)? SelectedWholeLines(int offset)
+    {
+        TextArea area = this.Editor.TextArea;
+        if (area.Selection.IsEmpty || area.Selection.Segments.Count() != 1)
+        {
+            return null;
+        }
+
+        ISegment segment = area.Selection.SurroundingSegment;
+        if (offset < segment.Offset || offset > segment.EndOffset)
+        {
+            return null;
+        }
+
+        TextDocument doc = this.Editor.Document;
+        DocumentLine first = doc.GetLineByOffset(segment.Offset);
+        DocumentLine last = doc.GetLineByOffset(segment.EndOffset);
+        if (segment.EndOffset == last.Offset && last.LineNumber > first.LineNumber)
+        {
+            last = last.PreviousLine;
+        }
+
+        string firstText = doc.GetText(first);
+        bool fromStart = segment.Offset - first.Offset <= firstText.Length - firstText.TrimStart().Length;
+        bool toEnd = segment.EndOffset >= last.EndOffset;
+        return fromStart && toEnd ? (first.LineNumber - 1, last.LineNumber) : null;
     }
 
     private (int Line, bool After)? DropTarget(Point point)
@@ -662,13 +710,27 @@ public partial class TodoWorkspaceView
 
         this.viewModel.SetText(this.Editor.Text);
         TodoDocument doc = this.viewModel.Document;
-        if (pressed.Task.Line >= doc.LineInfo.Count || doc.LineInfo[pressed.Task.Line] is not { Kind: TodoLineKind.Task, Task: { } task })
+        List<string> lines;
+        int line;
+        if (pressed.Task == null)
+        {
+            if (this.pressedLines == null || !doc.Lines.Skip(pressed.From).Take(pressed.To - pressed.From).SequenceEqual(this.pressedLines))
+            {
+                return;
+            }
+
+            (lines, line) = TodoEdits.DropLines(doc, pressed.From, pressed.To, drop.Line, drop.After);
+        }
+        else if (pressed.From < doc.LineInfo.Count && doc.LineInfo[pressed.From] is { Kind: TodoLineKind.Task, Task: { } task })
+        {
+            (lines, line) = TodoEdits.DropBlock(doc, task, drop.Line, drop.After);
+        }
+        else
         {
             return;
         }
 
-        (List<string> lines, int line) = TodoEdits.DropBlock(doc, task, drop.Line, drop.After);
-        if (line != task.Line || !lines.SequenceEqual(doc.Lines))
+        if (line != pressed.From || !lines.SequenceEqual(doc.Lines))
         {
             this.ApplyLines(lines, line, int.MaxValue);
             this.viewModel.Status = "Moved  ·  Ctrl+Z undoes it";
