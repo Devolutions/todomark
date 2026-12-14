@@ -44,7 +44,7 @@ On macOS shortcuts use ⌘ instead of Ctrl. The Win+Alt+N quick-add shortcut exi
 
 ## NativeAOT releases
 
-The **NativeAOT release packages** workflow builds these self-contained downloads on .NET 10 for both x64 and ARM64:
+The **Release** workflow builds these self-contained NativeAOT downloads on .NET 10 for both x64 and ARM64:
 
 | Platform | Packages |
 |---|---|
@@ -56,11 +56,13 @@ Both macOS builds use Apple Silicon runners. The Intel build is cross-compiled a
 
 Download names use `Devolutions.Todomark-<version>-<rid>`, for example `Devolutions.Todomark-2027.1.0-win-x64.exe`.
 
-To publish, open **Actions → NativeAOT release packages → Run workflow**, select the default branch, and enter a three-part version without `v` (for example, `2027.1.0`). Use a year from 2000 through 2255, a second part from 0 through 255, and a third part from 0 through 65534, without leading zeros. The MSI maps the year to `year - 2000` internally to fit Windows Installer's version limits. Assembly, file, and MSIX versions add `.0`. After the tests and all six package builds pass, the workflow tags the commit it built (for example, `v2027.1.0`) and creates a GitHub release with the packages and `SHA256SUMS.txt`. An existing tag is never overwritten.
+To publish, open **Actions → Release → Run workflow**, select the default branch, and enter a three-part version without `v` (for example, `2027.1.0`). Use a year from 2000 through 2255, a second part from 0 through 255, and a third part from 0 through 65534, without leading zeros. The MSI maps the year to `year - 2000` internally to fit Windows Installer's version limits. Assembly, file, and MSIX versions add `.0`. After the tests and all six package builds pass, the workflow tags the commit it built (for example, `v2027.1.0`) and creates a GitHub release with the packages and `SHA256SUMS.txt`. An existing tag is never overwritten.
 
 On Windows, install through the [x64 App Installer feed](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-x64.appinstaller) or [ARM64 App Installer feed](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-arm64.appinstaller) to get automatic MSIX updates. The feed always points at the latest GitHub release, and Windows checks it at every launch and in the background, then installs newer versions without prompting. The MSIX embeds the same feed, so Windows 11 version 24H2 or later also keeps a directly installed `.msix` up to date.
 
-Manual runs, including dry runs, sign `Todomark.exe`, `Todomark.com`, the `.exe` installer, the `.msi`, and the `.msix` with Azure Trusted Signing, as Jiffshot does. They read the `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `TRUSTED_SIGNING_ENDPOINT`, `TRUSTED_SIGNING_ACCOUNT_NAME`, and `TRUSTED_SIGNING_PROFILE_NAME` secrets from the `publish-prod` environment, and the organization's `AZURE_TENANT_ID`. The MSIX publisher is the signing certificate's subject, which must stay the same between releases for Windows to update an installed package. Pull request packages are unsigned, and their MSIX uses a test publisher.
+Manual runs sign the Windows binaries and installers with Azure Trusted Signing. The **GitHub environment** selector defaults to `auto`: it uses `publish-prod` on the default branch and `publish-test` elsewhere. Select `test` to use `publish-test` on the default branch too. `prod` uses `publish-prod` only on the default branch; other branches always use `publish-test`. Test signing requires a dry run and never publishes to GitHub Releases.
+
+Configure `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `TRUSTED_SIGNING_ENDPOINT`, `TRUSTED_SIGNING_ACCOUNT_NAME`, and `TRUSTED_SIGNING_PROFILE_NAME` in each signing environment you use. The workflow also reads the organization's `AZURE_TENANT_ID`. Keep the production certificate subject stable so Windows can update installed MSIX packages. Pull request packages are unsigned.
 
 Select **Build packages without creating a tag or release** to run a dry run, or download the artifacts from a relevant pull request run.
 

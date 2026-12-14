@@ -4,6 +4,9 @@ inputs:
   files:
     description: Newline-separated file paths or wildcard patterns to sign.
     required: true
+  trust-test-root:
+    description: Trust the test signing profile's CA on this runner before verifying signatures.
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -46,6 +49,7 @@ runs:
       shell: pwsh
       env:
         SIGNING_FILES: ${{ inputs.files }}
+        TRUST_TEST_ROOT: ${{ inputs.trust-test-root }}
       run: |
         $ErrorActionPreference = 'Stop'
         $accessToken = az account get-access-token `
@@ -54,6 +58,27 @@ runs:
           throw 'Failed to acquire a Trusted Signing access token.'
         }
         Write-Output "::add-mask::$accessToken"
+        if ($env:TRUST_TEST_ROOT -eq 'true') {
+          $rootPath = Join-Path $env:RUNNER_TEMP 'test-signing-root.cer'
+          psign-tool portable artifact-signing-root `
+            --endpoint "$env:TRUSTED_SIGNING_ENDPOINT" `
+            --account-name "$env:TRUSTED_SIGNING_ACCOUNT_NAME" `
+            --profile-name "$env:TRUSTED_SIGNING_PROFILE_NAME" `
+            --access-token "$accessToken" --output "$rootPath"
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to retrieve the test signing profile root.' }
+
+          $certificate = [Security.Cryptography.X509Certificates.X509Certificate2]::new($rootPath)
+          try {
+            $constraints = $certificate.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.19' }
+            if (-not $constraints.CertificateAuthority -or $certificate.Subject -cne $certificate.Issuer) {
+              throw 'The downloaded test signing certificate is not a CA root.'
+            }
+            $trustedRoot = Import-Certificate -FilePath $rootPath -CertStoreLocation 'Cert:\LocalMachine\Root'
+            if ($trustedRoot.Thumbprint -ne $certificate.Thumbprint) { throw 'Failed to trust the test signing root.' }
+          } finally {
+            $certificate.Dispose()
+          }
+        }
         $targets = @(
           foreach ($pattern in ($env:SIGNING_FILES -split '\r?\n')) {
             if ([string]::IsNullOrWhiteSpace($pattern)) { continue }
