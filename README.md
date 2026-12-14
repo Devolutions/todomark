@@ -1,80 +1,170 @@
 # Todomark
 
-A plain-text to-do format: one task per line, readable in any text editor, with tools that add views on top.
+A plain-text to-do format — one task per line, readable in any text editor — with a fast desktop editor and command-line tool for Windows, macOS, and Linux.
 
-**Start here: [Todomark format specification (SPEC.md)](spec/SPEC.md)**, currently draft 0.1.
+[Download latest release](https://github.com/Devolutions/todomark/releases/latest) · [All releases](https://github.com/Devolutions/todomark/releases) · [Format spec (`SPEC.md`)](spec/SPEC.md) · [Illustrated explainer](docs/explainer/index.html) · [AI agent skill](docs/agent-skill/SKILL.md)
 
-| Folder | What it holds |
+```text
+# This week
+[ ] Call the ISP about the outage -> 2027-01-15 !!
+[-] Write the Q1 report @@work ~3h
+    [x] Collect the numbers
+    [ ] Draft the summary
+    > 2027-01-12 ana: waiting for the sales figures
+[>] Order the new laptop #marc @hardware
+
+# Later
+[ ] Read [[notes#Ideas]] and pick one
+```
+
+## Why Todomark
+
+- **Plain text you own** — Standard UTF-8 files (`.todomark`, `.todo`, `.txt`, or `.md`) that work in any editor, diff cleanly in Git, and sync with any cloud drive. Tools only touch the lines you change and leave everything else intact.
+- **Views on top of your file** — Switch between **List**, **Board**, **Today**, **Planned**, **Important**, and custom saved views defined in your sheet header.
+- **Quick capture** — Add tasks from the system tray on any platform, or press `Win+Alt+N` on Windows.
+- **Built-in CLI for scripts and AI agents** — Query and edit sheets from the terminal with `--json` output, safe concurrent file reloading, and an [agent skill](docs/agent-skill/SKILL.md).
+- **Easy migration** — Import existing lists from `todo.txt`, Markdown, TaskPaper, `[x]it!`, Logseq, Org-mode, Todoist, TickTick, Asana, Google Tasks, Trello, and iCalendar.
+
+## Installation
+
+Pre-built, self-contained packages (no .NET runtime required) are published on [GitHub Releases](https://github.com/Devolutions/todomark/releases/latest) for Windows, macOS, and Linux on both x64 and ARM64. Release asset names follow `Devolutions.Todomark-<version>-<rid>.<ext>`, and every release includes [`SHA256SUMS.txt`](https://github.com/Devolutions/todomark/releases/latest/download/SHA256SUMS.txt) for checksum verification.
+
+### Windows (`win-x64`, `win-arm64`)
+
+All Windows releases are signed with Azure Trusted Signing and include both `Todomark.exe` (the desktop app) and `Todomark.com` (the console twin for terminal use).
+
+- **App Installer / MSIX (recommended, automatic updates)** — Install using the [Windows x64 App Installer](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-x64.appinstaller) or [Windows ARM64 App Installer](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-arm64.appinstaller). The feed tracks the latest GitHub release and updates automatically at launch and in the background without prompting. On Windows 11 24H2 or later, a directly installed `.msix` from [Releases](https://github.com/Devolutions/todomark/releases/latest) also updates automatically.
+- **MSI installer (per-user, no admin required)** — Download `Devolutions.Todomark-<version>-win-<arch>.msi` from [Releases](https://github.com/Devolutions/todomark/releases/latest). Installs to `%LOCALAPPDATA%\Devolutions\Todomark` and adds a Start Menu shortcut.
+- **Portable ZIP** — Download `Devolutions.Todomark-<version>-win-<arch>.zip`, extract anywhere, and run `Todomark.exe`.
+
+> **Using the CLI on Windows:** Add the install folder (for example `%LOCALAPPDATA%\Devolutions\Todomark` for the MSI, or your extracted ZIP folder) to your user `PATH`. Running `todomark` in a terminal invokes `Todomark.com` so output prints and pipes cleanly, while launching the app opens `Todomark.exe`.
+
+### macOS (`osx-arm64`, `osx-x64`)
+
+Download the package for Apple Silicon (`osx-arm64`) or Intel (`osx-x64`) from [GitHub Releases](https://github.com/Devolutions/todomark/releases/latest):
+
+- **Disk image (`.dmg`)** — Open `Devolutions.Todomark-<version>-osx-<arch>.dmg` and drag **Todomark.app** into **Applications**.
+- **Archive (`.tar.gz`)** — Extract `Devolutions.Todomark-<version>-osx-<arch>.tar.gz` and move `Todomark.app` to `/Applications`.
+
+> **First launch note:** macOS builds are currently ad-hoc signed and not notarized, so Gatekeeper may show a warning the first time you open the app (allow it in **System Settings → Privacy & Security**).
+>
+> **Using the CLI on macOS:** The same `Todomark` binary serves as both app and CLI. To use `todomark` from any terminal, symlink it onto your `PATH`:
+> ```sh
+> ln -sf /Applications/Todomark.app/Contents/MacOS/Todomark /usr/local/bin/todomark
+> ```
+
+### Linux (`linux-x64`, `linux-arm64`)
+
+Requires glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+, or equivalent). Download the package for your architecture (`x64` or `arm64`) from [GitHub Releases](https://github.com/Devolutions/todomark/releases/latest):
+
+- **Debian / Ubuntu (`.deb`)**:
+  ```sh
+  sudo apt install ./Devolutions.Todomark-<version>-linux-<arch>.deb
+  ```
+- **Fedora / RHEL / openSUSE (`.rpm`)**:
+  ```sh
+  sudo dnf install ./Devolutions.Todomark-<version>-linux-<arch>.rpm
+  ```
+- **Portable archive (`.tar.gz`)**:
+  ```sh
+  tar -xzf Devolutions.Todomark-<version>-linux-<arch>.tar.gz
+  ./todomark/Todomark
+  ```
+
+Installed `.deb` and `.rpm` packages place `todomark` on `PATH` (`/usr/bin/todomark`) and add a desktop launcher entry.
+
+## Desktop app & command line
+
+Launching `Todomark` with no arguments opens the desktop editor. Passing a command runs the CLI directly against your sheet and exits:
+
+```powershell
+todomark list --view Today
+todomark list --open --json
+todomark add "Call the ISP friday @@ops ~30m"
+todomark done "call the isp"
+todomark note ^a1 "Waiting on callback" --who ana
+todomark update ^a1 --due tomorrow --priority 1
+todomark open "call the isp"          # brings the desktop app forward on that task
+todomark import --file todo.txt       # converts another format to Todomark
+todomark help                         # full command reference
+todomark help add                     # examples for one command
+```
+
+- **Target file resolution:** Pass `--file <path>`, or set the `TODOMARK_FILE` environment variable. When neither is set, commands operate on the sheet last active in the desktop app.
+- **Platform shortcuts:** On macOS, shortcuts use `⌘` instead of `Ctrl`. The global `Win+Alt+N` quick-add shortcut is Windows-only; the tray icon offers quick add on every platform.
+
+## Format specification & docs
+
+- **[Format specification (`spec/SPEC.md`)](spec/SPEC.md)** — Complete Todomark draft 0.1 specification covering statuses, markers, links between sheets, subtasks and notes, recurrence, planning tags, saved views, shared settings, and formal grammar.
+- **[Conformance suite (`spec/conformance`)](spec/conformance)** — Reference `.todomark` examples paired with expected JSON parses for validating implementations.
+- **[Illustrated explainer (`docs/explainer/index.html`)](docs/explainer/index.html)** — Visual side-by-side walkthrough of the syntax and how the app renders each construct.
+- **[AI agent skill (`docs/agent-skill/SKILL.md`)](docs/agent-skill/SKILL.md)** — Instructions for AI coding agents to read and update Todomark sheets safely via the CLI or line-preserving edits.
+
+## Repository layout
+
+| Folder | Contents |
 |---|---|
-| [`spec/`](spec) | The format specification and its [`conformance`](spec/conformance) examples, with expected readings as JSON. |
-| [`docs/`](docs) | For people and agents: the illustrated [explainer](docs/explainer/index.html), and the [agent skill](docs/agent-skill/SKILL.md) that teaches an AI agent to read and edit a sheet. |
-| [`web/`](web) | The first browser prototype (plain HTML and JavaScript), on an earlier draft of the format. |
-| [`editor/`](editor) | The reference implementation in .NET: the format library, the command line, the Avalonia editor and desktop app, and the tests. |
+| [`spec/`](spec) | Format specification ([`SPEC.md`](spec/SPEC.md)) and [`conformance`](spec/conformance) test fixtures with expected JSON outputs. |
+| [`docs/`](docs) | Illustrated [explainer](docs/explainer/index.html) and [AI agent skill](docs/agent-skill/SKILL.md). |
+| [`editor/`](editor) | Reference .NET 10 implementation: format library, CLI, Avalonia UI library, desktop app, and tests. |
+| [`packaging/`](packaging) | Windows (MSI / MSIX / App Installer), macOS (DMG / app bundle), and Linux (DEB / RPM) packaging scripts and manifests. |
+| [`web/`](web) | Early browser prototype (plain HTML and JavaScript) based on an earlier draft of the format. |
 
-## The editor
+## Building from source
 
-`editor/Todomark.slnx` holds every project. They build into `editor/artifacts`.
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`global.json` targets `10.0.x`). [`editor/Todomark.slnx`](editor/Todomark.slnx) holds all projects and builds into `editor/artifacts`.
 
 | Project | Role |
 |---|---|
-| `src/Devolutions.Todomark` | The format: parser, line edits, planning, views, import, and the command line's commands. No UI. |
-| `src/Devolutions.Todomark.Cli` | The console entry for the command line (`list`, `add`, `done`, `list --json`); published on Windows as `Todomark.com`. |
-| `src/Devolutions.Todomark.Avalonia` | The editor and views, hostable in any Avalonia app. |
-| `src/Devolutions.Todomark.Desktop` | `Todomark.exe`, the desktop app around the editor. Given a command (`Todomark list --file x`) it runs the command line instead of opening a window. |
-| `tests/Devolutions.Todomark.Tests` | Unit tests, plus every file in `spec/conformance`. |
+| `editor/src/Devolutions.Todomark` | Core format library: parser, line edits, planning, views, importers, and CLI commands (no UI). |
+| `editor/src/Devolutions.Todomark.Cli` | Console entry point; packaged on Windows as `Todomark.com`. |
+| `editor/src/Devolutions.Todomark.Avalonia` | Reusable Avalonia editor and views. |
+| `editor/src/Devolutions.Todomark.Desktop` | Desktop application (`Todomark.exe` / `Todomark`). |
+| `editor/tests/Devolutions.Todomark.Tests` | Unit tests and every fixture in `spec/conformance`. |
+
+Run the test suite:
 
 ```powershell
 dotnet test editor\tests\Devolutions.Todomark.Tests\Devolutions.Todomark.Tests.csproj -c Debug
 ```
 
-The app runs on Windows, macOS and Linux. Build or publish it for any of them from any machine with `-r`: `win-x64`, `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`.
+Publish a self-contained single-file build for any supported runtime (`win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`):
 
 ```powershell
 dotnet publish editor\src\Devolutions.Todomark.Desktop\Devolutions.Todomark.Desktop.csproj -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true
 ```
 
-The command line is built into the app. On macOS and Linux the one `Todomark` binary does both: with a command it prints and exits, without one it opens the window. On Windows a window app cannot be a console app, so the release ships a console twin beside it: put `Todomark.com` next to `Todomark.exe`, and `Todomark list` in a terminal runs the `.com` (Windows tries `.com` before `.exe`), which waits for the command and works in pipes. Double-clicking still opens `Todomark.exe`. Without `--file` the commands use `TODOMARK_FILE`, then the sheet last active in the app; `Todomark open <task>` brings the app up on that task, and `Todomark help <command>` shows one command with examples.
+To build a **NativeAOT** binary locally, publish on the target OS with its native toolchain installed (MSVC C++ tools on Windows, Xcode command-line tools on macOS, or Clang and `zlib` development headers on Linux):
+
+```powershell
+dotnet publish editor\src\Devolutions.Todomark.Desktop\Devolutions.Todomark.Desktop.csproj -c Release -r win-x64 -p:PublishAot=true
+```
+
+On Windows, build and place the `Todomark.com` console twin beside `Todomark.exe` (Windows checks `.com` before `.exe` in terminals):
 
 ```powershell
 dotnet publish editor\src\Devolutions.Todomark.Cli\Devolutions.Todomark.Cli.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:PublishTrimmed=true -o publish\cli
 Move-Item publish\cli\todomark.exe <app folder>\Todomark.com
 ```
 
-On macOS shortcuts use ⌘ instead of Ctrl. The Win+Alt+N quick-add shortcut exists on Windows only; the tray icon offers quick add everywhere.
+<details>
+<summary>Maintainer guide: publishing a GitHub release</summary>
 
-## NativeAOT releases
+The **Release** workflow (`.github/workflows/release.yml`) builds self-contained NativeAOT packages for all six targets (`win-x64`, `win-arm64`, `osx-x64`, `osx-arm64`, `linux-x64`, `linux-arm64`), runs tests and smoke tests (including Rosetta for `osx-x64` on Apple Silicon runners), tags the commit (`v<version>`), and creates a GitHub Release with all packages and `SHA256SUMS.txt`. Existing tags are never overwritten.
 
-The **Release** workflow builds these self-contained NativeAOT downloads on .NET 10 for both x64 and ARM64:
+1. Open **Actions → Release → Run workflow** on the default branch.
+2. Enter a three-part version without `v` (for example, `2027.1.0`): year `2000`–`2255`, minor `0`–`255`, patch `0`–`65534`, without leading zeros. The MSI maps the year to `year - 2000` internally to fit Windows Installer limits; assembly, file, and MSIX versions append `.0`.
+3. Choose **Build packages without creating a tag or release** for a dry run, or download unsigned packages from a pull request run.
 
-| Platform | Packages |
-|---|---|
-| Windows | Portable ZIP, per-user `.msi`, and `.msix` with an `.appinstaller` feed. All packages include `Todomark.exe` and the `Todomark.com` console twin. |
-| macOS | `.app` in a `.tar.gz` archive and a drag-to-Applications `.dmg`. The app is ad-hoc signed, not notarized. |
-| Linux | Portable `.tar.gz`, `.deb`, and `.rpm` (glibc 2.35 or newer). Installed packages expose `todomark` on `PATH` and in the app menu. |
+**Version baseline:** [`editor/Todomark.props`](editor/Todomark.props) holds the baseline version for local builds and CI runs without a version input (for example, `2027.1.0.0` for the `2027.1.x` line). Leave it unchanged for patch releases and bump it when starting a new release line.
 
-Both macOS builds use Apple Silicon runners. The Intel build is cross-compiled and smoke-tested with Rosetta. macOS may show trust warnings when opening downloads.
+**Windows signing:** Manual runs sign Windows binaries and installers using Azure Trusted Signing. The **GitHub environment** selector defaults to `auto` (`publish-prod` on the default branch, `publish-test` elsewhere). Selecting `test` uses `publish-test` on the default branch too; `prod` is only allowed on the default branch, and test signing requires a dry run. Each signing environment needs `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `TRUSTED_SIGNING_ENDPOINT`, `TRUSTED_SIGNING_ACCOUNT_NAME`, and `TRUSTED_SIGNING_PROFILE_NAME`, plus the organization's `AZURE_TENANT_ID`. Keep the production certificate subject stable so Windows can auto-update installed MSIX packages.
 
-Download names use `Devolutions.Todomark-<version>-<rid>`, for example `Devolutions.Todomark-2027.1.0-win-x64.msi`.
+</details>
 
-The MSI installs to `%LOCALAPPDATA%\Devolutions\Todomark` without administrator rights.
+## Author
 
-To publish, open **Actions → Release → Run workflow**, select the default branch, and enter a three-part version without `v` (for example, `2027.1.0`). Use a year from 2000 through 2255, a second part from 0 through 255, and a third part from 0 through 65534, without leading zeros. The MSI maps the year to `year - 2000` internally to fit Windows Installer's version limits. Assembly, file, and MSIX versions add `.0`. After the tests and all six package builds pass, the workflow tags the commit it built (for example, `v2027.1.0`) and creates a GitHub release with the packages and `SHA256SUMS.txt`. An existing tag is never overwritten.
-
-`editor/Todomark.props` holds the baseline for local builds and CI runs without a version input: `2027.1.0.0` for the `2027.1.x` release line. Leave it unchanged for patch releases; enter the actual patch version when running the release workflow. Update the baseline when starting a new release line (for example, to `2027.2.0.0` for `2027.2.x`).
-
-On Windows, install through the [x64 App Installer feed](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-x64.appinstaller) or [ARM64 App Installer feed](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-arm64.appinstaller) to get automatic MSIX updates. The feed always points at the latest GitHub release, and Windows checks it at every launch and in the background, then installs newer versions without prompting. The MSIX embeds the same feed, so Windows 11 version 24H2 or later also keeps a directly installed `.msix` up to date.
-
-Manual runs sign the Windows binaries and installers with Azure Trusted Signing. The **GitHub environment** selector defaults to `auto`: it uses `publish-prod` on the default branch and `publish-test` elsewhere. Select `test` to use `publish-test` on the default branch too. `prod` uses `publish-prod` only on the default branch; other branches always use `publish-test`. Test signing requires a dry run and never publishes to GitHub Releases.
-
-Configure `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `TRUSTED_SIGNING_ENDPOINT`, `TRUSTED_SIGNING_ACCOUNT_NAME`, and `TRUSTED_SIGNING_PROFILE_NAME` in each signing environment you use. The workflow also reads the organization's `AZURE_TENANT_ID`. Keep the production certificate subject stable so Windows can update installed MSIX packages. Pull request packages are unsigned.
-
-Select **Build packages without creating a tag or release** to run a dry run, or download the artifacts from a relevant pull request run.
-
-To build a NativeAOT app locally, publish on the target OS with its native toolchain (MSVC C++ tools on Windows, Xcode command-line tools on macOS, or Clang and zlib development headers on Linux):
-
-```powershell
-dotnet publish editor/src/Devolutions.Todomark.Desktop/Devolutions.Todomark.Desktop.csproj -c Release -r win-x64 -p:PublishAot=true
-```
+Created by [David Hervieux](https://github.com/dhervieux).
 
 ## License
 
