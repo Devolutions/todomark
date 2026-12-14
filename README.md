@@ -39,3 +39,7 @@ Move-Item publish\cli\todomark.exe <app folder>\Todomark.com
 ```
 
 On macOS shortcuts use ⌘ instead of Ctrl. The Win+Alt+N quick-add shortcut exists on Windows only; the tray icon offers quick add everywhere.
+
+## License
+
+[MIT](LICENSE)
