@@ -1,0 +1,192 @@
+name: NativeAOT release packages
+
+on:
+  pull_request:
+    paths:
+      - 'editor/**'
+      - 'spec/conformance/**'
+      - 'packaging/**'
+      - '.gitattributes'
+      - '.github/workflows/release.yml'
+      - 'global.json'
+      - 'LICENSE'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without v (e.g. 2027.1.3 or 2027.1.3.0)'
+        type: string
+        required: true
+      dry_run:
+        description: 'Build packages without creating a tag or release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            if ($env:DRY_RUN -ne 'true' -and $env:GITHUB_REF -cne "refs/heads/$env:DEFAULT_BRANCH") {
+              throw "Run the release from the default branch ($env:DEFAULT_BRANCH)."
+            }
+            $version = $env:REQUESTED_VERSION
+          } else {
+            [xml]$props = Get-Content editor/Todomark.props
+            $version = $props.Project.PropertyGroup.Version
+          }
+          if ($version -cnotmatch '\A(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){2,3}\z' -or
+              ($version -split '\.' | Where-Object { [int]$_ -gt 65534 })) {
+            throw "Use three or four numeric version components from 0 through 65534, without leading zeros or a v prefix."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test editor/tests/Devolutions.Todomark.Tests/Devolutions.Todomark.Tests.csproj -c Release
+
+  package:
+    needs: preflight
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, runner: windows-2025 }
+          - { rid: win-arm64, runner: windows-2025 }
+          - { rid: osx-x64, runner: macos-15-intel }
+          - { rid: osx-arm64, runner: macos-15 }
+          - { rid: linux-x64, runner: ubuntu-22.04 }
+          - { rid: linux-arm64, runner: ubuntu-22.04-arm }
+    env:
+      RID: ${{ matrix.rid }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install Linux build and packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          sudo apt-get update
+          sudo apt-get install -y clang zlib1g-dev rpm desktop-file-utils
+      - name: Publish native binaries
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP todomark-app
+          $versionArgs = @('Version', 'AssemblyVersion', 'FileVersion', 'InformationalVersion') |
+            ForEach-Object { "-p:$_=$env:VERSION" }
+          dotnet publish editor/src/Devolutions.Todomark.Desktop/Devolutions.Todomark.Desktop.csproj `
+            -c Release -r $env:RID -p:PublishAot=true @versionArgs -o $stage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($IsWindows) {
+            $cli = Join-Path $env:RUNNER_TEMP todomark-cli
+            dotnet publish editor/src/Devolutions.Todomark.Cli/Devolutions.Todomark.Cli.csproj `
+              -c Release -r $env:RID -p:PublishAot=true @versionArgs -o $cli
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Copy-Item (Join-Path $cli todomark.exe) (Join-Path $stage Todomark.com)
+          }
+          Get-ChildItem $stage -File -Recurse -Include *.pdb,*.dbg | Remove-Item
+          Get-ChildItem $stage -Directory -Filter *.dSYM | Remove-Item -Recurse
+          Copy-Item LICENSE $stage
+          "STAGE=$stage" >> $env:GITHUB_ENV
+      - name: Smoke-test native CLI
+        if: matrix.rid != 'win-arm64'
+        run: |
+          $binary = Join-Path $env:STAGE ($IsWindows ? 'Todomark.com' : 'Todomark')
+          $sheet = Join-Path $env:RUNNER_TEMP smoke.todo
+          Set-Content $sheet '[ ] NativeAOT smoke test'
+          $result = & $binary list --json --file $sheet | Out-String
+          if ($LASTEXITCODE -ne 0 -or ($result | ConvertFrom-Json).title -cne 'NativeAOT smoke test') {
+            throw "Native CLI did not list the smoke-test task: $result"
+          }
+      - name: Build Windows installer and ZIP
+        if: runner.os == 'Windows'
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --version=6.4.3 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $output = (New-Item -ItemType Directory dist).FullName
+          $name = "Todomark-$env:VERSION-$env:RID"
+          $arch = $env:RID -eq 'win-arm64' ? 'arm64' : 'x64compatible'
+          & $iscc "/DAppVersion=$env:VERSION" "/DAppArch=$arch" "/DAppSource=$env:STAGE" `
+            "/O$output" "/F$name-setup" packaging\windows.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path "$env:STAGE\*" -DestinationPath "$output\$name.zip"
+      - name: Build macOS app archive and disk image
+        if: runner.os == 'macOS'
+        run: ./packaging/macos.ps1 -Stage $env:STAGE -OutputDirectory dist -Version $env:VERSION -Rid $env:RID
+      - name: Build Linux archive, DEB and RPM
+        if: runner.os == 'Linux'
+        run: ./packaging/linux.ps1 -Stage $env:STAGE -OutputDirectory dist -Version $env:VERSION -Rid $env:RID
+      - uses: actions/upload-artifact@v6
+        with:
+          name: todomark-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && !inputs.dry_run
+    needs: [preflight, test, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: todomark-release-v${{ needs.preflight.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: todomark-*
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub release and checksums
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.preflight.outputs.version }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $assets = @(Get-ChildItem -File -Filter 'Todomark-*' | Sort-Object Name -CaseSensitive)
+          if ($assets.Count -ne 14) {
+            throw "Expected 14 release packages, found $($assets.Count)."
+          }
+          $assets | ForEach-Object {
+            $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName
+            "$($hash.Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -Encoding utf8NoBOM SHA256SUMS.txt
+          $assetNames = $assets.Name
+          gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" `
+            -f "ref=refs/tags/$env:TAG" -f "sha=$env:GITHUB_SHA" --silent
+          gh release create $env:TAG --repo $env:GITHUB_REPOSITORY `
+            --verify-tag --generate-notes @assetNames SHA256SUMS.txt

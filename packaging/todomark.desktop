@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Todomark
+Comment=Edit plain-text to-do lists
+Exec=todomark %f
+Icon=todomark
+Terminal=false
+Categories=Utility;
