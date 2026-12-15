@@ -105,7 +105,8 @@ public sealed class TabStripPanel : Panel
             {
                 for (int i = 0; i < count; i++)
                 {
-                    this.widths.Add(shown.Contains(i) ? Math.Min(natural[i], Math.Max(0, cap)) : 0);
+                    // The one tab that must show keeps a sliver even when there is no room for it.
+                    this.widths.Add(shown.Contains(i) ? Math.Min(natural[i], Math.Max(24, cap)) : 0);
                 }
 
                 this.SetHidden(count - fit);

@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Devolutions.Todomark.Views;
 
 // Drag a sheet tab sideways to reorder the tabs, as in a browser: the tab moves under the pointer as soon as it passes the
 // middle of its neighbour. The order is the one saved with the open sheets, so it comes back on the next start.
@@ -82,7 +83,7 @@ public partial class MainWindow
         List<SheetTab> others = [.. this.model.Tabs.Where(t => !ReferenceEquals(t, tab))];
         List<SheetTab> right = [.. this.model.Tabs.Skip(index + 1)];
         MenuFlyout menu = new() { Placement = PlacementMode.Pointer };
-        MenuItem close = new() { Header = "Close", InputGesture = new KeyGesture(Key.W, KeyModifiers.Control) };
+        MenuItem close = new() { Header = "Close", InputGesture = new KeyGesture(Key.W, TodoKeys.Command) };
         close.Click += (_, _) => _ = this.RequestClose(tab);
         menu.Items.Add(close);
         MenuItem closeOthers = new() { Header = "Close other sheets", IsEnabled = others.Count > 0 };

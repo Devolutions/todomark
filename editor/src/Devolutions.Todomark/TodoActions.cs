@@ -139,8 +139,16 @@ public static partial class TodoActions
     // The closed top-level tasks outside the Done section, in file order; only those on the given lines when there are any.
     public static List<TodoTask> ClosedOutsideDone(TodoDocument doc, IReadOnlyCollection<int>? only = null)
     {
+        // Anywhere under a Done heading counts as done, its subheadings ("## November") included.
         string doneName = DoneSectionName(doc);
-        return [.. doc.Tasks.Where(t => t.IsClosed && !IsDoneSection(t.Section, doneName) && (only == null || only.Contains(t.Line)))];
+        List<(int From, int To)> done = [];
+        foreach (TodoHeading heading in doc.Sections.Where(s => IsDoneSection(s, doneName)))
+        {
+            TodoHeading? next = doc.Sections.FirstOrDefault(s => s.Line > heading.Line && s.Level <= heading.Level);
+            done.Add((heading.Line, next?.Line ?? doc.Lines.Count));
+        }
+
+        return [.. doc.Tasks.Where(t => t.IsClosed && !done.Exists(d => t.Line > d.From && t.Line < d.To) && (only == null || only.Contains(t.Line)))];
     }
 
     // Moves those tasks, with their subtasks and notes, to the top of the Done section (created at the end when missing),

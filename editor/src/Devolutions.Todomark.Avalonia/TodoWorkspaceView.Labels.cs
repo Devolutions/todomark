@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using global::Avalonia.Controls;
+using global::Avalonia.Input;
+using global::Avalonia.VisualTree;
 
 // Badges, tags and categories turned into one another: the label under the pointer, every label of that name, or every
 // label of a kind over the selected tasks or the sheet. Each is one edit that one Ctrl+Z reverts. Only moves that change
@@ -19,6 +21,48 @@ public partial class TodoWorkspaceView
         (TodoLabelKind.Category, TodoLabelKind.Tag),
         (TodoLabelKind.Category, TodoLabelKind.Badge),
     ];
+
+    // A badge on a Today, Planned or board row does what the editor's does: a click shows the tasks that have it, a
+    // right-click offers its conversions. Taken on the press, so the row's own button does not open the task.
+    private void OnRowBadgePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Border { DataContext: string name } badge || this.viewModel is not { } vm)
+        {
+            return;
+        }
+
+        PointerPointProperties pressed = e.GetCurrentPoint(badge).Properties;
+        if (pressed.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+            vm.SearchText = "\"{" + name + "}\"";
+            return;
+        }
+
+        if (!pressed.IsRightButtonPressed || badge.GetVisualAncestors().OfType<Control>().Select(static c => c.DataContext).OfType<TodoRowViewModel>().FirstOrDefault() is not { } row)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        TodoDocument doc = vm.Document;
+        if (row.Line >= doc.Lines.Count || TodoLabels.On(doc.Lines[row.Line]).FirstOrDefault(l => l.Kind == TodoLabelKind.Badge && l.Name == name) is not { } label)
+        {
+            return;
+        }
+
+        List<MenuItem> items = this.LabelItems(doc, row.Line, label.Start);
+        if (items.Count > 0)
+        {
+            MenuFlyout menu = new();
+            foreach (MenuItem item in items)
+            {
+                menu.Items.Add(item);
+            }
+
+            menu.ShowAt(badge, showAtPointer: true);
+        }
+    }
 
     // For the label under the pointer: turn it into each other kind, here and, when other tasks have it, in the whole sheet.
     private List<MenuItem> LabelItems(TodoDocument doc, int index, int column)

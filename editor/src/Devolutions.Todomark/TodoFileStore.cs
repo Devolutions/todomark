@@ -19,7 +19,8 @@ public sealed class TodoFileStore : IDisposable
 
     private readonly Timer debounce;
 
-    private string lastText = string.Empty;
+    // Volatile: written under the lock, read by BaseText without it (a string reference is read whole).
+    private volatile string lastText = string.Empty;
 
     public TodoFileStore(string path)
     {
@@ -62,14 +63,22 @@ public sealed class TodoFileStore : IDisposable
                 return true;
             }
 
-            if (!force && File.Exists(this.Path) && this.ReadShared(this.Path, false) != this.lastText)
+            // The file as it is now: compared with the base, and kept as the backup byte for byte, whatever its encoding,
+            // and whoever wrote it (a forced save replaces someone else's version).
+            byte[]? old = File.Exists(this.Path) ? ReadBytes(this.Path) : null;
+            string? oldText = old == null ? null : Decode(old, out _);
+            if (!force && oldText != null && oldText != this.lastText)
             {
                 return false;
             }
 
-            string temp = this.Path + ".tmp";
+            string temp = TempFor(this.Path);
             WriteDurably(temp, this.Encode(text));
-            TodoBackups.BeforeReplace(this.Path, this.lastText, text, DateTime.Now, this.OnDisk);
+            if (old != null)
+            {
+                TodoBackups.BeforeReplace(this.Path, oldText!, text, DateTime.Now, _ => old);
+            }
+
             ReplaceWith(temp, this.Path);
 
             // Only once it is on disk: a failed save must not make the file look changed by someone else next time.
@@ -82,10 +91,13 @@ public sealed class TodoFileStore : IDisposable
     // forced to disk, then moved over it, so the file is either the old one or the new one, never part of either.
     public static void WriteTextSafely(string path, string text)
     {
-        string temp = path + ".tmp";
+        string temp = TempFor(path);
         WriteDurably(temp, Utf8NoBom.GetBytes(text));
         ReplaceWith(temp, path);
     }
+
+    // A name of its own per write, so two writers of one file (an autosave and a Save as onto it) never share a temporary.
+    private static string TempFor(string path) => path + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
 
     // Flushed through the disk cache: without it a power cut after the move can leave an empty or zero-filled file,
     // because the move reached the disk before the bytes did. The length check catches a disk that wrote less.
@@ -123,17 +135,9 @@ public sealed class TodoFileStore : IDisposable
 
     public bool Exists => File.Exists(this.Path);
 
-    // The last version read from or written to disk: the common base for a three-way merge.
-    public string BaseText
-    {
-        get
-        {
-            lock (this.gate)
-            {
-                return this.lastText;
-            }
-        }
-    }
+    // The last version read from or written to disk: the common base for a three-way merge. Read without the lock, which a
+    // save holds through its disk writes: the editor reads it on every keystroke and must not wait for the disk.
+    public string BaseText => this.lastText;
 
     private readonly object gate = new();
 
@@ -162,20 +166,26 @@ public sealed class TodoFileStore : IDisposable
     // Windows file, read as code page 1252 so its accents survive a save instead of turning into U+FFFD.
     private string ReadShared(string path, bool remember)
     {
-        byte[] bytes;
-        using (FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-        using (MemoryStream copy = new())
-        {
-            stream.CopyTo(copy);
-            bytes = copy.ToArray();
-        }
-
-        (Encoding found, int skip) = Detect(bytes);
+        string text = Decode(ReadBytes(path), out Encoding found);
         if (remember)
         {
             this.encoding = found;
         }
 
+        return text;
+    }
+
+    private static byte[] ReadBytes(string path)
+    {
+        using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using MemoryStream copy = new();
+        stream.CopyTo(copy);
+        return copy.ToArray();
+    }
+
+    private static string Decode(byte[] bytes, out Encoding found)
+    {
+        (found, int skip) = Detect(bytes);
         return found.GetString(bytes, skip, bytes.Length - skip);
     }
 
@@ -216,10 +226,6 @@ public sealed class TodoFileStore : IDisposable
             this.encoding = Detect(File.ReadAllBytes(file)).Encoding;
         }
     }
-
-    // The bytes the file holds for text it was read or written with: the current encoding, which Encode moves to UTF-8
-    // only for text the code page cannot hold, so the last text on disk is always in it.
-    private byte[] OnDisk(string text) => [.. this.encoding.GetPreamble(), .. this.encoding.GetBytes(text)];
 
     // A character the file's legacy code page cannot hold (an emoji typed into a 1252 file) moves the file to UTF-8
     // rather than saving it as "?".

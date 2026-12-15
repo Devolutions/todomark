@@ -94,6 +94,26 @@ public sealed class TodoLabelsTests
         TodoLabel tag = TodoLabels.On(line)[0];
         Assert.Null(TodoLabels.NameAs(tag, TodoLabelKind.Badge));
         Assert.Equal(line, TodoLabels.Convert(line, tag, TodoLabelKind.Badge));
+        Assert.Null(TodoLabels.NameAs(tag, TodoLabelKind.Category));
+        Assert.Equal(line, TodoLabels.Convert(line, tag, TodoLabelKind.Category));
+    }
+
+    [Theory]
+    [InlineData("[ ] Plan @_ops")]
+    [InlineData("[ ] Plan @abcdefghij-abcdefghij-abcdefghij-abcdefghij")]
+    public void ATagThatCannotReadAsABadgeDoesNotBecomeOne(string line)
+    {
+        TodoLabel tag = TodoLabels.On(line)[0];
+        Assert.Null(TodoLabels.NameAs(tag, TodoLabelKind.Badge));
+        Assert.Equal(line, TodoLabels.Convert(line, tag, TodoLabelKind.Badge));
+    }
+
+    [Fact]
+    public void ADemotedCategoryIsNotWrittenTwice()
+    {
+        string line = "[ ] {Forum} Reply @work @@work";
+        TodoLabel badge = TodoLabels.On(line)[0];
+        Assert.Equal("[ ] Reply @work @@forum", TodoLabels.Convert(line, badge, TodoLabelKind.Category));
     }
 
     [Fact]

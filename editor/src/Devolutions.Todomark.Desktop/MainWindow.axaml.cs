@@ -460,9 +460,15 @@ public partial class MainWindow : Window
             return;
         }
 
+        // A save can still meet a conflict or fail; a sheet with a file has no backup of its unsaved text, so the app stays.
+        this.SaveAll();
+        if (this.model.Tabs.Any(static t => t.Store != null && (t.IsDirty || t.HasConflict)))
+        {
+            return;
+        }
+
         this.exiting = true;
         this.hotKey?.Dispose();
-        this.SaveAll();
         this.PersistOpenSheets();
         foreach (SheetTab tab in this.model.Tabs)
         {
@@ -1317,9 +1323,16 @@ public partial class MainWindow : Window
         }
     }
 
-    // A file chosen in a save dialog may be an existing sheet: it gets a backup like any sheet a save replaces.
-    private static void SaveTextTo(string path, string text)
+    // A file chosen in a save dialog may be an existing sheet: it gets a backup like any sheet a save replaces. When it is
+    // open, its autosave in flight finishes first; none starts meanwhile, as saves start on this thread.
+    private void SaveTextTo(string path, string text)
     {
+        string full = Path.GetFullPath(path);
+        foreach (SheetTab open in this.model.Tabs.Where(t => t.FilePath != null && string.Equals(Path.GetFullPath(t.FilePath), full, StringComparison.OrdinalIgnoreCase)))
+        {
+            open.WaitForBackgroundSave();
+        }
+
         if (File.Exists(path))
         {
             TodoBackups.BeforeReplaceFile(path, text, DateTime.Now);

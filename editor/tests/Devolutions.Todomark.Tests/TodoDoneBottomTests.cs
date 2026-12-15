@@ -164,4 +164,15 @@ public class TodoDoneBottomTests
         Assert.StartsWith("# Work\n[x] A\n[ ] C\n\n# Done\n[x] B ", string.Join("\n", lines));
         Assert.Equal(0, TodoActions.MoveClosedToDone(Doc("# Work\n[ ] C\n"), Now).Count);
     }
+
+    [Fact]
+    public void TasksUnderASubheadingOfDoneStayThere()
+    {
+        TodoDocument doc = Doc("# Work\n[x] New\n\n# Done\n## November\n[x] Old @done=2026-11-01T08:00\n");
+
+        (List<string> lines, int count) = TodoActions.MoveClosedToDone(doc, Now);
+
+        Assert.Equal(1, count);
+        Assert.EndsWith("## November\n[x] Old @done=2026-11-01T08:00\n", string.Join("\n", lines));
+    }
 }

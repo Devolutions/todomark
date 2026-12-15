@@ -239,7 +239,7 @@
                                                                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate x:DataType="sys:String"><Border Classes="badge"><TextBlock Text="{Binding}" /></Border></DataTemplate>
+                                                                    <DataTemplate x:DataType="sys:String"><Border Classes="badge" Cursor="Hand" PointerPressed="OnRowBadgePressed" ToolTip.Tip="Click to show only these tasks · right-click to convert"><TextBlock Text="{Binding}" /></Border></DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
                                                             </ItemsControl>
                                                             <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" />
@@ -316,7 +316,7 @@
                                                                                         <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="3" /></ItemsPanelTemplate>
                                                                                     </ItemsControl.ItemsPanel>
                                                                                     <ItemsControl.ItemTemplate>
-                                                                                        <DataTemplate x:DataType="sys:String"><Border Classes="badge"><TextBlock Text="{Binding}" /></Border></DataTemplate>
+                                                                                        <DataTemplate x:DataType="sys:String"><Border Classes="badge" Cursor="Hand" PointerPressed="OnRowBadgePressed" ToolTip.Tip="Click to show only these tasks · right-click to convert"><TextBlock Text="{Binding}" /></Border></DataTemplate>
                                                                                     </ItemsControl.ItemTemplate>
                                                                                 </ItemsControl>
                                                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />

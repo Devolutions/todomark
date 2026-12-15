@@ -66,7 +66,12 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.ViewModel.Status = "Opened " + this.Store.Path;
             if (TodoBackups.LooksDamaged(loaded))
             {
-                this.ReportDamage();
+                this.ReportDamage(emptied: false);
+            }
+            else if (loaded.Trim().Length == 0 && TodoBackups.Of(this.Store.Path).Count > 0)
+            {
+                // Empty, yet copies of earlier content exist (only text is ever backed up): a crash may have emptied it.
+                this.ReportDamage(emptied: true);
             }
             else if (TodoCleanDay.Run(this.ViewModel.Document, DateTime.Now) is { } cleaned)
             {
@@ -255,10 +260,12 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
     public string RestoreLabel => this.restoreFrom == null ? string.Empty : "Restore the copy from " + this.restoreFrom.LastWriteTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture);
 
-    private void ReportDamage()
+    private void ReportDamage(bool emptied)
     {
         this.restoreFrom = this.Store == null ? null : TodoBackups.Of(this.Store.Path).FirstOrDefault();
-        this.Damage = "This sheet looks damaged: it holds NUL characters, which a power cut or a sync client can leave behind. "
+        this.Damage = (emptied
+                ? "This sheet is empty, but it had tasks before: a crash or a sync client may have emptied it. "
+                : "This sheet looks damaged: it holds NUL characters, which a power cut or a sync client can leave behind. ")
             + (this.restoreFrom == null ? "Todomark has no copy of it from before." : "Todomark kept a copy from before.");
     }
 
@@ -336,14 +343,34 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.ViewModel.Status = "Saved";
             this.RefreshDirty();
         }
-        else if (!this.HasConflict && !this.TryMerge(this.Store.ReadDisk()))
+        else if (!this.HasConflict)
+        {
+            this.TakeDiskVersion(this.Store.ReadDisk());
+        }
+    }
+
+    // A save found the disk changed. A damaged version waits for the user, as when the watcher sees it; another merges
+    // with the edits here, or waits for the user when the same lines changed.
+    private void TakeDiskVersion(string theirs)
+    {
+        if (this.LooksDamagedOnDisk(theirs))
+        {
+            this.saveTimer.Stop();
+            this.pendingDiskText = theirs;
+            this.Conflict = DamagedOnDiskText;
+        }
+        else if (!this.TryMerge(theirs))
         {
             this.Conflict = ConflictText;
         }
     }
 
+    // NUL characters, or the disk emptied while the editor holds text: never taken in on its own, since the next autosave
+    // would make the damage permanent.
+    private bool LooksDamagedOnDisk(string text) => TodoBackups.LooksDamaged(text) || (text.Length == 0 && this.ViewModel.Text.Trim().Length > 0);
+
     // Waits for the autosave in flight, so it can never land after, and over, the text saved now.
-    private void WaitForBackgroundSave()
+    public void WaitForBackgroundSave()
     {
         try
         {
@@ -371,9 +398,9 @@ public sealed class SheetTab : ObservableObject, IDisposable
                 this.ViewModel.Status = "Saved";
                 this.RefreshDirty();
             }
-            else if (!this.TryMerge(this.Store.ReadDisk()))
+            else
             {
-                this.Conflict = ConflictText;
+                this.TakeDiskVersion(this.Store.ReadDisk());
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -501,7 +528,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
 
         // Never taken in on its own: the next autosave would make the damage permanent. The user chooses.
-        if (TodoBackups.LooksDamaged(text) || (text.Length == 0 && this.ViewModel.Text.Trim().Length > 0))
+        if (this.LooksDamagedOnDisk(text))
         {
             this.saveTimer.Stop();
             this.pendingDiskText = text;
