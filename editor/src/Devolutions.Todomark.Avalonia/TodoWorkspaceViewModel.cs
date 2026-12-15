@@ -129,7 +129,21 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public string ImageName => "🖼 " + System.IO.Path.GetFileName(this.ImageFile ?? string.Empty);
 
-    public string Title => this.Task.Title.Length > 0 ? TaskRowText.Title(this.Task) : this.Task.Text;
+    // Leading "{Group}" badges are drawn apart (Badges), in front of the title.
+    public string Title
+    {
+        get
+        {
+            string title = this.Task.Title.Length > 0 ? TaskRowText.Title(this.Task) : this.Task.Text;
+            string words = TodoLabels.WithoutBadges(title);
+            return words.Length > 0 ? words : title;
+        }
+    }
+
+    // A task that is nothing but badges keeps them in its title instead.
+    public IReadOnlyList<string> Badges => TodoLabels.WithoutBadges(this.Task.Text).Length == 0 ? [] : [.. TodoLabels.Badges(this.Task.Text).Select(static b => b.Name)];
+
+    public bool HasBadges => this.Badges.Count > 0;
 
     public string Box => this.Task.IsClosed ? "✓" : this.Task.Char == ' ' ? string.Empty : this.Task.Char.ToString();
 

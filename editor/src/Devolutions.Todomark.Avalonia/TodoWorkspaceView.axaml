@@ -4,8 +4,20 @@
              xmlns:vm="using:Devolutions.Todomark.Views"
              x:Class="Devolutions.Todomark.Views.TodoWorkspaceView"
              xmlns:v="using:Devolutions.Todomark.Views"
+             xmlns:sys="using:System"
              x:DataType="vm:TodoWorkspaceViewModel">
     <UserControl.Styles>
+        <!-- A leading "{Group}" of a task, as the editor draws it: squarer than a tag pill -->
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="Background" Value="{DynamicResource fill-400}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Border.badge > TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource text-400}" />
+        </Style>
         <Style Selector="ListBox.nav > ListBoxItem" x:DataType="vm:TodoNavItem">
             <Setter Property="Padding" Value="10,7" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -221,7 +233,17 @@
                                                         Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">
                                                     <!-- No details line (no section, date or tag to show): the title alone, centred on the box -->
                                                     <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                                        <Grid ColumnDefinitions="Auto,*">
+                                                            <ItemsControl ItemsSource="{Binding Badges}" IsVisible="{Binding HasBadges}" Margin="0,2,6,0" VerticalAlignment="Top">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="sys:String"><Border Classes="badge"><TextBlock Text="{Binding}" /></Border></DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                        </Grid>
                                                         <TextBlock Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                                    Foreground="{DynamicResource text-200}" FontSize="12" />
                                                         <TextBlock Text="{Binding Why}" IsVisible="{Binding HasWhy}" Foreground="{DynamicResource accent-warning-500}" FontSize="12" FontStyle="Italic" />
@@ -288,6 +310,15 @@
                                                                                 Click="OnRowEdit" Padding="6,4" BorderThickness="1" BorderBrush="Transparent"
                                                                                 Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">
                                                                             <StackPanel>
+                                                                                <!-- Above the title: a narrow card has no room for them beside it -->
+                                                                                <ItemsControl ItemsSource="{Binding Badges}" IsVisible="{Binding HasBadges}" Margin="0,0,0,3">
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="3" /></ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+                                                                                    <ItemsControl.ItemTemplate>
+                                                                                        <DataTemplate x:DataType="sys:String"><Border Classes="badge"><TextBlock Text="{Binding}" /></Border></DataTemplate>
+                                                                                    </ItemsControl.ItemTemplate>
+                                                                                </ItemsControl>
                                                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
                                                                                 <TextBlock Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                                                            Foreground="{DynamicResource text-200}" FontSize="11" TextWrapping="Wrap" />

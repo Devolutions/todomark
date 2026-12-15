@@ -1373,7 +1373,14 @@ public partial class TodoWorkspaceView : UserControl
             menu.Items.Add(open);
         }
 
-        if (links.Count > 0)
+        // Then the badge, tag or category under the pointer.
+        List<MenuItem> labelItems = this.LabelItems(doc, index, column);
+        foreach (MenuItem item in labelItems)
+        {
+            menu.Items.Add(item);
+        }
+
+        if (links.Count > 0 || labelItems.Count > 0)
         {
             menu.Items.Add(new Separator());
         }
@@ -1420,11 +1427,14 @@ public partial class TodoWorkspaceView : UserControl
             menu.Items.Add(sort);
         }
 
-        if (Devolutions.Todomark.Import.TodoBracePrefixes.HasAny(doc.Lines))
+        // Several tasks selected: their labels; otherwise the sheet's badges and categories.
+        List<int> selected = this.SelectionSpan() is { } span && span.EndLine > span.Line ? this.SelectedTaskLines() : [];
+        MenuItem? moves = selected.Count > 1
+            ? this.LabelMovesMenu(doc, selected, wholeSheet: false, "Convert labels in the " + selected.Count + " selected tasks")
+            : this.LabelMovesMenu(doc, [.. TaskLines(doc)], wholeSheet: true, "Convert labels in the whole sheet");
+        if (moves != null)
         {
-            MenuItem braces = new() { Header = "Turn {Group} prefixes into categories" };
-            braces.Click += (_, _) => this.ConvertBracePrefixes();
-            menu.Items.Add(braces);
+            menu.Items.Add(moves);
         }
 
         menu.Items.Add(new Separator());
@@ -1480,39 +1490,9 @@ public partial class TodoWorkspaceView : UserControl
 
         this.Editor.Document.Replace(this.Editor.SelectionStart, this.Editor.SelectionLength, insert);
         this.Editor.TextArea.Caret.BringCaretToView();
-        this.viewModel.Status = (converted.Importer == null ? "Pasted: {Group} prefixes became categories" : "Pasted as Todomark from " + converted.Source)
+        this.viewModel.Status = "Pasted as Todomark from " + converted.Source
             + (converted.NotExact > 0 ? " (" + converted.NotExact + " kept as tags or text)" : string.Empty)
             + "  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is";
-    }
-
-    // One undo step for the whole sheet; only the lines that change are replaced, so the rest stays byte for byte.
-    private void ConvertBracePrefixes()
-    {
-        AvaloniaEdit.Document.TextDocument text = this.Editor.Document;
-        int changed = 0;
-        text.BeginUpdate();
-        try
-        {
-            foreach (AvaloniaEdit.Document.DocumentLine line in text.Lines.ToList())
-            {
-                string before = text.GetText(line);
-                string after = Devolutions.Todomark.Import.TodoBracePrefixes.Convert(before);
-                if (after != before)
-                {
-                    text.Replace(line.Offset, line.Length, after);
-                    changed++;
-                }
-            }
-        }
-        finally
-        {
-            text.EndUpdate();
-        }
-
-        if (this.viewModel != null)
-        {
-            this.viewModel.Status = changed + " {Group} prefixes became categories  ·  Ctrl+Z undoes it";
-        }
     }
 
     // Links are copied by file name: the usual paste target is a sheet in the same folder.

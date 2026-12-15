@@ -141,6 +141,29 @@ public partial class TodoWorkspaceView
             row.Children.Add(button);
         }
 
+        // Only when one of their badges, tags or categories can become another kind.
+        if (this.viewModel?.Document is { } doc && this.LabelMoveItems(doc, lines(), wholeSheet: false).Count > 0)
+        {
+            Button convert = this.BarButton("Convert ▾", "Turn their badges, tags or categories into another kind");
+            convert.Click += (_, _) =>
+            {
+                List<MenuItem> moves = this.viewModel?.Document is { } now ? this.LabelMoveItems(now, lines(), wholeSheet: false, done) : [];
+                if (moves.Count == 0)
+                {
+                    return;
+                }
+
+                MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
+                foreach (MenuItem move in moves)
+                {
+                    menu.Items.Add(move);
+                }
+
+                menu.ShowAt(convert);
+            };
+            row.Children.Add(convert);
+        }
+
         row.Children.Add(this.KeyChip("F6", "F6: use these with the keys, then press an action's number"));
         if (closable)
         {

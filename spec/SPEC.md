@@ -389,7 +389,10 @@ A file is the unit of sync. Store it in any folder that a sync client or a netwo
 - saves small and often,
 - reloads when the file changes on disk and keeps the user's unsaved line edits,
 - merges by line when both sides changed (three-way, from the version it last read or wrote): edits to different lines combine, two insertions at the same place are both kept, and only the same lines changed differently ask the user,
-- never overwrites a version on disk it has not seen.
+- never overwrites a version on disk it has not seen,
+- writes a new version to a temporary file beside the sheet, forces it to disk, and only then moves it over the sheet, so the sheet on disk is always the old version or the new one, never part of either,
+- keeps a copy of the version a save replaces, outside the sheet's folder so a sync client does not spread it, from which the user can restore,
+- never takes in a version from disk that looks damaged (NUL characters, or an empty file where the sheet had content) without asking: the next save would make the damage permanent.
 
 ## Security
 
@@ -507,6 +510,22 @@ Only a phrase at the end of the line converts, so a title such as "Prepare the F
 
 A click edits the line where it was clicked, including on a chip. Ctrl+click opens a link. Right-click on a line offers to open its links, copy a link to the line (adding an `^id` only when it needs one) and copy a link to the sheet. Typing a box at the start of a task (`[?] `) changes its status.
 
+### Badges
+
+Many hand-kept lists name a group in braces at the start of a task: `[ ] {Forum} {Release notes} Reply to Bob`. To the format this is text, part of the title like any other word. An editor may draw each leading `{Name}` as a badge:
+
+- Only at the start of the text, one or more, with or without spaces between them. Braces later in the text stay text: they are often code or a remark.
+- A name is 1 to 40 letters, digits, spaces, `.`, `_` or `-`, starting with a letter or digit and not ending with a space.
+- A click on a badge shows the tasks that have it, as a search for `"{Name}"`.
+
+An editor may offer to turn a badge, a tag or a category into either of the other two, for one task, every task with that name, or the selected tasks, as one edit that one undo reverts:
+
+- A badge becomes a tag or a category written at the end of the line; its name is lower-cased, and spaces and other characters a name cannot hold become `-`: `{Release notes}` becomes `@release-notes`. A tag or a category becomes a badge placed after the badges already there.
+- A task has one category. Making a label the category turns the one the task had into a tag, so nothing is lost; converting many tasks at once keeps each task's category and adds the label as a tag instead.
+- Names compare as the marker they would be, without case. A task that already has the target loses only the source label; nothing is written twice.
+- A tag with a value (`@area=infra`) or with a `/` does not convert. An editor lists only the conversions that would change something.
+- Pasting Todomark text keeps its badges as they are.
+
 A "Plan my day" helper proposes candidates for Today: overdue tasks, tasks due in the next days, important tasks, and tasks that had yesterday's `@day` and are still open. Accepting a candidate writes `@day=<today>` on its line.
 
 ## Decisions
@@ -519,6 +538,7 @@ Questions earlier drafts left open, and how this draft answers them.
 | A colour or icon on a status line | No. | Colour is presentation, which belongs to the viewer. A viewer maps the three kinds to colours itself. |
 | A copy of each closed occurrence of a recurring task | No. | The `> date who: done` note is the history; a copy per occurrence would grow the archive every week. |
 | Cleaning up old `@day` tags | Kept by default; `set clean-day = on` removes them. | An old `@day` records when a task was planned. |
+| `{Group}` at the start of a task as a marker | No. It stays text; an editor may draw it as a badge and convert it to a tag or a category ([Badges](#badges)). | Hand-kept lists already use it, and braces in the middle of a line are often code. A marker would change the title of every such task; a display convention changes nothing in the file. |
 | A shorter extension than `.todomark` | Keep `.todomark`. | `.todo` is used by other formats and a short code means nothing to a reader. `.txt` and `.md` stay valid for anyone who wants short names. |
 
 ## Grammar

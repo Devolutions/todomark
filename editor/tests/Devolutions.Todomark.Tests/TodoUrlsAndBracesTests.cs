@@ -21,25 +21,11 @@ public sealed class TodoUrlsAndBracesTests
         Assert.Equal(expected, TodoUrls.ShortLabel(url));
     }
 
-    [Theory]
-    [InlineData("[-] {Connection} IP list https://forum.devolutions.net/topics/51648/custom-entry", "[-] IP list https://forum.devolutions.net/topics/51648/custom-entry @@connection")]
-    [InlineData("[ ] {AD Console} counters - https://www.beyondtrust.com/demo-videos", "[ ] counters - https://www.beyondtrust.com/demo-videos @@ad-console")]
-    [InlineData("    [ ] {Ops} renew @@work", "    [ ] renew @@work @ops")]
-    [InlineData("[ ] IP list entry type revamp", "[ ] IP list entry type revamp")]
-    [InlineData("{Note} not a task", "{Note} not a task")]
-    public void BracePrefixBecomesCategory(string line, string expected)
-    {
-        Assert.Equal(expected, TodoBracePrefixes.Convert(line));
-    }
-
+    // Badges are kept: turning them into tags or categories is a choice made from the menu, not a paste side effect.
     [Fact]
-    public void PasteOfTodomarkWithBracesConvertsOnlyThem()
+    public void PasteOfTodomarkWithBadgesStaysAsIs()
     {
-        TodoPasteResult? result = TodoPasteConverter.Convert("NEXT\r\n[ ] {Connection} IP list\r\n[X] Local stats\r\n", new DateTime(2027, 1, 11));
-
-        Assert.NotNull(result);
-        Assert.Null(result.Importer);
-        Assert.Equal("NEXT\n[ ] IP list @@connection\n[X] Local stats", result.Text);
+        Assert.Null(TodoPasteConverter.Convert("NEXT\r\n[ ] {Connection} IP list\r\n[X] Local stats\r\n", new DateTime(2027, 1, 11)));
     }
 
     [Fact]

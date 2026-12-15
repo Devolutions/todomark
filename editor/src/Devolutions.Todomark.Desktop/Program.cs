@@ -50,9 +50,21 @@ internal static class Program
             // The sheets are saved files: a UI error is logged and the window stays up, rather than losing the session.
             Log(e.Exception);
             e.Handled = true;
+
+            // Except an error while drawing: Avalonia never draws again after one, and a window that keeps its last picture
+            // looks hung. The app saves everything and starts again instead.
+            if (IsRenderError(e.Exception))
+            {
+                Dispatcher.UIThread.Post(() => (Application.Current as App)?.RestartAfterRenderError());
+            }
         }).StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
         return 0;
     }
+
+    // Set on the copy started after a drawing error: it says so once, and does not restart again if it fails right away.
+    public const string RestartedVariable = "TODOMARK_RESTARTED_AFTER_RENDER_ERROR";
+
+    internal static bool IsRenderError(Exception ex) => ex.StackTrace is { } trace && trace.Contains("MediaContext.Render", StringComparison.Ordinal);
 
     public static AppBuilder BuildAvaloniaApp()
     {

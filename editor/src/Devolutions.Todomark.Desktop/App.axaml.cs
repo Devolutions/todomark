@@ -70,6 +70,8 @@ public partial class App : Application
         this.trayClickTimer.Start();
     }
 
+    public void RestartAfterRenderError() => this.window?.RestartAfterRenderError();
+
     private void OnTrayShow(object? sender, EventArgs e) => this.window?.ShowFromTray();
 
     private void OnTrayExit(object? sender, EventArgs e) => this.window?.ExitApp();

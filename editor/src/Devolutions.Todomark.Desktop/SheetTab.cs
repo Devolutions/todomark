@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Desktop;
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Threading;
 using Devolutions.Todomark.Views;
 
@@ -36,7 +38,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         this.IsNew = newText != null || backupId != null;
         this.ViewModel = new TodoWorkspaceViewModel { Me = me };
         this.View = new TodoWorkspaceView { DataContext = this.ViewModel };
-        this.saveTimer.Tick += (_, _) => this.SaveNow();
+        this.saveTimer.Tick += (_, _) => this.SaveInBackground();
         if (backupId != null)
         {
             this.View.LoadText(File.ReadAllText(Path.Combine(BackupFolder, backupId + ".todomark")));
@@ -59,13 +61,17 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.Store = new TodoFileStore(path);
             this.ViewModel.FilePath = this.Store.Path;
             this.Store.ChangedOnDisk += (_, text) => Dispatcher.UIThread.Post(() => this.OnChangedOnDisk(text));
-            this.View.LoadText(this.Store.Load());
-            if (TodoCleanDay.Run(this.ViewModel.Document, DateTime.Now) is { } cleaned)
+            string loaded = this.Store.Load();
+            this.View.LoadText(loaded);
+            this.ViewModel.Status = "Opened " + this.Store.Path;
+            if (TodoBackups.LooksDamaged(loaded))
+            {
+                this.ReportDamage();
+            }
+            else if (TodoCleanDay.Run(this.ViewModel.Document, DateTime.Now) is { } cleaned)
             {
                 this.View.ReplaceText(string.Join(this.ViewModel.Document.Eol, cleaned));
             }
-
-            this.ViewModel.Status = "Opened " + this.Store.Path;
         }
 
         this.startText = this.ViewModel.Text;
@@ -158,8 +164,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         {
             Directory.CreateDirectory(BackupFolder);
             string target = Path.Combine(BackupFolder, this.BackupId + ".todomark");
-            File.WriteAllText(target + ".tmp", this.ViewModel.Text);
-            File.Move(target + ".tmp", target, true);
+            TodoFileStore.WriteTextSafely(target, this.ViewModel.Text);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -224,6 +229,132 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
     public bool HasConflict => this.conflict != null;
 
+    private string? damage;
+
+    // The newest backup, offered while the sheet opened damaged.
+    private FileInfo? restoreFrom;
+
+    // Set when the sheet opened damaged: what happened and what can bring it back.
+    public string? Damage
+    {
+        get => this.damage;
+        private set
+        {
+            if (this.SetProperty(ref this.damage, value))
+            {
+                this.OnPropertyChanged(nameof(this.HasDamage));
+                this.OnPropertyChanged(nameof(this.CanRestore));
+                this.OnPropertyChanged(nameof(this.RestoreLabel));
+            }
+        }
+    }
+
+    public bool HasDamage => this.damage != null;
+
+    public bool CanRestore => this.HasDamage && this.restoreFrom != null;
+
+    public string RestoreLabel => this.restoreFrom == null ? string.Empty : "Restore the copy from " + this.restoreFrom.LastWriteTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture);
+
+    private void ReportDamage()
+    {
+        this.restoreFrom = this.Store == null ? null : TodoBackups.Of(this.Store.Path).FirstOrDefault();
+        this.Damage = "This sheet looks damaged: it holds NUL characters, which a power cut or a sync client can leave behind. "
+            + (this.restoreFrom == null ? "Todomark has no copy of it from before." : "Todomark kept a copy from before.");
+    }
+
+    // Brings the backup back as an edit, so Ctrl+Z still returns to the damaged text, and saves it.
+    public void RestoreBackup()
+    {
+        if (this.restoreFrom is not { } backup)
+        {
+            return;
+        }
+
+        try
+        {
+            this.View.ReplaceText(TodoBackups.Read(backup.FullName));
+            this.WaitForBackgroundSave();
+            this.Store?.UseEncodingOf(backup.FullName);
+            this.Damage = null;
+
+            // An explicit choice: written like Keep mine, over whatever is on disk, even while a conflict is shown.
+            this.KeepMine();
+            this.ViewModel.Status = "Restored the copy from " + backup.LastWriteTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture) + "  ·  Ctrl+Z undoes it";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            this.ViewModel.Status = "Could not read the copy: " + ex.Message;
+        }
+    }
+
+    public void DismissDamage() => this.Damage = null;
+
+    // The autosave in flight, written off the UI thread: forcing a save to disk takes tens of milliseconds on a large
+    // sheet, which typing would feel.
+    private Task<bool>? saving;
+
+    private void SaveInBackground()
+    {
+        this.saveTimer.Stop();
+        if (this.Store is not { } store || this.HasConflict)
+        {
+            return;
+        }
+
+        // One write at a time, in order: the next tick takes the newest text.
+        if (this.saving is { IsCompleted: false })
+        {
+            this.saveTimer.Start();
+            return;
+        }
+
+        string text = this.ViewModel.Text;
+        Task<bool> task = Task.Run(() => store.Save(text));
+        this.saving = task;
+        task.ContinueWith(done => Dispatcher.UIThread.Post(() => this.OnSavedInBackground(done)), TaskScheduler.Default);
+    }
+
+    private void OnSavedInBackground(Task<bool> done)
+    {
+        if (this.Store == null || done != this.saving)
+        {
+            return;
+        }
+
+        if (done.Exception?.InnerException is { } ex)
+        {
+            if (ex is not (IOException or UnauthorizedAccessException))
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(ex);
+            }
+
+            this.ViewModel.Status = "Not saved, retrying: " + ex.Message;
+            this.saveTimer.Start();
+        }
+        else if (done.Result)
+        {
+            this.ViewModel.Status = "Saved";
+            this.RefreshDirty();
+        }
+        else if (!this.HasConflict && !this.TryMerge(this.Store.ReadDisk()))
+        {
+            this.Conflict = ConflictText;
+        }
+    }
+
+    // Waits for the autosave in flight, so it can never land after, and over, the text saved now.
+    private void WaitForBackgroundSave()
+    {
+        try
+        {
+            this.saving?.Wait();
+        }
+        catch (AggregateException)
+        {
+            // Reported by its continuation; the save that follows writes the newest text anyway.
+        }
+    }
+
     public void SaveNow()
     {
         this.saveTimer.Stop();
@@ -232,6 +363,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
             return;
         }
 
+        this.WaitForBackgroundSave();
         try
         {
             if (this.Store.Save(this.ViewModel.Text))
@@ -259,6 +391,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
             return;
         }
 
+        this.WaitForBackgroundSave();
         string text = this.pendingDiskText ?? this.Store.Load();
         this.Store.Accept(text);
         this.Conflict = null;
@@ -278,6 +411,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
         this.Conflict = null;
         this.pendingDiskText = null;
+        this.WaitForBackgroundSave();
         this.Store.Save(this.ViewModel.Text, force: true);
         this.ViewModel.Status = "Saved your version over the one on disk";
         this.RefreshDirty();
@@ -298,6 +432,8 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
     private const string ConflictText = "This sheet changed on disk while you were editing, on the same lines you changed. Your edits are kept here, not saved yet.";
 
+    private const string DamagedOnDiskText = "The file on disk now looks damaged (emptied, or NUL characters from a power cut or a sync client). Your version is kept here: Keep mine writes it back.";
+
     // Combines the disk version with unsaved edits when they touch different lines, then saves the result.
     private bool TryMerge(string theirs)
     {
@@ -306,6 +442,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
             return false;
         }
 
+        this.WaitForBackgroundSave();
         string? merged = TodoMerge.Merge(this.Store.BaseText, this.ViewModel.Text, theirs);
         if (merged == null)
         {
@@ -355,9 +492,20 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
     private void OnChangedOnDisk(string text)
     {
+        // Our own autosave may still be writing: what is on disk is only known once it is done.
+        this.WaitForBackgroundSave();
         if (text == this.ViewModel.Text)
         {
             this.Store?.Accept(text);
+            return;
+        }
+
+        // Never taken in on its own: the next autosave would make the damage permanent. The user chooses.
+        if (TodoBackups.LooksDamaged(text) || (text.Length == 0 && this.ViewModel.Text.Trim().Length > 0))
+        {
+            this.saveTimer.Stop();
+            this.pendingDiskText = text;
+            this.Conflict = DamagedOnDiskText;
             return;
         }
 

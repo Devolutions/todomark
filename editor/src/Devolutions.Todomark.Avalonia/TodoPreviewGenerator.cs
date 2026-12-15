@@ -24,9 +24,10 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         Hide,
         HeadingGap,
         Pill,
+        Badge,
     }
 
-    private readonly record struct Span(int Offset, int Length, SpanKind Kind, TodoTask? Task, TodoMarker? Marker);
+    private readonly record struct Span(int Offset, int Length, SpanKind Kind, TodoTask? Task, TodoMarker? Marker, string? Badge = null);
 
     [GeneratedRegex(@"^#+\s*")]
     private static partial Regex HeadingPrefixRegex();
@@ -80,6 +81,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             SpanKind.Box => new InlineObjectElement(s.Length, this.BoxFor(s.Task!)),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null)),
+            SpanKind.Badge => new InlineObjectElement(s.Length, this.BadgeFor(s.Badge!)),
             _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!)),
         };
     }
@@ -186,6 +188,15 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 {
                     spans.Add(new Span(textStart + open, 1, SpanKind.Hide, null, null));
                     spans.Add(new Span(textStart + close, 1, SpanKind.Hide, null, null));
+                }
+
+                // "{Group}" at the start of the text: plain text to the format, a badge on screen.
+                if (!closed)
+                {
+                    foreach (TodoLabel badge in TodoLabels.Badges(task.Text))
+                    {
+                        spans.Add(new Span(textStart + badge.Start, badge.End - badge.Start, SpanKind.Badge, task, null, badge.Name));
+                    }
                 }
 
                 // Every detail is drawn where it is typed, read with the words, so the line looks the same while edited.
@@ -403,38 +414,66 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             (fore, back) = ("accent-danger-500", "accent-danger-100");
         }
 
-        // The pill overhangs its slot: a line with pills is no taller than the raw text, so clicking it does not move it.
+        Border pill = this.PillShape(Label(marker, drawn, today), fore, back, tip, 8);
+        if (filters)
+        {
+            this.FilterOnClick(pill, marker.Raw);
+        }
+
+        return pill;
+    }
+
+    // Squarer than a tag's pill, so a badge reads as a group label rather than one more marker.
+    private Border BadgeFor(string name)
+    {
+        (string fore, string back) = ("text-400", "fill-400");
+        if (TodoAppearance.ColorFor("Badge") is { } custom)
+        {
+            (fore, back) = ("#" + custom.ToUInt32().ToString("X8"), "#2E" + (custom.ToUInt32() & 0xFFFFFF).ToString("X6"));
+        }
+
+        bool filters = this.FilterBy != null;
+        Border badge = this.PillShape(name, fore, back, "{" + name + "}" + (filters ? " · click to show only these tasks · right-click to convert" : string.Empty), 4);
+        if (filters)
+        {
+            // Quoted, so a name with a space is one search term.
+            this.FilterOnClick(badge, "\"{" + name + "}\"");
+        }
+
+        return badge;
+    }
+
+    // The pill overhangs its slot: a line with pills is no taller than the raw text, so clicking it does not move it.
+    private Border PillShape(string label, string fore, string back, object tip, double radius)
+    {
         double height = Math.Round(fontSize() * 1.35);
         double overhang = Math.Round(fontSize() * 0.25);
-        Border pill = new()
+        return new Border
         {
-            CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(radius),
             Padding = new Thickness(6, 0),
             Height = height,
             Margin = new Thickness(1, -overhang, 1, -overhang),
             // Centres the pill on the text's x-height rather than on the line box.
             RenderTransform = new TranslateTransform(0, Math.Round(fontSize() * 0.18) - overhang),
             Background = brush(back),
-            Child = new TextBlock { Text = Label(marker, drawn, today), FontSize = fontSize() * 0.86, Foreground = brush(fore), VerticalAlignment = VerticalAlignment.Center },
+            Child = new TextBlock { Text = label, FontSize = fontSize() * 0.86, Foreground = brush(fore), VerticalAlignment = VerticalAlignment.Center },
             [ToolTip.TipProperty] = tip,
         };
+    }
 
-        if (filters)
+    // The label stays editable: the caret line shows the raw text, reached by clicking the task's words.
+    private void FilterOnClick(Border pill, string query)
+    {
+        pill.Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand);
+        pill.PointerPressed += (_, e) =>
         {
-            // The tag stays editable: the caret line shows the raw text, reached by clicking the task's words.
-            pill.Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand);
-            string query = marker.Raw;
-            pill.PointerPressed += (_, e) =>
+            if (e.GetCurrentPoint(pill).Properties.IsLeftButtonPressed)
             {
-                if (e.GetCurrentPoint(pill).Properties.IsLeftButtonPressed)
-                {
-                    e.Handled = true;
-                    this.FilterBy?.Invoke(query);
-                }
-            };
-        }
-
-        return pill;
+                e.Handled = true;
+                this.FilterBy?.Invoke(query);
+            }
+        };
     }
 
     // Decoded only when the tooltip opens, so a sheet full of screenshots costs nothing until one is hovered.
