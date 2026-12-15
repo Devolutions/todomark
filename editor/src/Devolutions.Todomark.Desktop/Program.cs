@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using Devolutions.Todomark.Cli;
 using Avalonia;
@@ -14,6 +15,9 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        MultiInstance = args.Contains(MultiInstanceArgument);
+        args = [.. args.Where(static a => a != MultiInstanceArgument)];
+
         if (args.Length == 1 && args[0] == QuitSignal.Argument)
         {
             if (OperatingSystem.IsWindows())
@@ -45,7 +49,7 @@ internal static class Program
         }
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
-        if (!SingleInstance.TryStart(args, waitForPreviousCopy: StartedAfterRenderError))
+        if (!MultiInstance && !SingleInstance.TryStart(args, waitForPreviousCopy: StartedAfterRenderError))
         {
             return 0;
         }
@@ -65,6 +69,12 @@ internal static class Program
         }).StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
         return 0;
     }
+
+    // A copy started with it runs on its own beside any other: it hands nothing to a running copy and later starts never
+    // come to it. Tests use it to run a build next to the installed app.
+    public const string MultiInstanceArgument = "--multi-instance";
+
+    public static bool MultiInstance { get; private set; }
 
     // Set on the copy started after a drawing error: it says so once, and does not restart again if it fails right away.
     public const string RestartedVariable = "TODOMARK_RESTARTED_AFTER_RENDER_ERROR";

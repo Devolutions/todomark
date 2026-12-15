@@ -16,4 +16,4 @@ comment) once the release is out.
 - A sheet with 500 or more closed tasks offers to move them to its archive file, once, with "Not for this sheet" to stop asking.
 - The board's done column lists the most recently closed first and shows 20 cards, then "Show N more".
 - Right-click a tab for Copy path, Show in folder and **Pin**: a pinned tab stays first and has no close button.
-- Starting Todomark while it is already running (the shortcut, a file opened with it, `Todomark open`) shows the running window and opens the file there, instead of starting a second copy that stayed in the tray after its windows were closed.
+- Starting Todomark while it is already running (the shortcut, a file opened with it, `Todomark open`) shows the running window and opens the file there, instead of starting a second copy that stayed in the tray after its windows were closed. `Todomark --multi-instance` still starts a copy of its own beside the running one, for testing a build next to the installed app.

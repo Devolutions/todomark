@@ -29,7 +29,11 @@ public partial class App : Application
             this.window = new MainWindow(desktop.Args ?? []);
             desktop.MainWindow = this.window;
             this.window.Show();
-            SingleInstance.Listen(args => Avalonia.Threading.Dispatcher.UIThread.Post(() => this.window?.OpenFromAnotherStart(args)));
+            if (!Program.MultiInstance)
+            {
+                SingleInstance.Listen(args => Avalonia.Threading.Dispatcher.UIThread.Post(() => this.window?.OpenFromAnotherStart(args)));
+            }
+
             QuitSignal.Listen(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => this.window?.ExitApp()));
         }
 

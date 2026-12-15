@@ -519,6 +519,12 @@ public partial class MainWindow : Window
 
         ProcessStartInfo start = new(exe) { UseShellExecute = false };
         start.Environment[Program.RestartedVariable] = "1";
+
+        // A test copy that restarts stays on its own instead of handing its tabs to the installed app.
+        if (Program.MultiInstance)
+        {
+            start.ArgumentList.Add(Program.MultiInstanceArgument);
+        }
         try
         {
             Process.Start(start);
