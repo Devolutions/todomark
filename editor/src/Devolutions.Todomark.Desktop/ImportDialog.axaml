@@ -111,14 +111,15 @@
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock x:Name="FooterNote" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"
                            Text="Anything Todomark has no word for is kept as a tag such as @todotxt.h=1, never dropped silently." />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                    <Button Classes="secondary" Content="Cancel" Click="OnCancel" IsCancel="True" />
+                <!-- Windows order, action first; TodoDialogButtons.Arrange flips it on macOS and Linux -->
+                <StackPanel x:Name="FooterButtons" Grid.Column="1" Orientation="Horizontal" Spacing="8">
                     <Button x:Name="ImportButton" Classes="primary" Click="OnImport" IsDefault="True" IsEnabled="False">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="Import as a new sheet…" />
                             <v:TodoIcon Kind="arrow" Width="14" Height="14" />
                         </StackPanel>
                     </Button>
+                    <Button Classes="secondary" Content="Cancel" Click="OnCancel" IsCancel="True" />
                 </StackPanel>
             </Grid>
         </Border>

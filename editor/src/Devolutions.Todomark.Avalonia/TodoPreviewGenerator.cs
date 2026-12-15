@@ -24,10 +24,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         Hide,
         HeadingGap,
         Pill,
-        Column,
     }
 
-    private readonly record struct Span(int Offset, int Length, SpanKind Kind, TodoTask? Task, TodoMarker? Marker, IReadOnlyList<TodoMarker>? Column = null);
+    private readonly record struct Span(int Offset, int Length, SpanKind Kind, TodoTask? Task, TodoMarker? Marker);
 
     [GeneratedRegex(@"^#+\s*")]
     private static partial Regex HeadingPrefixRegex();
@@ -35,11 +34,15 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     // Set by the host: whether a [[link]] points to a sheet, heading or id that does not exist.
     public Func<TodoSheetLink, bool>? IsBroken { get; set; }
 
+    // The file an image link shows, when it exists: its chip's tooltip is the picture.
+    public Func<TodoSheetLink, string?>? ImagePath { get; set; }
+
+    // Clicking a tag, category or person pill filters by it, with its text as the search query.
+    public Action<string>? FilterBy { get; set; }
+
     private TodoDocument? duplicatesFor;
 
     private Dictionary<string, IReadOnlyList<int>> duplicates = new(StringComparer.OrdinalIgnoreCase);
-
-    private readonly Dictionary<int, double> columnShifts = [];
 
     private int cachedLine = -1;
 
@@ -77,7 +80,6 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             SpanKind.Box => new InlineObjectElement(s.Length, this.BoxFor(s.Task!)),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null)),
-            SpanKind.Column => new InlineObjectElement(s.Length, this.ColumnFor(s.Column!)),
             _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!)),
         };
     }
@@ -186,35 +188,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                     spans.Add(new Span(textStart + close, 1, SpanKind.Hide, null, null));
                 }
 
-                // An open task's details go to a right-aligned column: hidden where typed, drawn together at the
-                // last one, which reserves their width so the words never run under them.
-                List<TodoMarker> moved = closed ? [] : TrailingDetails(task);
-                int taken = textStart;
-                for (int i = 0; i < moved.Count; i++)
-                {
-                    TodoMarker marker = moved[i];
-                    int start = textStart + marker.Start;
-                    int end = Math.Min(textStart + marker.End, line.EndOffset);
-                    if (start >= end)
-                    {
-                        continue;
-                    }
-
-                    if (i == moved.Count - 1)
-                    {
-                        spans.Add(new Span(start, end - start, SpanKind.Column, task, null, moved));
-                    }
-                    else
-                    {
-                        // The space before a hidden detail goes too, so the words close up.
-                        bool space = start - 1 >= taken && start - 1 >= textStart && textDocument.GetCharAt(start - 1) == ' ';
-                        spans.Add(new Span(space ? start - 1 : start, end - start + (space ? 1 : 0), SpanKind.Hide, null, null));
-                    }
-
-                    taken = end;
-                }
-
-                foreach (TodoMarker marker in task.Markers.Where(m => !moved.Contains(m) && (!closed || IsDoneStamp(m) || m.Type is TodoMarkerType.SheetLink or TodoMarkerType.Link)).OrderBy(static m => m.Start))
+                // Every detail is drawn where it is typed, read with the words, so the line looks the same while edited.
+                foreach (TodoMarker marker in task.Markers.Where(m => !closed || IsDoneStamp(m) || m.Type is TodoMarkerType.SheetLink or TodoMarkerType.Link).OrderBy(static m => m.Start))
                 {
                     int end = Math.Min(textStart + marker.End, line.EndOffset);
                     if (textStart + marker.Start < end)
@@ -233,7 +208,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         double size = Math.Round(fontSize() * 1.05);
         bool closed = task.IsClosed;
         bool active = task.Status.Kind == TodoStatusKind.Active;
-        IBrush accent = active ? brush("accent-warning-500") : brush("text-brand");
+        // Open boxes stay quiet (grey in the light theme) so the colour of an active or prioritised task stands out.
+        IBrush accent = active ? brush("accent-warning-500") : brush("box-open");
         IBrush fill = Brushes.Transparent;
         string tip = task.Status.Name;
         if (!closed && task.Priority > 0)
@@ -276,9 +252,6 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     }
 
     private static bool IsDoneStamp(TodoMarker marker) => marker.Type == TodoMarkerType.Tag && marker.Name is "done" or "from";
-
-    private static bool InColumn(TodoMarker marker) => !IsDoneStamp(marker) && DrawnAs(marker) is TodoMarkerType.Tag or TodoMarkerType.Category or TodoMarkerType.Person
-        or TodoMarkerType.Priority or TodoMarkerType.Due or TodoMarkerType.Start or TodoMarkerType.Estimate;
 
     private static int PriorityOf(TodoMarker marker) => marker.Type == TodoMarkerType.Priority ? marker.Raw.Count(static c => c == '!') : marker.Value is { Length: > 0 } v ? v[0] - '0' : 0;
 
@@ -325,93 +298,6 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 },
             },
         };
-    }
-
-    // Only the details after the last word move: one typed mid-sentence ("Ping #ana about it") is part of the words.
-    private static List<TodoMarker> TrailingDetails(TodoTask task)
-    {
-        List<TodoMarker> trailing = [];
-        int after = task.Text.TrimEnd().Length;
-        foreach (TodoMarker marker in task.Markers.OrderByDescending(static m => m.Start))
-        {
-            if (marker.End > after || !InColumn(marker) || !string.IsNullOrWhiteSpace(task.Text[marker.End..after]))
-            {
-                break;
-            }
-
-            trailing.Insert(0, marker);
-            after = marker.Start;
-        }
-
-        return trailing;
-    }
-
-    private Control ColumnFor(IReadOnlyList<TodoMarker> markers)
-    {
-        StackPanel row = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        foreach (TodoMarker marker in markers.Where(static m => DrawnAs(m) != TodoMarkerType.Priority))
-        {
-            row.Children.Add(this.PillFor(marker));
-        }
-
-        // The flag comes last, so flags line up in their own column.
-        if (markers.FirstOrDefault(static m => DrawnAs(m) == TodoMarkerType.Priority) is { } priority)
-        {
-            row.Children.Add(this.FlagFor(priority));
-        }
-        else
-        {
-            // Keeps the flag's slot, so pills line up whether or not a task has a priority.
-            row.Children.Add(new Border { Width = Math.Round(fontSize() * 0.95) + 4 });
-        }
-
-        // A redrawn line starts its column where it was, so it doesn't flash at the typed position first.
-        int lineNumber = this.CurrentContext.VisualLine.FirstDocumentLine.LineNumber;
-        EndColumn column = new() { Child = row, Margin = new Thickness(8, 0, 0, 0) };
-        column.Shifted += shift => this.columnShifts[lineNumber] = shift;
-        if (this.columnShifts.TryGetValue(lineNumber, out double last))
-        {
-            column.RenderTransform = new TranslateTransform(last, 0);
-        }
-
-        return column;
-    }
-
-    // Takes its width where the text ends, then draws itself shifted to the right edge of the editor.
-    private sealed class EndColumn : Decorator
-    {
-        public event Action<double>? Shifted;
-
-        public EndColumn()
-        {
-            this.LayoutUpdated += (_, _) => this.ShiftToRightEdge();
-        }
-
-        private void ShiftToRightEdge()
-        {
-            // Bounds is the laid-out place in the editor; TranslatePoint would include the shift and undo it.
-            double right = this.Bounds.Right;
-            Visual? view = this.GetVisualParent();
-            while (view is not null and not TextView)
-            {
-                right += view.Bounds.X;
-                view = view.GetVisualParent();
-            }
-
-            if (view == null)
-            {
-                return;
-            }
-
-            double shift = Math.Max(0, Math.Floor(view.Bounds.Width - right - 4));
-            if (this.RenderTransform is not TranslateTransform current || Math.Abs(current.X - shift) > 0.5)
-            {
-                TodoPerfLog.Note("column-move\tto=" + shift);
-                this.RenderTransform = new TranslateTransform(shift, 0);
-            }
-
-            this.Shifted?.Invoke(shift);
-        }
     }
 
     // A twin tag (@due=, @priority=, @who= ...) is drawn like its shorthand, so both spellings look the same.
@@ -483,12 +369,17 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             return new TextBlock { Text = text, FontSize = fontSize() * 0.86, Foreground = brush("text-300"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, [ToolTip.TipProperty] = marker.Raw };
         }
 
-        string tip = marker.Raw;
+        object tip = marker.Raw;
         if (marker.Type == TodoMarkerType.SheetLink)
         {
-            bool broken = this.IsBroken?.Invoke(TodoLinks.Parse(marker.Value!)) == true;
+            TodoSheetLink link = TodoLinks.Parse(marker.Value!);
+            bool broken = this.IsBroken?.Invoke(link) == true;
             (fore, back) = broken ? ("accent-danger-500", "accent-danger-100") : (fore, back);
             tip = marker.Raw + (broken ? " · not found" : " · Ctrl+click or right-click to open");
+            if (!broken && TodoImages.ImageTarget(link) != null && this.ImagePath?.Invoke(link) is { } image)
+            {
+                tip = ImageTip(image, marker.Raw);
+            }
         }
         else if (marker.Type == TodoMarkerType.Link)
         {
@@ -500,6 +391,12 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             tip = marker.Raw + " is also on line " + string.Join(", ", lines.Select(static l => l + 1)) + "; links go to the first";
         }
 
+        bool filters = this.FilterBy != null && drawn is TodoMarkerType.Tag or TodoMarkerType.Category or TodoMarkerType.Person;
+        if (filters)
+        {
+            tip = marker.Raw + " · click to show only these tasks";
+        }
+
         bool late = drawn == TodoMarkerType.Due && marker.Value != null && TodoPlanning.ParseIso(marker.Value) != null && string.CompareOrdinal(marker.Value, today) < 0;
         if (late)
         {
@@ -509,7 +406,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         // The pill overhangs its slot: a line with pills is no taller than the raw text, so clicking it does not move it.
         double height = Math.Round(fontSize() * 1.35);
         double overhang = Math.Round(fontSize() * 0.25);
-        return new Border
+        Border pill = new()
         {
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(6, 0),
@@ -521,6 +418,38 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             Child = new TextBlock { Text = Label(marker, drawn, today), FontSize = fontSize() * 0.86, Foreground = brush(fore), VerticalAlignment = VerticalAlignment.Center },
             [ToolTip.TipProperty] = tip,
         };
+
+        if (filters)
+        {
+            // The tag stays editable: the caret line shows the raw text, reached by clicking the task's words.
+            pill.Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand);
+            string query = marker.Raw;
+            pill.PointerPressed += (_, e) =>
+            {
+                if (e.GetCurrentPoint(pill).Properties.IsLeftButtonPressed)
+                {
+                    e.Handled = true;
+                    this.FilterBy?.Invoke(query);
+                }
+            };
+        }
+
+        return pill;
+    }
+
+    // Decoded only when the tooltip opens, so a sheet full of screenshots costs nothing until one is hovered.
+    private static Control ImageTip(string path, string raw)
+    {
+        StackPanel panel = new() { Spacing = 4 };
+        panel.Children.Add(new TextBlock { Text = raw + " · Ctrl+click to open", FontSize = 11 });
+        panel.AttachedToVisualTree += (_, _) =>
+        {
+            if (panel.Children.Count == 1 && TodoWorkspaceView.ImageControl(path, 360, 260) is { } image)
+            {
+                panel.Children.Insert(0, image);
+            }
+        };
+        return panel;
     }
 
     private static string Label(TodoMarker marker, TodoMarkerType drawn, string today)
@@ -546,6 +475,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             TodoMarkerType.Category => marker.Name ?? marker.Raw.TrimStart('@'),
             TodoMarkerType.Person => marker.Name ?? marker.Raw.TrimStart('#'),
             TodoMarkerType.Tag => marker.Value is { Length: > 0 } v ? (marker.Name ?? string.Empty) + " " + (marker.Name == "day" ? FriendlyDate(v, today) : v) : marker.Name ?? marker.Raw,
+            // An image shows its file name, or its | text, not the folder it sits in.
+            TodoMarkerType.SheetLink when TodoLinks.Parse(marker.Value!) is { Label: null } image && TodoImages.ImageTarget(image) is { } target
+                => "🖼 " + System.IO.Path.GetFileName(target),
             TodoMarkerType.SheetLink => "↗ " + TodoLinks.Parse(marker.Value!).DisplayLabel,
             TodoMarkerType.Link => "↗ " + TodoUrls.ShortLabel(marker.Value ?? marker.Raw),
             TodoMarkerType.After => "waits for " + marker.Raw.Replace("<<", string.Empty, StringComparison.Ordinal).Trim(),

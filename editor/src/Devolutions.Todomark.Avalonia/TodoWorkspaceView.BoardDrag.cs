@@ -1,5 +1,6 @@
 namespace Devolutions.Todomark.Views;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using global::Avalonia;
@@ -45,6 +46,26 @@ public partial class TodoWorkspaceView
                 this.ClearBoardSelection();
             }
         };
+
+        // The window resizes or the columns change: both end in a layout pass.
+        this.BoardLanes.LayoutUpdated += (_, _) => this.SetBoardWidth();
+    }
+
+    // Narrowest a column gets, its margin included, before the board scrolls sideways instead of squeezing the words.
+    private const double MinBoardColumn = 210;
+
+    // The columns share the visible width, but never get narrower than MinBoardColumn.
+    private void SetBoardWidth()
+    {
+        int columns = this.viewModel?.Lanes.Select(static l => l.Columns.Count).DefaultIfEmpty(0).Max() ?? 0;
+        double visible = this.BoardScroller.Bounds.Width - this.BoardLanes.Margin.Left - this.BoardLanes.Margin.Right;
+        double width = columns == 0 || visible <= 0 ? double.NaN : Math.Floor(Math.Max(visible, columns * MinBoardColumn));
+        double current = this.BoardLanes.Width;
+        bool same = double.IsNaN(width) ? double.IsNaN(current) : Math.Abs(width - current) <= 0.5;
+        if (!same)
+        {
+            this.BoardLanes.Width = width;
+        }
     }
 
     private void OnBoardPressed(object? sender, PointerPressedEventArgs e)

@@ -7,7 +7,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Devolutions.Todomark.Avalonia/Theme/Icons.axaml" />
             </ResourceDictionary.MergedDictionaries>
-            <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI, Inter, Helvetica Neue, sans-serif</FontFamily>
+            <!-- Inter ships with the app (WithInterFont), so labels have the same widths on Windows, macOS and Linux. -->
+            <FontFamily x:Key="UiFont">fonts:Inter#Inter, Segoe UI, Helvetica Neue, sans-serif</FontFamily>
             <FontFamily x:Key="SheetFont">Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
             <CornerRadius x:Key="RadiusSmall">6</CornerRadius>
             <CornerRadius x:Key="RadiusLarge">10</CornerRadius>
@@ -47,17 +48,26 @@
         <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
     </Style>
 
+    <!-- Primary: ink in the light theme, the Devolutions blue in the dark ones (primary-fill). -->
     <Style Selector="Button.primary">
-        <Setter Property="Background" Value="{DynamicResource text-brand}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{DynamicResource primary-fill}" />
+        <Setter Property="Foreground" Value="{DynamicResource primary-text}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Padding" Value="16,8" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource accent-brand-500}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{DynamicResource primary-fill-hover}" />
+        <Setter Property="Foreground" Value="{DynamicResource primary-text}" />
+    </Style>
+    <!-- A keyboard focus ring in the accent, the same on every system. -->
+    <Style Selector="Button, ToggleButton, ListBoxItem, CheckBox, ToggleSwitch, ComboBox, RadioButton, MenuItem">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderThickness="2" BorderBrush="{DynamicResource text-brand}" CornerRadius="7" Margin="-2" />
+            </FocusAdornerTemplate>
+        </Setter>
     </Style>
     <Style Selector="Button.primary:disabled /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource border-200}" />
@@ -122,22 +132,24 @@
         <Setter Property="SelectionForegroundBrush" Value="{DynamicResource text-400}" />
     </Style>
 
-    <!-- Navigation list: pill selection in the brand tint. -->
-    <Style Selector="ListBox.nav > ListBoxItem">
+    <!-- Navigation and sections lists: one selection everywhere, a quiet fill with bold text (grey in the light theme). -->
+    <Style Selector="ListBox.nav > ListBoxItem, ListBox.sections > ListBoxItem">
         <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
         <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem">
         <Setter Property="MinHeight" Value="34" />
         <Setter Property="Foreground" Value="{DynamicResource text-300}" />
     </Style>
-    <Style Selector="ListBox.nav > ListBoxItem:pointerover /template/ ContentPresenter">
+    <Style Selector="ListBox.nav > ListBoxItem:pointerover /template/ ContentPresenter, ListBox.sections > ListBoxItem:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource fill-400}" />
     </Style>
-    <Style Selector="ListBox.nav > ListBoxItem:selected /template/ ContentPresenter, ListBox.nav > ListBoxItem:selected:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
-        <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
+    <Style Selector="ListBox.nav > ListBoxItem:selected /template/ ContentPresenter, ListBox.nav > ListBoxItem:selected:pointerover /template/ ContentPresenter, ListBox.sections > ListBoxItem:selected /template/ ContentPresenter, ListBox.sections > ListBoxItem:selected:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource selection-fill}" />
+        <Setter Property="Foreground" Value="{DynamicResource selection-text}" />
     </Style>
-    <Style Selector="ListBox.nav > ListBoxItem:selected">
-        <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
+    <Style Selector="ListBox.nav > ListBoxItem:selected, ListBox.sections > ListBoxItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource selection-text}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 

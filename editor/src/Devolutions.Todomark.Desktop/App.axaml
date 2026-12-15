@@ -5,19 +5,26 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Todomark/Theme/Colors.System.axaml" />
+                <ResourceInclude Source="avares://Todomark/Theme/Colors.Paper.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <!-- Our own accent instead of the system's (Windows blue): indigo in light, the Devolutions blue in dark. -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#FF3E5BD8" />
+                <ColorPaletteResources x:Key="Dark" Accent="#FF0A7FE6" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
         <StyleInclude Source="avares://Devolutions.Todomark.Avalonia/Theme/Todomark.axaml" />
     </Application.Styles>
 
     <TrayIcon.Icons>
         <TrayIcons>
-            <TrayIcon Icon="/Assets/todo.ico" ToolTipText="Todomark: click to add a task (Win+Alt+N)" Clicked="OnTrayClicked">
+            <TrayIcon Icon="/Assets/todo.ico" ToolTipText="Todomark: click to add a task (Win+Alt+N), double-click to open" Clicked="OnTrayClicked">
                 <TrayIcon.Menu>
                     <NativeMenu>
                         <NativeMenuItem Header="Add a task…" Click="OnTrayClicked" />

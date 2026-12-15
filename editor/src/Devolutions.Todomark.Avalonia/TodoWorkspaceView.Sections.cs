@@ -25,7 +25,7 @@ public partial class TodoWorkspaceView
 
     private void OnSectionTapped(object? sender, TappedEventArgs e)
     {
-        if ((e.Source as Control)?.DataContext is TodoSectionItem item)
+        if (!this.sectionJustDragged && (e.Source as Control)?.DataContext is TodoSectionItem item)
         {
             this.GoToSection(item);
         }
@@ -89,7 +89,9 @@ public partial class TodoWorkspaceView
                 AvaloniaEdit.Rendering.TextView view = this.Editor.TextArea.TextView;
                 if (view.FindAncestorOfType<ScrollViewer>() is { } scroller)
                 {
-                    double top = view.GetVisualTopByDocumentLine(line + 1);
+                    // The top of the row the line is drawn in. The first line after the hidden header shares that row
+                    // with the header, so GetVisualTopByDocumentLine (which sees it as folded) gave the next row down.
+                    double top = view.GetVisualPosition(new AvaloniaEdit.TextViewPosition(line + 1, 1), AvaloniaEdit.Rendering.VisualYPosition.LineTop).Y;
                     scroller.Offset = new global::Avalonia.Vector(scroller.Offset.X, Math.Max(0, top - 8));
                 }
             }, DispatcherPriority.Background);

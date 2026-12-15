@@ -18,7 +18,7 @@ public partial class App : Application
         // The Win+Alt+N quick-add shortcut is registered on Windows only.
         if (!OperatingSystem.IsWindows() && TrayIcon.GetIcons(this) is { Count: > 0 } icons)
         {
-            icons[0].ToolTipText = "Todomark: click to add a task";
+            icons[0].ToolTipText = "Todomark: click to add a task, double-click to open";
         }
     }
 
@@ -35,7 +35,40 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private void OnTrayClicked(object? sender, EventArgs e) => this.window?.ShowQuickAdd();
+    private Avalonia.Threading.DispatcherTimer? trayClickTimer;
+
+    // The tray icon has only Clicked: a double-click is a second click within the system's double-click time. Quick add
+    // waits out that time, so a double-click shows or hides the window without the box flashing open and shut first.
+    private void OnTrayClicked(object? sender, EventArgs e)
+    {
+        if (sender is not TrayIcon)
+        {
+            this.window?.ShowQuickAdd();
+            return;
+        }
+
+        if (this.trayClickTimer is { IsEnabled: true })
+        {
+            this.trayClickTimer.Stop();
+            this.window?.CloseQuickAdd();
+            this.window?.ToggleFromTray();
+            return;
+        }
+
+        TimeSpan doubleClick = this.PlatformSettings?.GetDoubleTapTime(Avalonia.Input.PointerType.Mouse) ?? TimeSpan.FromMilliseconds(500);
+        if (this.trayClickTimer == null)
+        {
+            this.trayClickTimer = new Avalonia.Threading.DispatcherTimer();
+            this.trayClickTimer.Tick += (_, _) =>
+            {
+                this.trayClickTimer.Stop();
+                this.window?.ShowQuickAdd();
+            };
+        }
+
+        this.trayClickTimer.Interval = doubleClick;
+        this.trayClickTimer.Start();
+    }
 
     private void OnTrayShow(object? sender, EventArgs e) => this.window?.ShowFromTray();
 

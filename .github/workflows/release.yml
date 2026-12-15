@@ -316,6 +316,12 @@ jobs:
       group: todomark-release-v${{ needs.preflight.outputs.version }}
       cancel-in-progress: false
     steps:
+      # Only the hand-written highlights, from the commit being tagged.
+      - uses: actions/checkout@v6
+        with:
+          path: source
+          sparse-checkout: RELEASE_NOTES.md
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v7
         with:
           pattern: Devolutions.Todomark-${{ needs.preflight.outputs.version }}-*
@@ -339,5 +345,12 @@ jobs:
           $assetNames = $assets.Name
           gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" `
             -f "ref=refs/tags/$env:TAG" -f "sha=$env:GITHUB_SHA" --silent
+          # RELEASE_NOTES.md holds the highlights of this release in users' words; GitHub appends the list of merged
+          # pull requests after them. Emptied after each release.
+          $notes = @()
+          $notesFile = '../source/RELEASE_NOTES.md'
+          if ((Test-Path -LiteralPath $notesFile) -and (Get-Content -LiteralPath $notesFile -Raw).Trim()) {
+            $notes = @('--notes-file', $notesFile)
+          }
           gh release create $env:TAG --repo $env:GITHUB_REPOSITORY `
-            --verify-tag --generate-notes @assetNames SHA256SUMS.txt
+            --verify-tag --generate-notes @notes @assetNames SHA256SUMS.txt

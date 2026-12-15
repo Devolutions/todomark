@@ -79,7 +79,7 @@
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
                 <Border Grid.Column="2" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
 
-                <Button Classes="ghost appmenu" Margin="8,0,4,0" Padding="8,6" VerticalAlignment="Center"
+                <Button x:Name="AppMenuButton" Classes="ghost appmenu" Margin="8,0,4,0" Padding="8,6" VerticalAlignment="Center"
                         ToolTip.Tip="Sheets, import and appearance" AutomationProperties.Name="Todomark menu">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Image Source="/Assets/logo-64.png" Width="20" Height="20" />
@@ -107,6 +107,7 @@
                                 <Separator />
                                 <MenuItem Header="Views panel" InputGesture="Ctrl+B" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowSidePanel, Mode=TwoWay, FallbackValue=False}" />
                                 <MenuItem Header="Raw text" InputGesture="Ctrl+R" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowRaw, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem x:Name="WordWrapItem" Header="Word wrap" InputGesture="Alt+Z" ToggleType="CheckBox" Click="OnWordWrap" />
                                 <MenuItem Header="Guide" InputGesture="F1" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowGuide, Mode=TwoWay, FallbackValue=False}" />
                             </MenuItem>
                             <MenuItem Header="Appearance">
@@ -114,7 +115,7 @@
                                 <MenuItem x:Name="ThemeSystem" Header="Match system" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="System" />
                                 <MenuItem x:Name="ThemeLight" Header="Light" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Light" />
                                 <MenuItem x:Name="ThemeDark" Header="Dark" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Dark" />
-                                <Separator />
+                                <Separator x:Name="LookSeparator" />
                                 <MenuItem x:Name="LookFluent" Header="Default look" ToggleType="Radio" GroupName="look" Click="OnLook" Tag="Fluent" />
                                 <MenuItem x:Name="LookWinUI" Header="Windows 11 look" ToggleType="Radio" GroupName="look" Click="OnLook" Tag="WinUI" />
                                 <Separator />
@@ -166,10 +167,6 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
-                    <Button Classes="ghost" MinWidth="28" MinHeight="28" Padding="6" VerticalAlignment="Center" Click="OnSave" BorderThickness="1" BorderBrush="{DynamicResource border-200}" CornerRadius="6"
-                            IsVisible="{Binding ActiveTab.IsDirty, FallbackValue=False}" ToolTip.Tip="Save (Ctrl+S)" AutomationProperties.Name="Save">
-                        <v:TodoIcon Kind="save" Width="15" Height="15" />
-                    </Button>
                 </StackPanel>
 
                 <TextBox x:Name="SearchBox" Grid.Column="3" Classes="field" Width="280" VerticalAlignment="Center" Margin="8,0" MinHeight="32"
@@ -186,10 +183,28 @@
                                 AutomationProperties.Name="Pin search to side panel" />
                     </TextBox.InnerRightContent>
                 </TextBox>
-                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
-                    <Button Classes="caption" Content="&#xE921;" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton" AutomationProperties.Name="Minimize" />
+                <!-- Windows draws these three; macOS keeps its own traffic lights and Linux shows close only (ApplyPlatformChrome). -->
+                <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button x:Name="MinimizeButton" Classes="caption" Content="&#xE921;" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton" AutomationProperties.Name="Minimize" />
                     <Button x:Name="MaximizeButton" Classes="caption" Content="&#xE922;" Click="OnMaximize" WindowDecorationProperties.ElementRole="MaximizeButton" AutomationProperties.Name="Maximize" />
-                    <Button Classes="caption close" Content="&#xE8BB;" Click="OnCloseWindow" WindowDecorationProperties.ElementRole="CloseButton" AutomationProperties.Name="Close" />
+                    <Button x:Name="CloseButton" Classes="caption close" Content="&#xE8BB;" Click="OnCloseWindow" WindowDecorationProperties.ElementRole="CloseButton" AutomationProperties.Name="Close" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- A newer release on GitHub (UpdateChecker): download it, read what changed, or stay quiet until the next one -->
+        <Border x:Name="UpdateBanner" DockPanel.Dock="Top" IsVisible="False" Background="{DynamicResource accent-brand-100}"
+                BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,0,1" Padding="14,6">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <v:TodoIcon Kind="import" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource text-brand}" />
+                <TextBlock x:Name="UpdateText" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
+                    <Button x:Name="UpdateDownload" Classes="accent" Content="Download" Click="OnUpdateDownload" />
+                    <Button Content="What's new" Click="OnUpdateNotes" />
+                    <Button Content="Skip this version" Click="OnUpdateSkip" />
+                    <Button Classes="ghost" Click="OnUpdateDismiss" ToolTip.Tip="Remind me next time Todomark starts" AutomationProperties.Name="Close the update notice">
+                        <v:TodoIcon Kind="close" Width="12" Height="12" />
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>

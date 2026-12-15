@@ -128,7 +128,7 @@ public partial class TodoWorkspaceView
         // Alt+1…9 opens the views of the side panel in order: List, Board, Today, Planned...
         if (mods == KeyModifiers.Alt && e.Key >= Key.D1 && e.Key <= Key.D9)
         {
-            List<TodoNavItem> views = [.. this.viewModel.NavItems.Where(static n => !n.IsSeparator)];
+            List<TodoNavItem> views = [.. this.viewModel.NavItems.Where(static n => !n.IsSeparator && !n.IsSearch)];
             int n = e.Key - Key.D1;
             if (n < views.Count)
             {

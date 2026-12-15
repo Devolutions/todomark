@@ -36,6 +36,8 @@ public static class TodoSettings
 
     public const string CleanDay = "clean-day";
 
+    public const string Images = "images";
+
     public static IReadOnlyList<TodoSettingInfo> Known { get; } =
     [
         new(Inbox, "Inbox", "Where quick add and agents append new tasks"),
@@ -51,6 +53,7 @@ public static class TodoSettings
         new(Lanes, "state", "Suggested board lanes: state, section, category or tag:<name>"),
         new(WeekStart, "monday", "First day of the week: monday or sunday"),
         new(CleanDay, "off", "Remove @day tags older than today when the sheet opens"),
+        new(Images, string.Empty, "Where pasted images are saved: . for the sheet's folder, or a folder (default: the sheet's name with .assets)"),
     ];
 
     // "set name = value" lines, plus the older bare lanes, archive and weekstart lines under those names.

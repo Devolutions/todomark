@@ -64,16 +64,23 @@ public partial class MainWindow : Window
         };
         SheetTab.Autosave = this.settings.Autosave;
         this.AutosaveItem.IsChecked = this.settings.Autosave;
+        this.ApplyPlatformChrome();
+        this.Deactivated += (_, _) => this.lastDeactivated = DateTime.UtcNow;
         this.ApplyLook(this.settings.Look);
         this.ApplyTheme(this.settings.Theme);
-        Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont);
+        Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont, this.settings.WordWrap);
+        this.WordWrapItem.IsChecked = this.settings.WordWrap;
         Devolutions.Todomark.Views.TodoAppearance.Changed += (_, _) =>
         {
+            this.settings.WordWrap = Devolutions.Todomark.Views.TodoAppearance.WordWrap;
+            this.WordWrapItem.IsChecked = this.settings.WordWrap;
             this.settings.FontSize = Devolutions.Todomark.Views.TodoAppearance.FontSize;
             this.settings.BadgeColors = new(Devolutions.Todomark.Views.TodoAppearance.CustomColors);
             this.settings.EditorFont = Devolutions.Todomark.Views.TodoAppearance.Font == Devolutions.Todomark.Views.TodoAppearance.DefaultFont ? null : Devolutions.Todomark.Views.TodoAppearance.Font;
             this.settings.Save();
         };
+
+        Devolutions.Todomark.Views.TodoSettingsWindow.App = new AppSettings(this);
 
         // Rebuilt when opened, never while open: replacing the clicked item kept the menu from closing.
         this.FillBadgeColorsMenu();
@@ -153,6 +160,7 @@ public partial class MainWindow : Window
         }
 
         this.CheckReminders();
+        this.ScheduleUpdateCheck();
         this.hotKey ??= GlobalHotKey.Register(this);
         if (this.hotKey != null)
         {
@@ -175,8 +183,19 @@ public partial class MainWindow : Window
             return;
         }
 
-        this.quickAdd = new QuickAddWindow(target.Title, this.AddQuickTask);
-        this.quickAdd.Closed += (_, _) => this.quickAdd = null;
+        TodoDocument doc = target.ViewModel.Document;
+        QuickAddWindow box = new(
+            target.Title,
+            TodoSettings.Get(doc, TodoSettings.Inbox).Trim(),
+            [.. TodoOutline.Build(doc).Select(static s => (s.Name, s.Level))],
+            this.lastQuickAddSection,
+            this.AddQuickTask);
+        this.quickAdd = box;
+        box.Closed += (_, _) =>
+        {
+            this.lastQuickAddSection = box.PickedSection;
+            this.quickAdd = null;
+        };
         if (nearTray)
         {
             this.quickAdd.PlaceNearTray();
@@ -192,7 +211,10 @@ public partial class MainWindow : Window
 
     private SheetTab? QuickAddTarget() => this.model.ActiveTab ?? this.model.Tabs.FirstOrDefault();
 
-    private string? AddQuickTask(string text)
+    // The section the last quick add box was left on, by name: the next box starts there when the sheet still has it.
+    private string? lastQuickAddSection;
+
+    private string? AddQuickTask(string text, int? sectionIndex)
     {
         if (this.QuickAddTarget() is not { } target)
         {
@@ -204,7 +226,7 @@ public partial class MainWindow : Window
             return target.Title + " has changes on disk to resolve first";
         }
 
-        target.ViewModel.AddToInbox(text);
+        target.ViewModel.AddFromOutside(text, sectionIndex);
         target.SaveIfAutosave();
         this.model.RefreshCounts();
         return null;
@@ -228,6 +250,140 @@ public partial class MainWindow : Window
         }
 
         base.OnClosing(e);
+    }
+
+    // ---------- updates ----------
+
+    private DispatcherTimer? updateTimer;
+
+    // The notice's × hides it until the next start; Skip hides that version for good.
+    private bool updateDismissed;
+
+    // The saved answer shows at once; GitHub is asked 30 seconds after start (not on the startup path), then every few
+    // hours while the app stays open, at most once a day.
+    private void ScheduleUpdateCheck()
+    {
+        if (this.updateTimer != null)
+        {
+            return;
+        }
+
+        this.ShowUpdateBanner();
+        this.updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        this.updateTimer.Tick += async (_, _) =>
+        {
+            this.updateTimer.Interval = TimeSpan.FromHours(6);
+            if (this.settings.CheckForUpdates && (this.settings.LastUpdateCheck is not { } last || DateTime.UtcNow - last >= TimeSpan.FromDays(1)))
+            {
+                // An async void handler: anything that escapes would end the app, and the check is only a convenience.
+                try
+                {
+                    await this.CheckForUpdatesAsync();
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    Debug.WriteLine("Update check failed: " + ex.Message);
+                }
+            }
+        };
+        this.updateTimer.Start();
+    }
+
+    // Also About's "Check for updates": returns the line it shows.
+    public async Task<string> CheckForUpdatesAsync()
+    {
+        UpdateCheckResult result = await UpdateChecker.CheckAsync(this.settings.UpdateETag);
+        if (result.Failed)
+        {
+            return "Could not reach GitHub to check for updates.";
+        }
+
+        this.settings.LastUpdateCheck = DateTime.UtcNow;
+        this.settings.UpdateETag = result.ETag;
+        if (result.Release is { } release)
+        {
+            this.settings.LatestVersion = release.Version;
+            this.settings.LatestPage = release.PageUrl;
+            this.settings.LatestDownload = release.DownloadUrl;
+        }
+        else if (!result.NotModified)
+        {
+            this.settings.LatestVersion = null;
+        }
+
+        this.settings.Save();
+        this.ShowUpdateBanner();
+        return this.UpdateStatus();
+    }
+
+    public string UpdateStatus() => this.NewerVersion() is { } version
+        ? "Todomark " + version + " is available" + (UpdateChecker.UpdatesItself ? ": it installs the next time Todomark starts." : ".")
+        : this.settings.LastUpdateCheck is { } last
+            ? "You're up to date (checked " + last.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) + ")."
+            : "Not checked yet.";
+
+    private string? NewerVersion() =>
+        this.settings.LatestVersion is { } version && TodoUpdates.IsNewer(version, AboutWindow.Version) ? version : null;
+
+    private void ShowUpdateBanner()
+    {
+        string? version = this.NewerVersion();
+        bool show = version != null && this.settings.CheckForUpdates && !this.updateDismissed && !UpdateChecker.UpdatesItself
+            && !string.Equals(version, this.settings.SkippedVersion, StringComparison.OrdinalIgnoreCase);
+        this.UpdateBanner.IsVisible = show;
+        if (show)
+        {
+            this.UpdateText.Text = "Todomark " + version + " is available. You have " + AboutWindow.ShortVersion + ".";
+            this.UpdateDownload.IsVisible = this.settings.LatestDownload != null;
+        }
+    }
+
+    private void OnUpdateDownload(object? sender, RoutedEventArgs e) => this.OpenUrl(this.settings.LatestDownload ?? this.settings.LatestPage);
+
+    private void OnUpdateNotes(object? sender, RoutedEventArgs e) => this.OpenUrl(this.settings.LatestPage);
+
+    private void OnUpdateSkip(object? sender, RoutedEventArgs e)
+    {
+        this.settings.SkippedVersion = this.settings.LatestVersion;
+        this.settings.Save();
+        this.ShowUpdateBanner();
+    }
+
+    private void OnUpdateDismiss(object? sender, RoutedEventArgs e)
+    {
+        this.updateDismissed = true;
+        this.ShowUpdateBanner();
+    }
+
+    // Only the release page or one of its files: the addresses come from GitHub's answer for this repository.
+    private void OpenUrl(string? url)
+    {
+        if (Uri.TryCreate(url ?? TodoUpdates.ReleasesPage, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttps
+            && (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase)))
+        {
+            _ = this.Launcher.LaunchUriAsync(uri);
+        }
+    }
+
+    public void CloseQuickAdd() => this.quickAdd?.Close();
+
+    private DateTime lastDeactivated;
+
+    // Tray double-click: the window in front goes to the tray; one behind other windows, minimized or hidden comes
+    // forward. The first click takes the focus from the window, so "in front" is: active, or it lost the focus just now.
+    public void ToggleFromTray()
+    {
+        bool inFront = this.IsActive || DateTime.UtcNow - this.lastDeactivated < TimeSpan.FromSeconds(1.5);
+        if (this.IsVisible && this.WindowState != WindowState.Minimized && inFront)
+        {
+            this.SaveAll();
+            this.PersistOpenSheets();
+            this.Hide();
+        }
+        else
+        {
+            this.ShowFromTray();
+        }
     }
 
     public void ShowFromTray()
@@ -479,7 +635,7 @@ public partial class MainWindow : Window
             Children =
             {
                 new TextBlock { Text = "Save the changes to '" + title + "'?", TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
-                new StackPanel { Orientation = global::Avalonia.Layout.Orientation.Horizontal, Spacing = 8, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right, Children = { save, discard, cancel } },
+                TodoDialogButtons.Row(save, discard, cancel),
             },
         };
         _ = dialog.ShowDialog(this);
@@ -629,6 +785,91 @@ public partial class MainWindow : Window
         this.ThemeDark.IsChecked = theme == "Dark";
     }
 
+    // The title bar each system's users expect around our own tabs and search.
+    private void ApplyPlatformChrome()
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            // The traffic lights stay on the left, drawn by macOS; the app menu moves to the system menu bar.
+            this.WindowDecorations = WindowDecorations.Full;
+            this.CaptionButtons.IsVisible = false;
+            this.AppMenuButton.IsVisible = false;
+            if (this.AppMenuButton.Parent is Grid bar)
+            {
+                bar.Margin = new Thickness(78, 0, 0, 0);
+            }
+
+            NativeMenu.SetMenu(this, this.BuildMacMenu());
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            // GNOME shows close only by default; the Windows glyph font is missing there, so close is drawn.
+            this.MinimizeButton.IsVisible = false;
+            this.MaximizeButton.IsVisible = false;
+            this.CloseButton.Content = new TodoIcon { Kind = "close", Width = 12, Height = 12, Thickness = 1.5 };
+        }
+
+        // The Windows 11 look (Fluent 2) is a Windows look: elsewhere it is not offered.
+        bool windows = OperatingSystem.IsWindows();
+        this.LookSeparator.IsVisible = windows;
+        this.LookFluent.IsVisible = windows;
+        this.LookWinUI.IsVisible = windows;
+    }
+
+    // macOS: the Todomark menu's commands in the system menu bar, with their ⌘ shortcuts.
+    private NativeMenu BuildMacMenu()
+    {
+        NativeMenuItem Item(string header, Action run, string? gesture = null)
+        {
+            NativeMenuItem item = new(header);
+            if (gesture != null)
+            {
+                item.Gesture = KeyGesture.Parse(gesture);
+            }
+
+            item.Click += (_, _) => run();
+            return item;
+        }
+
+        RoutedEventArgs args = new();
+        NativeMenu file = new()
+        {
+            Item("New sheet…", () => this.OnNew(null, args), "Meta+Shift+N"),
+            Item("Open sheet…", () => this.OnOpen(null, args), "Meta+O"),
+            Item("Reopen closed sheet", () => this.OnReopenClosed(null, args), "Meta+Shift+T"),
+            new NativeMenuItemSeparator(),
+            Item("Import from another app…", () => this.OnImport(null, args)),
+            Item("Save", () => this.OnSave(null, args), "Meta+S"),
+            Item("Save as…", () => this.OnSaveAs(null, args), "Meta+Shift+S"),
+            Item("Show in Finder", () => this.OnShowInFolder(null, args)),
+            new NativeMenuItemSeparator(),
+            Item("Close sheet", () => this.OnCloseActive(null, args), "Meta+W"),
+        };
+        NativeMenu appearance = new()
+        {
+            Item("Match system", () => this.SetTheme("System")),
+            Item("Light", () => this.SetTheme("Light")),
+            Item("Dark", () => this.SetTheme("Dark")),
+        };
+        NativeMenu help = new()
+        {
+            Item("Open the sample sheet", () => this.OnSample(null, args)),
+            Item("About Todomark", () => this.OnAbout(null, args)),
+        };
+        return
+        [
+            new NativeMenuItem("File") { Menu = file },
+            new NativeMenuItem("Appearance") { Menu = appearance },
+            new NativeMenuItem("Help") { Menu = help },
+        ];
+    }
+
+    private void SetTheme(string theme)
+    {
+        this.ApplyTheme(theme);
+        this.settings.Save();
+    }
+
     // Picks the base control theme at startup; swapping it live leaves controls half-restyled, so a change waits for a restart.
     private void ApplyLook(string look)
     {
@@ -636,7 +877,7 @@ public partial class MainWindow : Window
         Avalonia.Styling.Styles? styles = Application.Current?.Styles;
         if (styles != null && styles.Count > 0)
         {
-            bool winUI = look == "WinUI";
+            bool winUI = look == "WinUI" && OperatingSystem.IsWindows();
             if (winUI && styles[0] is not Avalonia.Themes.Fluent2.Fluent2Theme)
             {
                 styles[0] = new Avalonia.Themes.Fluent2.Fluent2Theme();
@@ -793,6 +1034,9 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnWordWrap(object? sender, RoutedEventArgs e) =>
+        Devolutions.Todomark.Views.TodoAppearance.SetWordWrap(sender is MenuItem { IsChecked: true });
+
     private void OnAutosave(object? sender, RoutedEventArgs e)
     {
         this.settings.Autosave = sender is MenuItem { IsChecked: true };
@@ -837,6 +1081,93 @@ public partial class MainWindow : Window
     private void OnUseDisk(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.UseDiskVersion();
 
     private void OnKeepMine(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.KeepMine();
+
+    // The app's own settings, for the This app pages of the settings window; each change is applied and saved at once.
+    private sealed class AppSettings(MainWindow window) : Devolutions.Todomark.Views.ITodoAppSettings
+    {
+        public string Theme
+        {
+            get => window.settings.Theme;
+            set
+            {
+                if (value != window.settings.Theme)
+                {
+                    window.ApplyTheme(value);
+                    window.settings.Save();
+                }
+            }
+        }
+
+        public string Look
+        {
+            get => window.settings.Look;
+            set
+            {
+                if (value != window.settings.Look)
+                {
+                    window.settings.Look = value;
+                    window.settings.Save();
+                    window.LookFluent.IsChecked = value != "WinUI";
+                    window.LookWinUI.IsChecked = value == "WinUI";
+                    window.notifications?.Show(new Notification("Look changed", "Restart Todomark to apply it to every control.", NotificationType.Information));
+                }
+            }
+        }
+
+        public string Me
+        {
+            get => window.settings.Me;
+            set
+            {
+                if (value != window.settings.Me)
+                {
+                    window.settings.Me = value;
+                    window.settings.Save();
+                    foreach (SheetTab tab in window.model.Tabs)
+                    {
+                        tab.ViewModel.Me = value;
+                    }
+                }
+            }
+        }
+
+        public bool Autosave
+        {
+            get => window.settings.Autosave;
+            set
+            {
+                if (value != window.settings.Autosave)
+                {
+                    window.settings.Autosave = value;
+                    SheetTab.Autosave = value;
+                    window.AutosaveItem.IsChecked = value;
+                    window.settings.Save();
+                    window.SaveAll();
+                }
+            }
+        }
+
+        public bool CloseToTray
+        {
+            get => window.settings.CloseToTray;
+            set
+            {
+                window.settings.CloseToTray = value;
+                window.settings.Save();
+            }
+        }
+
+        public bool CheckForUpdates
+        {
+            get => window.settings.CheckForUpdates;
+            set
+            {
+                window.settings.CheckForUpdates = value;
+                window.settings.Save();
+                window.ShowUpdateBanner();
+            }
+        }
+    }
 
     private void OnTheme(object? sender, RoutedEventArgs e)
     {
@@ -962,7 +1293,7 @@ public partial class MainWindow : Window
 
     private void OnSample(object? sender, RoutedEventArgs e) => this.OpenSheet(null);
 
-    private void OnAbout(object? sender, RoutedEventArgs e) => _ = new AboutWindow().ShowDialog(this);
+    private void OnAbout(object? sender, RoutedEventArgs e) => _ = new AboutWindow(this.CheckForUpdatesAsync, this.UpdateStatus()).ShowDialog(this);
 
     private void OnExit(object? sender, RoutedEventArgs e) => this.ExitApp();
 }

@@ -26,18 +26,18 @@
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Background" Value="{DynamicResource fill-100}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource text-brand}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource box-open}" />
             <Setter Property="BorderThickness" Value="1.5" />
             <Setter Property="CornerRadius" Value="4" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{DynamicResource text-brand}" />
+            <Setter Property="Foreground" Value="{DynamicResource box-open}" />
         </Style>
         <Style Selector="Button.box.active">
             <Setter Property="BorderBrush" Value="{DynamicResource accent-warning-500}" />
             <Setter Property="Foreground" Value="{DynamicResource accent-warning-500}" />
         </Style>
         <Style Selector="Button.box.closed">
-            <Setter Property="Background" Value="{DynamicResource text-brand}" />
+            <Setter Property="Background" Value="{DynamicResource box-open}" />
             <Setter Property="Foreground" Value="{DynamicResource fill-100}" />
         </Style>
         <Style Selector="Button.link">
@@ -77,6 +77,15 @@
             <Setter Property="BorderBrush" Value="{DynamicResource accent-brand-500}" />
             <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
         </Style>
+        <!-- The "show in the list" arrow floats in the card's corner and shows on hover or focus, so narrow columns keep
+             their width for the words. -->
+        <Style Selector="Border.card Button.open">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource fill-100}" />
+        </Style>
+        <Style Selector="Border.card:pointerover Button.open, Border.card:focus-within Button.open">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
     </UserControl.Styles>
 
     <Grid ColumnDefinitions="Auto,*,Auto">
@@ -98,9 +107,15 @@
                             <Border Grid.ColumnSpan="3" IsVisible="{Binding IsSeparator}" Height="1" Margin="4,6" Background="{DynamicResource border-200}" />
                             <v:TodoIcon Kind="{Binding Icon}" IsVisible="{Binding IsItem}" Margin="0,0,10,0" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Text="{Binding Name}" IsVisible="{Binding IsItem}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <Border Grid.Column="2" IsVisible="{Binding CountText.Length}" Background="{DynamicResource fill-100}" CornerRadius="9" Padding="7,1" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding CountText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource text-300}" />
-                            </Border>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Border IsVisible="{Binding CountText.Length}" Background="{DynamicResource fill-100}" CornerRadius="9" Padding="7,1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding CountText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource text-300}" />
+                                </Border>
+                                <Button IsVisible="{Binding IsSearch}" Classes="ghost" Padding="3" Cursor="Hand" Click="OnPinSearch"
+                                        ToolTip.Tip="Pin this search to the side panel" AutomationProperties.Name="Pin this search">
+                                    <v:TodoIcon Kind="plus" Width="16" Height="16" />
+                                </Button>
+                            </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -131,6 +146,9 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            <!-- Where a dragged section lands -->
+            <Border x:Name="SectionDropLine" Grid.Row="2" Height="2" CornerRadius="1" VerticalAlignment="Top" IsVisible="False"
+                    IsHitTestVisible="False" Background="{DynamicResource text-brand}" Margin="14,0" />
           </Grid>
         </Border>
 
@@ -146,7 +164,7 @@
                         </Button>
                     </StackPanel>
                     <TextBox x:Name="QuickAddBox" Grid.Column="1" Classes="field" Text="{Binding QuickAddText}" MaxWidth="640" HorizontalAlignment="Stretch"
-                             PlaceholderText="Add a task to Inbox (Ctrl+N), e.g. Call the ISP friday @@ops ~30m"
+                             PlaceholderText="{Binding QuickAddPlaceholder}"
                              AutomationProperties.Name="Add a task">
                         <TextBox.InnerLeftContent>
                             <v:TodoIcon Kind="plus" Width="15" Height="15" Margin="10,0,0,0" Foreground="{DynamicResource text-brand}" />
@@ -199,10 +217,13 @@
                                                      Same padding and border width as the edit box, so the words don't move when it opens. -->
                                                 <Button Grid.Column="1" Classes="link" AutomationProperties.Name="Edit the task here"
                                                         Click="OnRowEdit" Padding="10,7" BorderThickness="1" BorderBrush="Transparent" MinHeight="38"
+                                                        VerticalContentAlignment="Center"
                                                         Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">
-                                                    <StackPanel>
+                                                    <!-- No details line (no section, date or tag to show): the title alone, centred on the box -->
+                                                    <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                                                        <TextBlock Text="{Binding Details}" Foreground="{DynamicResource text-200}" FontSize="12" />
+                                                        <TextBlock Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                   Foreground="{DynamicResource text-200}" FontSize="12" />
                                                         <TextBlock Text="{Binding Why}" IsVisible="{Binding HasWhy}" Foreground="{DynamicResource accent-warning-500}" FontSize="12" FontStyle="Italic" />
                                                     </StackPanel>
                                                 </Button>
@@ -229,10 +250,11 @@
             </ScrollViewer>
 
             <!-- Board: one lane per section, category or person; one column per status -->
-            <!-- Columns share the width so every status stays on screen; cards wrap instead of scrolling sideways -->
+            <!-- Columns share the width so every status stays on screen, down to a readable minimum: narrower than that,
+                 the board scrolls sideways (BoardWidth in the code sets the width) -->
             <ScrollViewer x:Name="BoardScroller" Grid.Row="2" Focusable="True" IsVisible="{Binding IsBoardView}" Background="{DynamicResource fill-200}"
-                          HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl ItemsSource="{Binding Lanes}" Margin="12,8">
+                          HorizontalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="BoardLanes" ItemsSource="{Binding Lanes}" Margin="12,8" HorizontalAlignment="Left">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:TodoBoardLaneViewModel">
                             <StackPanel Margin="0,4,0,10">
@@ -257,7 +279,7 @@
                                                                 <Border Classes="card" CornerRadius="8" ToolTip.Tip="Drag to another column to change the status · Ctrl+click selects several"
                                                                         Padding="10,8" Margin="0,0,0,8" BoxShadow="0 1 2 0 #0F000000" Opacity="{Binding RowOpacity}">
                                                                     <!-- Like the rows of Today and Planned: a click edits the card in place, the arrow shows it in the list. -->
-                                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                                    <Grid ColumnDefinitions="Auto,*">
                                                                         <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}"
                                                                                 Content="{Binding Box}" ToolTip.Tip="Click: done · right-click: choose a status" VerticalAlignment="Top"
                                                                                 AutomationProperties.Name="Change status"
@@ -267,13 +289,23 @@
                                                                                 Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">
                                                                             <StackPanel>
                                                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                                                                                <TextBlock Text="{Binding Details}" Foreground="{DynamicResource text-200}" FontSize="11" TextWrapping="Wrap" />
+                                                                                <TextBlock Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                                           Foreground="{DynamicResource text-200}" FontSize="11" TextWrapping="Wrap" />
+                                                                                <!-- The task's first linked image: a pill at the bottom of the card, the picture on hover -->
+                                                                                <Border IsVisible="{Binding HasImage}" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="6,1"
+                                                                                        CornerRadius="8" Background="{DynamicResource accent-brand-100}">
+                                                                                    <ToolTip.Tip>
+                                                                                        <Image Source="{Binding Image}" Stretch="Uniform" StretchDirection="DownOnly" MaxWidth="360" MaxHeight="260" />
+                                                                                    </ToolTip.Tip>
+                                                                                    <TextBlock Text="{Binding ImageName}" FontSize="11" Foreground="{DynamicResource text-brand}" TextTrimming="CharacterEllipsis" />
+                                                                                </Border>
                                                                             </StackPanel>
                                                                         </Button>
                                                                         <TextBox Grid.Column="1" Classes="field" IsVisible="{Binding IsEditing}" Text="{Binding EditText}"
                                                                                  Padding="6,4" MinHeight="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Top" TextWrapping="Wrap"
                                                                                  KeyDown="OnRowEditKeyDown" LostFocus="OnRowEditLostFocus" AttachedToVisualTree="OnRowEditShown" AutomationProperties.Name="Edit the task" />
-                                                                        <Button Grid.Column="2" Classes="ghost" ToolTip.Tip="Show in the list" AutomationProperties.Name="Show in the list" VerticalAlignment="Top"
+                                                                        <Button Grid.Column="1" Classes="ghost open" ToolTip.Tip="Show in the list" AutomationProperties.Name="Show in the list"
+                                                                                VerticalAlignment="Top" HorizontalAlignment="Right" Padding="4" MinWidth="24" MinHeight="24" Margin="0,-2,-4,0"
                                                                                 Command="{Binding $parent[UserControl].((vm:TodoWorkspaceViewModel)DataContext).OpenInListCommand}"
                                                                                 CommandParameter="{Binding}"><v:TodoIcon Kind="arrow" Width="14" Height="14" Opacity="0.6" /></Button>
                                                                     </Grid>

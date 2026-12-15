@@ -137,6 +137,9 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 24px; }
 .chip.link { border-color: var(--line); color: var(--accent); text-decoration: none; }
 .chip.link b { color: var(--ink); font-weight: 600; }
 .chip.link.plain { border-style: dashed; }
+/* In the list a plain click edits the line; only Ctrl+click follows a chip, so only then does it show the hand. */
+.row .chip { cursor: text; }
+body.cmd .row .chip.link, .row .chip[data-filter] { cursor: pointer; }
 .progress { color: var(--muted); font-size: 12px; margin-left: 4px; white-space: nowrap; }
 
 /* board */

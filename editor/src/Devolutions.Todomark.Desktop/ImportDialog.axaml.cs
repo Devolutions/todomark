@@ -46,6 +46,7 @@ public sealed partial class ImportDialog : Window
     public ImportDialog()
     {
         this.InitializeComponent();
+        TodoDialogButtons.Arrange(this.FooterButtons);
         this.FormatList.ItemsSource = Formats;
         this.FormatList.SelectedIndex = 0;
         this.DropZone.AddHandler(DragDrop.DragEnterEvent, (_, _) => this.DropZone.Classes.Add("over"));

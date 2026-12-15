@@ -1,29 +1,38 @@
 namespace Devolutions.Todomark.Desktop;
 
 using System;
+using System.Collections.Generic;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Devolutions.Todomark.Views;
 
-// The small box the tray icon and the global hotkey open: one line, Enter adds it to the inbox of the target sheet.
+// The small box the tray icon and the global hotkey open: one line, Enter adds it to the chosen section of the target
+// sheet (the inbox unless another one is picked).
 public sealed class QuickAddWindow : Window
 {
-    private readonly Func<string, string?> add;
+    private readonly Func<string, int?, string?> add;
 
     private readonly TextBox box;
 
     private readonly TextBlock status;
 
+    private readonly ComboBox section;
+
+    private readonly string sheet;
+
     private bool closing;
 
-    public QuickAddWindow(string target, Func<string, string?> add)
+    // Sections are the sheet's headings in order; a picked one is passed back as its index in that list, null for the inbox.
+    public QuickAddWindow(string target, string inbox, IReadOnlyList<(string Name, int Level)> sections, string? lastSection, Func<string, int?, string?> add)
     {
         this.add = add;
+        this.sheet = target;
         this.Title = "Quick add";
-        this.Width = 480;
+        this.Width = 520;
         this.SizeToContent = SizeToContent.Height;
         this.CanResize = false;
         this.ShowInTaskbar = false;
@@ -40,7 +49,31 @@ public sealed class QuickAddWindow : Window
             FontSize = 14,
             InnerLeftContent = new TodoIcon { Kind = "plus", Margin = new Thickness(10, 0, 2, 0), Foreground = this.Brush("text-brand") },
         };
-        this.status = new TextBlock { Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center };
+        this.status = new TextBlock { [Grid.ColumnProperty] = 1, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+
+        // The inbox first, then every heading, indented by level; the heading named like the inbox is the inbox itself.
+        this.section = new ComboBox { MinWidth = 150, MaxWidth = 240, FontSize = 12, Padding = new Thickness(8, 2), MinHeight = 26, [AutomationProperties.NameProperty] = "Section", [ToolTip.TipProperty] = "Section the task goes to (Alt+Down)" };
+        this.section.Items.Add(new ComboBoxItem { Content = inbox + "  (inbox)", Tag = (int?)null });
+        for (int i = 0; i < sections.Count; i++)
+        {
+            (string name, int level) = sections[i];
+            if (!string.Equals(name.Trim(), inbox, StringComparison.OrdinalIgnoreCase))
+            {
+                this.section.Items.Add(new ComboBoxItem { Content = new string(' ', Math.Max(0, level - 1) * 3) + name.Trim(), Tag = (int?)i });
+            }
+        }
+
+        this.section.SelectedIndex = 0;
+        for (int i = 1; i < this.section.Items.Count; i++)
+        {
+            // Two sections of that name: the first, as the spec picks it everywhere.
+            if (this.section.Items[i] is ComboBoxItem { Tag: int index } && string.Equals(sections[index].Name.Trim(), lastSection, StringComparison.OrdinalIgnoreCase))
+            {
+                this.section.SelectedIndex = i;
+                break;
+            }
+        }
+
         this.SetTarget(target);
 
         this.Content = new StackPanel
@@ -52,11 +85,12 @@ public sealed class QuickAddWindow : Window
                 this.box,
                 new Grid
                 {
-                    ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                    ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
                     Children =
                     {
+                        this.section,
                         this.status,
-                        new TextBlock { [Grid.ColumnProperty] = 1, Classes = { "caption" }, Text = "Enter add  ·  Shift+Enter add another  ·  Esc close" },
+                        new TextBlock { [Grid.ColumnProperty] = 2, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, Text = "Enter add  ·  Shift+Enter another  ·  Esc close" },
                     },
                 },
             },
@@ -66,7 +100,10 @@ public sealed class QuickAddWindow : Window
         this.Deactivated += (_, _) => this.CloseOnce();
     }
 
-    public void SetTarget(string target) => this.status.Text = "To Inbox in " + target;
+    public void SetTarget(string target) => this.status.Text = "in " + target;
+
+    // The name of the picked section, for the next box to start on; null for the inbox.
+    public string? PickedSection => this.section.SelectedItem is ComboBoxItem { Tag: int } item ? (item.Content as string)?.Trim() : null;
 
     // From the hotkey: centred in the upper third of the screen, like a launcher.
     public void PlaceCentered()
@@ -109,7 +146,7 @@ public sealed class QuickAddWindow : Window
             string text = this.box.Text?.Trim() ?? string.Empty;
             if (text.Length > 0)
             {
-                string? error = this.add(text);
+                string? error = this.add(text, (this.section.SelectedItem as ComboBoxItem)?.Tag as int?);
                 if (error != null)
                 {
                     this.status.Text = error;
@@ -118,7 +155,7 @@ public sealed class QuickAddWindow : Window
                 }
 
                 this.box.Text = string.Empty;
-                this.status.Text = "Added  ·  " + (this.status.Text ?? string.Empty).Replace("Added  ·  ", string.Empty);
+                this.status.Text = "Added  ·  in " + this.sheet;
             }
 
             if (e.KeyModifiers != KeyModifiers.Shift)
