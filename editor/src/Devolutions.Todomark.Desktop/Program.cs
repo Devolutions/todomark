@@ -2,7 +2,6 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using Devolutions.Todomark.Cli;
 using Avalonia;
@@ -15,8 +14,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        MultiInstance = args.Contains(MultiInstanceArgument);
-        args = [.. args.Where(static a => a != MultiInstanceArgument)];
+        // Only as the first argument: further on it can be a command's data ("add -- --multi-instance") or an option's value.
+        MultiInstance = args.Length > 0 && args[0] == MultiInstanceArgument;
+        if (MultiInstance)
+        {
+            args = args[1..];
+        }
 
         if (args.Length == 1 && args[0] == QuitSignal.Argument)
         {
@@ -70,8 +73,8 @@ internal static class Program
         return 0;
     }
 
-    // A copy started with it runs on its own beside any other: it hands nothing to a running copy and later starts never
-    // come to it. Tests use it to run a build next to the installed app.
+    // A copy started with it first ("Todomark.exe --multi-instance [files]") runs on its own beside any other: it hands
+    // nothing to a running copy and later starts never come to it. Tests use it to run a build next to the installed app.
     public const string MultiInstanceArgument = "--multi-instance";
 
     public static bool MultiInstance { get; private set; }
