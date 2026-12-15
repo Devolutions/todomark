@@ -87,6 +87,8 @@ public partial class TodoWorkspaceView : UserControl
         ("Shift+↑ ↓, then a key", "Change every selected task"),
         ("F6", "Go to the selection's bar (← → Esc)"),
         ("Ctrl+Shift+O", "Go to a section"),
+        ("Ctrl+Shift+[", "Fold or unfold the section (or click its #)"),
+        ("Ctrl+H", "Find and replace in the sheet"),
         ("Alt+Z", "Word wrap on / off"),
         ("Click [ ], right-click", "Done / choose a status"),
         ("Shift+F10", "Choose a status"),
@@ -402,6 +404,7 @@ public partial class TodoWorkspaceView : UserControl
     public void LoadText(string text)
     {
         int caret = this.Editor.CaretOffset;
+        this.ClearFolds();
         this.applying = true;
         this.Editor.Document = new TextDocument(text);
         this.Editor.CaretOffset = Math.Min(caret, text.Length);
@@ -495,6 +498,16 @@ public partial class TodoWorkspaceView : UserControl
         {
             this.SyncNavSelection();
             this.UpdateContextHint();
+
+            // The find bar searches the list's text: off the list it would edit what is hidden.
+            if (this.viewModel?.IsListView != true)
+            {
+                this.HideFindReplace();
+
+                // The selection's toolbar belongs to the list's text too.
+                this.HideSelectionBar();
+            }
+
             Dispatcher.UIThread.Post(this.KeepFocusOutOfHiddenEditor, DispatcherPriority.Background);
         }
         else if (e.PropertyName == nameof(TodoWorkspaceViewModel.ShowRaw))
@@ -576,7 +589,7 @@ public partial class TodoWorkspaceView : UserControl
         }
         else if (e.Key == Key.Escape)
         {
-            row.IsEditing = false;
+            this.viewModel.CancelEdit(row);
             e.Handled = true;
         }
     }
@@ -639,6 +652,22 @@ public partial class TodoWorkspaceView : UserControl
         else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.N)
         {
             this.QuickAddBox.Focus();
+            e.Handled = true;
+        }
+        else if ((e.KeyModifiers == TodoKeys.Command && e.Key == Key.H && !OperatingSystem.IsMacOS()) || (e.KeyModifiers == (TodoKeys.Command | KeyModifiers.Alt) && e.Key == Key.F))
+        {
+            // Cmd+H hides the app on a Mac, which uses Cmd+Option+F for replace.
+            this.ShowFindReplace();
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == (TodoKeys.Command | KeyModifiers.Shift) && e.Key == Key.OemOpenBrackets && this.viewModel?.IsListView == true)
+        {
+            // The section the caret is in folds or unfolds, as a click on its # marks does.
+            if (this.HeadingAtOrAbove(this.Editor.TextArea.Caret.Line - 1) is { } heading)
+            {
+                this.ToggleFold(heading);
+            }
+
             e.Handled = true;
         }
         else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.L && this.viewModel != null)
@@ -764,7 +793,9 @@ public partial class TodoWorkspaceView : UserControl
     {
         TextDocument document = this.Editor.Document;
         DocumentLine line = document.GetLineByNumber(Math.Clamp(lineIndex + 1, 1, document.LineCount));
-        this.Editor.CaretOffset = line.Offset + Math.Min(column, line.Length);
+        int offset = line.Offset + Math.Min(column, line.Length);
+        this.UnfoldAt(offset);
+        this.Editor.CaretOffset = offset;
         this.Editor.TextArea.Caret.BringCaretToView();
     }
 
@@ -854,17 +885,7 @@ public partial class TodoWorkspaceView : UserControl
         {
             // The keyboard's right-click on a task line: the same status list as right-clicking its box.
             e.Handled = true;
-            this.ShowStatusMenu(this.Editor, task, c =>
-            {
-                this.viewModel.SetText(this.Editor.Text);
-                TodoDocument now = this.viewModel.Document;
-                if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
-                {
-                    this.ApplyLines(TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now), index, this.ColumnInLine());
-                }
-
-                this.Editor.TextArea.Focus();
-            }, atPointer: false, this.CaretPoint());
+            this.ShowLineStatusMenu(index, task, this.ColumnInLine(), atPointer: false, this.CaretPoint());
         }
         else if (e.Key == Key.T && mods == TodoKeys.Command && task != null)
         {
@@ -1140,7 +1161,7 @@ public partial class TodoWorkspaceView : UserControl
     {
         if (sender is Button { DataContext: TodoRowViewModel row } && this.viewModel != null)
         {
-            this.viewModel.ToggleDone(row.Task);
+            this.viewModel.ToggleRowDone(row);
         }
     }
 
@@ -1149,9 +1170,51 @@ public partial class TodoWorkspaceView : UserControl
     {
         if (e.InitialPressMouseButton == MouseButton.Right && sender is Button { DataContext: TodoRowViewModel row } button && this.viewModel != null)
         {
-            this.ShowStatusMenu(button, row.Task, c => this.viewModel.SetTaskStatus(row.Task, c), atPointer: false);
+            this.ShowRowStatusMenu(button, row);
             e.Handled = true;
         }
+    }
+
+    // A row or a card: the status goes to every selected card when this one is among them.
+    private void ShowRowStatusMenu(Control at, TodoRowViewModel row)
+    {
+        // A row of another open sheet changes alone: the selection's line numbers are this sheet's.
+        List<int> targets = row.Owner == null ? this.StatusTargets(row.Task.Line, fromEditor: false) : [];
+        this.ShowStatusMenu(at, row.Task, c =>
+        {
+            if (targets.Count > 0)
+            {
+                this.ApplyBulk(TodoBulkAction.Status, c.ToString(), targets);
+            }
+            else
+            {
+                this.viewModel!.SetRowStatus(row, c);
+            }
+        }, atPointer: false);
+    }
+
+    // A task line in the list: the status goes to every selected task when the line is part of a selection of several.
+    private void ShowLineStatusMenu(int index, TodoTask task, int column, bool atPointer, Point? at = null)
+    {
+        List<int> targets = this.StatusTargets(index, fromEditor: true);
+        this.ShowStatusMenu(this.Editor, task, c =>
+        {
+            if (targets.Count > 0)
+            {
+                this.ApplyKeepingSelection(TodoBulkAction.Status, c.ToString(), targets);
+            }
+            else
+            {
+                this.viewModel!.SetText(this.Editor.Text);
+                TodoDocument now = this.viewModel.Document;
+                if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
+                {
+                    this.ApplyLines(TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now), index, column);
+                }
+            }
+
+            this.Editor.TextArea.Focus();
+        }, atPointer, at);
     }
 
     private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -1215,14 +1278,26 @@ public partial class TodoWorkspaceView : UserControl
             Point inView = e.GetPosition(this.Editor.TextArea.TextView);
             bool onMarks = doc.LineInfo[index].Kind == TodoLineKind.Heading && marks > markStart
                 && inView.X >= this.ColumnLeft(index, markStart) && inView.X < this.ColumnLeft(index, marks);
-            (int From, int To)? block = this.SelectedWholeLines(offset) ?? (onMarks ? (index, index + 1) : null);
+            (int From, int To)? selectedLines = this.SelectedWholeLines(offset);
+            (int From, int To)? block = selectedLines ?? (onMarks ? (index, index + 1) : null);
             if (block is { } lines)
             {
                 e.Handled = true;
+
+                // A click in place on a heading's # marks folds or unfolds its section; a press that moves drags it.
+                bool foldOnClick = selectedLines == null && onMarks;
                 this.BeginLinesPress(e, lines.From, lines.To, () =>
                 {
                     this.Editor.TextArea.ClearSelection();
-                    this.Editor.CaretOffset = Math.Min(offset, this.Editor.Document.TextLength);
+                    if (foldOnClick)
+                    {
+                        this.ToggleFold(index);
+                    }
+                    else
+                    {
+                        this.Editor.CaretOffset = Math.Min(offset, this.Editor.Document.TextLength);
+                    }
+
                     this.Editor.TextArea.Focus();
                 });
                 return;
@@ -1244,17 +1319,7 @@ public partial class TodoWorkspaceView : UserControl
             // Right-click lists the statuses; a click released in place checks the box, a press that moves drags the task.
             if (pointer.IsRightButtonPressed)
             {
-                this.ShowStatusMenu(this.Editor, task, c =>
-                {
-                    this.viewModel.SetText(this.Editor.Text);
-                    TodoDocument now = this.viewModel.Document;
-                    if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
-                    {
-                        this.ApplyLines(TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now), index, indent + 4);
-                    }
-
-                    this.Editor.TextArea.Focus();
-                }, atPointer: true);
+                this.ShowLineStatusMenu(index, task, indent + 4, atPointer: true);
                 return;
             }
 

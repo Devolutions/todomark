@@ -32,7 +32,9 @@ public static partial class TodoParser
     // An id: 2 to 32 letters, digits, - or _, starting with a letter or a digit.
     private const string IdPattern = "[A-Za-z0-9][A-Za-z0-9_-]{1,31}";
 
-    [GeneratedRegex(@"^(#{1,6}) +(\S.*)$")]
+    // "#Next" reads like "# Next", as in the original Markdown. Only a letter may follow the "#"s directly, so
+    // "#+TITLE" (Org), "#1" and "#!" stay text.
+    [GeneratedRegex(@"^(#{1,6})(?: +(\S.*)|(\p{L}.*))$")]
     private static partial Regex HeadingRegex();
 
     [GeneratedRegex(@"^\[(.)\](?: (.*)|$)")]
@@ -700,7 +702,7 @@ public static partial class TodoParser
                 {
                     Line = i,
                     Level = level,
-                    Name = TodoLinks.WithoutId(heading.Groups[2].Value.Trim(), out string? headingId),
+                    Name = TodoLinks.WithoutId((heading.Groups[2].Success ? heading.Groups[2] : heading.Groups[3]).Value.Trim(), out string? headingId),
                     Id = headingId,
                     Parent = headingStack.Count > 0 ? headingStack[^1] : null,
                 };

@@ -278,6 +278,33 @@ public static partial class TodoViews
         return total;
     }
 
+    private static readonly string[] PlannedBuckets = ["Overdue", "Today", "Tomorrow", "Next 7 days", "Later"];
+
+    private static readonly string[] TodayGroups = ["Overdue", "Today", "Plan my day"];
+
+    // Where a group goes among a built-in view's groups, for merging the groups of several sheets: Build's own order.
+    // Groups the view doesn't name (a saved view's single group) all rank last, in the order they come.
+    public static int GroupOrder(string view, string name)
+    {
+        string[] order = view switch
+        {
+            Today => TodayGroups,
+            Planned => PlannedBuckets,
+            _ => [],
+        };
+        int index = Array.IndexOf(order, name);
+        return index >= 0 ? index : int.MaxValue;
+    }
+
+    // Rows of several sheets merged into one group, ordered as Build orders one sheet's: Planned by date, Important by
+    // priority; the rest keep their order. The tasks' own sheets give the week start (Planned).
+    public static List<T> OrderInGroup<T>(string view, IEnumerable<T> rows, Func<T, TodoTask> task, Func<T, TodoDocument> sheet, DateTime now) => view switch
+    {
+        Planned => [.. rows.OrderBy(r => TodoPlanning.PlannedDate(task(r), now, TodoPlanning.WeekStartsSunday(sheet(r))))],
+        Important => [.. rows.OrderByDescending(r => task(r).Priority)],
+        _ => [.. rows],
+    };
+
     public static List<TodoViewGroup> Build(TodoDocument doc, string view, DateTime now)
     {
         List<TodoTask> all = doc.AllTasks().ToList();
@@ -308,7 +335,7 @@ public static partial class TodoViews
             }
 
             case Planned:
-                foreach (string bucket in new[] { "Overdue", "Today", "Tomorrow", "Next 7 days", "Later" })
+                foreach (string bucket in PlannedBuckets)
                 {
                     AddGroup(bucket, all.Where(x => TodoPlanning.PlannedBucket(x, now, weekStartsSunday) == bucket).OrderBy(x => TodoPlanning.PlannedDate(x, now, weekStartsSunday)).ToList());
                 }

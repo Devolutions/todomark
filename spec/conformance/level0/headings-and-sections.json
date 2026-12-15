@@ -7,8 +7,9 @@
     "task",
     "heading",
     "task",
-    "title",
-    "task"
+    "heading",
+    "task",
+    "text"
   ],
   "tasks": [
     {
@@ -82,7 +83,7 @@
       "status": " ",
       "kind": "open",
       "title": "d",
-      "section": "Three",
+      "section": "NoSpace",
       "id": null,
       "due": null,
       "start": null,

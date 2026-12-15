@@ -275,7 +275,7 @@ function render(src){
     if(inHeader)return;
     if(!l.trim()){html.push('<div class="ln"></div>');return}
     const ind=(/^ */.exec(l)[0].length)>=4?' ind':'';const s=l.trim();let m;
-    if(m=/^#{1,6} (.+)$/.exec(s)){html.push(`<div class="ln hd">${esc(m[1])}</div>`);return}
+    if(m=/^#{1,6}(?: +|(?=\p{L}))(.+)$/u.exec(s)){html.push(`<div class="ln hd">${esc(m[1])}</div>`);return}
     if(m=/^\[(.)\](?: (.*))?$/.exec(s)){
       const c=m[1],txt=m[2]||'';const closed=c=='x'||c=='X'||c=='~';const act='-?!>'.includes(c);
       const box=`<span class="box${closed?' done':act?' act':''}">${closed?'✓':c==' '?'':esc(c)}</span>`;

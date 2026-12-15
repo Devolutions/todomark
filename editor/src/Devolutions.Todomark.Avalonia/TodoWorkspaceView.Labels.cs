@@ -53,6 +53,13 @@ public partial class TodoWorkspaceView
             return;
         }
 
+        // A row of another open sheet: its line number means nothing in this sheet, and the conversions edit this editor.
+        if (row.Owner != null)
+        {
+            vm.Status = "To convert " + name + ", open the task in " + row.SheetName + " (the arrow at the end of the row)";
+            return;
+        }
+
         TodoDocument doc = vm.Document;
         if (row.Line >= doc.Lines.Count || TodoLabels.On(doc.Lines[row.Line]).FirstOrDefault(l => l.Kind == TodoLabelKind.Badge && l.Name == name) is not { } label)
         {

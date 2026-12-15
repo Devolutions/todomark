@@ -345,6 +345,39 @@ public static partial class TodoActions
         return (lines, line);
     }
 
+    // Lines moved in from another sheet (a task with its subtasks, or whole lines): to the inbox, as quick add puts a task
+    // there, their common indent taken off so the block lands at the top level. Line is the block's first line.
+    // Nothing but blank lines moves nothing: no inbox heading is made for them.
+    public static (List<string> Lines, int Line) ReceiveBlock(TodoDocument doc, IReadOnlyList<string> block)
+    {
+        if (block.All(TodoParser.IsBlank))
+        {
+            return ([.. doc.Lines], -1);
+        }
+
+        (List<string> lines, int line) = AddToSection(doc, null, string.Empty, titles: true);
+        lines.RemoveAt(line);
+
+        // By width, as nesting is read: a tab is 4 columns, so "  [ ] Parent" over "\t[ ] Child" keeps the child inside.
+        int common = block.Where(static l => !TodoParser.IsBlank(l)).Min(static l => TodoParser.IndentOf(l).Width);
+        lines.InsertRange(line, block.Select(l => TodoParser.IsBlank(l) ? string.Empty : Outdent(l, common)));
+        return (lines, line);
+    }
+
+    // Takes a width of leading indent off a line; a tab that reaches past it leaves the rest as spaces.
+    private static string Outdent(string line, int width)
+    {
+        int removed = 0;
+        int i = 0;
+        while (i < line.Length && removed < width && line[i] is ' ' or '\t')
+        {
+            removed += line[i] == '\t' ? 4 : 1;
+            i++;
+        }
+
+        return new string(' ', Math.Max(0, removed - width)) + line[i..];
+    }
+
     // With done = bottom, an emptied Done section loses its heading and the blank line directly before it.
     public static List<string> DropEmptyDoneSection(IReadOnlyList<string> lines)
     {

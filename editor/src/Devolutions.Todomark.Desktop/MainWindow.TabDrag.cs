@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -76,14 +77,15 @@ public partial class MainWindow
         menu.ShowAt(this.AllSheetsButton);
     }
 
-    // Right-click on a tab: close it, the others, or those to its right, as in a browser. Each unsaved sheet still asks.
+    // Right-click on a tab, as in a browser: close it, the others or those to its right (pinned sheets stay, and each
+    // unsaved sheet still asks), pin it, or reach its file.
     private void ShowTabMenu(SheetTab tab, Control target)
     {
         int index = this.model.Tabs.IndexOf(tab);
-        List<SheetTab> others = [.. this.model.Tabs.Where(t => !ReferenceEquals(t, tab))];
-        List<SheetTab> right = [.. this.model.Tabs.Skip(index + 1)];
+        List<SheetTab> others = [.. this.model.Tabs.Where(t => !ReferenceEquals(t, tab) && !t.IsPinned)];
+        List<SheetTab> right = [.. this.model.Tabs.Skip(index + 1).Where(static t => !t.IsPinned)];
         MenuFlyout menu = new() { Placement = PlacementMode.Pointer };
-        MenuItem close = new() { Header = "Close", InputGesture = new KeyGesture(Key.W, TodoKeys.Command) };
+        MenuItem close = new() { Header = "Close", InputGesture = new KeyGesture(Key.W, TodoKeys.Command), IsEnabled = !tab.IsPinned };
         close.Click += (_, _) => _ = this.RequestClose(tab);
         menu.Items.Add(close);
         MenuItem closeOthers = new() { Header = "Close other sheets", IsEnabled = others.Count > 0 };
@@ -92,7 +94,41 @@ public partial class MainWindow
         MenuItem closeRight = new() { Header = "Close sheets to the right", IsEnabled = right.Count > 0 };
         closeRight.Click += (_, _) => _ = this.CloseSheets(right);
         menu.Items.Add(closeRight);
+        menu.Items.Add(new Separator());
+        MenuItem pin = new() { Header = tab.IsPinned ? "Unpin" : "Pin", Icon = new TodoIcon { Kind = "pin" } };
+        pin.Click += (_, _) => this.SetPinned(tab, !tab.IsPinned);
+        menu.Items.Add(pin);
+        menu.Items.Add(new Separator());
+        MenuItem copyPath = new() { Header = "Copy path", IsEnabled = tab.FilePath != null };
+        copyPath.Click += async (_, _) =>
+        {
+            if (this.Clipboard is { } clipboard && tab.FilePath is { } path)
+            {
+                await clipboard.SetTextAsync(path);
+                tab.ViewModel.Status = "Copied " + path;
+            }
+        };
+        menu.Items.Add(copyPath);
+        MenuItem showInFolder = new() { Header = OperatingSystem.IsMacOS() ? "Show in Finder" : "Show in folder", IsEnabled = tab.FilePath != null, Icon = new TodoIcon { Kind = "open" } };
+        showInFolder.Click += (_, _) => this.ShowInFolder(tab.FilePath);
+        menu.Items.Add(showInFolder);
         menu.ShowAt(target, showAtPointer: true);
+    }
+
+    // Pinned sheets sit together at the front, in the order they were pinned; unpinning puts the sheet right after them.
+    private void SetPinned(SheetTab tab, bool pinned)
+    {
+        int from = this.model.Tabs.IndexOf(tab);
+        tab.IsPinned = false;
+        int to = this.model.Tabs.Count(static t => t.IsPinned);
+        if (from >= 0 && from != to)
+        {
+            this.model.Tabs.Move(from, to);
+        }
+
+        tab.IsPinned = pinned;
+        this.tabPanel?.InvalidateMeasure();
+        this.PersistOpenSheets();
     }
 
     private async Task CloseSheets(List<SheetTab> tabs)
@@ -169,13 +205,14 @@ public partial class MainWindow
 
         // Where it is now among the shown tabs: the shown neighbours to its left.
         int left = shown.Count(i => i < from);
-        if (passed > left)
+        int to = passed > left ? shown[passed - 1] : passed < left ? shown[passed] : from;
+
+        // Pinned sheets stay together at the front: a pinned tab moves among them, any other only after them.
+        int pinnedCount = this.model.Tabs.Count(static t => t.IsPinned);
+        to = tab.IsPinned ? Math.Min(to, pinnedCount - 1) : Math.Max(to, pinnedCount);
+        if (to != from)
         {
-            this.model.Tabs.Move(from, shown[passed - 1]);
-        }
-        else if (passed < left)
-        {
-            this.model.Tabs.Move(from, shown[passed]);
+            this.model.Tabs.Move(from, to);
         }
 
         e.Handled = true;
@@ -199,6 +236,37 @@ public partial class MainWindow
         this.draggingTab = false;
         this.pressedTab = null;
     }
+
+    // A task dragged out of a sheet's list: the other sheet whose tab is under the pointer, that tab marked as the place it
+    // will land; a null pointer (the drag ended) clears the mark.
+    private TodoWorkspaceViewModel? SheetTabAt(SheetTab from, PointerEventArgs? e)
+    {
+        SheetTab? target = null;
+        if (e != null)
+        {
+            Point at = e.GetPosition(this.TabStrip);
+            if (new Rect(this.TabStrip.Bounds.Size).Contains(at) && this.TabStrip.InputHitTest(at) is Visual hit
+                && hit.GetSelfAndVisualAncestors().OfType<StyledElement>().FirstOrDefault(static s => s.DataContext is SheetTab)?.DataContext is SheetTab tab
+                && !ReferenceEquals(tab, from))
+            {
+                target = tab;
+            }
+        }
+
+        // The tab buttons are walked only when the target changes, not on every pointer move.
+        if (!ReferenceEquals(target, this.dropTargetTab))
+        {
+            this.dropTargetTab = target;
+            foreach (Button button in this.TabStrip.GetVisualDescendants().OfType<Button>().Where(static b => b.Classes.Contains("tab")))
+            {
+                button.Classes.Set("droptarget", target != null && ReferenceEquals(button.DataContext, target));
+            }
+        }
+
+        return target?.ViewModel;
+    }
+
+    private SheetTab? dropTargetTab;
 
     private static bool IsOnCloseButton(Visual source)
     {

@@ -55,7 +55,7 @@ public sealed partial class TaskPaperImporter : ITodoImporter
     [GeneratedRegex(@"^[A-Za-z][\w.-]*::(?:\s|$)")]
     private static partial Regex PropertyRegex();
 
-    [GeneratedRegex(@"^#{1,6}\s")]
+    [GeneratedRegex(@"^#{1,6}(?:\s|\p{L})")]
     private static partial Regex HeadingLookalikeRegex();
 
     [GeneratedRegex(@"^\s*- \[.\]")]

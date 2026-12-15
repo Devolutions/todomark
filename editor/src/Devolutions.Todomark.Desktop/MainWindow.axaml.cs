@@ -517,7 +517,8 @@ public partial class MainWindow : Window
                 return;
             }
 
-            if (existing.FilePath != null && this.settings.Sheets.FirstOrDefault(p => string.Equals(p.Key, existing.FilePath, StringComparison.OrdinalIgnoreCase)).Value is { } state)
+            // A sheet with no file is remembered by its backup ("unsaved:" and its name): its pin comes back too.
+            if (TabToken(existing) is { } token && this.settings.Sheets.FirstOrDefault(p => string.Equals(p.Key, token, StringComparison.OrdinalIgnoreCase)).Value is { } state)
             {
                 // A saved view the file no longer defines falls back to the list.
                 if (state.View != null && existing.ViewModel.NavItems.Any(n => n.Key == state.View))
@@ -527,6 +528,11 @@ public partial class MainWindow : Window
 
                 existing.ViewModel.ShowRaw = state.Raw;
                 existing.ViewModel.ShowSidePanel = state.SidePanel;
+                existing.IsPinned = state.Pinned;
+                if (state.NoArchiveOffer)
+                {
+                    existing.DismissArchiveOffer();
+                }
             }
 
             if (existing.IsNew)
@@ -537,7 +543,30 @@ public partial class MainWindow : Window
 
             existing.ViewModel.ReminderDue += (_, task) => this.OnReminderDue(existing, task);
             existing.ViewModel.OpenSheetRequested += (_, request) => this.OpenLinkedSheet(request.Path, request.Link);
-            this.model.Tabs.Add(existing);
+
+            // "All open sheets" in Today, Planned, Important and search: the other tabs, and their changes as they happen.
+            SheetTab self = existing;
+            existing.ViewModel.OtherSheets = () => [.. this.model.Tabs.Where(t => !ReferenceEquals(t, self)).Select(static t => t.ViewModel)];
+            existing.ViewModel.RevealInOtherSheetRequested += (_, request) => this.RevealInSheet(request.Sheet, request.Line);
+            existing.View.SheetTabUnderPointer = e => this.SheetTabAt(self, e);
+            existing.ViewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(TodoWorkspaceViewModel.Text) && this.model.ActiveTab is { } active && !ReferenceEquals(active, self))
+                {
+                    active.ViewModel.OtherSheetsChanged();
+                }
+            };
+
+            // A sheet that was pinned comes back with the other pinned ones, at the front.
+            if (existing.IsPinned)
+            {
+                this.model.Tabs.Insert(this.model.Tabs.Count(static t => t.IsPinned), existing);
+            }
+            else
+            {
+                this.model.Tabs.Add(existing);
+            }
+
             existing.View.IsVisible = false;
             this.SheetHost.Children.Add(existing.View);
             if (existing.FilePath != null)
@@ -553,6 +582,16 @@ public partial class MainWindow : Window
             this.Activate(existing);
             this.PersistOpenSheets();
             this.RefreshRecent();
+        }
+    }
+
+    // The arrow of a row of another sheet in an "All open sheets" view: that sheet's tab, the line shown in its list.
+    private void RevealInSheet(TodoWorkspaceViewModel sheet, int line)
+    {
+        if (this.model.Tabs.FirstOrDefault(t => ReferenceEquals(t.ViewModel, sheet)) is { } tab)
+        {
+            this.Activate(tab);
+            sheet.RevealLine(line);
         }
     }
 
@@ -573,6 +612,9 @@ public partial class MainWindow : Window
         }
 
         this.Title = tab == null ? "Todomark" : tab.Title + " - Todomark";
+
+        // Other sheets may have changed, opened or closed while this one was hidden.
+        tab?.ViewModel.OtherSheetsChanged();
         tab?.View.FocusEditor();
 
         // A sheet picked from the list of those not shown takes a place in the strip.
@@ -598,6 +640,10 @@ public partial class MainWindow : Window
         {
             this.model.ActiveTab = null;
             this.Activate(this.model.Tabs.Count == 0 ? null : this.model.Tabs[Math.Min(index, this.model.Tabs.Count - 1)]);
+        }
+        else
+        {
+            this.model.ActiveTab?.ViewModel.OtherSheetsChanged();
         }
 
         this.PersistOpenSheets();
@@ -633,6 +679,12 @@ public partial class MainWindow : Window
 
     private async Task RequestClose(SheetTab tab)
     {
+        if (tab.IsPinned)
+        {
+            tab.ViewModel.Status = "This sheet is pinned: right-click its tab and choose Unpin to close it";
+            return;
+        }
+
         if (await this.ConfirmUnsaved(tab) && this.model.Tabs.Contains(tab))
         {
             this.CloseSheet(tab);
@@ -655,9 +707,31 @@ public partial class MainWindow : Window
         }
 
         SaveTextTo(path, tab.ViewModel.Text);
+        this.ReopenAsFile(tab, path);
+        return true;
+    }
+
+    // A sheet without a file saved to one: its tab is replaced by the file's, in the same place, pinned if it was.
+    private void ReopenAsFile(SheetTab tab, string path)
+    {
+        bool pinned = tab.IsPinned;
+        int index = this.model.Tabs.IndexOf(tab);
         this.CloseSheet(tab);
         this.OpenSheet(path);
-        return true;
+        if (this.model.Tabs.FirstOrDefault(t => string.Equals(t.FilePath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) is not { } reopened)
+        {
+            return;
+        }
+
+        if (pinned)
+        {
+            this.SetPinned(reopened, true);
+        }
+        else if (this.model.Tabs.IndexOf(reopened) is var at && index >= 0 && at != index)
+        {
+            this.model.Tabs.Move(at, Math.Clamp(index, this.model.Tabs.Count(static t => t.IsPinned), this.model.Tabs.Count - 1));
+            this.PersistOpenSheets();
+        }
     }
 
     private Task<string?> AskSave(string title)
@@ -701,13 +775,27 @@ public partial class MainWindow : Window
         this.settings.Tabs = this.model.Tabs.Select(TabToken).OfType<string>().ToList();
         this.settings.ActiveFile = this.model.ActiveTab is { } activeTab ? TabToken(activeTab) : null;
         this.settings.FilePath = null;
-        foreach (SheetTab tab in this.model.Tabs.Where(static t => t.FilePath != null))
+        // A sheet without a file keeps its state under its backup's token; those of sheets no longer open are dropped.
+        HashSet<string> open = [.. this.model.Tabs.Select(TabToken).OfType<string>()];
+        foreach (string gone in this.settings.Sheets.Keys.Where(k => k.StartsWith(UnsavedPrefix, StringComparison.Ordinal) && !open.Contains(k)).ToList())
         {
-            this.settings.Sheets[tab.FilePath!] = new SheetState
+            this.settings.Sheets.Remove(gone);
+        }
+
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            if (TabToken(tab) is not { } key)
+            {
+                continue;
+            }
+
+            this.settings.Sheets[key] = new SheetState
             {
                 View = tab.ViewModel.CurrentView == TodoWorkspaceViewModel.SearchKey ? null : tab.ViewModel.CurrentView,
                 Raw = tab.ViewModel.ShowRaw,
                 SidePanel = tab.ViewModel.ShowSidePanel,
+                Pinned = tab.IsPinned,
+                NoArchiveOffer = this.settings.Sheets.TryGetValue(key, out SheetState? old) && old.NoArchiveOffer,
             };
         }
 
@@ -1236,9 +1324,32 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnShowInFolder(object? sender, RoutedEventArgs e)
+    private void OnShowInFolder(object? sender, RoutedEventArgs e) => this.ShowInFolder(this.model.ActiveTab?.FilePath);
+
+    private void OnArchiveOffer(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.ArchiveAllClosed();
+
+    private void OnArchiveOfferLater(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.DismissArchiveOffer();
+
+    private void OnArchiveOfferNever(object? sender, RoutedEventArgs e)
     {
-        string? path = this.model.ActiveTab?.FilePath;
+        if (this.model.ActiveTab is not { FilePath: { } path } tab)
+        {
+            return;
+        }
+
+        tab.DismissArchiveOffer();
+        if (!this.settings.Sheets.TryGetValue(path, out SheetState? state))
+        {
+            state = new SheetState();
+            this.settings.Sheets[path] = state;
+        }
+
+        state.NoArchiveOffer = true;
+        this.settings.Save();
+    }
+
+    private void ShowInFolder(string? path)
+    {
         if (path != null && OperatingSystem.IsWindows())
         {
             Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
@@ -1355,10 +1466,12 @@ public partial class MainWindow : Window
             SaveTextTo(path, tab.ViewModel.Text);
             if (tab.Store == null)
             {
-                this.CloseSheet(tab);
+                this.ReopenAsFile(tab, path);
             }
-
-            this.OpenSheet(path);
+            else
+            {
+                this.OpenSheet(path);
+            }
         }
     }
 
@@ -1390,6 +1503,9 @@ public partial class MainWindow : Window
     }
 
     private void OnSample(object? sender, RoutedEventArgs e) => this.OpenSheet(null);
+
+    // A new unsaved sheet each time, so trying the examples never changes a file.
+    private void OnWalkthrough(object? sender, RoutedEventArgs e) => this.OpenSheet(null, newText: TodoWalkthrough.Create(DateTime.Now));
 
     private void OnAbout(object? sender, RoutedEventArgs e) => _ = new AboutWindow(this.CheckForUpdatesAsync, this.UpdateStatus()).ShowDialog(this);
 

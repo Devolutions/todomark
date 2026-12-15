@@ -45,7 +45,7 @@ internal static partial class PlanningFormatsKit
     [GeneratedRegex(@"^[A-Za-z][\w.-]*::(\s|$)")]
     private static partial Regex PropertyStartRegex();
 
-    [GeneratedRegex(@"^#{1,6}\s")]
+    [GeneratedRegex(@"^#{1,6}(?:\s|\p{L})")]
     private static partial Regex HeadingStartRegex();
 
     [GeneratedRegex(@"\s{2,}")]

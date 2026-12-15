@@ -69,8 +69,9 @@ public sealed partial class PlainListImporter : ITodoImporter
                 content = content[lead.Length..].Trim();
             }
 
-            // A line indented deeper than the one above is its subtask, as in the app's own outline.
-            while (indents.Count > 0 && indents[^1] >= width)
+            // A line indented deeper than the one above is its subtask, as in the app's own outline. One space more is
+            // not: a copy often drops the first line's indent and keeps the others', as Markdown needs two for a sub-item.
+            while (indents.Count > 0 && indents[^1] + 1 >= width)
             {
                 indents.RemoveAt(indents.Count - 1);
             }

@@ -675,6 +675,23 @@ public partial class TodoWorkspaceView
         this.dragging = true;
         view.Cursor = new Cursor(StandardCursorType.DragMove);
         e.Handled = true;
+
+        // Over another sheet's tab: the drop moves the lines to that sheet, so no line marker here.
+        if (this.SheetTabUnderPointer?.Invoke(e) is { } sheet)
+        {
+            this.dropMarker.Y = null;
+            view.InvalidateLayer(KnownLayer.Selection);
+            if (this.viewModel != null)
+            {
+                this.viewModel.Status = "Drop to move to " + sheet.SheetName;
+                this.showingDropHint = true;
+            }
+
+            return;
+        }
+
+        this.ClearDropHint();
+
         if (this.DropTarget(point) is { } target && this.Editor.Document.LineCount >= target.Line + 1)
         {
             VisualLine? visual = view.GetVisualLine(target.Line + 1);
@@ -695,11 +712,19 @@ public partial class TodoWorkspaceView
         e.Handled = true;
         bool dragged = this.dragging;
         (int Line, bool After)? target = this.DropTarget(e.GetPosition(this.Editor.TextArea.TextView));
+        TodoWorkspaceViewModel? otherSheet = dragged ? this.SheetTabUnderPointer?.Invoke(e) : null;
         this.EndDrag();
         e.Pointer.Capture(null);
         if (!dragged)
         {
             pressed.Click();
+            return;
+        }
+
+        if (otherSheet != null && this.viewModel != null)
+        {
+            this.viewModel.SetText(this.Editor.Text);
+            this.MoveToSheet(pressed.Task, pressed.From, pressed.To, otherSheet);
             return;
         }
 
@@ -739,8 +764,58 @@ public partial class TodoWorkspaceView
         this.Editor.TextArea.Focus();
     }
 
+    // Host: the other open sheet whose tab is under the pointer during a drag (that tab marked); null clears the mark.
+    public Func<PointerEventArgs?, TodoWorkspaceViewModel?>? SheetTabUnderPointer { get; set; }
+
+    // The dragged task with its subtasks, or the dragged whole lines, leave this sheet for the other one's inbox. The other
+    // sheet gets them first: a failure there leaves them here. Each sheet's Ctrl+Z puts back its own half.
+    private void MoveToSheet(TodoTask? task, int from, int to, TodoWorkspaceViewModel target)
+    {
+        TodoDocument doc = this.viewModel!.Document;
+        if (task != null)
+        {
+            if (from >= doc.LineInfo.Count || doc.LineInfo[from] is not { Kind: TodoLineKind.Task, Task: { } current })
+            {
+                return;
+            }
+
+            (from, to) = (current.Line, current.End);
+        }
+        else if (this.pressedLines == null || !doc.Lines.Skip(from).Take(to - from).SequenceEqual(this.pressedLines))
+        {
+            return;
+        }
+
+        List<string> block = [.. doc.Lines.Skip(from).Take(to - from)];
+        if (block.All(TodoParser.IsBlank))
+        {
+            return;
+        }
+
+        target.ReceiveLines(block);
+        this.ApplyLines(TodoEdits.RemoveBlock(doc.Lines, from, to), Math.Max(0, Math.Min(from, doc.Lines.Count - (to - from) - 1)), int.MaxValue);
+        string what = block.Count == 1 ? "1 line" : block.Count + " lines";
+        this.viewModel.Status = "Moved " + what + " to " + target.SheetName + "  ·  Ctrl+Z here puts them back, Ctrl+Z there takes them out";
+        this.Editor.TextArea.Focus();
+    }
+
+    // "Drop to move to …" while over another sheet's tab; it goes when the pointer leaves the tab or the drag ends.
+    private bool showingDropHint;
+
+    private void ClearDropHint()
+    {
+        if (this.showingDropHint && this.viewModel != null)
+        {
+            this.viewModel.Status = string.Empty;
+        }
+
+        this.showingDropHint = false;
+    }
+
     private void EndDrag()
     {
+        this.ClearDropHint();
+        this.SheetTabUnderPointer?.Invoke(null);
         this.press = null;
         this.dragging = false;
         this.dropMarker.Y = null;

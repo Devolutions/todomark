@@ -83,7 +83,15 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
         set => this.SetProperty(ref this.editText, value);
     }
 
+    // The task's line when the edit began: the edit is written back only to that same line.
+    public string? EditOriginal { get; set; }
+
     public int Line => this.Task.Line;
+
+    // A row of another open sheet in an "All open sheets" view: its edits go to that sheet. Null for this sheet's rows.
+    public TodoWorkspaceViewModel? Owner { get; init; }
+
+    public string? SheetName { get; init; }
 
     // The task's first linked image, resolved against the sheet; a board card shows it under the text.
     public string? ImageFile { get; init; }
@@ -164,6 +172,11 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
         get
         {
             List<string> parts = [];
+            if (this.SheetName != null)
+            {
+                parts.Add("📄 " + this.SheetName);
+            }
+
             if (this.Task.Due != null)
             {
                 parts.Add("→ " + this.Task.Due);
@@ -199,17 +212,44 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
     }
 }
 
-public sealed class TodoBoardColumnViewModel(TodoBoardColumn column, IEnumerable<TodoRowViewModel> rows)
+public sealed class TodoBoardColumnViewModel
 {
-    public string Name { get; } = column.Status.Name + "  [" + column.Status.Char + "]";
+    // A closed column (done, dropped) shows this many cards until asked for the rest: a sheet with thousands of done
+    // tasks would otherwise build thousands of cards on every change.
+    public const int ClosedLimit = 20;
 
-    public char Status { get; } = column.Status.Char;
+    public TodoBoardColumnViewModel(TodoBoardColumn column, IReadOnlyList<TodoTask> tasks, Func<TodoTask, TodoRowViewModel> row, bool showAll = true, Action? showMore = null)
+    {
+        this.Name = column.Status.Name + "  [" + column.Status.Char + "]";
+        this.Status = column.Status.Char;
+        this.StatusName = column.Status.Name;
+        // A closed column lists the most recently closed first (by @done; undated ones after, in file order), so its first
+        // cards are the last ones done.
+        bool closed = column.Status.Kind == TodoStatusKind.Closed;
+        IEnumerable<TodoTask> ordered = closed ? tasks.OrderByDescending(static t => TodoArchive.ClosedAt(t) ?? DateTime.MinValue) : tasks;
+        int shown = showAll || !closed ? tasks.Count : Math.Min(tasks.Count, ClosedLimit);
+        this.Rows = [.. ordered.Take(shown).Select(row)];
+        this.Total = tasks.Count;
+        this.ShowMoreCommand = new RelayCommand(_ => showMore?.Invoke());
+    }
 
-    public string StatusName { get; } = column.Status.Name;
+    public string Name { get; }
 
-    public List<TodoRowViewModel> Rows { get; } = rows.ToList();
+    public char Status { get; }
 
-    public string CountText => this.Rows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    public string StatusName { get; }
+
+    public List<TodoRowViewModel> Rows { get; }
+
+    public int Total { get; }
+
+    public string CountText => this.Total.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public bool HasMore => this.Total > this.Rows.Count;
+
+    public string MoreText => "Show " + (this.Total - this.Rows.Count).ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " more";
+
+    public System.Windows.Input.ICommand ShowMoreCommand { get; }
 }
 
 public sealed class TodoBoardLaneViewModel(string name, IEnumerable<TodoBoardColumnViewModel> columns)
@@ -288,13 +328,87 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         this.AddToTodayCommand = new RelayCommand(p => this.EditTask(p, (d, t) => TodoActions.ToggleDay(d, t, this.Now)));
         this.OpenInListCommand = new RelayCommand(p =>
         {
-            if (p is TodoRowViewModel row)
+            if (p is TodoRowViewModel { Owner: { } owner } foreign && owner != this)
+            {
+                // The host brings that sheet's tab forward, then shows the line there.
+                this.RevealInOtherSheetRequested?.Invoke(this, (owner, foreign.Line));
+            }
+            else if (p is TodoRowViewModel row)
             {
                 this.CurrentView = ListKey;
                 this.RevealLineRequested?.Invoke(this, row.Line);
             }
         });
     }
+
+    public event EventHandler<(TodoWorkspaceViewModel Sheet, int Line)>? RevealInOtherSheetRequested;
+
+    // The other open sheets, for "All open sheets"; set by a host with tabs.
+    public Func<IReadOnlyList<TodoWorkspaceViewModel>>? OtherSheets { get; set; }
+
+    // The name a row of this sheet carries in another sheet's "All open sheets" view.
+    public string SheetName => this.FilePath is { } path ? System.IO.Path.GetFileNameWithoutExtension(path) : "Unsaved sheet";
+
+    private bool allSheets;
+
+    public bool AllSheets
+    {
+        get => this.allSheets;
+        set
+        {
+            if (this.SetProperty(ref this.allSheets, value))
+            {
+                this.RefreshGroups();
+            }
+        }
+    }
+
+    private static readonly HashSet<string> AllSheetsViews = [TodoViews.Today, TodoViews.Planned, TodoViews.Important, SearchKey];
+
+    public bool CanShowAllSheets => AllSheetsViews.Contains(this.currentView) && this.OtherSheets?.Invoke().Count > 0;
+
+    private bool ShowsAllSheets => this.allSheets && this.CanShowAllSheets;
+
+    // Another open sheet changed, or one opened or closed: an "All open sheets" view shows it.
+    public void OtherSheetsChanged()
+    {
+        this.OnPropertyChanged(nameof(this.CanShowAllSheets));
+        if (!this.allSheets || !AllSheetsViews.Contains(this.currentView))
+        {
+            return;
+        }
+
+        // A rebuild would throw away the row being edited in place (a sheet saving or reloading in the background):
+        // it waits until the edit ends.
+        if (this.Groups.Any(static g => g.Rows.Any(static r => r.IsEditing)))
+        {
+            this.refreshAfterEdit = true;
+            return;
+        }
+
+        this.RefreshGroups();
+    }
+
+    private bool refreshAfterEdit;
+
+    // Escape in a row's edit box: nothing is written.
+    public void CancelEdit(TodoRowViewModel row)
+    {
+        row.IsEditing = false;
+        this.RefreshIfDeferred();
+    }
+
+    private void RefreshIfDeferred()
+    {
+        if (this.refreshAfterEdit)
+        {
+            this.refreshAfterEdit = false;
+            this.RefreshGroups();
+        }
+    }
+
+    // The sheet a row's edits belong to: its own for a row of another sheet.
+    private TodoWorkspaceViewModel OwnerOf(TodoRowViewModel row) => row.Owner ?? this;
 
     // Raised with the whole new file content after a view or quick-add edit.
     public event EventHandler<List<string>>? LinesEdited;
@@ -486,6 +600,7 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
                 this.OnPropertyChanged(nameof(this.ViewTitle));
                 this.OnPropertyChanged(nameof(this.ViewDescription));
                 this.OnPropertyChanged(nameof(this.QuickAddPlaceholder));
+                this.OnPropertyChanged(nameof(this.CanShowAllSheets));
 
                 // Adds or removes the search's own entry in the side panel.
                 this.RefreshNav();
@@ -699,11 +814,36 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
 
     public void ToggleDone(TodoTask task) => this.Apply(TodoActions.ToggleDone(this.document, task, this.Me, this.Now));
 
+    // A task (with its subtasks) or lines dragged here from another sheet's tab: to this sheet's inbox.
+    public void ReceiveLines(IReadOnlyList<string> block)
+    {
+        (List<string> lines, int at) = TodoActions.ReceiveBlock(this.document, block);
+        if (at < 0)
+        {
+            return;
+        }
+
+        this.Apply(lines);
+        this.Status = "Moved here from another sheet, into " + TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
+    }
+
+    // A row may be another open sheet's: the change goes to that sheet's file.
+    public void SetRowStatus(TodoRowViewModel row, char status) => this.OwnerOf(row).SetTaskStatus(row.Task, status);
+
+    public void ToggleRowDone(TodoRowViewModel row) => this.OwnerOf(row).ToggleDone(row.Task);
+
     public void StartEdit(TodoRowViewModel row)
     {
+        if (this.OwnerOf(row) is { } owner && owner != this)
+        {
+            owner.StartEdit(row);
+            return;
+        }
+
         string line = this.document.Lines[row.Line];
         (int _, int indent) = TodoParser.IndentOf(line);
         row.EditText = line.Length > indent + 4 ? line[(indent + 4)..] : string.Empty;
+        row.EditOriginal = line;
         row.IsEditing = true;
     }
 
@@ -715,8 +855,25 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
             return;
         }
 
+        if (this.OwnerOf(row) is { } owner && owner != this)
+        {
+            owner.CommitEdit(row);
+            this.RefreshIfDeferred();
+            return;
+        }
+
         row.IsEditing = false;
         List<string> lines = [.. this.document.Lines];
+
+        // The sheet changed under the edit (a reload from disk moved the lines): writing to that line number could
+        // overwrite another task, so the edit is dropped and said so.
+        if (row.Line >= lines.Count || lines[row.Line] != row.EditOriginal)
+        {
+            this.Status = "The sheet changed while you were editing, so the edit was not saved: edit the task again";
+            this.RefreshIfDeferred();
+            return;
+        }
+
         string line = lines[row.Line];
         (int _, int indent) = TodoParser.IndentOf(line);
         string text = row.EditText.Trim();
@@ -726,10 +883,18 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
             lines[row.Line] = updated;
             this.Apply(lines);
         }
+
+        this.RefreshIfDeferred();
     }
 
     private void EditTask(object? parameter, Func<TodoDocument, TodoTask, List<string>> edit)
     {
+        if (parameter is TodoRowViewModel { Owner: { } owner } && owner != this)
+        {
+            owner.EditTask(parameter, edit);
+            return;
+        }
+
         TodoTask? task = parameter switch
         {
             TodoRowViewModel row => row.Task,
@@ -906,8 +1071,12 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         }
     }
 
+    // Board columns whose hidden closed cards were asked for, by lane and status; kept for as long as the sheet is open.
+    private readonly HashSet<string> expandedColumns = [];
+
     private void RefreshGroups()
     {
+        this.refreshAfterEdit = false;
         this.Groups.Clear();
         this.Lanes.Clear();
         if (this.IsListView)
@@ -920,16 +1089,32 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         if (this.IsBoardView)
         {
             bool bySection = TodoBoard.LaneKind(this.document.Header) == "section";
-            foreach (TodoBoardLane lane in TodoBoard.Build(this.document))
+            TodoRowViewModel Card(TodoTask t)
             {
-                this.Lanes.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c => new TodoBoardColumnViewModel(c, c.Tasks.Select(t =>
-                {
-                    List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
-                    string? image = TodoImages.FirstImage(t) is { } target ? TodoLinks.ResolveFile(target, this.FilePath) : null;
-                    return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image };
-                })))));
+                List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
+                string? image = TodoImages.FirstImage(t) is { } target ? TodoLinks.ResolveFile(target, this.FilePath) : null;
+                return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image };
             }
 
+            foreach (TodoBoardLane lane in TodoBoard.Build(this.document))
+            {
+                this.Lanes.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>
+                {
+                    string key = lane.Name + "\n" + c.Status.Char;
+                    return new TodoBoardColumnViewModel(c, c.Tasks, Card, this.expandedColumns.Contains(key), () =>
+                    {
+                        this.expandedColumns.Add(key);
+                        this.RefreshGroups();
+                    });
+                })));
+            }
+
+            return;
+        }
+
+        if (this.ShowsAllSheets)
+        {
+            this.RefreshAllSheetsGroups(now);
             return;
         }
 
@@ -945,16 +1130,68 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         }
     }
 
+    // This sheet first, then the other open sheets: groups of the same name merge, in this sheet's order, and every row
+    // names its sheet. A search counts the tasks of every sheet.
+    private void RefreshAllSheetsGroups(DateTime now)
+    {
+        List<TodoWorkspaceViewModel> sheets = [this, .. this.OtherSheets?.Invoke() ?? []];
+        List<(string Name, bool Suggestion, string? Empty, List<TodoRowViewModel> Rows)> merged = [];
+        int found = 0;
+        foreach (TodoWorkspaceViewModel sheet in sheets)
+        {
+            Dictionary<string, TodoTask> byId = sheet.document.TasksById();
+            List<TodoViewGroup> groups = this.currentView == SearchKey
+                ? [new TodoViewGroup(string.Empty, sheet.SearchMatches(this.searchText, now), 0, false)]
+                : TodoViews.Build(sheet.document, this.currentView, now);
+            foreach (TodoViewGroup group in groups)
+            {
+                found += group.Tasks.Count;
+                int at = merged.FindIndex(g => g.Name == group.Name && g.Suggestion == group.IsSuggestion);
+                if (at < 0)
+                {
+                    merged.Add((group.Name, group.IsSuggestion, sheet == this ? this.EmptyTextFor(group) : null, []));
+                    at = merged.Count - 1;
+                }
+
+                merged[at].Rows.AddRange(group.Tasks.Select(t =>
+                {
+                    List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
+                    return new TodoRowViewModel(t, group.IsSuggestion ? TodoPlanning.Suggestion(t, now, byId) : null, blockers.Count > 0, blockers.FirstOrDefault()?.Id)
+                    {
+                        Owner = sheet == this ? null : sheet,
+                        SheetName = sheet.SheetName,
+                    };
+                }));
+            }
+        }
+
+        // In the view's own order: a group only another sheet has (Overdue) goes where it belongs, not at the end, and
+        // its rows are sorted as one sheet's would be. OrderBy is stable: ties keep this sheet's rows first.
+        foreach ((string name, bool suggestion, string? empty, List<TodoRowViewModel> unordered) in merged.OrderBy(g => TodoViews.GroupOrder(this.currentView, g.Name)))
+        {
+            List<TodoRowViewModel> rows = TodoViews.OrderInGroup(this.currentView, unordered, static r => r.Task, r => (r.Owner ?? this).document, now);
+            string title = this.currentView == SearchKey ? CountName(found) + " in " + sheets.Count + " sheets" : name;
+            TodoViewGroup group = new(title, [.. rows.Select(static r => r.Task)], TodoViews.TotalMinutes(rows.Select(static r => r.Task)), suggestion);
+            this.Groups.Add(new TodoGroupViewModel(group, rows) { EmptyText = empty ?? "Nothing here yet." });
+        }
+    }
+
+    private List<TodoTask> SearchMatches(string query, DateTime now)
+    {
+        Func<TodoTask, bool> match = TodoViews.CompileQuery(query.Trim(), now, prefixNames: true);
+        return [.. this.document.AllTasks().Where(match)];
+    }
+
+    private static string CountName(int count) => count switch
+    {
+        0 => "No task matches",
+        1 => "1 task",
+        _ => count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " tasks",
+    };
+
     private List<TodoViewGroup> SearchGroups(DateTime now)
     {
-        Func<TodoTask, bool> match = TodoViews.CompileQuery(this.searchText.Trim(), now, prefixNames: true);
-        List<TodoTask> found = this.document.AllTasks().Where(match).ToList();
-        string name = found.Count switch
-        {
-            0 => "No task matches",
-            1 => "1 task",
-            _ => found.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " tasks",
-        };
-        return [new TodoViewGroup(name, found, TodoViews.TotalMinutes(found), false)];
+        List<TodoTask> found = this.SearchMatches(this.searchText, now);
+        return [new TodoViewGroup(CountName(found.Count), found, TodoViews.TotalMinutes(found), false)];
     }
 }
