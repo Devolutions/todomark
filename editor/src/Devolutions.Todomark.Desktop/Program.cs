@@ -44,12 +44,12 @@ internal static class Program
             args = openArgs;
         }
 
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
         if (!SingleInstance.TryStart(args, waitForPreviousCopy: StartedAfterRenderError))
         {
             return 0;
         }
 
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
         BuildAvaloniaApp().AfterSetup(_ => Dispatcher.UIThread.UnhandledException += (_, e) =>
         {
             // The sheets are saved files: a UI error is logged and the window stays up, rather than losing the session.

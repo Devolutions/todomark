@@ -58,6 +58,28 @@ internal static class SingleInstance
         return waitForPreviousCopy || !HandOver(args);
     }
 
+    // This copy is closing: a later start becomes the new copy instead of handing its files to one that is going away.
+    // Called on the thread that took the mutex (the UI thread is the main thread), the only one allowed to release it.
+    public static void Release()
+    {
+        if (owned is not { } mutex)
+        {
+            return;
+        }
+
+        owned = null;
+        try
+        {
+            mutex.ReleaseMutex();
+        }
+        catch (ApplicationException)
+        {
+            // Not held by this thread: the system releases it when the process ends.
+        }
+
+        mutex.Dispose();
+    }
+
     // Runs onOpen on a background thread with the arguments of each later start.
     public static void Listen(Action<string[]> onOpen)
     {

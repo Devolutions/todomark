@@ -157,6 +157,11 @@ public partial class MainWindow : Window
     // Todomark started again while this copy runs: the files it was given open here and the window comes to the front.
     public void OpenFromAnotherStart(string[] args)
     {
+        if (this.exiting)
+        {
+            return;
+        }
+
         int line = TakeLineFlag(ref args);
         string[] files = [.. FileArguments(args).Where(File.Exists)];
         foreach (string file in files)
@@ -467,6 +472,7 @@ public partial class MainWindow : Window
         }
 
         this.exiting = true;
+        SingleInstance.Release();
         this.hotKey?.Dispose();
         this.SaveAll();
         this.PersistOpenSheets();
@@ -501,6 +507,9 @@ public partial class MainWindow : Window
         }
 
         this.exiting = true;
+
+        // Before the new copy starts, so it takes over at once instead of waiting for this one to end.
+        SingleInstance.Release();
         this.hotKey?.Dispose();
         this.PersistOpenSheets();
         foreach (SheetTab tab in this.model.Tabs)
