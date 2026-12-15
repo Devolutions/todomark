@@ -107,6 +107,7 @@ public partial class MainWindow : Window
         };
         this.RecentMenu.SubmenuOpened += (_, _) => this.FillRecentMenu();
         this.AddHandler(KeyDownEvent, this.OnWindowKeyDown, RoutingStrategies.Tunnel);
+        this.WireTabDrag();
 
         List<string> toOpen = [.. this.settings.Tabs.Count > 0 ? this.settings.Tabs : this.settings.OpenFiles];
         if (toOpen.Count == 0 && this.settings.FilePath != null)
@@ -149,6 +150,11 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
         this.notifications = new WindowNotificationManager(this) { Position = NotificationPosition.BottomRight, MaxItems = 3 };
+        if (Environment.GetEnvironmentVariable(Program.RestartedVariable) == "1")
+        {
+            // After the first layout: a notice shown while the window is still opening is never seen.
+            Dispatcher.UIThread.Post(() => this.notifications?.Show(new Notification("Todomark restarted", "The display stopped after an error, so your sheets were saved and reopened. Details are in errors.log.", NotificationType.Warning, TimeSpan.FromSeconds(15))), DispatcherPriority.Background);
+        }
         this.normalPosition ??= this.Position;
         this.normalSize ??= this.ClientSize;
         this.model.ActiveTab?.View.FocusEditor();
@@ -442,6 +448,44 @@ public partial class MainWindow : Window
         }
     }
 
+    // After an error while drawing, the window shows no new frame: save, start a new copy that reopens the same tabs, quit.
+    // Nothing can be asked meanwhile, so a changed file that autosave would not write keeps this copy up instead; so does a
+    // copy that was itself just restarted, rather than looping.
+    public void RestartAfterRenderError()
+    {
+        bool justRestarted = Environment.GetEnvironmentVariable(Program.RestartedVariable) == "1"
+            && DateTime.Now - Process.GetCurrentProcess().StartTime < TimeSpan.FromMinutes(1);
+        if (this.exiting || justRestarted || Environment.ProcessPath is not { } exe || this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
+        {
+            return;
+        }
+
+        this.exiting = true;
+        this.hotKey?.Dispose();
+        this.SaveAll();
+        this.PersistOpenSheets();
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            tab.Dispose();
+        }
+
+        ProcessStartInfo start = new(exe) { UseShellExecute = false };
+        start.Environment[Program.RestartedVariable] = "1";
+        try
+        {
+            Process.Start(start);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+        {
+            Program.Log(ex);
+        }
+
+        if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+    }
+
     // ---------- sheets ----------
 
     private const string UnsavedPrefix = "unsaved:";
@@ -601,7 +645,7 @@ public partial class MainWindow : Window
             return false;
         }
 
-        await File.WriteAllTextAsync(path, tab.ViewModel.Text);
+        SaveTextTo(path, tab.ViewModel.Text);
         this.CloseSheet(tab);
         this.OpenSheet(path);
         return true;
@@ -1195,6 +1239,28 @@ public partial class MainWindow : Window
         }
     }
 
+    // The copies taken before saves replaced this sheet; open one, or copy its text back, to recover.
+    private void OnShowBackups(object? sender, RoutedEventArgs e)
+    {
+        if (this.model.ActiveTab is not { FilePath: { } path } tab)
+        {
+            return;
+        }
+
+        string folder = TodoBackups.FolderFor(path);
+        if (!Directory.Exists(folder) || TodoBackups.Of(path).Count == 0)
+        {
+            tab.ViewModel.Status = "No backup of this sheet yet: one is kept before a save replaces it, at most every " + (int)TodoBackups.Every.TotalMinutes + " minutes";
+            return;
+        }
+
+        _ = this.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+    }
+
+    private void OnRestoreBackup(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.RestoreBackup();
+
+    private void OnDismissDamage(object? sender, RoutedEventArgs e) => this.model.ActiveTab?.DismissDamage();
+
     private async void OnOpen(object? sender, RoutedEventArgs e)
     {
         IReadOnlyList<IStorageFile> files = await this.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -1231,7 +1297,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        await File.WriteAllTextAsync(path, result.Text);
+        SaveTextTo(path, result.Text);
         this.OpenSheet(path);
         int kept = result.Notes.Count(static n => n.Fidelity is Devolutions.Todomark.Import.TodoImportFidelity.Approximated or Devolutions.Todomark.Import.TodoImportFidelity.KeptAsText);
         int lost = result.Notes.Count(static n => n.Fidelity == Devolutions.Todomark.Import.TodoImportFidelity.Lost);
@@ -1241,6 +1307,17 @@ public partial class MainWindow : Window
                 + (kept > 0 ? "  ·  " + kept + " kept in another form" : string.Empty)
                 + (lost > 0 ? "  ·  " + lost + " left out" : string.Empty);
         }
+    }
+
+    // A file chosen in a save dialog may be an existing sheet: it gets a backup like any sheet a save replaces.
+    private static void SaveTextTo(string path, string text)
+    {
+        if (File.Exists(path))
+        {
+            TodoBackups.BeforeReplaceFile(path, text, DateTime.Now);
+        }
+
+        TodoFileStore.WriteTextSafely(path, text);
     }
 
     private async void OnSaveAs(object? sender, RoutedEventArgs e)
@@ -1254,7 +1331,7 @@ public partial class MainWindow : Window
         string? path = await this.PickSavePath(tab.FilePath != null ? Path.GetFileName(tab.FilePath) : "tasks.todomark", tab.IsNew ? "Save the new sheet" : "Save the sheet as");
         if (path != null)
         {
-            await File.WriteAllTextAsync(path, tab.ViewModel.Text);
+            SaveTextTo(path, tab.ViewModel.Text);
             if (tab.Store == null)
             {
                 this.CloseSheet(tab);

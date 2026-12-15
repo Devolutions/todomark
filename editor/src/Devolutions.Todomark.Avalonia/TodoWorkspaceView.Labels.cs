@@ -1,0 +1,176 @@
+namespace Devolutions.Todomark.Views;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using global::Avalonia.Controls;
+
+// Badges, tags and categories turned into one another: the label under the pointer, every label of that name, or every
+// label of a kind over the selected tasks or the sheet. Each is one edit that one Ctrl+Z reverts. Only moves that change
+// something are offered: a menu never lists one that would do nothing.
+public partial class TodoWorkspaceView
+{
+    private static readonly (TodoLabelKind From, TodoLabelKind To)[] LabelMoves =
+    [
+        (TodoLabelKind.Badge, TodoLabelKind.Tag),
+        (TodoLabelKind.Badge, TodoLabelKind.Category),
+        (TodoLabelKind.Tag, TodoLabelKind.Category),
+        (TodoLabelKind.Tag, TodoLabelKind.Badge),
+        (TodoLabelKind.Category, TodoLabelKind.Tag),
+        (TodoLabelKind.Category, TodoLabelKind.Badge),
+    ];
+
+    // For the label under the pointer: turn it into each other kind, here and, when other tasks have it, in the whole sheet.
+    private List<MenuItem> LabelItems(TodoDocument doc, int index, int column)
+    {
+        string line = doc.Lines[index];
+        if (doc.LineInfo[index].Kind != TodoLineKind.Task || TodoLabels.On(line).FirstOrDefault(l => column >= l.Start && column <= l.End) is not { } label)
+        {
+            return [];
+        }
+
+        string shown = TodoLabels.Display(label.Kind, label.Name);
+        List<int> holders = [.. TaskLines(doc).Where(i => Holds(doc, i, label.Kind, label.Name))];
+        List<MenuItem> here = [];
+        List<MenuItem> everywhere = [];
+        foreach (TodoLabelKind to in TodoLabels.TargetsOf(label.Kind))
+        {
+            if (TodoLabels.NameAs(label, to) is not { } name)
+            {
+                continue;
+            }
+
+            string target = TodoLabels.Display(to, name);
+            string after = TodoLabels.Convert(line, label, to);
+            if (after != line)
+            {
+                // One category per task: the one it had stays on the task as a tag.
+                string header = "Turn " + shown + " into " + target;
+                if (to == TodoLabelKind.Category && TodoLabels.CategoryOf(line) is { } old && !TodoLabels.SameName(old.Name, name))
+                {
+                    header += "  (" + TodoLabels.Display(old.Kind, old.Name) + " becomes a tag)";
+                }
+
+                MenuItem one = new() { Header = header };
+                one.Click += (_, _) => this.ApplyLabelEdits(doc, new Dictionary<int, string> { [index] = after }, "Turned " + shown + " into " + target);
+                here.Add(one);
+            }
+
+            if (holders.Count > 1)
+            {
+                Dictionary<int, string> edits = Edits(doc, holders, l => TodoLabels.ConvertNamed(l, label.Kind, label.Name, to));
+                if (edits.Count > 1)
+                {
+                    MenuItem all = new() { Header = "Turn " + shown + " into " + target + " in all " + edits.Count + " tasks" };
+                    all.Click += (_, _) => this.ApplyLabelEdits(doc, edits, "Turned " + shown + " into " + target + " in " + edits.Count + " tasks");
+                    everywhere.Add(all);
+                }
+            }
+        }
+
+        return [.. here, .. everywhere];
+    }
+
+    // Every label of a kind turned into another over some tasks, one item per move that changes at least one of them.
+    // The sheet offers no tag moves: a task often has several tags, and one name is better picked from its tag's own menu.
+    private List<MenuItem> LabelMoveItems(TodoDocument doc, IReadOnlyCollection<int> lines, bool wholeSheet, Action? done = null)
+    {
+        List<MenuItem> items = [];
+        foreach ((TodoLabelKind from, TodoLabelKind to) in LabelMoves)
+        {
+            if (wholeSheet && from == TodoLabelKind.Tag)
+            {
+                continue;
+            }
+
+            Dictionary<int, string> edits = Edits(doc, lines.Where(i => Holds(doc, i, from)), l => TodoLabels.ConvertKind(l, from, to));
+            if (edits.Count == 0)
+            {
+                continue;
+            }
+
+            string what = Capitalized(TodoLabels.KindName(from, plural: true)) + " into " + TodoLabels.KindName(to, plural: true);
+            MenuItem item = new() { Header = what + "  ·  " + edits.Count + (edits.Count == 1 ? " task" : " tasks") };
+            item.Click += (_, _) =>
+            {
+                this.ApplyLabelEdits(doc, edits, "Turned " + what.ToLowerInvariant() + " in " + edits.Count + (edits.Count == 1 ? " task" : " tasks"));
+                done?.Invoke();
+            };
+            items.Add(item);
+        }
+
+        return items;
+    }
+
+    // A submenu of LabelMoveItems, or null when no move applies.
+    private MenuItem? LabelMovesMenu(TodoDocument doc, IReadOnlyCollection<int> lines, bool wholeSheet, string header)
+    {
+        List<MenuItem> moves = this.LabelMoveItems(doc, lines, wholeSheet);
+        if (moves.Count == 0)
+        {
+            return null;
+        }
+
+        MenuItem menu = new() { Header = header };
+        foreach (MenuItem move in moves)
+        {
+            menu.Items.Add(move);
+        }
+
+        return menu;
+    }
+
+    // The caret stays where it was; the lines the menu read must still be there, unchanged.
+    private void ApplyLabelEdits(TodoDocument doc, Dictionary<int, string> edits, string done)
+    {
+        if (this.viewModel?.Document is not { } now || now.Lines.Count != doc.Lines.Count || edits.Keys.Any(i => now.Lines[i] != doc.Lines[i]))
+        {
+            return;
+        }
+
+        List<string> lines = [.. now.Lines];
+        foreach ((int index, string line) in edits)
+        {
+            lines[index] = line;
+        }
+
+        this.ApplyLines(lines, this.Editor.TextArea.Caret.Line - 1, this.Editor.TextArea.Caret.Column - 1);
+        this.viewModel.Status = done + "  ·  Ctrl+Z undoes it";
+    }
+
+    // Read from the parse the menu opened on, so a right-click on a large sheet reads no line again: only the lines that
+    // hold the label are converted to count them.
+    private static bool Holds(TodoDocument doc, int index, TodoLabelKind kind, string? name = null)
+    {
+        if (index >= doc.LineInfo.Count || doc.LineInfo[index] is not { Kind: TodoLineKind.Task, Task: { } task } || task.Line != index)
+        {
+            return false;
+        }
+
+        return kind switch
+        {
+            TodoLabelKind.Badge => TodoLabels.Badges(task.Text).Any(b => name == null || TodoLabels.SameName(b.Name, name)),
+            TodoLabelKind.Tag => task.Markers.Any(m => m is { Type: TodoMarkerType.Tag, Value: null, Name: { } tag } && (name == null || TodoLabels.SameName(tag, name))),
+            _ => task.Markers.Any(m => m is { Type: TodoMarkerType.Category, Name: { } category } && (name == null || TodoLabels.SameName(category, name))),
+        };
+    }
+
+    private static IEnumerable<int> TaskLines(TodoDocument doc) =>
+        Enumerable.Range(0, Math.Min(doc.Lines.Count, doc.LineInfo.Count)).Where(i => doc.LineInfo[i].Kind == TodoLineKind.Task);
+
+    private static Dictionary<int, string> Edits(TodoDocument doc, IEnumerable<int> lines, Func<string, string> convert)
+    {
+        Dictionary<int, string> edits = [];
+        foreach (int i in lines)
+        {
+            if (i < doc.LineInfo.Count && doc.LineInfo[i].Kind == TodoLineKind.Task && convert(doc.Lines[i]) is var after && after != doc.Lines[i])
+            {
+                edits[i] = after;
+            }
+        }
+
+        return edits;
+    }
+
+    private static string Capitalized(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+}

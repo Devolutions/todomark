@@ -23,6 +23,7 @@ public static class TodoAppearance
         ("Priority", "Priority"),
         ("Due", "Due dates"),
         ("Link", "Links"),
+        ("Badge", "{Group} badges"),
         ("Other", "Estimates and the rest"),
     ];
 

@@ -56,7 +56,8 @@ public sealed class TodoFileStore : IDisposable
     {
         lock (this.gate)
         {
-            if (text == this.lastText)
+            // Forced, it writes even unchanged text: the disk may hold something else, damaged or not.
+            if (text == this.lastText && !force)
             {
                 return true;
             }
@@ -67,12 +68,38 @@ public sealed class TodoFileStore : IDisposable
             }
 
             string temp = this.Path + ".tmp";
-            File.WriteAllBytes(temp, this.Encode(text));
+            WriteDurably(temp, this.Encode(text));
+            TodoBackups.BeforeReplace(this.Path, this.lastText, text, DateTime.Now, this.OnDisk);
             ReplaceWith(temp, this.Path);
 
             // Only once it is on disk: a failed save must not make the file look changed by someone else next time.
             this.lastText = text;
             return true;
+        }
+    }
+
+    // Any text file the app owns (a copy of an unsaved sheet, a file saved with Save as): a temporary file beside it,
+    // forced to disk, then moved over it, so the file is either the old one or the new one, never part of either.
+    public static void WriteTextSafely(string path, string text)
+    {
+        string temp = path + ".tmp";
+        WriteDurably(temp, Utf8NoBom.GetBytes(text));
+        ReplaceWith(temp, path);
+    }
+
+    // Flushed through the disk cache: without it a power cut after the move can leave an empty or zero-filled file,
+    // because the move reached the disk before the bytes did. The length check catches a disk that wrote less.
+    private static void WriteDurably(string path, byte[] bytes)
+    {
+        using (FileStream stream = new(path, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            stream.Write(bytes);
+            stream.Flush(flushToDisk: true);
+        }
+
+        if (new FileInfo(path).Length != bytes.Length)
+        {
+            throw new IOException("The file was not fully written: " + path);
         }
     }
 
@@ -180,6 +207,19 @@ public sealed class TodoFileStore : IDisposable
             return (Encoding.GetEncoding(1252), 0);
         }
     }
+
+    // A backup brought back: the next save writes it in its own encoding, not in the one of the damaged file it replaces.
+    public void UseEncodingOf(string file)
+    {
+        lock (this.gate)
+        {
+            this.encoding = Detect(File.ReadAllBytes(file)).Encoding;
+        }
+    }
+
+    // The bytes the file holds for text it was read or written with: the current encoding, which Encode moves to UTF-8
+    // only for text the code page cannot hold, so the last text on disk is always in it.
+    private byte[] OnDisk(string text) => [.. this.encoding.GetPreamble(), .. this.encoding.GetBytes(text)];
 
     // A character the file's legacy code page cannot hold (an emoji typed into a 1252 file) moves the file to UTF-8
     // rather than saving it as "?".

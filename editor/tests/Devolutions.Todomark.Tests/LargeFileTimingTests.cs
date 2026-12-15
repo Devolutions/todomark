@@ -38,8 +38,33 @@ public sealed class LargeFileTimingTests(ITestOutputHelper output)
         this.Time("changed lines", () => TodoMerge.ChangedLineCount(text, edited));
         this.Time("all tasks walk", () => TodoEdits.AllTasks(doc).Count());
         this.Time("row titles", () => TodoEdits.AllTasks(doc).Select(TaskRowText.Title).Count());
-        this.Time("brace convert", () => Devolutions.Todomark.Import.TodoBracePrefixes.ConvertAll([.. doc.Lines]));
-        output.WriteLine($"{doc.Lines.Count} lines, {TodoEdits.AllTasks(doc).Count()} tasks, {doc.Sections.Count} sections");
+        // A save as it was (write, move) next to one as it is (flushed, length checked, backup check), on a copy.
+        string folder = Path.Combine(Path.GetTempPath(), "todomark-perf-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(folder);
+        string backups = TodoBackups.Root;
+        try
+        {
+            TodoBackups.Root = Path.Combine(folder, "backups");
+            string copy = Path.Combine(folder, "sheet.todomark");
+            System.IO.File.WriteAllText(copy, text);
+            bool flip = false;
+            this.Time("save, before", () =>
+            {
+                System.IO.File.WriteAllText(copy + ".tmp", (flip = !flip) ? edited : text);
+                System.IO.File.Move(copy + ".tmp", copy, true);
+            });
+            System.IO.File.WriteAllText(copy, text);
+            using TodoFileStore store = new(copy);
+            store.Load();
+            this.Time("save, safe", () => store.Save((flip = !flip) ? edited : text));
+        }
+        finally
+        {
+            TodoBackups.Root = backups;
+            Directory.Delete(folder, true);
+        }
+
+        this.Time("badges to tags", () => doc.Lines.Select(static l => TodoLabels.ConvertKind(l, TodoLabelKind.Badge, TodoLabelKind.Tag)).Count());        output.WriteLine($"{doc.Lines.Count} lines, {TodoEdits.AllTasks(doc).Count()} tasks, {doc.Sections.Count} sections");
     }
 
     private void Time(string name, Action action)

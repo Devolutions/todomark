@@ -96,9 +96,7 @@ public sealed class DesktopSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-            string temp = SettingsPath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(this, DesktopSettingsContext.Default.DesktopSettings));
-            File.Move(temp, SettingsPath, true);
+            TodoFileStore.WriteTextSafely(SettingsPath, JsonSerializer.Serialize(this, DesktopSettingsContext.Default.DesktopSettings));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

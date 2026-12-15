@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-public sealed record TodoPasteResult(string Text, ITodoImporter? Importer, int NotExact, string? From = null)
+public sealed record TodoPasteResult(string Text, ITodoImporter Importer, int NotExact)
 {
-    public string Source => this.From ?? this.Importer?.Name ?? string.Empty;
+    public string Source => this.Importer.Name;
 }
 
 public static partial class TodoPasteConverter
@@ -26,13 +26,10 @@ public static partial class TodoPasteConverter
             return null;
         }
 
+        // Already Todomark, "{Group}" badges included: pasted as is.
         if (TodomarkTaskRegex().IsMatch(text))
         {
-            // Already Todomark: only "{Group}" prefixes are turned into categories.
-            string[] pasted = text.Split('\n');
-            return TodoBracePrefixes.HasAny(pasted)
-                ? new TodoPasteResult(string.Join("\n", pasted.Select(static l => TodoBracePrefixes.Convert(l.TrimEnd('\r')))).TrimEnd('\n'), null, 0, "{Group} prefixes, now categories")
-                : null;
+            return null;
         }
 
         ITodoImporter? importer = PasteFormats.Select(TodoImporters.Find).OfType<ITodoImporter>().FirstOrDefault(i => i.LooksLike(text));

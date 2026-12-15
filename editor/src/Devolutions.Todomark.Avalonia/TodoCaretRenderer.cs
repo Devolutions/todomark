@@ -45,6 +45,14 @@ public sealed class TodoCaretRenderer : IBackgroundRenderer
             return;
         }
 
+        // Only when the caret's line is on screen: reading Caret.Position for a line scrolled away builds that line during the
+        // render pass, its pills join the visual tree, Avalonia throws "Visual was invalidated during the render pass" and
+        // never draws the window again.
+        if (textView.Document is not { } document || textView.GetVisualLine(document.GetLineByOffset(this.area.Caret.Offset).LineNumber) == null)
+        {
+            return;
+        }
+
         // TextTop and TextBottom follow the font: the default line height, set on the row's baseline.
         AvaloniaEdit.TextViewPosition position = this.area.Caret.Position;
         Point top = textView.GetVisualPosition(position, VisualYPosition.TextTop) - textView.ScrollOffset;
