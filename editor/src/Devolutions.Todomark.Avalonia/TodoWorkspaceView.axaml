@@ -8,14 +8,19 @@
              x:DataType="vm:TodoWorkspaceViewModel">
     <UserControl.Styles>
         <!-- A leading "{Group}" of a task, as the editor draws it: squarer than a tag pill -->
-        <Style Selector="Border.badge">
+        <Style Selector="Button.badge">
             <Setter Property="CornerRadius" Value="4" />
             <Setter Property="Padding" Value="5,0" />
-            <Setter Property="Background" Value="{DynamicResource fill-400}" />
-            <Setter Property="VerticalAlignment" Value="Top" />
-        </Style>
-        <Style Selector="Border.badge > TextBlock">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FontSize" Value="11" />
+            <Setter Property="Background" Value="{DynamicResource fill-400}" />
+            <Setter Property="Foreground" Value="{DynamicResource text-400}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.badge:pointerover /template/ ContentPresenter, Button.badge:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource fill-500}" />
             <Setter Property="Foreground" Value="{DynamicResource text-400}" />
         </Style>
         <Style Selector="ListBox.nav > ListBoxItem" x:DataType="vm:TodoNavItem">
@@ -239,7 +244,7 @@
                                                                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate x:DataType="sys:String"><Border Classes="badge" Cursor="Hand" PointerPressed="OnRowBadgePressed" ToolTip.Tip="Click to show only these tasks · right-click to convert"><TextBlock Text="{Binding}" /></Border></DataTemplate>
+                                                                    <DataTemplate x:DataType="sys:String"><Button Classes="badge" Content="{Binding}" Click="OnRowBadgeClick" ContextRequested="OnRowBadgeContext" AutomationProperties.Name="{Binding}" AutomationProperties.HelpText="Badge: shows only the tasks that have it; the context menu converts it" ToolTip.Tip="Click to show only these tasks · right-click to convert" /></DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
                                                             </ItemsControl>
                                                             <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" />
@@ -316,7 +321,7 @@
                                                                                         <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="3" /></ItemsPanelTemplate>
                                                                                     </ItemsControl.ItemsPanel>
                                                                                     <ItemsControl.ItemTemplate>
-                                                                                        <DataTemplate x:DataType="sys:String"><Border Classes="badge" Cursor="Hand" PointerPressed="OnRowBadgePressed" ToolTip.Tip="Click to show only these tasks · right-click to convert"><TextBlock Text="{Binding}" /></Border></DataTemplate>
+                                                                                        <DataTemplate x:DataType="sys:String"><Button Classes="badge" Content="{Binding}" Click="OnRowBadgeClick" ContextRequested="OnRowBadgeContext" AutomationProperties.Name="{Binding}" AutomationProperties.HelpText="Badge: shows only the tasks that have it; the context menu converts it" ToolTip.Tip="Click to show only these tasks · right-click to convert" /></DataTemplate>
                                                                                     </ItemsControl.ItemTemplate>
                                                                                 </ItemsControl>
                                                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />

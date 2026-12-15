@@ -23,7 +23,15 @@ public sealed class TodoBackupsTests : IDisposable
     public void Dispose()
     {
         TodoBackups.Root = this.root;
-        Directory.Delete(this.folder, true);
+
+        // Tests of other classes save at the same time and may still be writing a copy into this folder.
+        try
+        {
+            Directory.Delete(this.folder, true);
+        }
+        catch (IOException)
+        {
+        }
     }
 
     private string Sheet(string name, string text)

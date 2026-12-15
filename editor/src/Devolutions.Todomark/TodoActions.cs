@@ -60,6 +60,13 @@ public static partial class TodoActions
             }
         }
 
+        // A task moved to Done by hand ("Move N completed tasks to Done") goes back where it came from whatever done is set
+        // to: its @from says where.
+        if (reopening && task.Parent == null && TodoPlanning.Tag(task, "from") != null && IsDoneSection(task.Section, DoneSectionName(doc)))
+        {
+            return MoveBack(lines, task.Line);
+        }
+
         return lines;
     }
 
@@ -172,19 +179,24 @@ public static partial class TodoActions
                 text = TodoEdits.SetTag(text, "from", task.Section.Name.Trim());
             }
 
-            string first = text == task.Text ? doc.Lines[task.Line] : TodoEdits.SetText(doc.Lines, task.Line, text)[task.Line];
-            moved.Add(first);
+            moved.Add(text == task.Text ? doc.Lines[task.Line] : TodoEdits.WithText(doc.Lines[task.Line], text));
             for (int i = task.Line + 1; i < task.End; i++)
             {
                 moved.Add(doc.Lines[i]);
             }
         }
 
-        // Bottom up, so the lines of the tasks still to remove do not move.
+        // In one list, bottom up, so the lines of the tasks still to remove do not move; as RemoveBlock, no two blank lines
+        // are left where a block was.
         List<string> output = [.. doc.Lines];
         for (int i = closed.Count - 1; i >= 0; i--)
         {
-            output = TodoEdits.RemoveBlock(output, closed[i].Line, closed[i].End);
+            int start = closed[i].Line;
+            output.RemoveRange(start, closed[i].End - start);
+            if (start > 0 && start < output.Count && TodoParser.IsBlank(output[start - 1]) && TodoParser.IsBlank(output[start]))
+            {
+                output.RemoveAt(start);
+            }
         }
 
         string doneName = DoneSectionName(doc);

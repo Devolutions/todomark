@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
+using global::Avalonia.Interactivity;
 using global::Avalonia.VisualTree;
 
 // Badges, tags and categories turned into one another: the label under the pointer, every label of that name, or every
@@ -22,36 +23,44 @@ public partial class TodoWorkspaceView
         (TodoLabelKind.Category, TodoLabelKind.Badge),
     ];
 
-    // A badge on a Today, Planned or board row does what the editor's does: a click shows the tasks that have it, a
-    // right-click offers its conversions. Taken on the press, so the row's own button does not open the task.
-    private void OnRowBadgePressed(object? sender, PointerPressedEventArgs e)
+    // A badge on a Today, Planned or board row does what the editor's does. It is a button of its own inside the row's, so
+    // a click (or Enter) shows the tasks that have it without opening the task.
+    private void OnRowBadgeClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Border { DataContext: string name } badge || this.viewModel is not { } vm)
-        {
-            return;
-        }
-
-        PointerPointProperties pressed = e.GetCurrentPoint(badge).Properties;
-        if (pressed.IsLeftButtonPressed)
+        if (sender is Button { DataContext: string name } && this.viewModel is { } vm)
         {
             e.Handled = true;
             vm.SearchText = "\"{" + name + "}\"";
-            return;
         }
+    }
 
-        if (!pressed.IsRightButtonPressed || badge.GetVisualAncestors().OfType<Control>().Select(static c => c.DataContext).OfType<TodoRowViewModel>().FirstOrDefault() is not { } row)
+    // Right-click, the menu key or Shift+F10: its conversions.
+    private void OnRowBadgeContext(object? sender, ContextRequestedEventArgs e)
+    {
+        if (sender is Button badge)
+        {
+            e.Handled = true;
+            this.ShowRowBadgeMenu(badge, e.TryGetPosition(badge, out _));
+        }
+    }
+
+    // The menu key and Shift+F10 come through the rows' own key handling, which sends them here for a badge.
+    private void ShowRowBadgeMenu(Button badge, bool atPointer)
+    {
+        if (badge.DataContext is not string name || this.viewModel is not { } vm
+            || badge.GetVisualAncestors().OfType<Control>().Select(static c => c.DataContext).OfType<TodoRowViewModel>().FirstOrDefault() is not { } row)
         {
             return;
         }
 
-        e.Handled = true;
         TodoDocument doc = vm.Document;
         if (row.Line >= doc.Lines.Count || TodoLabels.On(doc.Lines[row.Line]).FirstOrDefault(l => l.Kind == TodoLabelKind.Badge && l.Name == name) is not { } label)
         {
             return;
         }
 
-        List<MenuItem> items = this.LabelItems(doc, row.Line, label.Start);
+        // A column inside the braces: with "{A}{B}" B starts where A ends, and the edge would pick A.
+        List<MenuItem> items = this.LabelItems(doc, row.Line, label.Start + 1);
         if (items.Count > 0)
         {
             MenuFlyout menu = new();
@@ -60,7 +69,7 @@ public partial class TodoWorkspaceView
                 menu.Items.Add(item);
             }
 
-            menu.ShowAt(badge, showAtPointer: true);
+            menu.ShowAt(badge, showAtPointer: atPointer);
         }
     }
 

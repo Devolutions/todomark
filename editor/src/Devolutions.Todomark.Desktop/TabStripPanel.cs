@@ -28,6 +28,9 @@ public sealed class TabStripPanel : Panel
 
     public int HiddenCount => this.hidden;
 
+    // Whether the tab at this place in the collection has a place in the strip.
+    public bool IsShown(int index) => index >= this.widths.Count || this.widths[index] > 0;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         double height = 0;

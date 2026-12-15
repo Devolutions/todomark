@@ -194,6 +194,13 @@ public partial class TodoWorkspaceView
         bool onBoard = this.viewModel.IsBoardView;
         if ((mods == KeyModifiers.Shift && e.Key == Key.F10) || (mods == KeyModifiers.None && e.Key == Key.Apps))
         {
+            // On a badge of the row: the badge's own conversions, not the task's status list.
+            if (e.Source is Button badge && badge.Classes.Contains("badge"))
+            {
+                this.ShowRowBadgeMenu(badge, atPointer: false);
+                return true;
+            }
+
             Control at = e.Source as Control ?? this;
             this.ShowStatusMenu(at, row.Task, c => this.viewModel.SetTaskStatus(row.Task, c), atPointer: false);
             return true;

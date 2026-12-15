@@ -19,10 +19,15 @@ public static class TodoEdits
     public static List<string> SetText(IReadOnlyList<string> lines, int index, string text)
     {
         List<string> output = [.. lines];
-        string line = output[index];
-        (int _, int length) = TodoParser.IndentOf(line);
-        output[index] = line[..(length + 3)] + (text.Length > 0 ? " " + text : string.Empty);
+        output[index] = WithText(output[index], text);
         return output;
+    }
+
+    // One task line with new text after its box.
+    public static string WithText(string line, string text)
+    {
+        (int _, int length) = TodoParser.IndentOf(line);
+        return line[..(length + 3)] + (text.Length > 0 ? " " + text : string.Empty);
     }
 
     public static List<string> Insert(IReadOnlyList<string> lines, int index, params string[] newLines)

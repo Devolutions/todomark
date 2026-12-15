@@ -166,6 +166,18 @@ public class TodoDoneBottomTests
     }
 
     [Fact]
+    public void AMovedTaskReopensBackInItsSectionWithDefaultSettings()
+    {
+        (List<string> moved, _) = TodoActions.MoveClosedToDone(Doc("# Work\n[x] A\n[ ] B\n"), Now);
+
+        string reopened = Toggle(string.Join("\n", moved), "A");
+
+        Assert.StartsWith("# Work\n[ ] B\n[ ] A\n", reopened);
+        Assert.DoesNotContain("@from", reopened);
+        Assert.DoesNotContain("@done", reopened);
+    }
+
+    [Fact]
     public void TasksUnderASubheadingOfDoneStayThere()
     {
         TodoDocument doc = Doc("# Work\n[x] New\n\n# Done\n## November\n[x] Old @done=2026-11-01T08:00\n");

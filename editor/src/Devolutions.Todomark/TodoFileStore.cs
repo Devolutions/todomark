@@ -73,13 +73,20 @@ public sealed class TodoFileStore : IDisposable
             }
 
             string temp = TempFor(this.Path);
-            WriteDurably(temp, this.Encode(text));
-            if (old != null)
+            try
             {
-                TodoBackups.BeforeReplace(this.Path, oldText!, text, DateTime.Now, _ => old);
-            }
+                WriteDurably(temp, this.Encode(text));
+                if (old != null)
+                {
+                    TodoBackups.BeforeReplace(this.Path, oldText!, text, DateTime.Now, _ => old);
+                }
 
-            ReplaceWith(temp, this.Path);
+                ReplaceWith(temp, this.Path);
+            }
+            finally
+            {
+                DeleteLeftover(temp);
+            }
 
             // Only once it is on disk: a failed save must not make the file look changed by someone else next time.
             this.lastText = text;
@@ -92,8 +99,29 @@ public sealed class TodoFileStore : IDisposable
     public static void WriteTextSafely(string path, string text)
     {
         string temp = TempFor(path);
-        WriteDurably(temp, Utf8NoBom.GetBytes(text));
-        ReplaceWith(temp, path);
+        try
+        {
+            WriteDurably(temp, Utf8NoBom.GetBytes(text));
+            ReplaceWith(temp, path);
+        }
+        finally
+        {
+            DeleteLeftover(temp);
+        }
+    }
+
+    // A write that failed leaves its temporary behind, a whole copy of the sheet; each retry would add one. Best effort:
+    // the failure being reported is the write's own.
+    private static void DeleteLeftover(string temp)
+    {
+        try
+        {
+            File.Delete(temp);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Still held by whoever refused the move; nothing more to do.
+        }
     }
 
     // A name of its own per write, so two writers of one file (an autosave and a Save as onto it) never share a temporary.

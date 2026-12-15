@@ -141,13 +141,15 @@ public partial class MainWindow
             this.Activate(tab);
         }
 
-        // The new place is the number of other tabs whose middle the pointer has passed. Right after a move the rebuilt tabs
-        // have no size until the next layout: a move in that gap waits, or every tab would count as passed.
+        // Only the tabs in the strip count (some may be in the "+N" list): the tab moves when the pointer passes the middle
+        // of a shown neighbour, to just past that neighbour in the collection. Right after a move the rebuilt tabs have no
+        // size until the next layout: a move in that gap waits, or every tab would count as passed.
         int from = this.model.Tabs.IndexOf(tab);
-        int to = 0;
+        List<int> shown = [];
+        int passed = 0;
         for (int i = 0; i < this.model.Tabs.Count; i++)
         {
-            if (i == from || this.TabStrip.ContainerFromIndex(i) is not Control container || container.TranslatePoint(default, this.TabStrip) is not { } origin)
+            if (i == from || this.tabPanel?.IsShown(i) == false || this.TabStrip.ContainerFromIndex(i) is not Control container || container.TranslatePoint(default, this.TabStrip) is not { } origin)
             {
                 continue;
             }
@@ -158,15 +160,22 @@ public partial class MainWindow
                 return;
             }
 
+            shown.Add(i);
             if (at.X > origin.X + (container.Bounds.Width / 2))
             {
-                to++;
+                passed++;
             }
         }
 
-        if (to != from)
+        // Where it is now among the shown tabs: the shown neighbours to its left.
+        int left = shown.Count(i => i < from);
+        if (passed > left)
         {
-            this.model.Tabs.Move(from, to);
+            this.model.Tabs.Move(from, shown[passed - 1]);
+        }
+        else if (passed < left)
+        {
+            this.model.Tabs.Move(from, shown[passed]);
         }
 
         e.Handled = true;
