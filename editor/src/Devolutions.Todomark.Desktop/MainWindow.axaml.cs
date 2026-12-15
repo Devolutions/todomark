@@ -116,14 +116,9 @@ public partial class MainWindow : Window
         }
 
         // "--line n" comes from "Todomark open": the caret lands on that line of the first file once the window shows.
-        int lineFlag = Array.IndexOf(args, "--line");
-        if (lineFlag >= 0 && lineFlag + 1 < args.Length && int.TryParse(args[lineFlag + 1], out int line))
-        {
-            this.pendingLine = line - 1;
-            args = [.. args.Where((_, i) => i != lineFlag && i != lineFlag + 1)];
-        }
+        this.pendingLine = TakeLineFlag(ref args);
 
-        toOpen.AddRange(args.Where(static a => !a.StartsWith('-')).Select(Path.GetFullPath));
+        toOpen.AddRange(FileArguments(args).Select(Path.GetFullPath));
         foreach (string token in toOpen.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             if (token.StartsWith(UnsavedPrefix, StringComparison.Ordinal))
@@ -140,17 +135,55 @@ public partial class MainWindow : Window
             }
         }
 
-        string? wanted = args.FirstOrDefault(static a => !a.StartsWith('-')) is { } a ? Path.GetFullPath(a) : this.settings.ActiveFile;
+        string? wanted = FileArguments(args).FirstOrDefault() is { } a ? Path.GetFullPath(a) : this.settings.ActiveFile;
         SheetTab? active = this.model.Tabs.FirstOrDefault(t => string.Equals(TabToken(t), wanted, StringComparison.OrdinalIgnoreCase));
         this.Activate(active ?? this.model.Tabs.FirstOrDefault());
         this.RefreshRecent();
     }
 
+    // The zero-based line of "--line n", removed from args; -1 when there is none.
+    private static int TakeLineFlag(ref string[] args)
+    {
+        int lineFlag = Array.IndexOf(args, "--line");
+        if (lineFlag < 0 || lineFlag + 1 >= args.Length || !int.TryParse(args[lineFlag + 1], out int line))
+        {
+            return -1;
+        }
+
+        args = [.. args.Where((_, i) => i != lineFlag && i != lineFlag + 1)];
+        return line - 1;
+    }
+
+    // Todomark started again while this copy runs: the files it was given open here and the window comes to the front.
+    public void OpenFromAnotherStart(string[] args)
+    {
+        int line = TakeLineFlag(ref args);
+        string[] files = [.. FileArguments(args).Where(File.Exists)];
+        foreach (string file in files)
+        {
+            this.OpenSheet(file, activate: file == files[0]);
+        }
+
+        this.ShowFromTray();
+
+        // The first file may have failed to open: the line belongs to it, not to the sheet that was already in front.
+        if (line >= 0 && files.Length > 0 && this.model.ActiveTab is { } tab && string.Equals(tab.FilePath, files[0], StringComparison.OrdinalIgnoreCase))
+        {
+            this.RevealLineSoon(tab, line);
+        }
+    }
+
+    private static IEnumerable<string> FileArguments(string[] args) => args.Where(static a => !a.StartsWith('-'));
+
+    // After the first layout: a sheet just opened has no lines to scroll to yet.
+    private void RevealLineSoon(SheetTab tab, int line) =>
+        Dispatcher.UIThread.Post(() => tab.ViewModel.RevealLine(line), DispatcherPriority.Background);
+
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
         this.notifications = new WindowNotificationManager(this) { Position = NotificationPosition.BottomRight, MaxItems = 3 };
-        if (Environment.GetEnvironmentVariable(Program.RestartedVariable) == "1")
+        if (Program.StartedAfterRenderError)
         {
             // After the first layout: a notice shown while the window is still opening is never seen.
             Dispatcher.UIThread.Post(() => this.notifications?.Show(new Notification("Todomark restarted", "The display stopped after an error, so your sheets were saved and reopened. Details are in errors.log.", NotificationType.Warning, TimeSpan.FromSeconds(15))), DispatcherPriority.Background);
@@ -162,7 +195,7 @@ public partial class MainWindow : Window
         {
             int line = this.pendingLine;
             this.pendingLine = -1;
-            Dispatcher.UIThread.Post(() => tab.ViewModel.RevealLine(line), DispatcherPriority.Background);
+            this.RevealLineSoon(tab, line);
         }
 
         this.CheckReminders();
@@ -453,7 +486,7 @@ public partial class MainWindow : Window
     // copy that was itself just restarted, rather than looping.
     public void RestartAfterRenderError()
     {
-        bool justRestarted = Environment.GetEnvironmentVariable(Program.RestartedVariable) == "1"
+        bool justRestarted = Program.StartedAfterRenderError
             && DateTime.Now - Process.GetCurrentProcess().StartTime < TimeSpan.FromMinutes(1);
         if (this.exiting || justRestarted || Environment.ProcessPath is not { } exe || this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
         {

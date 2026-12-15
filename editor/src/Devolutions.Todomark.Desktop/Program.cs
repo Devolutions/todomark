@@ -44,6 +44,11 @@ internal static class Program
             args = openArgs;
         }
 
+        if (!SingleInstance.TryStart(args, waitForPreviousCopy: StartedAfterRenderError))
+        {
+            return 0;
+        }
+
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
         BuildAvaloniaApp().AfterSetup(_ => Dispatcher.UIThread.UnhandledException += (_, e) =>
         {
@@ -63,6 +68,8 @@ internal static class Program
 
     // Set on the copy started after a drawing error: it says so once, and does not restart again if it fails right away.
     public const string RestartedVariable = "TODOMARK_RESTARTED_AFTER_RENDER_ERROR";
+
+    public static bool StartedAfterRenderError => Environment.GetEnvironmentVariable(RestartedVariable) == "1";
 
     internal static bool IsRenderError(Exception ex) => ex.StackTrace is { } trace && trace.Contains("MediaContext.Render", StringComparison.Ordinal);
 
