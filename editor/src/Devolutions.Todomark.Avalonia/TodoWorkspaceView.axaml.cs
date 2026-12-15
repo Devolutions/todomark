@@ -1437,6 +1437,11 @@ public partial class TodoWorkspaceView : UserControl
             menu.Items.Add(moves);
         }
 
+        if (this.MoveClosedItem(doc, selected.Count > 1 ? selected : null) is { } toDone)
+        {
+            menu.Items.Add(toDone);
+        }
+
         menu.Items.Add(new Separator());
         MenuItem cut = new() { Header = "Cut", InputGesture = new KeyGesture(Key.X, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
         cut.Click += (_, _) => this.Editor.Cut();

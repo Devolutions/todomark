@@ -568,6 +568,9 @@ public partial class MainWindow : Window
 
         this.Title = tab == null ? "Todomark" : tab.Title + " - Todomark";
         tab?.View.FocusEditor();
+
+        // A sheet picked from the list of those not shown takes a place in the strip.
+        this.tabPanel?.InvalidateMeasure();
     }
 
     private void CloseSheet(SheetTab tab)
@@ -1049,6 +1052,11 @@ public partial class MainWindow : Window
         if (e.InitialPressMouseButton == MouseButton.Middle && sender is Control { DataContext: SheetTab tab })
         {
             _ = this.RequestClose(tab);
+            e.Handled = true;
+        }
+        else if (e.InitialPressMouseButton == MouseButton.Right && sender is Control { DataContext: SheetTab rightClicked } target)
+        {
+            this.ShowTabMenu(rightClicked, target);
             e.Handled = true;
         }
     }

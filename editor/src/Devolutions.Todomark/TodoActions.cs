@@ -136,6 +136,71 @@ public static partial class TodoActions
         return DropEmptyDoneSection(output);
     }
 
+    // The closed top-level tasks outside the Done section, in file order; only those on the given lines when there are any.
+    public static List<TodoTask> ClosedOutsideDone(TodoDocument doc, IReadOnlyCollection<int>? only = null)
+    {
+        string doneName = DoneSectionName(doc);
+        return [.. doc.Tasks.Where(t => t.IsClosed && !IsDoneSection(t.Section, doneName) && (only == null || only.Contains(t.Line)))];
+    }
+
+    // Moves those tasks, with their subtasks and notes, to the top of the Done section (created at the end when missing),
+    // keeping their order. Each keeps the @done it has, or gets now, and @from names the section it left, as a single
+    // close with "set done = bottom" writes them, so reopening puts it back.
+    public static (List<string> Lines, int Count) MoveClosedToDone(TodoDocument doc, DateTime now, IReadOnlyCollection<int>? only = null)
+    {
+        List<TodoTask> closed = ClosedOutsideDone(doc, only);
+        if (closed.Count == 0)
+        {
+            return ([.. doc.Lines], 0);
+        }
+
+        string stamp = now.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+        List<string> moved = [];
+        foreach (TodoTask task in closed)
+        {
+            string text = TodoPlanning.Tag(task, "done") == null ? TodoEdits.SetTag(task.Text, "done", stamp) : task.Text;
+            if (task.Section != null && TodoPlanning.Tag(task, "from") == null)
+            {
+                text = TodoEdits.SetTag(text, "from", task.Section.Name.Trim());
+            }
+
+            string first = text == task.Text ? doc.Lines[task.Line] : TodoEdits.SetText(doc.Lines, task.Line, text)[task.Line];
+            moved.Add(first);
+            for (int i = task.Line + 1; i < task.End; i++)
+            {
+                moved.Add(doc.Lines[i]);
+            }
+        }
+
+        // Bottom up, so the lines of the tasks still to remove do not move.
+        List<string> output = [.. doc.Lines];
+        for (int i = closed.Count - 1; i >= 0; i--)
+        {
+            output = TodoEdits.RemoveBlock(output, closed[i].Line, closed[i].End);
+        }
+
+        string doneName = DoneSectionName(doc);
+        TodoDocument after = TodoParser.Parse(string.Join("\n", output));
+        if (after.Sections.LastOrDefault(s => IsDoneSection(s, doneName)) is { } done)
+        {
+            output.InsertRange(done.Line + 1, moved);
+            return (output, closed.Count);
+        }
+
+        while (output.Count > 0 && TodoParser.IsBlank(output[^1]))
+        {
+            output.RemoveAt(output.Count - 1);
+        }
+
+        if (output.Count > 0)
+        {
+            output.Add(string.Empty);
+        }
+
+        output.AddRange(["# " + doneName, .. moved, string.Empty]);
+        return (output, closed.Count);
+    }
+
     private static bool IsDoneSection(TodoHeading? section, string name) =>
         section != null && string.Equals(section.Name.Trim(), name, StringComparison.OrdinalIgnoreCase);
 

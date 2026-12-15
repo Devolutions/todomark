@@ -155,6 +155,36 @@ public partial class TodoWorkspaceView
         };
     }
 
+    // "Move the N completed tasks to Done": the closed tasks of the selection, or of the whole sheet, into the section that
+    // "set done-section" names (Done by default), created when the sheet has none. Absent when none would move.
+    private MenuItem? MoveClosedItem(TodoDocument doc, IReadOnlyCollection<int>? selected)
+    {
+        int count = TodoActions.ClosedOutsideDone(doc, selected).Count;
+        if (count == 0)
+        {
+            return null;
+        }
+
+        string doneName = TodoActions.DoneSectionName(doc);
+        string kind = selected == null ? " completed task" : " selected completed task";
+        MenuItem item = new() { Header = "Move " + count + kind + (count == 1 ? string.Empty : "s") + " to " + doneName };
+        item.Click += (_, _) =>
+        {
+            // The lines the menu counted must still be the sheet's.
+            if (this.viewModel?.Document is not { } current || !current.Lines.SequenceEqual(doc.Lines))
+            {
+                return;
+            }
+
+            (List<string> lines, int moved) = TodoActions.MoveClosedToDone(current, this.viewModel.Now, selected);
+            int caret = Math.Min(this.Editor.TextArea.Caret.Line - 1, lines.Count - 1);
+            this.ApplyLines(lines, caret, 0);
+            this.viewModel.Status = "Moved " + (moved == 1 ? "1 completed task" : moved + " completed tasks") + " to " + doneName + "  ·  Ctrl+Z undoes it";
+        };
+
+        return item;
+    }
+
     private static IEnumerable<int> TaskLines(TodoDocument doc) =>
         Enumerable.Range(0, Math.Min(doc.Lines.Count, doc.LineInfo.Count)).Where(i => doc.LineInfo[i].Kind == TodoLineKind.Task);
 
