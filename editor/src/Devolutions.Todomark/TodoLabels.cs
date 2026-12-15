@@ -88,15 +88,17 @@ public static partial class TodoLabels
     // tag, "@release-notes" is "{release-notes}" as a badge.
     public static string? NameAs(TodoLabel label, TodoLabelKind to)
     {
-        if (label.Kind == to)
+        // A tag with a / (@project/alpha) is a path, which no other kind holds: it does not convert at all.
+        if (label.Kind == to || (label.Kind == TodoLabelKind.Tag && label.Name.Contains('/', StringComparison.Ordinal)))
         {
             return null;
         }
 
         if (to == TodoLabelKind.Badge)
         {
-            // A tag may hold a / (@project/alpha), which a badge does not.
-            return label.Name.Contains('/', StringComparison.Ordinal) ? null : label.Name;
+            // The whole badge must read back as one: @_ops or a name past 40 characters would be left as plain text.
+            string badge = "{" + label.Name + "}";
+            return BadgeRegex().Match(badge) is { Success: true } m && m.Length == badge.Length ? label.Name : null;
         }
 
         string name = MarkerName(label.Name);
@@ -133,7 +135,10 @@ public static partial class TodoLabels
                 return label.Kind == TodoLabelKind.Tag ? line : Convert(line, label, TodoLabelKind.Tag);
             }
 
-            without = without[..existing.Start] + "@" + without[(existing.Start + 2)..];
+            // The old category becomes a tag, unless the task has that tag already: then it only goes.
+            without = others.Any(l => l.Kind == TodoLabelKind.Tag && SameName(l.Name, existing.Name))
+                ? Remove(without, existing.Start, existing.End, textStart)
+                : without[..existing.Start] + "@" + without[(existing.Start + 2)..];
         }
 
         if (to == TodoLabelKind.Badge)

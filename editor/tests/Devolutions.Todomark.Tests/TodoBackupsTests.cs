@@ -23,7 +23,15 @@ public sealed class TodoBackupsTests : IDisposable
     public void Dispose()
     {
         TodoBackups.Root = this.root;
-        Directory.Delete(this.folder, true);
+
+        // Tests of other classes save at the same time and may still be writing a copy into this folder.
+        try
+        {
+            Directory.Delete(this.folder, true);
+        }
+        catch (IOException)
+        {
+        }
     }
 
     private string Sheet(string name, string text)
@@ -45,7 +53,34 @@ public sealed class TodoBackupsTests : IDisposable
         Assert.Equal("[ ] one\n[ ] two\n", File.ReadAllText(path));
         FileInfo backup = Assert.Single(TodoBackups.Of(path));
         Assert.Equal("[ ] one\n", File.ReadAllText(backup.FullName));
-        Assert.False(File.Exists(path + ".tmp"));
+        Assert.Empty(Directory.GetFiles(this.folder, "*.tmp"));
+    }
+
+    [Fact]
+    public void AForcedSaveKeepsTheVersionSomeoneElseWrote()
+    {
+        string path = this.Sheet("j.todomark", "[ ] one\n");
+        using TodoFileStore store = new(path);
+        store.Load();
+        File.WriteAllText(path, "[ ] theirs\n");
+
+        Assert.True(store.Save("[ ] mine\n", force: true));
+
+        Assert.Equal("[ ] theirs\n", File.ReadAllText(Assert.Single(TodoBackups.Of(path)).FullName));
+    }
+
+    [Fact]
+    public void ASheetMovedToUtf8IsBackedUpInItsOldBytes()
+    {
+        string path = Path.Combine(this.folder, "k.todomark");
+        byte[] original = [.. "[ ] Caf"u8, 0xE9, (byte)'\n'];
+        File.WriteAllBytes(path, original);
+        using TodoFileStore store = new(path);
+        store.Load();
+
+        Assert.True(store.Save("[ ] Café 🎉\n"));
+
+        Assert.Equal(original, File.ReadAllBytes(Assert.Single(TodoBackups.Of(path)).FullName));
     }
 
     [Fact]

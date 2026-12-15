@@ -4,6 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using global::Avalonia.Controls;
+using global::Avalonia.Input;
+using global::Avalonia.Interactivity;
+using global::Avalonia.VisualTree;
 
 // Badges, tags and categories turned into one another: the label under the pointer, every label of that name, or every
 // label of a kind over the selected tasks or the sheet. Each is one edit that one Ctrl+Z reverts. Only moves that change
@@ -19,6 +22,56 @@ public partial class TodoWorkspaceView
         (TodoLabelKind.Category, TodoLabelKind.Tag),
         (TodoLabelKind.Category, TodoLabelKind.Badge),
     ];
+
+    // A badge on a Today, Planned or board row does what the editor's does. It is a button of its own inside the row's, so
+    // a click (or Enter) shows the tasks that have it without opening the task.
+    private void OnRowBadgeClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: string name } && this.viewModel is { } vm)
+        {
+            e.Handled = true;
+            vm.SearchText = "\"{" + name + "}\"";
+        }
+    }
+
+    // Right-click, the menu key or Shift+F10: its conversions.
+    private void OnRowBadgeContext(object? sender, ContextRequestedEventArgs e)
+    {
+        if (sender is Button badge)
+        {
+            e.Handled = true;
+            this.ShowRowBadgeMenu(badge, e.TryGetPosition(badge, out _));
+        }
+    }
+
+    // The menu key and Shift+F10 come through the rows' own key handling, which sends them here for a badge.
+    private void ShowRowBadgeMenu(Button badge, bool atPointer)
+    {
+        if (badge.DataContext is not string name || this.viewModel is not { } vm
+            || badge.GetVisualAncestors().OfType<Control>().Select(static c => c.DataContext).OfType<TodoRowViewModel>().FirstOrDefault() is not { } row)
+        {
+            return;
+        }
+
+        TodoDocument doc = vm.Document;
+        if (row.Line >= doc.Lines.Count || TodoLabels.On(doc.Lines[row.Line]).FirstOrDefault(l => l.Kind == TodoLabelKind.Badge && l.Name == name) is not { } label)
+        {
+            return;
+        }
+
+        // A column inside the braces: with "{A}{B}" B starts where A ends, and the edge would pick A.
+        List<MenuItem> items = this.LabelItems(doc, row.Line, label.Start + 1);
+        if (items.Count > 0)
+        {
+            MenuFlyout menu = new();
+            foreach (MenuItem item in items)
+            {
+                menu.Items.Add(item);
+            }
+
+            menu.ShowAt(badge, showAtPointer: atPointer);
+        }
+    }
 
     // For the label under the pointer: turn it into each other kind, here and, when other tasks have it, in the whole sheet.
     private List<MenuItem> LabelItems(TodoDocument doc, int index, int column)
@@ -153,6 +206,36 @@ public partial class TodoWorkspaceView
             TodoLabelKind.Tag => task.Markers.Any(m => m is { Type: TodoMarkerType.Tag, Value: null, Name: { } tag } && (name == null || TodoLabels.SameName(tag, name))),
             _ => task.Markers.Any(m => m is { Type: TodoMarkerType.Category, Name: { } category } && (name == null || TodoLabels.SameName(category, name))),
         };
+    }
+
+    // "Move the N completed tasks to Done": the closed tasks of the selection, or of the whole sheet, into the section that
+    // "set done-section" names (Done by default), created when the sheet has none. Absent when none would move.
+    private MenuItem? MoveClosedItem(TodoDocument doc, IReadOnlyCollection<int>? selected)
+    {
+        int count = TodoActions.ClosedOutsideDone(doc, selected).Count;
+        if (count == 0)
+        {
+            return null;
+        }
+
+        string doneName = TodoActions.DoneSectionName(doc);
+        string kind = selected == null ? " completed task" : " selected completed task";
+        MenuItem item = new() { Header = "Move " + count + kind + (count == 1 ? string.Empty : "s") + " to " + doneName };
+        item.Click += (_, _) =>
+        {
+            // The lines the menu counted must still be the sheet's.
+            if (this.viewModel?.Document is not { } current || !current.Lines.SequenceEqual(doc.Lines))
+            {
+                return;
+            }
+
+            (List<string> lines, int moved) = TodoActions.MoveClosedToDone(current, this.viewModel.Now, selected);
+            int caret = Math.Min(this.Editor.TextArea.Caret.Line - 1, lines.Count - 1);
+            this.ApplyLines(lines, caret, 0);
+            this.viewModel.Status = "Moved " + (moved == 1 ? "1 completed task" : moved + " completed tasks") + " to " + doneName + "  ·  Ctrl+Z undoes it";
+        };
+
+        return item;
     }
 
     private static IEnumerable<int> TaskLines(TodoDocument doc) =>

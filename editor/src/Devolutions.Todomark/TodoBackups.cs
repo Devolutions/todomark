@@ -65,9 +65,11 @@ public static class TodoBackups
 
             // Down to the millisecond, and never over an existing copy: two quick shrinking saves keep both versions.
             string target = Path.Combine(folder, now.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture) + Path.GetExtension(sheetPath));
+            // Forced to disk before the sheet is replaced: after a power cut the copy must be there if the new sheet is.
             using (FileStream stream = new(target, FileMode.CreateNew, FileAccess.Write))
             {
                 stream.Write(encode?.Invoke(oldText) ?? new UTF8Encoding(false).GetBytes(oldText));
+                stream.Flush(flushToDisk: true);
             }
 
             Prune(folder, now);

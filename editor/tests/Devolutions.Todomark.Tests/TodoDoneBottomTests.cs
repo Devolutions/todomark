@@ -128,4 +128,63 @@ public class TodoDoneBottomTests
         Assert.Contains("[ ] Parent\n    [x] Child", Toggle(text, "Child"));
         Assert.DoesNotContain("# Done", Toggle(text, "Water"));
     }
+
+    [Fact]
+    public void MovingAllClosedCreatesDoneAndKeepsOrderAndStamps()
+    {
+        TodoDocument doc = Doc("# Work\n[x] First @done=2026-12-01T09:00\n    > note\n[ ] Open\n[x] Second\n\n# Home\n[x] Third\n");
+
+        (List<string> lines, int count) = TodoActions.MoveClosedToDone(doc, Now);
+
+        Assert.Equal(3, count);
+        Assert.Equal(
+            "# Work\n[ ] Open\n\n# Home\n\n# Done\n[x] First @done=2026-12-01T09:00 @from=Work\n    > note\n[x] Second @done=2026-12-13T14:05 @from=Work\n[x] Third @done=2026-12-13T14:05 @from=Home\n",
+            string.Join("\n", lines));
+    }
+
+    [Fact]
+    public void MovingAllClosedGoesToTheTopOfTheNamedDoneSection()
+    {
+        TodoDocument doc = Doc("---\nset done-section = Archive\n---\n# Work\n[x] New one\n\n# Archive\n[x] Old one @done=2026-11-01T08:00 @from=Work\n");
+
+        (List<string> lines, int count) = TodoActions.MoveClosedToDone(doc, Now);
+
+        Assert.Equal(1, count);
+        Assert.EndsWith("# Archive\n[x] New one @done=2026-12-13T14:05 @from=Work\n[x] Old one @done=2026-11-01T08:00 @from=Work\n", string.Join("\n", lines));
+    }
+
+    [Fact]
+    public void MovingSelectedClosedLeavesTheOthersAndOpenTasks()
+    {
+        TodoDocument doc = Doc("# Work\n[x] A\n[x] B\n[ ] C\n");
+
+        (List<string> lines, int count) = TodoActions.MoveClosedToDone(doc, Now, [2, 3]);
+
+        Assert.Equal(1, count);
+        Assert.StartsWith("# Work\n[x] A\n[ ] C\n\n# Done\n[x] B ", string.Join("\n", lines));
+        Assert.Equal(0, TodoActions.MoveClosedToDone(Doc("# Work\n[ ] C\n"), Now).Count);
+    }
+
+    [Fact]
+    public void AMovedTaskReopensBackInItsSectionWithDefaultSettings()
+    {
+        (List<string> moved, _) = TodoActions.MoveClosedToDone(Doc("# Work\n[x] A\n[ ] B\n"), Now);
+
+        string reopened = Toggle(string.Join("\n", moved), "A");
+
+        Assert.StartsWith("# Work\n[ ] B\n[ ] A\n", reopened);
+        Assert.DoesNotContain("@from", reopened);
+        Assert.DoesNotContain("@done", reopened);
+    }
+
+    [Fact]
+    public void TasksUnderASubheadingOfDoneStayThere()
+    {
+        TodoDocument doc = Doc("# Work\n[x] New\n\n# Done\n## November\n[x] Old @done=2026-11-01T08:00\n");
+
+        (List<string> lines, int count) = TodoActions.MoveClosedToDone(doc, Now);
+
+        Assert.Equal(1, count);
+        Assert.EndsWith("## November\n[x] Old @done=2026-11-01T08:00\n", string.Join("\n", lines));
+    }
 }

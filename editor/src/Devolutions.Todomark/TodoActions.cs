@@ -60,6 +60,13 @@ public static partial class TodoActions
             }
         }
 
+        // A task moved to Done by hand ("Move N completed tasks to Done") goes back where it came from whatever done is set
+        // to: its @from says where.
+        if (reopening && task.Parent == null && TodoPlanning.Tag(task, "from") != null && IsDoneSection(task.Section, DoneSectionName(doc)))
+        {
+            return MoveBack(lines, task.Line);
+        }
+
         return lines;
     }
 
@@ -134,6 +141,84 @@ public static partial class TodoActions
         List<string> section = ["# " + from, .. block, string.Empty];
         output.InsertRange(at, section);
         return DropEmptyDoneSection(output);
+    }
+
+    // The closed top-level tasks outside the Done section, in file order; only those on the given lines when there are any.
+    public static List<TodoTask> ClosedOutsideDone(TodoDocument doc, IReadOnlyCollection<int>? only = null)
+    {
+        // Anywhere under a Done heading counts as done, its subheadings ("## November") included.
+        string doneName = DoneSectionName(doc);
+        List<(int From, int To)> done = [];
+        foreach (TodoHeading heading in doc.Sections.Where(s => IsDoneSection(s, doneName)))
+        {
+            TodoHeading? next = doc.Sections.FirstOrDefault(s => s.Line > heading.Line && s.Level <= heading.Level);
+            done.Add((heading.Line, next?.Line ?? doc.Lines.Count));
+        }
+
+        return [.. doc.Tasks.Where(t => t.IsClosed && !done.Exists(d => t.Line > d.From && t.Line < d.To) && (only == null || only.Contains(t.Line)))];
+    }
+
+    // Moves those tasks, with their subtasks and notes, to the top of the Done section (created at the end when missing),
+    // keeping their order. Each keeps the @done it has, or gets now, and @from names the section it left, as a single
+    // close with "set done = bottom" writes them, so reopening puts it back.
+    public static (List<string> Lines, int Count) MoveClosedToDone(TodoDocument doc, DateTime now, IReadOnlyCollection<int>? only = null)
+    {
+        List<TodoTask> closed = ClosedOutsideDone(doc, only);
+        if (closed.Count == 0)
+        {
+            return ([.. doc.Lines], 0);
+        }
+
+        string stamp = now.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+        List<string> moved = [];
+        foreach (TodoTask task in closed)
+        {
+            string text = TodoPlanning.Tag(task, "done") == null ? TodoEdits.SetTag(task.Text, "done", stamp) : task.Text;
+            if (task.Section != null && TodoPlanning.Tag(task, "from") == null)
+            {
+                text = TodoEdits.SetTag(text, "from", task.Section.Name.Trim());
+            }
+
+            moved.Add(text == task.Text ? doc.Lines[task.Line] : TodoEdits.WithText(doc.Lines[task.Line], text));
+            for (int i = task.Line + 1; i < task.End; i++)
+            {
+                moved.Add(doc.Lines[i]);
+            }
+        }
+
+        // In one list, bottom up, so the lines of the tasks still to remove do not move; as RemoveBlock, no two blank lines
+        // are left where a block was.
+        List<string> output = [.. doc.Lines];
+        for (int i = closed.Count - 1; i >= 0; i--)
+        {
+            int start = closed[i].Line;
+            output.RemoveRange(start, closed[i].End - start);
+            if (start > 0 && start < output.Count && TodoParser.IsBlank(output[start - 1]) && TodoParser.IsBlank(output[start]))
+            {
+                output.RemoveAt(start);
+            }
+        }
+
+        string doneName = DoneSectionName(doc);
+        TodoDocument after = TodoParser.Parse(string.Join("\n", output));
+        if (after.Sections.LastOrDefault(s => IsDoneSection(s, doneName)) is { } done)
+        {
+            output.InsertRange(done.Line + 1, moved);
+            return (output, closed.Count);
+        }
+
+        while (output.Count > 0 && TodoParser.IsBlank(output[^1]))
+        {
+            output.RemoveAt(output.Count - 1);
+        }
+
+        if (output.Count > 0)
+        {
+            output.Add(string.Empty);
+        }
+
+        output.AddRange(["# " + doneName, .. moved, string.Empty]);
+        return (output, closed.Count);
     }
 
     private static bool IsDoneSection(TodoHeading? section, string name) =>
