@@ -263,6 +263,211 @@ public static class TodoEdits
         return (lines, at);
     }
 
+    // The tasks a selection of lines [from, to) touches, each with its subtasks and notes: a task whose subtasks are
+    // also picked carries them, and a selection inside a task's notes picks that task.
+    public static List<TodoTask> TasksIn(TodoDocument doc, int from, int to)
+    {
+        List<TodoTask> all = AllTasks(doc).ToList();
+        List<TodoTask> picked = all.Where(t => t.Line >= from && t.Line < Math.Max(to, from + 1)).ToList();
+        if (picked.Count == 0 && all.Where(t => t.Line < from && from < t.End).OrderByDescending(static t => t.Line).FirstOrDefault() is { } owner)
+        {
+            picked.Add(owner);
+        }
+
+        return picked.Where(t => !picked.Any(o => o != t && o.Line < t.Line && t.End <= o.End)).ToList();
+    }
+
+    // Moves the tasks a selection touches to the top of a section, just under its heading (after the blank line that
+    // may follow it), or to a new "# name" section added at the end, before the Done section. Each task keeps its
+    // subtasks and notes; a subtask moved alone becomes a task of that section. Returns the line of the first moved task.
+    public static (List<string> Lines, int Line) MoveToSection(TodoDocument doc, int from, int to, int? sectionLine, string? newSection)
+    {
+        List<string> lines = [.. doc.Lines];
+        List<TodoTask> picked = TasksIn(doc, from, to);
+        List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
+        TodoOutlineEntry? target = sectionLine is int s ? outline.FirstOrDefault(e => e.Line == s) : null;
+        string name = newSection?.Trim() ?? string.Empty;
+        if (picked.Count == 0 || (target == null && name.Length == 0))
+        {
+            return (lines, from);
+        }
+
+        // The block to insert, each task shifted left by its own indent so it lands at the section's top level.
+        List<string> block = [];
+        foreach (TodoTask task in picked)
+        {
+            int cut = TodoParser.IndentOf(lines[task.Line]).Length;
+            for (int i = task.Line; i < task.End; i++)
+            {
+                string line = lines[i];
+                int strip = Math.Min(cut, line.Length - line.TrimStart().Length);
+                block.Add(line[strip..]);
+            }
+        }
+
+        int RemovedBefore(int line) => picked.Where(t => t.End <= line).Sum(static t => t.End - t.Line);
+        foreach (TodoTask task in picked.OrderByDescending(static t => t.Line))
+        {
+            lines.RemoveRange(task.Line, task.End - task.Line);
+        }
+
+        int at;
+        if (target != null)
+        {
+            int nextEntry = outline.SkipWhile(e => e != target).Skip(1).FirstOrDefault(e => e.Level <= target.Level)?.Line ?? doc.Lines.Count;
+            int heading = target.Line - RemovedBefore(target.Line);
+            int end = nextEntry - RemovedBefore(nextEntry);
+            at = heading + 1;
+            while (at < end && TodoParser.IsBlank(lines[at]))
+            {
+                at++;
+            }
+
+            // An empty section: right under the heading.
+            if (at == end)
+            {
+                at = heading + 1;
+            }
+
+            lines.InsertRange(at, block);
+            return (lines, at);
+        }
+
+        string doneName = TodoActions.DoneSectionName(doc);
+        TodoHeading? done = doc.Sections.LastOrDefault(h => string.Equals(h.Name.Trim(), doneName, StringComparison.OrdinalIgnoreCase));
+        if (done != null)
+        {
+            at = done.Line - RemovedBefore(done.Line);
+            lines.InsertRange(at, ["# " + name, .. block, string.Empty]);
+            return (lines, at + 1);
+        }
+
+        while (lines.Count > 0 && TodoParser.IsBlank(lines[^1]))
+        {
+            lines.RemoveAt(lines.Count - 1);
+        }
+
+        if (lines.Count > 0)
+        {
+            lines.Add(string.Empty);
+        }
+
+        at = lines.Count + 1;
+        lines.AddRange(["# " + name, .. block]);
+        return (lines, at);
+    }
+
+    // The lines [start, end) of the outline entry at a line: its heading or title down to the next entry of the same or a
+    // higher level, so sub-sections travel with it. The trailing blank lines stay out.
+    public static (int Start, int End)? SectionSpan(TodoDocument doc, List<TodoOutlineEntry> outline, int line)
+    {
+        int at = outline.FindIndex(e => e.Line == line);
+        if (at < 0)
+        {
+            return null;
+        }
+
+        int end = outline.Skip(at + 1).FirstOrDefault(e => e.Level <= outline[at].Level)?.Line ?? doc.Lines.Count;
+        while (end > line + 1 && TodoParser.IsBlank(doc.Lines[end - 1]))
+        {
+            end--;
+        }
+
+        return (line, end);
+    }
+
+    // Moves a whole section, sub-sections included, before another outline entry, or to the end of the file when
+    // beforeLine is null. Every other line stays, in order; the seams on both sides get exactly one blank line, and
+    // what sits above the first section (the header, loose tasks) never moves. Returns the moved heading's new line.
+    public static (List<string> Lines, int Line) MoveSection(TodoDocument doc, int sectionLine, int? beforeLine)
+    {
+        List<string> lines = [.. doc.Lines];
+        List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
+        if (SectionSpan(doc, outline, sectionLine) is not (int start, int end)
+            || (beforeLine is int b && (b == sectionLine || outline.All(e => e.Line != b) || (b > start && b < end))))
+        {
+            return (lines, sectionLine);
+        }
+
+        // Already there: dropped right before the entry that follows it, or at the end while being last.
+        int nextEntry = outline.FirstOrDefault(e => e.Line >= end)?.Line ?? -1;
+        if (beforeLine == (nextEntry < 0 ? null : nextEntry))
+        {
+            return (lines, sectionLine);
+        }
+
+        bool endedWithBlank = lines.Count > 0 && TodoParser.IsBlank(lines[^1]);
+        List<string> block = lines.GetRange(start, end - start);
+
+        // Each kept line remembers where it came from, so the drop target is found by identity, not by arithmetic.
+        List<(string Text, int From)> rest = lines.Select(static (t, i) => (t, i)).Where(l => l.i < start || l.i >= end).ToList();
+        int seam = rest.FindIndex(l => l.From >= end);
+        seam = seam < 0 ? rest.Count : seam;
+        TrimBlanksAround(rest, ref seam);
+
+        // A section that sat right under the line before it (often the header) leaves the next one there the same way.
+        bool glued = start > 0 && !TodoParser.IsBlank(doc.Lines[start - 1]);
+        if (!glued && seam > 0 && seam < rest.Count)
+        {
+            rest.Insert(seam, (string.Empty, -1));
+        }
+
+        int at = beforeLine is int before ? rest.FindIndex(l => l.From == before) : rest.Count;
+        TrimBlanksAround(rest, ref at);
+        List<(string, int)> insert = [.. block.Select(static t => (t, -1))];
+        int heading = at;
+
+        // Dropped where the target sat right under the line before it (often the header): it lands there the same way.
+        bool targetGlued = beforeLine is int t && t > 0 && !TodoParser.IsBlank(doc.Lines[t - 1]);
+        if (at > 0 && !targetGlued)
+        {
+            insert.Insert(0, (string.Empty, -1));
+            heading++;
+        }
+
+        if (at < rest.Count)
+        {
+            insert.Add((string.Empty, -1));
+        }
+
+        rest.InsertRange(at, insert);
+        return (EndLikeBefore([.. rest.Select(static l => l.Text)], endedWithBlank), heading);
+    }
+
+    // Drops the blank lines on both sides of a position, keeping it on the same neighbours.
+    private static void TrimBlanksAround(List<(string Text, int From)> lines, ref int at)
+    {
+        while (at < lines.Count && TodoParser.IsBlank(lines[at].Text))
+        {
+            lines.RemoveAt(at);
+        }
+
+        while (at > 0 && TodoParser.IsBlank(lines[at - 1].Text))
+        {
+            lines.RemoveAt(--at);
+        }
+    }
+
+    // The file keeps its final newline, or the lack of one.
+    private static List<string> EndLikeBefore(List<string> lines, bool endedWithBlank)
+    {
+        while (lines.Count > 1 && TodoParser.IsBlank(lines[^1]) && TodoParser.IsBlank(lines[^2]))
+        {
+            lines.RemoveAt(lines.Count - 1);
+        }
+
+        if (endedWithBlank && (lines.Count == 0 || !TodoParser.IsBlank(lines[^1])))
+        {
+            lines.Add(string.Empty);
+        }
+        else if (!endedWithBlank && lines.Count > 0 && TodoParser.IsBlank(lines[^1]))
+        {
+            lines.RemoveAt(lines.Count - 1);
+        }
+
+        return lines;
+    }
+
     // Every task, subtasks included, in line order: doc.Tasks holds the top-level ones only.
     public static IEnumerable<TodoTask> AllTasks(TodoDocument doc)
     {

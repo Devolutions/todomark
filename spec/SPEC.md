@@ -113,6 +113,7 @@ When a setting is written twice, the last line wins. Each tool decides which set
 | `lanes` | `state`, `section`, `category`, `tag:<name>` | Suggested board lanes. |
 | `weekstart` | `monday`, `sunday` | First day of the week for `@every=week`, typed dates, and the last day of a week due date (`-> 2027-W05`): Sunday with `monday`, Saturday with `sunday`. |
 | `clean-day` | `off`, `on` | Remove `@day` tags older than today when the file is opened. Off by default, because an old `@day` records when a task was planned. |
+| `images` | the sheet's name with `.assets`, `.`, or a folder name | Where an editor saves an image pasted into the sheet: `.` is the sheet's own folder, any other value a folder relative to it. A value that leaves the sheet's folder (a full path, a drive, `..`) is ignored and the default used. For `work.todo.txt` the default is `work.assets`. See [Images](#images). |
 
 ## Statuses
 
@@ -207,6 +208,12 @@ A link between sheets is written between double brackets. It costs nothing until
 - A link to a file, heading or id that does not exist is shown as broken and kept as written.
 - A link to a heading breaks when the heading is renamed; an id does not. An editor that renames a heading may offer to update the links to it in the sheets it has open, and never rewrites files it has not opened.
 - A sheet link does not make a task depend on another. `<< work#^r4k` (a dependency across sheets) is reserved for a later draft.
+
+### Images
+
+A link whose target ends in `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` points to that image file, by a path relative to the sheet: `[[work.assets/paste-2026-12-14-2130.png]]`. It takes no `#` part, and a `|` still starts the shown text. An editor may show the image as a preview; a reader that does not shows the link like any other. An image that does not exist is a broken link.
+
+An editor that takes a pasted image saves it in the folder named by `set images` (created when missing) under a new name such as `paste-2026-12-14-2130.png`, never replacing a file, and inserts the link where the image was pasted. A sheet that has never been saved has no folder, so it cannot take a pasted image.
 
 ## Children
 
@@ -406,7 +413,7 @@ A file is the unit of sync. Store it in any folder that a sync client or a netwo
 | Kind | Names |
 |---|---|
 | Header keys | `todomark`, `status`, `view`, `set`, and the older `lanes`, `archive`, `weekstart` |
-| Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day` |
+| Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images` |
 | Tags, twins | `due`, `start`, `priority`, `estimate`, `after`, `who`, `category` |
 | Tags, planning | `day`, `every`, `remind`, `done`, `from`, `at`, `scheduled`, `until`, `created` |
 | Tags, held for later drafts | `spent` |

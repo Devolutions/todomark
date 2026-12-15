@@ -38,7 +38,7 @@ Then open http://localhost:5178 in Edge or Chrome. Opening `index.html` directly
 - **Start, estimate, dependency:** `<- 2027-01-05` hides a task until that date. `~30m`, `~2h`, `~1d` are estimates, and Today shows the total planned time. `<< ^backup` blocks a task until the one with `^backup` is done: it shows dimmed and is never suggested.
 - **Properties:** a child line `ticket:: RDMW-1234` keeps long metadata off the task line.
 - **Saved views:** `view Waiting = [>] | @waiting` in the header adds a tab. See the spec for the query terms.
-- **Mouse:** a plain click edits, also on a chip. Ctrl+click a tag to filter, or a link to open it. Click the box to advance the status; right-click it for every status.
+- **Mouse:** a plain click edits, except on a tag, category or person chip, which filters by it. Ctrl+click a link to open it. Click the box to advance the status; right-click it for every status.
 - **Quick add:** the bar above the list adds to the chosen section. Pasting several lines adds them all.
 - **Board:** lanes by status, top-level section or `@@category`. Dragging a card changes the status, moves the lines, or rewrites the category.
 - **Filter:** click a tag, category or person chip, or type `@tag`, `@@category`, `#person` or text.

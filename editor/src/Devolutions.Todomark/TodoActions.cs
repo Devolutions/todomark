@@ -190,22 +190,56 @@ public static partial class TodoActions
         return date == null || hour > 23 || minute > 59 ? null : date.Value.ToDateTime(new TimeOnly(hour, minute));
     }
 
-    // Adds a task to the inbox section ("set inbox", default Inbox; created at the end when missing), or to the top.
-    public static List<string> QuickAdd(TodoDocument doc, string text, DateTime now)
+    // Adds a task at the end of the section whose heading is on sectionLine (the one being looked at), or, with no such
+    // heading, to the inbox section ("set inbox", default Inbox; created at the end when missing), or to the top.
+    public static List<string> QuickAdd(TodoDocument doc, string text, DateTime now, int? sectionLine = null)
     {
         string body = (TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(text.Trim(), now) : null) ?? text.Trim();
-        return AddToSection(doc, null, body).Lines;
+        if (sectionLine is int line && doc.Sections.FirstOrDefault(s => s.Line == line) is { } section)
+        {
+            return TodoEdits.Insert(doc.Lines, TodoEdits.SectionInsertPoint(doc, section), "[ ] " + body);
+        }
+
+        if (sectionLine is int titleLine && TodoOutline.Build(doc) is var outline && outline.Exists(e => e.Line == titleLine))
+        {
+            return TodoEdits.Insert(doc.Lines, TitleInsertPoint(doc, outline, titleLine), "[ ] " + body);
+        }
+
+        return AddToSection(doc, null, body, titles: true).Lines;
+    }
+
+    // A plain title line ("Groceries" over its tasks, no #): after its last line, before the blank that ends it.
+    private static int TitleInsertPoint(TodoDocument doc, List<TodoOutlineEntry> outline, int titleLine)
+    {
+        int index = outline.FindIndex(e => e.Line == titleLine);
+        int end = index >= 0 && index + 1 < outline.Count ? outline[index + 1].Line : doc.Lines.Count;
+        while (end > titleLine + 1 && TodoParser.IsBlank(doc.Lines[end - 1]))
+        {
+            end--;
+        }
+
+        return end;
     }
 
     // A null name is the inbox heading; a file with no heading at all takes it at the top. Line is the new task's index.
-    public static (List<string> Lines, int Line) AddToSection(TodoDocument doc, string? sectionName, string body)
+    // Titles: the editor's own quick add also counts plain title lines as sections, as its side panel shows them; the
+    // CLI and agents keep to headings, as the spec says.
+    public static (List<string> Lines, int Line) AddToSection(TodoDocument doc, string? sectionName, string body, bool titles = false)
     {
         bool inbox = sectionName == null;
         string name = (sectionName ?? TodoSettings.Get(doc, TodoSettings.Inbox)).Trim();
         TodoHeading? section = doc.Sections.FirstOrDefault(s => string.Equals(s.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
-        if (section != null || (inbox && doc.Sections.Count == 0))
+        List<TodoOutlineEntry> outline = titles ? TodoOutline.Build(doc) : [];
+        if (section != null || (inbox && (titles ? outline.Count == 0 : doc.Sections.Count == 0)))
         {
             int point = TodoEdits.SectionInsertPoint(doc, section);
+            return (TodoEdits.Insert(doc.Lines, point, "[ ] " + body), point);
+        }
+
+        // A plain title line of that name ("Inbox" without #) is the section: no second "# Inbox".
+        if (titles && outline.Find(e => string.Equals(e.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)) is { } title)
+        {
+            int point = TitleInsertPoint(doc, outline, title.Line);
             return (TodoEdits.Insert(doc.Lines, point, "[ ] " + body), point);
         }
 

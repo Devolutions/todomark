@@ -43,6 +43,18 @@ public static class TodoAppearance
 
     public static string Font { get; private set; } = DefaultFont;
 
+    // Off: one line per line of the file, with a horizontal scrollbar, which keeps columns and long lists aligned.
+    public static bool WordWrap { get; private set; } = true;
+
+    public static void SetWordWrap(bool wrap)
+    {
+        if (wrap != WordWrap)
+        {
+            WordWrap = wrap;
+            Changed?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
     public static void SetFont(string? family)
     {
         Font = string.IsNullOrWhiteSpace(family) ? DefaultFont : family;
@@ -70,9 +82,10 @@ public static class TodoAppearance
 
     public static IReadOnlyDictionary<string, string> CustomColors => Colors;
 
-    public static void Load(double fontSize, IReadOnlyDictionary<string, string>? colors, string? font = null)
+    public static void Load(double fontSize, IReadOnlyDictionary<string, string>? colors, string? font = null, bool? wordWrap = null)
     {
         Font = string.IsNullOrWhiteSpace(font) ? Font : font;
+        WordWrap = wordWrap ?? WordWrap;
         FontSize = Math.Clamp(fontSize <= 0 ? DefaultFontSize : fontSize, MinFontSize, MaxFontSize);
         Colors.Clear();
         foreach ((string key, string hex) in colors ?? new Dictionary<string, string>())

@@ -33,8 +33,12 @@ public sealed class TodoNavItem(string key, string name) : ObservableObject
 
     public bool IsSaved { get; init; }
 
+    // The search being shown, listed under the views until it ends, with a button to pin it as a saved view.
+    public bool IsSearch => this.Key == TodoWorkspaceViewModel.SearchKey;
+
     public string Icon => this.Key switch
     {
+        TodoWorkspaceViewModel.SearchKey => "search",
         TodoWorkspaceViewModel.ListKey => "list",
         TodoWorkspaceViewModel.BoardKey => "board",
         TodoViews.Today => "today",
@@ -80,6 +84,50 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
     }
 
     public int Line => this.Task.Line;
+
+    // The task's first linked image, resolved against the sheet; a board card shows it under the text.
+    public string? ImageFile { get; init; }
+
+    private global::Avalonia.Media.Imaging.Bitmap? image;
+
+    private bool imageLoaded;
+
+    // Decoded on first display, at card width, so a board of screenshots stays light; off the UI thread, so a board
+    // full of them scrolls without a stall per card. The card shows its pill until the picture is ready.
+    public global::Avalonia.Media.Imaging.Bitmap? Image
+    {
+        get
+        {
+            if (!this.imageLoaded && this.ImageFile is { } file)
+            {
+                this.imageLoaded = true;
+                _ = System.Threading.Tasks.Task.Run(() =>
+                {
+                    global::Avalonia.Media.Imaging.Bitmap? decoded;
+                    try
+                    {
+                        decoded = Devolutions.Todomark.Views.TodoWorkspaceView.DecodeAtMost(file, 720);
+                    }
+                    catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
+                    {
+                        decoded = null;
+                    }
+
+                    global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        this.image = decoded;
+                        this.OnPropertyChanged(nameof(this.Image));
+                    });
+                });
+            }
+
+            return this.image;
+        }
+    }
+
+    public bool HasImage => this.ImageFile != null;
+
+    public string ImageName => "🖼 " + System.IO.Path.GetFileName(this.ImageFile ?? string.Empty);
 
     public string Title => this.Task.Title.Length > 0 ? TaskRowText.Title(this.Task) : this.Task.Text;
 
@@ -191,7 +239,7 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
     public const string SearchKey = "search";
 
     // The editor settings this editor honours; the others in a file are kept and listed as not applied.
-    public static readonly HashSet<string> Supported = [TodoSettings.Inbox, TodoSettings.TypedDates, TodoSettings.Enter, TodoSettings.Indent, TodoSettings.Done];
+    public static readonly HashSet<string> Supported = [TodoSettings.Inbox, TodoSettings.TypedDates, TodoSettings.Enter, TodoSettings.Indent, TodoSettings.Done, TodoSettings.Images];
 
     private readonly Func<DateTime> clock;
 
@@ -204,6 +252,8 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
     private string contextHint = string.Empty;
 
     private TodoDocument document = TodoParser.Parse(string.Empty);
+
+    private int quickAddCaretLine;
 
     private string currentView = ListKey;
 
@@ -421,6 +471,10 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
                 this.OnPropertyChanged(nameof(this.ShowHeaderBar));
                 this.OnPropertyChanged(nameof(this.ViewTitle));
                 this.OnPropertyChanged(nameof(this.ViewDescription));
+                this.OnPropertyChanged(nameof(this.QuickAddPlaceholder));
+
+                // Adds or removes the search's own entry in the side panel.
+                this.RefreshNav();
                 this.RefreshGroups();
             }
         }
@@ -456,6 +510,7 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
             }
             else
             {
+                this.RefreshNav();
                 this.RefreshGroups();
             }
         }
@@ -466,6 +521,36 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         get => this.quickAddText;
         set => this.SetProperty(ref this.quickAddText, value);
     }
+
+    // The editor's caret line (0-based): in the List, the add box adds to the section the caret is in.
+    public int QuickAddCaretLine
+    {
+        get => this.quickAddCaretLine;
+        set
+        {
+            if (value != this.quickAddCaretLine)
+            {
+                // Set while scrolling: only a change of section touches the box, not every line.
+                string before = this.QuickAddTarget;
+                this.quickAddCaretLine = value;
+                if (this.QuickAddTarget != before)
+                {
+                    this.OnPropertyChanged(nameof(this.QuickAddPlaceholder));
+                }
+            }
+        }
+    }
+
+    // Where the add box puts a task: the List adds to the section at the caret; other views, a caret above every heading,
+    // and the tray and hotkey add to the inbox.
+    // The side panel's sections (headings and plain title lines), so the box names what the panel highlights.
+    private TodoOutlineEntry? QuickAddSection => this.currentView == ListKey
+        ? this.Sections.Select(static s => s.Entry).LastOrDefault(e => e.Line <= this.quickAddCaretLine)
+        : null;
+
+    private string QuickAddTarget => this.QuickAddSection?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
+
+    public string QuickAddPlaceholder => "Add a task to " + this.QuickAddTarget + " (" + (OperatingSystem.IsMacOS() ? "⌘N" : "Ctrl+N") + "), e.g. Call the ISP friday @@ops ~30m";
 
     public string Status
     {
@@ -490,6 +575,9 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         this.RefreshNav();
         this.RefreshGroups();
         this.RefreshGuide();
+
+        // After RefreshNav: the box reads the refreshed side-panel sections.
+        this.OnPropertyChanged(nameof(this.QuickAddPlaceholder));
     }
 
     private void RefreshGuide()
@@ -641,10 +729,18 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
     }
 
     // Quick add from outside the sheet (tray box, hotkey): no view rules, straight to the inbox heading.
-    public void AddToInbox(string text)
+    public void AddToInbox(string text) => this.AddFromOutside(text, null);
+
+    // Quick add from outside the sheet (tray box, hotkey): to the n-th section of the side panel, or the inbox when null.
+    // The index, not a line number, names the section: tasks added in between move the lines but not the sections.
+    public string AddFromOutside(string text, int? sectionIndex)
     {
-        this.Apply(TodoActions.QuickAdd(this.document, text.Trim(), this.Now));
-        this.Status = "Added to Inbox";
+        List<TodoOutlineEntry> outline = TodoOutline.Build(this.document);
+        TodoOutlineEntry? section = sectionIndex is int i && i >= 0 && i < outline.Count ? outline[i] : null;
+        string target = section?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
+        this.Apply(TodoActions.QuickAdd(this.document, text.Trim(), this.Now, section?.Line));
+        this.Status = "Added to " + target;
+        return target;
     }
 
     private void QuickAdd()
@@ -668,9 +764,10 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
             text = "! " + text;
         }
 
-        this.Apply(TodoActions.QuickAdd(this.document, text, this.Now));
+        string target = this.QuickAddTarget;
+        this.Apply(TodoActions.QuickAdd(this.document, text, this.Now, this.QuickAddSection?.Line));
         this.QuickAddText = string.Empty;
-        this.Status = "Added to Inbox";
+        this.Status = "Added to " + target;
     }
 
     private void RefreshNav()
@@ -682,7 +779,18 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
             wanted.Add((string.Empty, string.Empty));
             wanted.AddRange(saved.Select(static v => (v.Name, v.Name)));
         }
-        if (!wanted.Select(static w => w.Key).SequenceEqual(this.NavItems.Select(static n => n.Key)))
+
+        if (this.currentView == SearchKey && this.searchText.Trim() is { Length: > 0 } query)
+        {
+            if (saved.Count == 0)
+            {
+                wanted.Add((string.Empty, string.Empty));
+            }
+
+            wanted.Add((SearchKey, query));
+        }
+
+        if (!wanted.SequenceEqual(this.NavItems.Select(static n => (n.Key, n.Name))))
         {
             this.NavItems.Clear();
             foreach ((string key, string name) in wanted)
@@ -773,9 +881,14 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         DateTime now = this.Now;
         foreach (TodoNavItem item in this.NavItems)
         {
-            item.Count = item.IsSeparator || item.Key is ListKey or BoardKey
-                ? 0
-                : TodoViews.Build(this.document, item.Key, now).Where(static g => !g.IsSuggestion).Sum(static g => g.Tasks.Count(static t => !t.IsClosed));
+            if (item.IsSeparator || item.Key is ListKey or BoardKey)
+            {
+                item.Count = 0;
+                continue;
+            }
+
+            IEnumerable<TodoViewGroup> groups = item.IsSearch ? this.SearchGroups(now) : TodoViews.Build(this.document, item.Key, now);
+            item.Count = groups.Where(static g => !g.IsSuggestion).Sum(static g => g.Tasks.Count(static t => !t.IsClosed));
         }
     }
 
@@ -798,7 +911,8 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
                 this.Lanes.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c => new TodoBoardColumnViewModel(c, c.Tasks.Select(t =>
                 {
                     List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
-                    return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection);
+                    string? image = TodoImages.FirstImage(t) is { } target ? TodoLinks.ResolveFile(target, this.FilePath) : null;
+                    return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image };
                 })))));
             }
 

@@ -50,16 +50,27 @@ public partial class TodoWorkspaceView : UserControl
         editor.TextArea.AddHandler(KeyDownEvent, this.OnEditorKeyDown, RoutingStrategies.Tunnel);
         editor.TextArea.TextView.AddHandler(PointerPressedEvent, this.OnEditorPointerPressed, RoutingStrategies.Tunnel);
         editor.TextArea.Caret.PositionChanged += this.OnCaretPositionChanged;
-        editor.TextArea.Caret.PositionChanged += (_, _) => this.MarkCurrentSection();
+        editor.TextArea.Caret.PositionChanged += (_, _) =>
+        {
+            this.MarkCurrentSection();
+            this.UpdateQuickAddLine();
+        };
+        // After the layout pass, not inside it: VisualLinesChanged fires while the editor is being measured.
+        editor.TextArea.TextView.VisualLinesChanged += (_, _) => Dispatcher.UIThread.Post(this.UpdateQuickAddLine, DispatcherPriority.Background);
         editor.TextArea.GotFocus += (_, _) =>
         {
             this.RedrawCaretLine();
             Dispatcher.UIThread.Post(this.KeepFocusOutOfHiddenEditor, DispatcherPriority.Background);
         };
-        editor.TextArea.LostFocus += (_, _) => this.RedrawCaretLine();
-        this.AddHandler(KeyDownEvent, this.OnKeyDown, RoutingStrategies.Tunnel);
+        editor.TextArea.LostFocus += (_, _) => this.RedrawCaretLine();        this.AddHandler(KeyDownEvent, this.OnKeyDown, RoutingStrategies.Tunnel);
         this.InitializeAssist();
         this.InitializeBoardDrag();
+        this.InitializeLinkCursor();
+
+        // The caret as tall as the text, not the row: AvaloniaEdit's own caret is hidden and this one drawn instead.
+        this.Editor.TextArea.Caret.CaretBrush = Brushes.Transparent;
+        this.Editor.TextArea.TextView.BackgroundRenderers.Add(new TodoCaretRenderer(this.Editor.TextArea, TimeSpan.FromMilliseconds(530)));
+        this.InitializeSectionDrag();
         // Tunnel: the list item takes Enter before it bubbles.
         this.SectionList.AddHandler(KeyDownEvent, this.OnSectionKeyDown, RoutingStrategies.Tunnel);
         this.SyntaxList.ItemsSource = SyntaxGuide;
@@ -76,6 +87,7 @@ public partial class TodoWorkspaceView : UserControl
         ("Shift+↑ ↓, then a key", "Change every selected task"),
         ("F6", "Go to the selection's bar (← → Esc)"),
         ("Ctrl+Shift+O", "Go to a section"),
+        ("Alt+Z", "Word wrap on / off"),
         ("Click [ ], right-click", "Done / choose a status"),
         ("Shift+F10", "Choose a status"),
         ("Ctrl+T", "Add to / remove from Today"),
@@ -140,6 +152,34 @@ public partial class TodoWorkspaceView : UserControl
     private TodoColorizer? colorizer;
 
     private TodoPreviewGenerator? preview;
+
+    // The add box names the section you're looking at: the caret's when it is on screen, otherwise the one at the top of
+    // the visible area. Scrolling or ticking boxes leaves the caret behind, often on the first line (the inbox).
+    private void UpdateQuickAddLine()
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        int caret = this.Editor.TextArea.Caret.Line;
+        AvaloniaEdit.Rendering.TextView view = this.Editor.TextArea.TextView;
+        if (view.VisualLinesValid && view.VisualLines.Count > 0)
+        {
+            // As in GoToSection: in AvaloniaEdit 12 the editor's ScrollViewer holds the scroll position.
+            ScrollViewer? scroller = view.FindAncestorOfType<ScrollViewer>();
+            double top = scroller?.Offset.Y ?? view.ScrollOffset.Y;
+            double bottom = top + (scroller?.Viewport.Height ?? view.Bounds.Height);
+            AvaloniaEdit.Rendering.VisualLine? first = view.VisualLines.FirstOrDefault(l => l.VisualTop + (l.Height / 2) >= top) ?? view.VisualLines[0];
+            AvaloniaEdit.Rendering.VisualLine? last = view.VisualLines.LastOrDefault(l => l.VisualTop + (l.Height / 2) <= bottom) ?? view.VisualLines[^1];
+            if (caret < first.FirstDocumentLine.LineNumber || caret > last.LastDocumentLine.LineNumber)
+            {
+                caret = first.FirstDocumentLine.LineNumber;
+            }
+        }
+
+        this.viewModel.QuickAddCaretLine = caret - 1;
+    }
 
     private void RedrawCaretLine()
     {
@@ -219,6 +259,8 @@ public partial class TodoWorkspaceView : UserControl
             this.preview = new TodoPreviewGenerator(() => vm.Document, () => this.Editor.TextArea.IsKeyboardFocusWithin ? this.caretLine : -1, this.TokenBrush, () => vm.Now, () => this.Editor.FontSize)
             {
                 IsBroken = link => link.File == null ? TodoLinks.FindLine(vm.Document, link) < 0 : TodoLinks.ResolveFile(link.File, vm.FilePath) == null,
+                ImagePath = this.ImageFile,
+                FilterBy = query => vm.SearchText = query,
             };
             textView.ElementGenerators.Add(this.preview);
             this.headerHider = new TodoHeaderHider(() => vm.Document, () => vm.ShowRaw);
@@ -273,7 +315,7 @@ public partial class TodoWorkspaceView : UserControl
         bool hasHeader = header.Start >= 0 && header.End > header.Start;
         List<string> inner = hasHeader ? doc.Lines.Skip(header.Start + 1).Take(header.End - header.Start - 2).ToList() : [];
 
-        string? edited = await new TodoSettingsWindow(string.Join("\n", inner), this.viewModel.HeaderGuide).ShowDialog<string?>(owner);
+        string? edited = await new TodoSettingsWindow(inner, this.viewModel.FilePath).ShowDialog<string?>(owner);
         if (edited == null)
         {
             return;
@@ -483,6 +525,8 @@ public partial class TodoWorkspaceView : UserControl
         }
     }
 
+    private void OnPinSearch(object? sender, RoutedEventArgs e) => this.viewModel?.PinSearch();
+
     private void OnCloseFilter(object? sender, RoutedEventArgs e)
     {
         if (this.viewModel != null)
@@ -606,6 +650,16 @@ public partial class TodoWorkspaceView : UserControl
         else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.B && this.viewModel != null)
         {
             this.viewModel.ShowSidePanel = !this.viewModel.ShowSidePanel;
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.Z)
+        {
+            TodoAppearance.SetWordWrap(!TodoAppearance.WordWrap);
+            if (this.viewModel != null)
+            {
+                this.viewModel.Status = TodoAppearance.WordWrap ? "Word wrap on  ·  Alt+Z" : "Word wrap off: long lines scroll sideways  ·  Alt+Z";
+            }
+
             e.Handled = true;
         }
         else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.R && this.viewModel != null)
@@ -1131,7 +1185,12 @@ public partial class TodoWorkspaceView : UserControl
             return;
         }
 
-        bool onBox = doc.LineInfo[index] is { Kind: TodoLineKind.Task } && column >= TodoParser.IndentOf(doc.Lines[index]).Length && column <= TodoParser.IndentOf(doc.Lines[index]).Length + 3;
+        // By the pointer's x, not only the column: on an empty task "[ ]" every click right of the box maps to the end of the
+        // box, and would check it.
+        int boxStart = TodoParser.IndentOf(doc.Lines[index]).Length;
+        double pointerX = e.GetPosition(this.Editor.TextArea.TextView).X;
+        bool onBox = doc.LineInfo[index] is { Kind: TodoLineKind.Task } && column >= boxStart && column <= boxStart + 3
+            && pointerX <= this.ColumnLeft(index, Math.Min(boxStart + 3, doc.Lines[index].Length)) + 2;
         if (pointer.IsRightButtonPressed && !onBox)
         {
             e.Handled = true;
@@ -1244,7 +1303,22 @@ public partial class TodoWorkspaceView : UserControl
     {
         if (marker.Type == TodoMarkerType.SheetLink)
         {
-            this.viewModel?.FollowLink(TodoLinks.Parse(marker.Value!));
+            TodoSheetLink link = TodoLinks.Parse(marker.Value!);
+            if (TodoImages.ImageTarget(link) != null)
+            {
+                if (this.ImageFile(link) is { } image)
+                {
+                    this.ShowImagePreview(image);
+                }
+                else if (this.viewModel != null)
+                {
+                    this.viewModel.Status = "Image not found: " + link.File;
+                }
+
+                return;
+            }
+
+            this.viewModel?.FollowLink(link);
         }
         else if (Uri.TryCreate(marker.Value, UriKind.Absolute, out Uri? uri))
         {
@@ -1321,26 +1395,8 @@ public partial class TodoWorkspaceView : UserControl
             menu.Items.Add(due);
         }
 
-        if (doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } moving } && doc.Sections.Count > 0)
+        if (this.MoveToSectionItem(doc, index) is { } move)
         {
-            MenuItem move = new() { Header = "Move to section" };
-            foreach (TodoHeading heading in doc.Sections)
-            {
-                bool here = moving.Parent == null && ReferenceEquals(moving.Section, heading);
-                string name = heading.Name.Trim();
-                MenuItem item = new() { Header = new string(' ', (heading.Level - 1) * 3) + name, IsEnabled = !here };
-                item.Click += (_, _) =>
-                {
-                    (List<string> lines, int line) = TodoUpdate.MoveToSection(doc.Lines, moving, name);
-                    this.ApplyLines(lines, line, 4);
-                    if (this.viewModel != null)
-                    {
-                        this.viewModel.Status = "Moved to " + name + "  ·  Ctrl+Z undoes it";
-                    }
-                };
-                move.Items.Add(item);
-            }
-
             menu.Items.Add(move);
         }
 
@@ -1392,6 +1448,12 @@ public partial class TodoWorkspaceView : UserControl
     {
         IClipboard? clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         string? text = clipboard == null ? null : await clipboard.TryGetTextAsync();
+        if (text == null && clipboard != null && this.viewModel != null)
+        {
+            await this.PasteImage(clipboard);
+            return;
+        }
+
         if (text == null || this.viewModel == null)
         {
             return;

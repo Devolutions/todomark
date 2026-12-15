@@ -776,12 +776,15 @@ public partial class TodoWorkspaceView
 
     private void ApplyAppearance()
     {
+        bool resized = this.Editor.FontSize != TodoAppearance.FontSize;
         this.Editor.FontSize = TodoAppearance.FontSize;
         this.Editor.FontFamily = new global::Avalonia.Media.FontFamily(TodoAppearance.Font);
+        this.Editor.WordWrap = TodoAppearance.WordWrap;
+        this.Editor.HorizontalScrollBarVisibility = TodoAppearance.WordWrap ? global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
 
         // Badges are built once per visual line: drop them so they come back at the new size and colours.
         this.Editor.TextArea.TextView.Redraw();
-        if (this.viewModel != null)
+        if (this.viewModel != null && resized)
         {
             this.viewModel.Status = TodoAppearance.FontSize == TodoAppearance.DefaultFontSize ? "Text size " + TodoAppearance.FontSize : "Text size " + TodoAppearance.FontSize + "  ·  Ctrl+0 resets it";
         }

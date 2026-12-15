@@ -3,6 +3,7 @@ namespace Devolutions.Todomark.Desktop;
 using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -17,23 +18,115 @@ public sealed class AboutWindow : Window
 {
     public const string SpecVersion = "draft 0.1";
 
+    private const string ProjectUrl = "https://github.com/Devolutions/todomark";
+
     public AboutWindow()
+        : this(null, null)
+    {
+    }
+
+    // Check runs an update check and returns the line to show; status is what the last check found.
+    public AboutWindow(Func<Task<string>>? check, string? status)
     {
         this.Title = "About Todomark";
-        this.Width = 420;
+        this.Width = 440;
         this.SizeToContent = SizeToContent.Height;
         this.CanResize = false;
         this.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         this.ShowInTaskbar = false;
 
+        // The theme's own surfaces: without them a dark theme shows the platform's black instead of the navy.
+        Res(this, BackgroundProperty, "fill-100");
+
         string version = Version;
+        string runtime = ".NET " + Environment.Version + " · " + RuntimeInformation.OSArchitecture;
 
         // What a bug report needs, copied in one click.
         string details = "Todomark " + version + Environment.NewLine
             + "Format: spec " + SpecVersion + Environment.NewLine
             + ".NET " + Environment.Version + " · " + RuntimeInformation.OSDescription + " · " + RuntimeInformation.OSArchitecture;
 
-        Button copy = new() { Content = "Copy details" };
+        // Header: the logo, the name and the version on a soft band.
+        TextBlock name = new() { Text = "Todomark", FontSize = 22, FontWeight = FontWeight.Bold };
+        Res(name, TextBlock.ForegroundProperty, "text-400");
+        TextBlock tagline = new() { Text = "Plain-text to-dos that every tool can read", FontSize = 13, TextWrapping = TextWrapping.Wrap };
+        Res(tagline, TextBlock.ForegroundProperty, "text-200");
+        SelectableTextBlock versionText = new() { Text = "Version " + version, FontSize = 12, FontWeight = FontWeight.SemiBold, [AutomationProperties.NameProperty] = "Version" };
+        Res(versionText, SelectableTextBlock.ForegroundProperty, "text-brand");
+        Border versionPill = new()
+        {
+            CornerRadius = new CornerRadius(999),
+            Padding = new Thickness(9, 2),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 6, 0, 0),
+            Child = versionText,
+        };
+        Res(versionPill, Border.BackgroundProperty, "accent-brand-100");
+
+        Grid header = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(24, 24, 24, 20) };
+        Image logo = new()
+        {
+            Source = new Bitmap(AssetLoader.Open(new Uri("avares://Todomark/Assets/logo-64.png"))),
+            Width = 56,
+            Height = 56,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 0, 16, 0),
+        };
+        StackPanel title = new() { Spacing = 2, Children = { name, tagline, versionPill } };
+        Grid.SetColumn(title, 1);
+        header.Children.Add(logo);
+        header.Children.Add(title);
+
+        // Facts: label and value rows in a quiet card, values selectable for bug reports.
+        Grid facts = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto"), Margin = new Thickness(14, 10) };
+        AddFact(facts, 0, "Format", "Todomark spec " + SpecVersion);
+        AddFact(facts, 1, "Runtime", runtime);
+        AddFact(facts, 2, "System", RuntimeInformation.OSDescription);
+        Border card = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Margin = new Thickness(24, 0), Child = facts };
+        Res(card, Border.BackgroundProperty, "fill-200");
+        Res(card, Border.BorderBrushProperty, "border-200");
+
+        Button project = new()
+        {
+            Content = "github.com/Devolutions/todomark",
+            Classes = { "ghost" },
+            Padding = new Thickness(0),
+            MinWidth = 0,
+            MinHeight = 0,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Cursor = new Cursor(StandardCursorType.Hand),
+            [ToolTip.TipProperty] = "Source, issues and the format specification",
+        };
+        Res(project, Button.ForegroundProperty, "text-brand");
+        project.Click += async (_, _) => await this.Launcher.LaunchUriAsync(new Uri(ProjectUrl));
+
+        TextBlock copyright = new() { Text = "© Devolutions inc. · MIT licence", FontSize = 12 };
+        Res(copyright, TextBlock.ForegroundProperty, "text-200");
+        StackPanel links = new() { Margin = new Thickness(24, 14, 24, 20), Spacing = 4, Children = { project, copyright } };
+
+        // Updates: what the last check found, and a button to ask GitHub now.
+        StackPanel? updates = null;
+        if (check != null)
+        {
+            TextBlock line = new() { Text = status ?? string.Empty, FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            Res(line, TextBlock.ForegroundProperty, "text-300");
+            Button checkNow = new() { Content = "Check for updates", FontSize = 12, Padding = new Thickness(10, 4) };
+            checkNow.Click += async (_, _) =>
+            {
+                checkNow.IsEnabled = false;
+                line.Text = "Checking…";
+                line.Text = await check();
+                checkNow.IsEnabled = true;
+            };
+            Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(24, 12, 24, 0) };
+            Grid.SetColumn(checkNow, 1);
+            row.Children.Add(line);
+            row.Children.Add(checkNow);
+            updates = new StackPanel { Children = { row } };
+        }
+
+        // Footer: the actions on the window's chrome colour, like the settings window.
+        Button copy = new() { Content = "Copy details", [ToolTip.TipProperty] = "Version, runtime and system, for a bug report" };
         copy.Click += async (_, _) =>
         {
             if (this.Clipboard is { } clipboard)
@@ -43,38 +136,27 @@ public sealed class AboutWindow : Window
             }
         };
 
-        Button close = new() { Content = "Close", IsDefault = true, IsCancel = true, MinWidth = 80 };
+        Button close = new() { Content = "Close", IsDefault = true, IsCancel = true, MinWidth = 88, HorizontalContentAlignment = HorizontalAlignment.Center, Classes = { "accent" } };
         close.Click += (_, _) => this.Close();
 
-        this.Content = new StackPanel
+        Border footer = new()
         {
-            Margin = new Thickness(24),
-            Spacing = 4,
-            Children =
-            {
-                new Image
-                {
-                    Source = new Bitmap(AssetLoader.Open(new Uri("avares://Todomark/Assets/logo-64.png"))),
-                    Width = 64,
-                    Height = 64,
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(0, 0, 0, 8),
-                },
-                new TextBlock { Text = "Todomark", FontSize = 20, FontWeight = FontWeight.Bold },
-                new SelectableTextBlock { Text = "Version " + version, [AutomationProperties.NameProperty] = "Version" },
-                new TextBlock { Text = "Plain-text to-do format, spec " + SpecVersion, Opacity = 0.75 },
-                new TextBlock { Text = ".NET " + Environment.Version + " · " + RuntimeInformation.OSArchitecture, Opacity = 0.75 },
-                new TextBlock { Text = "Copyright © Devolutions inc.", Opacity = 0.75, Margin = new Thickness(0, 8, 0, 0) },
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                    Spacing = 8,
-                    Margin = new Thickness(0, 16, 0, 0),
-                    Children = { copy, close },
-                },
-            },
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Padding = new Thickness(24, 12),
+            Child = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Children = { copy, close } },
         };
+        Res(footer, Border.BackgroundProperty, "fill-300");
+        Res(footer, Border.BorderBrushProperty, "border-200");
+
+        StackPanel content = new() { Children = { header, card } };
+        if (updates != null)
+        {
+            content.Children.Add(updates);
+        }
+
+        content.Children.Add(links);
+        content.Children.Add(footer);
+        this.Content = content;
 
         this.KeyDown += (_, e) =>
         {
@@ -86,4 +168,29 @@ public sealed class AboutWindow : Window
     }
 
     public static string Version => typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+
+    // The version without +build metadata, for people.
+    public static string ShortVersion => Version.Split('+')[0];
+
+    private static void AddFact(Grid grid, int row, string label, string value)
+    {
+        TextBlock name = new() { Text = label, FontSize = 12, Margin = new Thickness(0, 3, 16, 3), VerticalAlignment = VerticalAlignment.Center };
+        Res(name, TextBlock.ForegroundProperty, "text-200");
+        SelectableTextBlock text = new() { Text = value, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3), VerticalAlignment = VerticalAlignment.Center };
+        Res(text, SelectableTextBlock.ForegroundProperty, "text-400");
+        Grid.SetRow(name, row);
+        Grid.SetRow(text, row);
+        Grid.SetColumn(text, 1);
+        grid.Children.Add(name);
+        grid.Children.Add(text);
+    }
+
+    // Colour tokens are Colors in the resources: a binding made in code turns them into brushes.
+    private static void Res(AvaloniaObject target, AvaloniaProperty property, string key)
+    {
+        if (target is Control control)
+        {
+            control.Bind(property, control.GetResourceObservable(key, static v => v is Color c ? new SolidColorBrush(c) : v));
+        }
+    }
 }

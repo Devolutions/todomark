@@ -715,8 +715,8 @@
     }
     row.addEventListener('mousedown', function (e) {
       if (e.button !== 0 || e.target.closest('.box, .grip, .suggest-btn')) { return; }
-      // Ctrl+click keeps the chip behaviour (open the link, filter by the tag); a plain click edits.
-      if ((e.ctrlKey || e.metaKey) && e.target.closest('a, [data-filter]')) { return; }
+      // A click on a tag, category or person filters by it; Ctrl+click opens a link; any other plain click edits.
+      if (e.target.closest('[data-filter]') || ((e.ctrlKey || e.metaKey) && e.target.closest('a'))) { return; }
       e.preventDefault();
       focusRow(line, caretFromPoint(e, info, line));
     });
@@ -1434,7 +1434,7 @@
     });
     main.addEventListener('click', function (e) {
       const chip = e.target.closest('[data-filter]');
-      if (chip && (e.ctrlKey || e.metaKey || state.view === 'board')) {
+      if (chip) {
         state.filter = chip.dataset.filter;
         $('filter').value = state.filter;
         render();
@@ -1443,6 +1443,12 @@
     document.addEventListener('click', function (e) {
       if (!e.target.closest('#statusMenu')) { $('statusMenu').hidden = true; }
     });
+    // Ctrl (Cmd on a Mac) held: links and filter chips in the list show the hand, the sign that a click follows them.
+    function trackCommand(e) { document.body.classList.toggle('cmd', e.ctrlKey || e.metaKey); }
+    document.addEventListener('keydown', trackCommand);
+    document.addEventListener('keyup', trackCommand);
+    document.addEventListener('mousemove', trackCommand);
+    window.addEventListener('blur', function () { document.body.classList.remove('cmd'); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { $('statusMenu').hidden = true; }
       const inField = e.target.closest && e.target.closest('input, textarea, select, button, a, dialog');

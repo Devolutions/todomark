@@ -36,9 +36,28 @@ public sealed class DesktopSettings
     // The editor's text size (Ctrl+wheel) and badge colours by kind: personal display, never written to a sheet.
     public double FontSize { get; set; } = 14;
 
+    // Off: long lines scroll sideways instead of wrapping (View > Word wrap, Alt+Z).
+    public bool WordWrap { get; set; } = true;
+
     public Dictionary<string, string> BadgeColors { get; set; } = [];
 
     public string? EditorFont { get; set; }
+
+    // Update check: on by default, at most once a day; the last answer is kept so an unchanged one (HTTP 304) needs no
+    // body, and a skipped version stays quiet until a newer one comes out.
+    public bool CheckForUpdates { get; set; } = true;
+
+    public DateTime? LastUpdateCheck { get; set; }
+
+    public string? UpdateETag { get; set; }
+
+    public string? LatestVersion { get; set; }
+
+    public string? LatestPage { get; set; }
+
+    public string? LatestDownload { get; set; }
+
+    public string? SkippedVersion { get; set; }
 
     // Where the window was, in screen pixels for the position and DIPs for the size, so a restart puts it back.
     public WindowPlacement? Window { get; set; }

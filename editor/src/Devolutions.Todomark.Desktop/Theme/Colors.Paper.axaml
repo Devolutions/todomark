@@ -1,0 +1,74 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:thm="clr-namespace:Devolutions.Todomark.Desktop">
+    <!-- Todomark's own light look ("Paper"): warm neutral greys, an indigo accent and an ink primary button, the same on
+         Windows, macOS and Linux. Included after Colors.System.axaml so its Light values win; the dark themes keep the
+         Devolutions navy and only gain the few Todomark tokens below. -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="fill-100">#FFFFFFFF</Color>
+            <Color x:Key="fill-200">#FFFAF9F7</Color>
+            <Color x:Key="fill-300">#FFF6F5F2</Color>
+            <Color x:Key="fill-400">#FFEEECE8</Color>
+            <Color x:Key="fill-500">#FFE7E5E0</Color>
+            <Color x:Key="fill-600">#FFDCD9D3</Color>
+            <Color x:Key="border-100">#FFF0EEEA</Color>
+            <Color x:Key="border-200">#FFE5E3DF</Color>
+            <Color x:Key="border-300">#FFD3D0CA</Color>
+            <Color x:Key="border-400">#FFB9B5AE</Color>
+            <Color x:Key="text-100">#FFA1A1A6</Color>
+            <Color x:Key="text-200">#FF6C6C72</Color>
+            <Color x:Key="text-300">#FF3A3A3F</Color>
+            <Color x:Key="text-400">#FF1D1D1F</Color>
+            <Color x:Key="text-brand">#FF3E5BD8</Color>
+            <Color x:Key="accent-brand-100">#FFECEFFD</Color>
+            <Color x:Key="accent-brand-200">#FFC9D2FA</Color>
+            <Color x:Key="accent-brand-300">#FF8EA0EE</Color>
+            <Color x:Key="accent-brand-400">#FF3E5BD8</Color>
+            <Color x:Key="accent-brand-500">#FF2F47B3</Color>
+            <Color x:Key="accent-brand-600">#FF1C2B6E</Color>
+
+            <!-- Todomark tokens -->
+            <Color x:Key="box-open">#FF9A9AA0</Color>
+            <Color x:Key="selection-fill">#FFE9E7E2</Color>
+            <Color x:Key="selection-text">#FF1D1D1F</Color>
+            <Color x:Key="primary-fill">#FF1D1D1F</Color>
+            <Color x:Key="primary-fill-hover">#FF3A3A3F</Color>
+            <Color x:Key="primary-text">#FFFFFFFF</Color>
+
+            <!-- Fluent's own button brushes: outlined secondary buttons, ink accent (primary) buttons. -->
+            <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#FFF6F5F2" />
+            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#FFEEECE8" />
+            <SolidColorBrush x:Key="ButtonBorderBrush" Color="#FFD3D0CA" />
+            <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#FFB9B5AE" />
+            <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#FFB9B5AE" />
+            <SolidColorBrush x:Key="ButtonForeground" Color="#FF1D1D1F" />
+            <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FF1D1D1F" />
+            <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FF1D1D1F" />
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF1D1D1F" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF3A3A3F" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#FF000000" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="box-open">#FF3AA3FF</Color>
+            <Color x:Key="selection-fill">#FF043E67</Color>
+            <Color x:Key="selection-text">#FFFFFFFF</Color>
+            <Color x:Key="primary-fill">#FF0A7FE6</Color>
+            <Color x:Key="primary-fill-hover">#FF36A6F7</Color>
+            <Color x:Key="primary-text">#FFFFFFFF</Color>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static thm:ThemeVariants.DarkBlue}">
+            <Color x:Key="box-open">#FF3AA3FF</Color>
+            <Color x:Key="selection-fill">#FF21374F</Color>
+            <Color x:Key="selection-text">#FFFFFFFF</Color>
+            <Color x:Key="primary-fill">#FF0A7FE6</Color>
+            <Color x:Key="primary-fill-hover">#FF36A6F7</Color>
+            <Color x:Key="primary-text">#FFFFFFFF</Color>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
