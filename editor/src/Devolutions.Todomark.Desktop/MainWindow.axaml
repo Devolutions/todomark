@@ -50,6 +50,11 @@
         <Style Selector="Button.tab.active">
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
+        <!-- A task dragged from the list over another sheet's tab: dropping it there moves it to that sheet -->
+        <Style Selector="Button.tab.droptarget /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource text-brand}" />
+        </Style>
         <Style Selector="Button.tabclose">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -126,6 +131,7 @@
                                 <MenuItem Header="Text size: Ctrl+wheel, Ctrl+0 resets" IsEnabled="False" />
                             </MenuItem>
                             <MenuItem Header="Open the sample sheet" Click="OnSample"><MenuItem.Icon><v:TodoIcon Kind="sample" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="Open the walkthrough" Click="OnWalkthrough" ToolTip.Tip="A sheet that explains the format with examples you can try" />
                             <MenuItem Header="About Todomark" Click="OnAbout" />
                             <Separator />
                             <MenuItem Header="Close sheet" InputGesture="Ctrl+W" Click="OnCloseActive" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="close" /></MenuItem.Icon></MenuItem>
@@ -151,9 +157,11 @@
                                         <v:TodoIcon Kind="file" Width="14" Height="14" IsVisible="{Binding !HasConflict}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
                                         <Ellipse Grid.Column="2" Width="7" Height="7" Margin="0,0,8,0" Fill="{DynamicResource accent-brand-500}" VerticalAlignment="Center" IsVisible="{Binding IsDirty}" ToolTip.Tip="Not saved (Ctrl+S)" />
-                                        <Button Grid.Column="3" Classes="tabclose" Click="OnTabClose" ToolTip.Tip="Close (Ctrl+W)" AutomationProperties.Name="Close sheet">
+                                        <Button Grid.Column="3" Classes="tabclose" Click="OnTabClose" ToolTip.Tip="Close (Ctrl+W)" AutomationProperties.Name="Close sheet" IsVisible="{Binding !IsPinned}">
                                             <v:TodoIcon Kind="close" Width="11" Height="11" Thickness="2" />
                                         </Button>
+                                        <v:TodoIcon Grid.Column="3" Kind="pin" Width="12" Height="12" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding IsPinned}"
+                                                    ToolTip.Tip="Pinned: right-click the tab to unpin it" />
                                     </Grid>
                                 </Button>
                             </DataTemplate>
@@ -224,6 +232,21 @@
                     <Button Content="{Binding ActiveTab.RestoreLabel, FallbackValue=''}" IsVisible="{Binding ActiveTab.CanRestore, FallbackValue=False}" Click="OnRestoreBackup" />
                     <Button Content="Show backups" Click="OnShowBackups" />
                     <Button Classes="ghost" Click="OnDismissDamage" ToolTip.Tip="Keep the sheet as it is" AutomationProperties.Name="Close the damage notice">
+                        <v:TodoIcon Kind="close" Width="12" Height="12" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- The active sheet holds many closed tasks and doesn't archive them on its own -->
+        <Border DockPanel.Dock="Top" IsVisible="{Binding ActiveTab.HasArchiveOffer, FallbackValue=False}" Background="{DynamicResource accent-brand-100}"
+                BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,0,1" Padding="12,6">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding ActiveTab.ArchiveOffer, FallbackValue=''}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                    <Button Classes="accent" Content="Archive them" Click="OnArchiveOffer" />
+                    <Button Content="Not for this sheet" Click="OnArchiveOfferNever" ToolTip.Tip="Don't offer again for this sheet" />
+                    <Button Classes="ghost" Click="OnArchiveOfferLater" ToolTip.Tip="Ask again next time the sheet opens" AutomationProperties.Name="Close the archive notice">
                         <v:TodoIcon Kind="close" Width="12" Height="12" />
                     </Button>
                 </StackPanel>

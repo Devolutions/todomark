@@ -24,6 +24,19 @@ public partial class TodoWorkspaceView
         return selected.Count > 0 ? selected : task != null ? [task.Line] : [];
     }
 
+    // A status picked for a task that is part of a selection of several (lines in the list, cards on the board) goes to
+    // all of them; empty when the task stands alone.
+    private List<int> StatusTargets(int line, bool fromEditor)
+    {
+        if (fromEditor)
+        {
+            List<int> selected = this.SelectionSpan() is { } span && span.EndLine > span.Line ? this.SelectedTaskLines() : [];
+            return selected.Count > 1 && selected.Contains(line) ? selected : [];
+        }
+
+        return this.boardSelection.Count > 1 && this.boardSelection.Contains(line) ? [.. this.boardSelection] : [];
+    }
+
     // Ctrl+Shift+1…3 sets the priority, Ctrl+Shift+0 removes it; Ctrl+Enter and Ctrl+1…9 reach every selected task.
     private bool HandleSelectionKeys(KeyEventArgs e, TodoTask? task)
     {
@@ -202,11 +215,11 @@ public partial class TodoWorkspaceView
             }
 
             Control at = e.Source as Control ?? this;
-            this.ShowStatusMenu(at, row.Task, c => this.viewModel.SetTaskStatus(row.Task, c), atPointer: false);
+            this.ShowRowStatusMenu(at, row);
             return true;
         }
 
-        if (mods == (TodoKeys.Command | KeyModifiers.Shift) && PriorityKey(e.Key) is { } level)
+        if (mods == (TodoKeys.Command | KeyModifiers.Shift) && PriorityKey(e.Key) is { } level && row.Owner == null)
         {
             List<int> lines = onBoard && this.boardSelection.Contains(row.Task.Line) ? [.. this.boardSelection] : [row.Task.Line];
             this.ApplyBulk(TodoBulkAction.Priority, this.ToggledLevel(level, lines).ToString(), lines);
@@ -216,8 +229,8 @@ public partial class TodoWorkspaceView
 
         if (e.Key == Key.Enter && mods == TodoKeys.Command)
         {
-            this.viewModel.SetTaskStatus(row.Task, row.Task.IsClosed ? ' ' : 'x');
-            this.FocusRowLater(row.Task.Line);
+            this.viewModel.SetRowStatus(row, row.Task.IsClosed ? ' ' : 'x');
+            this.FocusRowLater(row.Task.Line, row.Owner);
             return true;
         }
 
@@ -380,14 +393,15 @@ public partial class TodoWorkspaceView
         host.GetVisualDescendants().OfType<Button>().Where(static b => b.Classes.Contains("link") && b.IsEffectivelyVisible && b.DataContext is TodoRowViewModel);
 
     // The board and task views are rebuilt after an edit; waits for the new row, then focuses it.
-    private void FocusRowLater(int line, int tries = 8) => Dispatcher.UIThread.Post(() =>
+    // Owner: the sheet of the row in an "All open sheets" view, where two sheets can have a task on the same line.
+    private void FocusRowLater(int line, TodoWorkspaceViewModel? owner = null, int tries = 8) => Dispatcher.UIThread.Post(() =>
     {
         if (this.RowsHost() is not { } host)
         {
             return;
         }
 
-        Button? button = RowButtons(host).FirstOrDefault(b => ((TodoRowViewModel)b.DataContext!).Task.Line == line && b.IsAttachedToVisualTree());
+        Button? button = RowButtons(host).FirstOrDefault(b => b.DataContext is TodoRowViewModel r && r.Task.Line == line && r.Owner == owner && b.IsAttachedToVisualTree());
         if (button != null && button.Focus(NavigationMethod.Directional))
         {
             return;
@@ -395,7 +409,7 @@ public partial class TodoWorkspaceView
 
         if (tries > 0)
         {
-            this.FocusRowLater(line, tries - 1);
+            this.FocusRowLater(line, owner, tries - 1);
         }
         else
         {
@@ -443,7 +457,7 @@ public partial class TodoWorkspaceView
 
     // Rows are rebuilt after every edit, so the focused one may be a new object for the same task line.
     private static bool IsRow(Button button, TodoRowViewModel row) =>
-        button.DataContext is TodoRowViewModel other && (ReferenceEquals(other, row) || other.Task.Line == row.Task.Line);
+        button.DataContext is TodoRowViewModel other && (ReferenceEquals(other, row) || (other.Task.Line == row.Task.Line && other.Owner == row.Owner));
 
     // Up and down within the column (or the task list); left and right to the same place in the next column.
     private bool MoveRowFocus(TodoRowViewModel row, int down, int across)

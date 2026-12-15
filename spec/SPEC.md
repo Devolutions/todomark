@@ -138,7 +138,7 @@ Built-in statuses, valid without a header:
 
 ## Headings and titles
 
-- **Heading**: a line starting at column 0 with one to six `#`, a space, and text. A heading opens a section that ends at the next heading of the same or a higher level. Two headings may have the same name; where one must be chosen (a link, `in:`, the inbox), the first in the file wins.
+- **Heading**: a line starting at column 0 with one to six `#`, a space, and text. The space may be left out before a letter, as in the original Markdown: `#Next week` is the heading `Next week`, while `#+TITLE` and `#1` stay text. A writer writes the space. A heading opens a section that ends at the next heading of the same or a higher level. Two headings may have the same name; where one must be chosen (a link, `in:`, the inbox), the first in the file wins.
 - **Title**: a non-blank line at column 0 that is not a task, a heading or the header, and is directly followed by a task. It labels the tasks under it until the next blank line or heading. A title is for display only: no rule in this spec depends on it, and a link reaches it only through an `^id`. This keeps [x]it! files valid.
 
 ## Tasks
@@ -551,7 +551,7 @@ The exact shapes, for anyone writing a parser, a syntax highlighter or an editor
 |---|---|---|
 | header | lines 1 to n, see [Header](#header-optional) | Only at the top. |
 | blank | `^\s*$` | Ends a block. |
-| heading | `^#{1,6} +\S.*$` | Column 0 only; a space and text follow the `#`s. |
+| heading | `^#{1,6}( +\S\|L).*$` | Column 0 only; text follows the `#`s after a space, or directly when it starts with a letter. A seventh `#` makes the line text. |
 | task | `^[ \t]*\[(.)\]( .*)?$` | The character must be a known status, declared, or not a letter or digit. |
 | child | an indented line inside a block | Subtask (task pattern), note `^[ \t]+> ?`, property `^[ \t]+[A-Za-z][\w.-]*::( .*)?$`, or description. |
 | title | a column-0 line directly followed by a task | Display only. |

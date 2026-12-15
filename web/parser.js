@@ -15,7 +15,8 @@
   // Read-only aliases: accepted when reading, never offered when choosing a status.
   const ALIASES = { X: 'x', '@': '-' };
 
-  const HEADING_RE = /^(#{1,6})\s+(.*)$/;
+  // "#Next" reads like "# Next", as in the original Markdown; only a letter may follow the "#"s directly.
+  const HEADING_RE = /^(#{1,6})(?:\s+(.*)|(\p{L}.*))$/u;
   const TASK_RE = /^\[(.)\](?:\s(.*)|$)/;
   const MARKER_RE = /(^|\s)([a-z][a-z0-9+.-]*:\/\/\S+|@@[\w.-]+|@[\w.-]+(?:=(?:"[^"]*"|\S+))?|#[A-Za-z][\w.-]*|!{1,3}(?=\s|$)|->\s?\d{4}(?:[-/]W\d{2}|[-/]\d{2}(?:[-/]\d{2})?)?|<-\s?\d{4}[-/]\d{2}[-/]\d{2}|<<\s?\^[A-Za-z0-9]{2,8}(?=\s|$)|~\d+(?:\.\d+)?[mhd](?=\s|$)|\^[A-Za-z0-9]{2,8}(?=\s|$))/gi;
 
@@ -251,7 +252,7 @@
       if (heading) {
         const level = heading[1].length;
         headingStack = headingStack.filter(function (h) { return h.level < level; });
-        const section = { kind: 'heading', line: i, level: level, name: heading[2].trim(), path: null, parent: headingStack[headingStack.length - 1] || null };
+        const section = { kind: 'heading', line: i, level: level, name: (heading[2] !== undefined ? heading[2] : heading[3]).trim(), path: null, parent: headingStack[headingStack.length - 1] || null };
         headingStack.push(section);
         section.path = headingStack.map(function (h) { return h.name; });
         sections.push(section);

@@ -95,11 +95,72 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.archiveTimer.Tick += (_, _) => this.ArchiveNow();
             this.archiveTimer.Start();
             Dispatcher.UIThread.Post(this.ArchiveNow, DispatcherPriority.Background);
+            this.OfferArchiveIfBig();
         }
     }
 
     // `set archive-after` moves old closed tasks out; the sheet then reloads from disk like any outside change.
     private readonly DispatcherTimer archiveTimer = new() { Interval = TimeSpan.FromMinutes(15) };
+
+    // From this many closed tasks, a sheet that doesn't archive on its own offers to move them to its archive file.
+    public const int ArchiveOfferThreshold = 500;
+
+    private string? archiveOffer;
+
+    public string? ArchiveOffer
+    {
+        get => this.archiveOffer;
+        private set
+        {
+            if (this.SetProperty(ref this.archiveOffer, value))
+            {
+                this.OnPropertyChanged(nameof(this.HasArchiveOffer));
+            }
+        }
+    }
+
+    public bool HasArchiveOffer => this.archiveOffer != null;
+
+    private void OfferArchiveIfBig()
+    {
+        TodoDocument doc = this.ViewModel.Document;
+        if (this.Store == null || TodoArchive.ArchiveAfter(doc) != null || TodoArchive.ArchivePath(doc, this.Store.Path) is not { } archive)
+        {
+            return;
+        }
+
+        int closed = TodoArchive.AllClosed(doc).Count;
+        if (closed >= ArchiveOfferThreshold)
+        {
+            this.ArchiveOffer = "This sheet holds " + closed.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)
+                + " closed tasks, which make it slower to open and edit. Move them to " + Path.GetFileName(archive)
+                + "? They keep their dates, and the archive opens like any sheet.";
+        }
+    }
+
+    public void DismissArchiveOffer() => this.ArchiveOffer = null;
+
+    // Every closed task to the archive file, archive first, as `set archive-after` does; the sheet reloads from disk.
+    public void ArchiveAllClosed()
+    {
+        this.ArchiveOffer = null;
+        if (this.Store == null)
+        {
+            return;
+        }
+
+        try
+        {
+            this.SaveNow();
+            int moved = TodoArchive.Run(this.Store.Path, DateTime.Now, allClosed: true);
+            this.ViewModel.Status = "Moved " + moved.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + (moved == 1 ? " closed task" : " closed tasks")
+                + " to the archive · List settings > Archive automatically keeps it short";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            this.ViewModel.Status = "Could not archive: " + ex.Message;
+        }
+    }
 
     private void ArchiveNow()
     {
@@ -218,6 +279,15 @@ public sealed class SheetTab : ObservableObject, IDisposable
         get => this.isActive;
         set => this.SetProperty(ref this.isActive, value);
     }
+
+    // A pinned tab stays first and has no close button, so it can't be closed by accident.
+    public bool IsPinned
+    {
+        get => this.isPinned;
+        set => this.SetProperty(ref this.isPinned, value);
+    }
+
+    private bool isPinned;
 
     // Set when the file changed on disk while this sheet had edits not saved yet.
     public string? Conflict

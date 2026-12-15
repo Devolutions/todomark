@@ -199,7 +199,12 @@
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowGuide}"
                                       ToolTip.Tip="How this list works (F1)" AutomationProperties.Name="Guide"><v:TodoIcon Kind="help" /></ToggleButton>
                     </StackPanel>
-                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding ViewDescription}" Foreground="{DynamicResource text-200}" FontSize="12" Margin="0,6,0,0" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding ViewDescription}" Foreground="{DynamicResource text-200}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <!-- Today, Planned, Important and search over every open sheet; each row names its sheet -->
+                    <CheckBox Grid.Row="1" Grid.Column="2" IsVisible="{Binding CanShowAllSheets}" IsChecked="{Binding AllSheets}" Content="All open sheets"
+                              FontSize="12" Margin="12,4,0,0" HorizontalAlignment="Right" MinHeight="0" Padding="4,0,0,0"
+                              ToolTip.Tip="Show the tasks of every open sheet here, each with its sheet's name" />
+
                 </Grid>
             </Border>
 
@@ -349,6 +354,10 @@
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
+                                                    <!-- A closed column shows its first cards; the rest wait for a click, so a big sheet's board stays quick -->
+                                                    <Button Classes="ghost" IsVisible="{Binding HasMore}" Content="{Binding MoreText}" Command="{Binding ShowMoreCommand}"
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="12"
+                                                            ToolTip.Tip="Show every card of this column" AutomationProperties.Name="{Binding MoreText}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>

@@ -125,6 +125,11 @@ public sealed class SheetState
     public bool Raw { get; set; }
 
     public bool SidePanel { get; set; } = true;
+
+    public bool Pinned { get; set; }
+
+    // "Not for this sheet" on the offer to archive its closed tasks.
+    public bool NoArchiveOffer { get; set; }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true)]

@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-public sealed record TodoPasteResult(string Text, ITodoImporter Importer, int NotExact)
+public sealed record TodoPasteResult(string Text, ITodoImporter Importer, int NotExact, string? Label = null)
 {
-    public string Source => this.Importer.Name;
+    public string Source => this.Label ?? this.Importer.Name;
 }
 
 public static partial class TodoPasteConverter
@@ -17,6 +17,18 @@ public static partial class TodoPasteConverter
 
     [GeneratedRegex(@"^[ \t]*\[.\]( |$)", RegexOptions.Multiline)]
     private static partial Regex TodomarkTaskRegex();
+
+    // A bullet copied from a chat, a mail or a document: "- ", "* ", "• "...
+    [GeneratedRegex(@"^[ \t]*(?:[-*+•◦▪‣–—]|☐|□)[ \t]+\S")]
+    private static partial Regex BulletRegex();
+
+    // Every line a bullet: a list of things to do, even with no box anywhere. Two lines at least: one line starting with
+    // a dash is as often a sentence ("— Yes, we agreed") as an item, and stays as typed.
+    private static bool IsBulletList(string text)
+    {
+        List<string> lines = text.Replace("\r", string.Empty).Split('\n').Where(static l => l.Trim().Length > 0).ToList();
+        return lines.Count > 1 && lines.All(static l => BulletRegex().IsMatch(l));
+    }
 
     // Null when the text is already Todomark or plain text: it is then pasted as is.
     public static TodoPasteResult? Convert(string text, DateTime now)
@@ -33,6 +45,13 @@ public static partial class TodoPasteConverter
         }
 
         ITodoImporter? importer = PasteFormats.Select(TodoImporters.Find).OfType<ITodoImporter>().FirstOrDefault(i => i.LooksLike(text));
+        string? label = null;
+        if (importer == null && IsBulletList(text))
+        {
+            importer = TodoImporters.Find("plain");
+            label = "a bulleted list";
+        }
+
         if (importer == null)
         {
             return null;
@@ -62,6 +81,6 @@ public static partial class TodoPasteConverter
         }
 
         int notExact = result.Notes.Count(static n => n.Fidelity != TodoImportFidelity.Exact);
-        return lines.Count == 0 ? null : new TodoPasteResult(string.Join("\n", lines), importer, notExact);
+        return lines.Count == 0 ? null : new TodoPasteResult(string.Join("\n", lines), importer, notExact, label);
     }
 }

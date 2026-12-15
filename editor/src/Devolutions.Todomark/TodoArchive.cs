@@ -109,14 +109,18 @@ public static partial class TodoArchive
         return new TodoArchiveResult(string.Join(sheet.Eol, sheetLines), string.Join(archiveEol, archiveLines), moving.Count);
     }
 
-    // Returns how many tasks moved; throws IOException when a file kept changing on disk.
-    public static int Run(string sheetPath, DateTime now)
+    // Every closed top-level task, whatever "archive-after" says: what an editor's offer to archive a big sheet moves.
+    public static List<TodoTask> AllClosed(TodoDocument doc) => doc.Tasks.Where(static t => t.IsClosed && t.Parent == null).ToList();
+
+    // Returns how many tasks moved; throws IOException when a file kept changing on disk. With allClosed, every closed
+    // top-level task moves, not only those "archive-after" names.
+    public static int Run(string sheetPath, DateTime now, bool allClosed = false)
     {
         using TodoFileStore sheetStore = new(sheetPath);
         for (int attempt = 0; attempt < MaxAttempts; attempt++)
         {
             TodoDocument sheet = TodoParser.Parse(sheetStore.Load());
-            List<TodoTask> due = Due(sheet, now);
+            List<TodoTask> due = allClosed ? AllClosed(sheet) : Due(sheet, now);
             string? archivePath = ArchivePath(sheet, sheetStore.Path);
             if (due.Count == 0 || archivePath == null)
             {
