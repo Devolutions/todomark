@@ -1,8 +1,19 @@
 # Todomark
 
-A plain-text to-do format — one task per line, readable in any text editor — with a fast desktop editor and command-line tool for Windows, macOS, and Linux.
+A plain-text to-do format, one task per line and readable in any text editor, with a fast desktop editor and command-line tool for Windows, macOS, and Linux.
 
 [Download latest release](https://github.com/Devolutions/todomark/releases/latest) · [All releases](https://github.com/Devolutions/todomark/releases) · [Format spec (`SPEC.md`)](spec/SPEC.md) · [Illustrated explainer](docs/explainer/index.html) · [AI agent skill](docs/agent-skill/SKILL.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
+  <img src="docs/images/editor-light.png" alt="The Todomark editor showing a sheet with three sections, tasks with tags and due dates, the views panel and the status bar" width="900">
+</picture>
+
+Add a task, tick it done, switch to the board, then filter the sheet from the search box:
+
+![Adding a task, completing one, opening the Board view and filtering with Ctrl+K](docs/images/demo.gif)
+
+The file behind that window is plain text:
 
 ```text
 # This week
@@ -24,6 +35,18 @@ A plain-text to-do format — one task per line, readable in any text editor —
 - **Quick capture** — Add tasks from the system tray on any platform, or press `Win+Alt+N` on Windows.
 - **Built-in CLI for scripts and AI agents** — Query and edit sheets from the terminal with `--json` output, safe concurrent file reloading, and an [agent skill](docs/agent-skill/SKILL.md).
 - **Easy migration** — Import existing lists from `todo.txt`, Markdown, TaskPaper, `[x]it!`, Logseq, Org-mode, Todoist, TickTick, Asana, Google Tasks, Trello, and iCalendar.
+
+## What's in the editor
+
+- **One box to search and go anywhere** — `Ctrl+K` or `Ctrl+F` (`⌘K` on a Mac) filters the sheet, jumps to any open sheet, section or task, and runs commands. Start with `>` for commands only, `#` for sections, `@` for tags.
+- **Board view** — One column per status. Click a box to mark a task done, or move a card with `Ctrl+←` / `Ctrl+→`.
+- **A status bar that answers questions** — Saved or not, how many tasks are open, in progress and overdue (a click shows them), today's planned time, and where the caret is. Right-click it to choose which parts show.
+- **Editing help** — Find and replace (`Ctrl+H`), section folding, several tasks selected and set to a status at once, and Undo for the last action right in the status bar.
+- **Several sheets at once** — Tabs you can pin and drag, links between sheets, and "Move this section to a new sheet" when a list outgrows its file.
+
+| Board | Search and go (`Ctrl+K`) |
+|---|---|
+| ![The Board view with one column per status](docs/images/board.png) | ![The search box listing matching tasks](docs/images/search.png) |
 
 ## Installation
 
