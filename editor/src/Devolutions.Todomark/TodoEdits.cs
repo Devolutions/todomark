@@ -118,6 +118,24 @@ public static class TodoEdits
         return TodoParser.MultiSpaceRegex().Replace(output, " ").Trim();
     }
 
+    // Takes one marker out with the one space that set it apart, and touches nothing else on the line: spaces inside
+    // literal text or a quoted value stay as written.
+    public static string CutMarker(string text, TodoMarker marker)
+    {
+        int start = marker.Start;
+        int end = marker.End;
+        if (start > 0 && text[start - 1] == ' ')
+        {
+            start--;
+        }
+        else if (end < text.Length && text[end] == ' ')
+        {
+            end++;
+        }
+
+        return text[..start] + text[end..];
+    }
+
     public static string SetTag(string text, string name, string? value)
     {
         string output = RemoveMarkers(text, m => m.Type == TodoMarkerType.Tag && string.Equals(m.Name, name, System.StringComparison.OrdinalIgnoreCase));

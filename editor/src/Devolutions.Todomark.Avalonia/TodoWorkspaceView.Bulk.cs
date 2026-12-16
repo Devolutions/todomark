@@ -245,6 +245,8 @@ public partial class TodoWorkspaceView
             TodoBulkAction.Person => "Assigned ",
             TodoBulkAction.Due => "Set the due date of ",
             TodoBulkAction.Priority => value == "0" ? "Removed the priority of " : "Set the priority of ",
+            TodoBulkAction.Color => "Changed the colour of ",
+            TodoBulkAction.Progress => "Set the progress of ",
             _ => "Changed the status of ",
         }) + count + (count == 1 ? " task" : " tasks") + "  ·  Ctrl+Z undoes it";
         return true;

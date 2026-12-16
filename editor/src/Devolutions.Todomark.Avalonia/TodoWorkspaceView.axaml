@@ -100,6 +100,35 @@
             <Setter Property="BorderBrush" Value="{DynamicResource accent-brand-500}" />
             <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
         </Style>
+        <Style Selector="Border.card:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource border-300}" />
+        </Style>
+        <Style Selector="Border.card:focus-within">
+            <Setter Property="BorderBrush" Value="{DynamicResource accent-brand-500}" />
+        </Style>
+        <!-- The facts under a card's title. Overdue and today tint the chip, so a late card is seen without reading. -->
+        <Style Selector="Border.chip">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="5,1" />
+            <Setter Property="Background" Value="{DynamicResource fill-300}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource text-300}" />
+        </Style>
+        <Style Selector="Border.chip.today">
+            <Setter Property="Background" Value="{DynamicResource accent-warning-100}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource accent-warning-600}" />
+        </Style>
+        <Style Selector="Border.chip.overdue">
+            <Setter Property="Background" Value="{DynamicResource accent-danger-100}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource accent-danger-500}" />
+        </Style>
+        <Style Selector="Border.avatar">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="{DynamicResource fill-100}" />
+        </Style>
         <!-- The "show in the list" arrow floats in the card's corner and shows on hover or focus, so narrow columns keep
              their width for the words. -->
         <Style Selector="Border.card Button.open">
@@ -315,15 +344,18 @@
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:TodoRowViewModel">
                                                                 <Border Classes="card" CornerRadius="8" ToolTip.Tip="Drag to another column to change the status · Ctrl+click selects several"
-                                                                        Padding="10,8" Margin="0,0,0,8" BoxShadow="0 1 2 0 #0F000000" Opacity="{Binding RowOpacity}">
+                                                                        Padding="0" Margin="0,0,0,8" BoxShadow="0 1 3 0 #14000000" Opacity="{Binding RowOpacity}" ClipToBounds="True">
+                                                                    <DockPanel>
+                                                                    <!-- The task's @color: a band across the top of the card -->
+                                                                    <Border DockPanel.Dock="Top" Height="6" CornerRadius="7,7,0,0" Background="{Binding ColorBrush}" IsVisible="{Binding HasColor}" />
                                                                     <!-- Like the rows of Today and Planned: a click edits the card in place, the arrow shows it in the list. -->
-                                                                    <Grid ColumnDefinitions="Auto,*">
+                                                                    <Grid ColumnDefinitions="Auto,*" Margin="10,8">
                                                                         <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}" Classes.dropped="{Binding IsDropped}"
                                                                                 Content="{Binding Box}" ToolTip.Tip="Click: done · right-click: choose a status" VerticalAlignment="Top"
                                                                                 AutomationProperties.Name="Change status"
                                                                                 Click="OnBoxClick" PointerReleased="OnBoxPointerReleased" />
                                                                         <Button Grid.Column="1" Classes="link" ToolTip.Tip="Click to edit · F2" AutomationProperties.Name="Edit the task here"
-                                                                                Click="OnRowEdit" Padding="6,4" BorderThickness="1" BorderBrush="Transparent"
+                                                                                Click="OnRowEdit" Padding="6,4" BorderThickness="1" BorderBrush="Transparent" FocusAdorner="{x:Null}"
                                                                                 Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">
                                                                             <StackPanel>
                                                                                 <!-- Above the title: a narrow card has no room for them beside it -->
@@ -335,9 +367,41 @@
                                                                                         <DataTemplate x:DataType="sys:String"><Button Classes="badge" Content="{Binding}" Click="OnRowBadgeClick" ContextRequested="OnRowBadgeContext" AutomationProperties.Name="{Binding}" AutomationProperties.HelpText="Badge: shows only the tasks that have it; the context menu converts it" ToolTip.Tip="Click to show only these tasks · right-click to convert" /></DataTemplate>
                                                                                     </ItemsControl.ItemTemplate>
                                                                                 </ItemsControl>
-                                                                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                                                                                <TextBlock Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                                                           Foreground="{DynamicResource text-200}" FontSize="11" TextWrapping="Wrap" />
+                                                                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="Medium" LineHeight="19" />
+                                                                                <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}" Margin="0,6,0,0">
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+                                                                                    <ItemsControl.ItemTemplate>
+                                                                                        <DataTemplate x:DataType="vm:TodoCardChip">
+                                                                                            <Border Classes="chip" Classes.overdue="{Binding IsOverdue}" Classes.today="{Binding IsToday}" ToolTip.Tip="{Binding Tip}">
+                                                                                                <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                                                    <v:TodoIcon Kind="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="11" Height="11" Thickness="2" VerticalAlignment="Center" />
+                                                                                                    <TextBlock Text="{Binding Text}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                                                                                                </StackPanel>
+                                                                                            </Border>
+                                                                                        </DataTemplate>
+                                                                                    </ItemsControl.ItemTemplate>
+                                                                                </ItemsControl>
+                                                                                <!-- Progress on the left, the people on the right -->
+                                                                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasFooter}" Margin="0,8,0,0">
+                                                                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasProgress}" VerticalAlignment="Center" ToolTip.Tip="Progress: @progress on the task, or its closed subtasks">
+                                                                                        <ProgressBar Value="{Binding Progress}" Maximum="100" Height="4" MinHeight="4" MinWidth="40" CornerRadius="2" VerticalAlignment="Center" />
+                                                                                        <TextBlock Grid.Column="1" Text="{Binding ProgressText}" FontSize="11" Foreground="{DynamicResource text-200}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                                                    </Grid>
+                                                                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding People}" IsVisible="{Binding HasPeople}" Margin="13,0,0,0">
+                                                                                        <ItemsControl.ItemsPanel>
+                                                                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="-5" /></ItemsPanelTemplate>
+                                                                                        </ItemsControl.ItemsPanel>
+                                                                                        <ItemsControl.ItemTemplate>
+                                                                                            <DataTemplate x:DataType="vm:TodoCardPerson">
+                                                                                                <Border Classes="avatar" ToolTip.Tip="{Binding Tip}">
+                                                                                                    <TextBlock Text="{Binding Initials}" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource text-brand}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                                                </Border>
+                                                                                            </DataTemplate>
+                                                                                        </ItemsControl.ItemTemplate>
+                                                                                    </ItemsControl>
+                                                                                </Grid>
                                                                                 <!-- The task's first linked image: a pill at the bottom of the card, the picture on hover -->
                                                                                 <Border IsVisible="{Binding HasImage}" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="6,1"
                                                                                         CornerRadius="8" Background="{DynamicResource accent-brand-100}">
@@ -356,6 +420,7 @@
                                                                                 Command="{Binding $parent[UserControl].((vm:TodoWorkspaceViewModel)DataContext).OpenInListCommand}"
                                                                                 CommandParameter="{Binding}"><v:TodoIcon Kind="arrow" Width="14" Height="14" Opacity="0.6" /></Button>
                                                                     </Grid>
+                                                                    </DockPanel>
                                                                 </Border>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>

@@ -5,6 +5,12 @@ comment) once the release is out.
 -->
 ## Highlights
 
+- **Board cards, redrawn:** a colour band, the due date in a chip that turns amber today and red when late, subtasks done, estimate, priority, category, people as initials and a progress bar.
+- **Colours and progress in the format:** `@color=green` (green, yellow, orange, red, purple, blue) and `@progress=40%` are now part of the spec. A card with subtasks and no `@progress` shows how many are closed.
+- A saved view can now filter on the todo box: `view Todo = [ ]`.
+- `@every` takes its unit spelled out (`2weeks`, `3days`); the one-letter forms (`2w`) are no longer rules, since `m` meant months there and minutes in `~30m`.
+- **One-key shortcuts on the board, as in Trello:** 1…6 colour a card (0 removes it, L lists them), D due date, P progress, < and > move it between columns, C done, N new card below, T or E edit, Space assign to me, J and K next and previous card. They apply to all the selected cards.
+
 - **Update and restart (Windows MSI and portable ZIP):** the update notice now downloads the new version, checks it against the release's checksums and Devolutions' signature, saves your sheets, installs and reopens Todomark with the same tabs. If anything fails the app stays as it is and the button opens the download instead. The App Installer package keeps updating by itself; macOS and Linux still open the download.
 - An MSIX install that did not update itself after three days now gets the update notice too, and is offered its own package instead of the MSI, which would have installed a second Todomark beside it.
 - Each release page now starts with a table of the downloads by platform.

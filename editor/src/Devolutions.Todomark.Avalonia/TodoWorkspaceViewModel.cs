@@ -62,8 +62,120 @@ public sealed class TodoSectionItem(TodoOutlineEntry entry)
     public global::Avalonia.Thickness Indent => new(Math.Max(0, this.Entry.Level - 1) * 12, 0, 0, 0);
 }
 
+// One fact of a task on a board card: its due date, estimate, subtasks... Icon is a TodoIcon kind, or null.
+public sealed record TodoCardChip(string Text, string Tip, string? Icon = null, bool IsOverdue = false, bool IsToday = false)
+{
+    public bool HasIcon => this.Icon != null;
+}
+
+public sealed record TodoCardPerson(string Name)
+{
+    public string Initials => this.Name.Length <= 2 ? this.Name.ToUpperInvariant() : this.Name[..2].ToUpperInvariant();
+
+    public string Tip => "#" + this.Name;
+}
+
 public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, string? blockedBy, bool showSection = true) : ObservableObject
 {
+    // The card colours, by name as @color writes them. Mid tones that read on a light and on a dark card.
+    private static readonly Dictionary<string, global::Avalonia.Media.IBrush> ColorBrushes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["green"] = global::Avalonia.Media.Brush.Parse("#22A06B"),
+        ["yellow"] = global::Avalonia.Media.Brush.Parse("#E2B203"),
+        ["orange"] = global::Avalonia.Media.Brush.Parse("#E8772B"),
+        ["red"] = global::Avalonia.Media.Brush.Parse("#E5484D"),
+        ["purple"] = global::Avalonia.Media.Brush.Parse("#8F7EE7"),
+        ["blue"] = global::Avalonia.Media.Brush.Parse("#388BFF"),
+    };
+
+    public static global::Avalonia.Media.IBrush? BrushOf(string? color) => color != null && ColorBrushes.TryGetValue(color, out global::Avalonia.Media.IBrush? brush) ? brush : null;
+
+    public global::Avalonia.Media.IBrush? ColorBrush => BrushOf(TodoTaskStyle.Color(this.Task));
+
+    public bool HasColor => this.ColorBrush != null;
+
+    // The written @progress, else the share of closed subtasks.
+    public int Progress => TodoTaskStyle.ShownProgress(this.Task) ?? 0;
+
+    public bool HasProgress => TodoTaskStyle.ShownProgress(this.Task) != null;
+
+    public string ProgressText => this.Progress.ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    public IReadOnlyList<TodoCardPerson> People => [.. this.Task.People.Select(static p => p.Name ?? string.Empty).Where(static n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(4).Select(static n => new TodoCardPerson(n))];
+
+    public bool HasPeople => this.People.Count > 0;
+
+    public bool HasFooter => this.HasProgress || this.HasPeople;
+
+    // set weekstart = sunday: a week due date then ends on Saturday.
+    public bool WeekStartsSunday { get; init; }
+
+    // The facts under a card's title, each in its own chip. The list rows keep the one-line Details.
+    public IReadOnlyList<TodoCardChip> Chips
+    {
+        get
+        {
+            List<TodoCardChip> chips = [];
+            if (this.Task.Due is { } due)
+            {
+                DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+                DateOnly? end = TodoPlanning.DueEnd(due, this.WeekStartsSunday);
+                bool open = !this.Task.IsClosed;
+                string shown = DateOnly.TryParseExact(due, "yyyy-MM-dd", out DateOnly day)
+                    ? day.ToString(day.Year == today.Year ? "MMM d" : "MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)
+                    : due;
+                bool overdue = open && end < today;
+                bool isToday = open && end == today;
+                chips.Add(new TodoCardChip(shown, overdue ? "Overdue: due " + due : isToday ? "Due today" : "Due " + due, "planned", overdue, isToday));
+            }
+
+            if (this.Task.Children.Count > 0)
+            {
+                int closed = this.Task.Children.Count(static c => c.IsClosed);
+                chips.Add(new TodoCardChip(closed + "/" + this.Task.Children.Count, closed + " of " + this.Task.Children.Count + " subtasks closed", "check"));
+            }
+
+            if (this.Task.Estimate > 0)
+            {
+                chips.Add(new TodoCardChip("~" + TodoPlanning.FormatMinutes(this.Task.Estimate), "Estimate"));
+            }
+
+            if (this.Task.Priority > 0)
+            {
+                chips.Add(new TodoCardChip(new string('!', this.Task.Priority), "Priority " + this.Task.Priority, IsToday: this.Task.Priority == 2, IsOverdue: this.Task.Priority == 3));
+            }
+
+            if (this.Task.Category != null)
+            {
+                chips.Add(new TodoCardChip("@@" + this.Task.Category, "Category"));
+            }
+
+            int notes = this.Task.Notes.Count + (this.Task.Description.Count > 0 ? 1 : 0);
+            if (notes > 0)
+            {
+                chips.Add(new TodoCardChip("≡ " + notes, "Notes and description under the task"));
+            }
+
+            if (blockedBy != null)
+            {
+                chips.Add(new TodoCardChip("waits for ^" + blockedBy, "Blocked until that task is closed", "warning"));
+            }
+
+            if (this.SheetName != null)
+            {
+                chips.Add(new TodoCardChip(this.SheetName, "From this sheet", "file"));
+            }
+
+            if (this.Task.Section != null && showSection)
+            {
+                chips.Add(new TodoCardChip(this.Task.Section.Name, "Section"));
+            }
+
+            return chips;
+        }
+    }
+
+    public bool HasChips => this.Chips.Count > 0;
     private bool isEditing;
 
     private string editText = string.Empty;
@@ -558,7 +670,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     public string ViewDescription => this.currentView switch
     {
         ListKey => "The whole file. Type tasks as lines starting with [ ].",
-        BoardKey => "One column per status. Click a box for done, right-click it to choose a status; Ctrl+← → moves a card.",
+        BoardKey => "One column per status. Click a box for done, right-click it to choose a status; Ctrl+← → moves a card, 1…6 colour it.",
         TodoViews.Today => "Tasks marked for today (Ctrl+T), and suggestions due soon.",
         TodoViews.Planned => "Open tasks with a due date (-> date), by when they are due.",
         TodoViews.Important => "Open tasks with a priority (!, !! or !!!).",
@@ -1102,11 +1214,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         if (this.IsBoardView)
         {
             bool bySection = TodoBoard.LaneKind(this.document.Header) == "section";
+            bool sunday = TodoPlanning.WeekStartsSunday(this.document);
             TodoRowViewModel Card(TodoTask t)
             {
                 List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
                 string? image = TodoImages.FirstImage(t) is { } target ? TodoLinks.ResolveFile(target, this.FilePath) : null;
-                return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image };
+                return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image, WeekStartsSunday = sunday };
             }
 
             foreach (TodoBoardLane lane in TodoBoard.Build(this.document))

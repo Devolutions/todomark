@@ -81,8 +81,18 @@ public static partial class TodoViews
         List<string> tokens = [];
         System.Text.StringBuilder current = new();
         bool quoted = false;
-        foreach (char c in query)
+        for (int i = 0; i < query.Length; i++)
         {
+            char c = query[i];
+
+            // The todo box holds a space: "[ ]" is one term, alone or after the "-" of "not".
+            if (c == '[' && !quoted && current.ToString() is "" or "-" && i + 2 < query.Length && query.AsSpan(i, 3) is "[ ]" && (i + 3 == query.Length || char.IsWhiteSpace(query[i + 3])))
+            {
+                current.Append("[ ]");
+                i += 2;
+                continue;
+            }
+
             if (c == '"')
             {
                 quoted = !quoted;

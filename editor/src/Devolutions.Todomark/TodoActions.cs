@@ -14,7 +14,12 @@ public static partial class TodoActions
     {
         int upper = doc.AllTasks().Count(static t => t.Char == 'X');
         int lower = doc.AllTasks().Count(static t => t.Char == 'x');
-        return upper > lower ? 'X' : 'x';
+        char done = upper > lower ? 'X' : 'x';
+
+        // A header may give x another kind (status x reviewing active): then the first closed status closes.
+        return TodoParser.StatusFor(doc.Statuses, done).Kind == TodoStatusKind.Closed
+            ? done
+            : doc.Statuses.FirstOrDefault(static s => s.Kind == TodoStatusKind.Closed)?.Char ?? done;
     }
 
     public static char NextStatusChar(TodoDocument doc, TodoTask task)

@@ -123,7 +123,7 @@ public class TodoDoneBottomTests
     [Fact]
     public void SubtasksAndRecurringTasksStayInPlace()
     {
-        string text = "---\nset done = bottom\n---\n# Today\n[ ] Parent\n    [ ] Child\n[ ] Water plants @every=1d -> 2026-12-13\n";
+        string text = "---\nset done = bottom\n---\n# Today\n[ ] Parent\n    [ ] Child\n[ ] Water plants @every=1day -> 2026-12-13\n";
 
         Assert.Contains("[ ] Parent\n    [x] Child", Toggle(text, "Child"));
         Assert.DoesNotContain("# Done", Toggle(text, "Water"));

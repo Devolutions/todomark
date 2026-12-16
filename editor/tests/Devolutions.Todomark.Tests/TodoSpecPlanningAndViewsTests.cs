@@ -21,7 +21,7 @@ public class TodoSpecPlanningAndViewsTests
 
     [Theory]
     [InlineData("after:2weeks", "2026-12-01", "2026-12-27")]
-    [InlineData("after:3d", null, "2026-12-16")]
+    [InlineData("after:3days", null, "2026-12-16")]
     [InlineData("after:1month", "2026-12-20", "2027-01-13")]
     [InlineData("after:1year", null, "2027-12-13")]
     public void AfterCountsFromTheCloseDay(string rule, string? due, string expected)

@@ -267,7 +267,7 @@ public partial class TodoWorkspaceView
             return true;
         }
 
-        return false;
+        return this.HandleBoardCardKeys(e, row);
     }
 
     // The actions of a bar in order: its buttons, and the accent pill that is drawn as a Border.

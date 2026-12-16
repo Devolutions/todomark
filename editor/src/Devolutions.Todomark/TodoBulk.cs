@@ -12,6 +12,8 @@ public enum TodoBulkAction
     Due,
     Status,
     Priority,
+    Color,
+    Progress,
 }
 
 // One change to several tasks at once (selected cards or lines), returned as one new set of lines so one undo reverts it.
@@ -50,6 +52,32 @@ public static class TodoBulk
             return edited;
         }
 
+        if (action is TodoBulkAction.Color or TodoBulkAction.Progress)
+        {
+            // "none" removes it. A colour that every task already has is taken off instead, so its key works as a switch.
+            bool none = string.Equals(value, TodoUpdate.None, StringComparison.OrdinalIgnoreCase);
+            if (!none && (action == TodoBulkAction.Color ? !TodoTaskStyle.IsColor(value) : TodoTaskStyle.ProgressOf(value) < 0))
+            {
+                return null;
+            }
+
+            List<TodoTask> tasks = [.. TodoEdits.AllTasks(doc).Where(t => targets.Contains(t.Line))];
+            bool off = none || (action == TodoBulkAction.Color && tasks.Count > 0 && tasks.All(t => string.Equals(TodoTaskStyle.Color(t), value, StringComparison.OrdinalIgnoreCase)));
+            List<string> styled = [.. doc.Lines];
+            foreach (int i in targets)
+            {
+                string line = styled[i];
+                int start = Math.Min(TodoParser.IndentOf(line).Length + 3, line.Length);
+                string body = line[start..].Trim();
+                body = action == TodoBulkAction.Color
+                    ? TodoTaskStyle.SetColor(body, off ? null : value.ToLowerInvariant())
+                    : TodoTaskStyle.SetProgress(body, off ? null : TodoTaskStyle.ProgressOf(value));
+                styled[i] = line[..start] + (body.Length > 0 ? " " + body : string.Empty);
+            }
+
+            return styled;
+        }
+
         string name = TodoCompletion.ToName(value.TrimStart('@', '#'));
         string? due = action == TodoBulkAction.Due ? TodoPlanning.TypedDate("x " + value, now)?.Due : null;
         if ((action == TodoBulkAction.Due && due == null) || (action != TodoBulkAction.Due && name.Length == 0))
@@ -79,6 +107,43 @@ public static class TodoBulk
     }
 
     private static string Append(string body, string marker) => body.Length > 0 ? body + " " + marker : marker;
+
+    // Puts a person on every task, or takes them off every task, written either way (#ana, @who=ana).
+    public static List<string>? SetPerson(TodoDocument doc, IEnumerable<int> taskLines, string person, bool assigned)
+    {
+        string name = TodoCompletion.ToName(person.TrimStart('#'));
+        Dictionary<int, TodoTask> tasks = TodoEdits.AllTasks(doc).ToDictionary(static t => t.Line);
+        List<int> targets = [.. taskLines.Distinct().Where(tasks.ContainsKey)];
+        if (targets.Count == 0 || !TodoParser.IsPersonValue(name))
+        {
+            return null;
+        }
+
+        List<string> lines = [.. doc.Lines];
+        foreach (int i in targets)
+        {
+            string line = lines[i];
+            int head = Math.Min(TodoParser.IndentOf(line).Length + 3, line.Length);
+            string body = line[head..].Trim();
+            bool has = tasks[i].People.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (assigned && !has)
+            {
+                body = Append(body, "#" + name);
+            }
+            else if (!assigned && has)
+            {
+                foreach (TodoMarker marker in TodoParser.ParseMarkers(body).Where(m => (m.Type == TodoMarkerType.Person && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase))
+                    || (m.Type == TodoMarkerType.Tag && string.Equals(m.Name, "who", StringComparison.OrdinalIgnoreCase) && string.Equals(m.Value, name, StringComparison.OrdinalIgnoreCase))).Reverse())
+                {
+                    body = TodoEdits.CutMarker(body, marker);
+                }
+            }
+
+            lines[i] = line[..head] + (body.Length > 0 ? " " + body : string.Empty);
+        }
+
+        return lines;
+    }
 
     // Bottom-up, so a task moved to a Done section at the end never shifts the lines of the tasks still to change.
     private static List<string> SetStatus(TodoDocument doc, List<int> targets, char c, string who, DateTime now)

@@ -74,8 +74,10 @@ public static class TodoUpdate
 
         foreach (string person in request.RemovePeople)
         {
+            // Both ways to write a person: #ana and @who=ana.
             string name = person.TrimStart('#');
-            text = TodoEdits.RemoveMarkers(text, m => m.Type == TodoMarkerType.Person && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+            text = TodoEdits.RemoveMarkers(text, m => (m.Type == TodoMarkerType.Person && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase))
+                || (IsTag(m, "who") && string.Equals(m.Value, name, StringComparison.OrdinalIgnoreCase)));
         }
 
         foreach (string person in request.AddPeople)
