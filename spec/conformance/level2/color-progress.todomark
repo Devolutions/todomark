@@ -1,0 +1,4 @@
+[ ] A @color=green @progress=40%
+[ ] B @color=Blue @progress=100
+[ ] C @color=pink @progress=150% @color @progress
+[x] D @progress=20% @color=red @color=green

@@ -1,0 +1,234 @@
+namespace Devolutions.Todomark.Views;
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using global::Avalonia;
+using global::Avalonia.Controls;
+using global::Avalonia.Controls.Primitives;
+using global::Avalonia.Controls.Shapes;
+using global::Avalonia.Input;
+using global::Avalonia.Layout;
+using global::Avalonia.Media;
+using global::Avalonia.Threading;
+using global::Avalonia.VisualTree;
+
+// The board's one-key shortcuts, on the card that has the keys (or on every selected card): the ones Trello users
+// know. In the list a letter or a digit is text, so these exist on the board only.
+public partial class TodoWorkspaceView
+{
+    private static readonly int[] ProgressSteps = [0, 25, 50, 75, 100];
+
+    private Popup? cardPrompt;
+
+    private bool HandleBoardCardKeys(KeyEventArgs e, TodoRowViewModel row)
+    {
+        // While a card is edited in place, every key is text. A card of another open sheet has that sheet's line numbers.
+        if (this.viewModel == null || e.Source is TextBox || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) || row.Owner != null)
+        {
+            return false;
+        }
+
+        bool shift = e.KeyModifiers == KeyModifiers.Shift;
+        Control at = e.Source as Control ?? this;
+        List<int> lines = this.boardSelection.Contains(row.Task.Line) ? [.. this.boardSelection] : [row.Task.Line];
+        int line = row.Task.Line;
+
+        // < and > by the character, where the layout gives one: they are not on the same keys everywhere.
+        int move = e.KeySymbol switch { "<" => -1, ">" => 1, _ => !shift && e.Key == Key.OemComma ? -1 : !shift && e.Key == Key.OemPeriod ? 1 : 0 };
+        if (move != 0)
+        {
+            this.MoveCardsByKey(row, move);
+            return true;
+        }
+
+        if (shift)
+        {
+            return false;
+        }
+
+        int digit = e.Key is >= Key.D1 and <= Key.D6 ? e.Key - Key.D1 : e.Key is >= Key.NumPad1 and <= Key.NumPad6 ? e.Key - Key.NumPad1 : -1;
+        if (digit >= 0)
+        {
+            this.ApplyBulk(TodoBulkAction.Color, TodoTaskStyle.Colors[digit], lines);
+            this.FocusRowLater(line);
+            return true;
+        }
+
+        switch (e.Key)
+        {
+            case Key.D0 or Key.NumPad0:
+                this.ApplyBulk(TodoBulkAction.Color, TodoUpdate.None, lines);
+                this.FocusRowLater(line);
+                return true;
+            case Key.L:
+                this.ShowColorMenu(at, lines, line);
+                return true;
+            case Key.P:
+                this.ShowProgressMenu(at, lines, line);
+                return true;
+            case Key.D:
+                this.ShowCardPrompt(at, TodoBulkAction.Due, "Due date, e.g. friday", lines, line);
+                return true;
+            case Key.C:
+                this.viewModel.ToggleDone(row.Task);
+                this.FocusRowLater(line);
+                return true;
+            case Key.T or Key.E:
+                this.viewModel.StartEdit(row);
+                return true;
+            case Key.J:
+                return this.MoveRowFocus(row, 1, 0);
+            case Key.K:
+                return this.MoveRowFocus(row, -1, 0);
+            case Key.N:
+                this.AddCardAfter(row);
+                return true;
+            case Key.Space:
+                this.ToggleMe(row);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void ShowColorMenu(Control at, List<int> lines, int focusLine)
+    {
+        MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        for (int i = 0; i < TodoTaskStyle.Colors.Length; i++)
+        {
+            string color = TodoTaskStyle.Colors[i];
+            MenuItem item = new()
+            {
+                Header = char.ToUpperInvariant(color[0]) + color[1..],
+                InputGesture = new KeyGesture(Key.D1 + i),
+                Icon = new Ellipse { Width = 12, Height = 12, Fill = TodoRowViewModel.BrushOf(color) },
+            };
+            item.Click += (_, _) =>
+            {
+                this.ApplyBulk(TodoBulkAction.Color, color, lines);
+                this.FocusRowLater(focusLine);
+            };
+            menu.Items.Add(item);
+        }
+
+        menu.Items.Add(new Separator());
+        MenuItem none = new() { Header = "No colour", InputGesture = new KeyGesture(Key.D0) };
+        none.Click += (_, _) =>
+        {
+            this.ApplyBulk(TodoBulkAction.Color, TodoUpdate.None, lines);
+            this.FocusRowLater(focusLine);
+        };
+        menu.Items.Add(none);
+        menu.ShowAt(at);
+    }
+
+    private void ShowProgressMenu(Control at, List<int> lines, int focusLine)
+    {
+        MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        foreach (int step in ProgressSteps)
+        {
+            MenuItem item = new() { Header = step.ToString(CultureInfo.InvariantCulture) + "%" };
+            item.Click += (_, _) =>
+            {
+                this.ApplyBulk(TodoBulkAction.Progress, step.ToString(CultureInfo.InvariantCulture), lines);
+                this.FocusRowLater(focusLine);
+            };
+            menu.Items.Add(item);
+        }
+
+        menu.Items.Add(new Separator());
+        MenuItem none = new() { Header = "No progress (use the subtasks)" };
+        none.Click += (_, _) =>
+        {
+            this.ApplyBulk(TodoBulkAction.Progress, TodoUpdate.None, lines);
+            this.FocusRowLater(focusLine);
+        };
+        menu.Items.Add(none);
+        menu.ShowAt(at);
+    }
+
+    // A field under the card: Enter applies it to the card (or the selection), Esc closes it.
+    private void ShowCardPrompt(Control at, TodoBulkAction action, string prompt, List<int> lines, int focusLine)
+    {
+        this.cardPrompt ??= new Popup { Placement = PlacementMode.Bottom, IsLightDismissEnabled = true };
+        if (this.cardPrompt.Parent == null)
+        {
+            ((ISetLogicalParent)this.cardPrompt).SetParent(this);
+        }
+
+        Popup host = this.cardPrompt;
+        TextBox box = new() { PlaceholderText = prompt, Width = 200, FontSize = 12, MinHeight = 26, Padding = new Thickness(6, 3) };
+        TextBlock hint = new() { Text = "Enter applies · Esc", FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), Foreground = this.FindBrush("text-200") };
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                host.IsOpen = false;
+                this.FocusRowLater(focusLine);
+            }
+            else if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                if (this.ApplyBulk(action, box.Text ?? string.Empty, lines))
+                {
+                    host.IsOpen = false;
+                    this.FocusRowLater(focusLine);
+                }
+                else
+                {
+                    hint.Text = "That date can't be read";
+                }
+            }
+        };
+        box.AttachedToVisualTree += (_, _) => box.Focus();
+        host.PlacementTarget = at;
+        SetBarChild(host, this.BarChrome(new StackPanel { Orientation = Orientation.Horizontal, Children = { box, hint } }));
+    }
+
+    // A new card right under this one, in the same column, opened for typing.
+    private void AddCardAfter(TodoRowViewModel row)
+    {
+        TodoDocument doc = this.viewModel!.Document;
+        if (row.Task.Line >= doc.Lines.Count)
+        {
+            return;
+        }
+
+        string source = doc.Lines[row.Task.Line];
+        string indent = source[..TodoParser.IndentOf(source).Length];
+        List<string> lines = [.. doc.Lines];
+        int at = Math.Min(row.Task.End, lines.Count);
+        lines.Insert(at, indent + "[" + row.Task.Char + "] ");
+        this.ApplyLines(lines, at);
+        this.EditRowLater(at);
+    }
+
+    private void EditRowLater(int line, int tries = 8) => Dispatcher.UIThread.Post(() =>
+    {
+        TodoRowViewModel? row = this.BoardScroller.GetVisualDescendants().OfType<Border>().Where(static b => b.Classes.Contains("card"))
+            .Select(static b => b.DataContext).OfType<TodoRowViewModel>().FirstOrDefault(r => r.Task.Line == line && r.Owner == null);
+        if (row != null)
+        {
+            this.viewModel?.StartEdit(row);
+        }
+        else if (tries > 0)
+        {
+            this.EditRowLater(line, tries - 1);
+        }
+    }, DispatcherPriority.Background);
+
+    // Space: assign the card to me, or take me off it.
+    private void ToggleMe(TodoRowViewModel row)
+    {
+        string me = this.viewModel!.Me;
+        bool mine = row.Task.People.Any(p => string.Equals(p.Name, me, StringComparison.OrdinalIgnoreCase));
+        TodoUpdateRequest request = mine ? new TodoUpdateRequest { RemovePeople = [me] } : new TodoUpdateRequest { AddPeople = [me] };
+        (List<string> lines, int line) = TodoUpdate.Apply(this.viewModel.Document, row.Task, request);
+        this.ApplyLines(lines, line);
+        this.viewModel.Status = (mine ? "Removed #" : "Assigned to #") + me + "  ·  Ctrl+Z undoes it";
+        this.FocusRowLater(line);
+    }
+}

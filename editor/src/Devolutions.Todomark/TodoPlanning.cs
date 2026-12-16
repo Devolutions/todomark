@@ -14,7 +14,7 @@ public static partial class TodoPlanning
     // Every tag name the spec reserves, including the ones held for a later draft.
     private static readonly HashSet<string> ReservedTags = new(StringComparer.OrdinalIgnoreCase)
     {
-        "due", "start", "priority", "estimate", "after", "who", "category", "day", "every", "remind", "done", "from", "at", "until", "spent", "scheduled", "created",
+        "due", "start", "priority", "estimate", "after", "who", "category", "day", "every", "remind", "done", "from", "at", "until", "spent", "scheduled", "created", "color", "progress",
     };
 
     [GeneratedRegex(@"^(?:\d{4}-\d{2}-\d{2}[T ])?(\d{1,2}):(\d{2})$")]
@@ -63,6 +63,10 @@ public static partial class TodoPlanning
                 return v.Length > 0;
             case "at":
                 return AtValueRegex().IsMatch(v);
+            case "color":
+                return TodoTaskStyle.IsColor(v);
+            case "progress":
+                return TodoTaskStyle.ProgressOf(v) >= 0;
             default:
                 return true;
         }
@@ -498,6 +502,9 @@ public static partial class TodoPlanning
 
         // Done for today: it leaves Today until it is planned again.
         text = TodoEdits.SetTag(text, "day", null);
+
+        // The next occurrence starts from nothing.
+        text = TodoEdits.SetTag(text, "progress", null);
         output = TodoEdits.SetText(output, task.Line, scheduledOnly ? text : TodoEdits.SetDue(text, next));
         Reopen(task.Children);
         output = TodoEdits.Insert(output, task.End, new string(' ', task.Indent + 4) + "> " + Today(now) + " " + who + ": done, next " + next);
