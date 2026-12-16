@@ -30,16 +30,23 @@ public sealed class DesktopSettings
 
     public bool CloseToTray { get; set; } = true;
 
+    // Windows only: a minimized window goes to the tray instead of keeping a taskbar button beside the tray icon.
+    public bool MinimizeToTray { get; set; } = true;
+
     // Sheets with a file save a moment after each change; off, only Save (Ctrl+S) writes them.
     public bool Autosave { get; set; } = true;
 
     // The editor's text size (Ctrl+wheel) and badge colours by kind: personal display, never written to a sheet.
     public double FontSize { get; set; } = 14;
 
-    // Off: long lines scroll sideways instead of wrapping (View > Word wrap, Alt+Z).
-    public bool WordWrap { get; set; } = true;
+    // Off: long lines scroll sideways instead of wrapping (View > Word wrap, Alt+Z). Off for new installs; settings saved
+    // before keep their value, since every field is written out.
+    public bool WordWrap { get; set; }
 
     public Dictionary<string, string> BadgeColors { get; set; } = [];
+
+    // Status bar parts hidden from its right-click menu, by key (TodoAppearance.StatusParts); all shown by default.
+    public List<string> HiddenStatusParts { get; set; } = [];
 
     public string? EditorFont { get; set; }
 

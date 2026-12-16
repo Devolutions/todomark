@@ -57,6 +57,12 @@
             <Setter Property="Background" Value="{DynamicResource box-open}" />
             <Setter Property="Foreground" Value="{DynamicResource fill-100}" />
         </Style>
+        <!-- Dropped: closed without doing it, so an outlined box with a cross rather than a filled tick. -->
+        <Style Selector="Button.box.closed.dropped">
+            <Setter Property="Background" Value="{DynamicResource fill-100}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource text-100}" />
+            <Setter Property="Foreground" Value="{DynamicResource text-100}" />
+        </Style>
         <Style Selector="Button.link">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -211,7 +217,7 @@
             <!-- The file itself -->
             <ae:TextEditor x:Name="Editor" Grid.Row="2" IsVisible="{Binding IsListView}"
                            FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="14"
-                           Padding="20,10,20,10" ShowLineNumbers="False" WordWrap="True"
+                           Padding="20,10,20,10" ShowLineNumbers="False" WordWrap="False"
                            HorizontalScrollBarVisibility="Disabled" Background="{DynamicResource fill-100}" Foreground="{DynamicResource text-400}"
                            Watermark="- and a space start a task, Enter adds the next one, Enter on an empty one ends the list · # starts a section · plain text stays a note · F1: how it works" />
 
@@ -231,7 +237,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:TodoRowViewModel">
                                             <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,3" Opacity="{Binding RowOpacity}">
-                                                <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}"
+                                                <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}" Classes.dropped="{Binding IsDropped}"
                                                         Content="{Binding Box}" ToolTip.Tip="Click: done · right-click: choose a status"
                                                         AutomationProperties.Name="Change status"
                                                         Click="OnBoxClick" PointerReleased="OnBoxPointerReleased" />
@@ -312,7 +318,7 @@
                                                                         Padding="10,8" Margin="0,0,0,8" BoxShadow="0 1 2 0 #0F000000" Opacity="{Binding RowOpacity}">
                                                                     <!-- Like the rows of Today and Planned: a click edits the card in place, the arrow shows it in the list. -->
                                                                     <Grid ColumnDefinitions="Auto,*">
-                                                                        <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}"
+                                                                        <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}" Classes.dropped="{Binding IsDropped}"
                                                                                 Content="{Binding Box}" ToolTip.Tip="Click: done · right-click: choose a status" VerticalAlignment="Top"
                                                                                 AutomationProperties.Name="Change status"
                                                                                 Click="OnBoxClick" PointerReleased="OnBoxPointerReleased" />
@@ -369,13 +375,103 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <!-- Status bar: last action, a hint for what the caret is on, and the shortcut sheet -->
-            <Border Grid.Row="3" Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,1,0,0" Padding="20,5,14,5">
+            <!-- Status bar: small parts that say something at a glance and do something on a click. A part with nothing to
+                 say is hidden, so a quiet sheet has a quiet bar. The last action shows in place of the left parts for a few
+                 seconds, with Undo when it can be undone. The caret's hint is the bar's tooltip. -->
+            <Border x:Name="StatusBarRoot" Grid.Row="3" Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,1,0,0"
+                    Padding="12,0,10,0" Height="29" ContextRequested="OnStatusBarContext" ToolTip.Tip="{Binding ContextHint}">
+                <Border.Styles>
+                    <Style Selector="Button.sb">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="7,0" />
+                        <Setter Property="Margin" Value="1,0" />
+                        <Setter Property="Height" Value="22" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="CornerRadius" Value="5" />
+                        <Setter Property="FontSize" Value="12" />
+                        <Setter Property="Foreground" Value="{DynamicResource text-200}" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Setter Property="Cursor" Value="Hand" />
+                    </Style>
+                    <Style Selector="Button.sb:pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource fill-300}" />
+                    </Style>
+                    <Style Selector="Button.sb TextBlock">
+                        <Setter Property="FontSize" Value="12" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                    </Style>
+                    <Style Selector="Button.sb TextBlock.warn">
+                        <Setter Property="Foreground" Value="{DynamicResource accent-warning-500}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </Style>
+                </Border.Styles>
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                    <TextBlock Text="{Binding Status}" Foreground="{DynamicResource text-300}" FontSize="12" VerticalAlignment="Center" Margin="0,0,16,0" MaxWidth="260" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
-                    <TextBlock Grid.Column="1" Text="{Binding ContextHint}" Foreground="{DynamicResource text-200}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    <Button Grid.Column="2" Classes="hyper" Content="Keyboard shortcuts" FontSize="12" Margin="16,0,0,0"
-                            ToolTip.Tip="Ctrl+/" AutomationProperties.Name="Keyboard shortcuts" x:Name="ShortcutsButton" />
+                    <StackPanel x:Name="StatusParts" Orientation="Horizontal">
+                        <Panel x:Name="PartSave">
+                        <Button Classes="sb" Click="OnSaveStateClick" IsVisible="{Binding IsSaveVisible}" ToolTip.Tip="{Binding SaveTip}"
+                                AutomationProperties.Name="{Binding SaveText}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource accent-success-500}" IsVisible="{Binding IsSavedState}" VerticalAlignment="Center" />
+                                <Ellipse Width="7" Height="7" Stroke="{DynamicResource accent-warning-500}" StrokeThickness="1.5" IsVisible="{Binding IsSaveWarning}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding SaveText}" Classes.warn="{Binding IsSaveWarning}" />
+                            </StackPanel>
+                        </Button>
+                        </Panel>
+                        <Panel x:Name="PartOpen">
+                        <Button Classes="sb" Click="OnProgressOpenClick" IsVisible="{Binding ProgressOpen.Length}" ToolTip.Tip="Show the open tasks">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding ProgressOpen}" Foreground="{DynamicResource text-300}" />
+                                <ProgressBar Width="48" Height="4" MinHeight="4" MinWidth="0" Minimum="0" Maximum="100" Value="{Binding ProgressDone}" VerticalAlignment="Center"
+                                             CornerRadius="2" Background="{DynamicResource fill-300}" Foreground="{DynamicResource text-brand}" ToolTip.Tip="Done out of all tasks" />
+                            </StackPanel>
+                        </Button>
+                        </Panel>
+                        <Panel x:Name="PartDoing">
+                        <Button Classes="sb" Click="OnProgressDoingClick" IsVisible="{Binding ProgressDoing.Length}" ToolTip.Tip="Show the tasks in progress">
+                            <TextBlock Text="{Binding ProgressDoing}" />
+                        </Button>
+                        </Panel>
+                        <Panel x:Name="PartOverdue">
+                        <Button Classes="sb" Click="OnProgressOverdueClick" IsVisible="{Binding ProgressOverdue.Length}" ToolTip.Tip="Show the open tasks past their due date">
+                            <TextBlock Text="{Binding ProgressOverdue}" Foreground="{DynamicResource accent-danger-500}" FontWeight="SemiBold" />
+                        </Button>
+                        </Panel>
+                        <Panel x:Name="PartToday">
+                        <Button Classes="sb" Click="OnTodayLoadClick" IsVisible="{Binding TodayLoad.Length}" ToolTip.Tip="Estimates planned for today · open Today">
+                            <TextBlock Text="{Binding TodayLoad}" />
+                        </Button>
+                        </Panel>
+                    </StackPanel>
+                    <Border x:Name="ToastBar" IsVisible="False" Background="{DynamicResource accent-brand-100}" CornerRadius="5" Height="22" Padding="10,0,3,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="ToastText" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" MaxWidth="560" TextTrimming="CharacterEllipsis" />
+                            <Button x:Name="ToastUndo" Classes="sb" Content="Undo" Foreground="{DynamicResource text-brand}" FontWeight="SemiBold" Click="OnToastUndo" IsVisible="False" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Panel x:Name="PartSelection">
+                        <Button x:Name="SelectionPart" Classes="sb" Click="OnSelectionPartClick" IsVisible="{Binding SelectionText.Length}" Background="{DynamicResource accent-brand-100}"
+                                ToolTip.Tip="Set a status for all of them">
+                            <TextBlock Text="{Binding SelectionText}" Foreground="{DynamicResource text-brand}" FontWeight="SemiBold" />
+                        </Button>
+                        </Panel>
+                        <Panel x:Name="PartPlace">
+                        <Button Classes="sb" Click="OnCaretPlaceClick" IsVisible="{Binding CaretPlace.Length}" ToolTip.Tip="{Binding ContextHint}">
+                            <TextBlock Text="{Binding CaretPlace}" />
+                        </Button>
+                        </Panel>
+                        <Panel x:Name="PartWrap">
+                        <Button x:Name="WrapPart" Classes="sb" Click="OnWrapPartClick" ToolTip.Tip="Word wrap (Alt+Z)">
+                            <TextBlock x:Name="WrapPartText" Text="Wrap off" />
+                        </Button>
+                        </Panel>
+                        <Panel x:Name="PartShortcuts">
+                        <Button Classes="hyper" Content="Shortcuts" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
+                                ToolTip.Tip="Keyboard shortcuts (Ctrl+/)" AutomationProperties.Name="Keyboard shortcuts" x:Name="ShortcutsButton" />
+                        </Panel>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>

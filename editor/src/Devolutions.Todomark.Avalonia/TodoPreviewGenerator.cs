@@ -231,15 +231,22 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             tip += " · " + PriorityName(task.Priority).ToLowerInvariant();
         }
 
-        string glyph = closed ? "✓" : task.Char == ' ' ? string.Empty : task.Char.ToString();
+        // Done fills the box; dropped and other closed statuses only outline it, in a paler grey, with their own mark.
+        bool done = task.IsDone;
+        string glyph = task.BoxGlyph;
+        if (closed && !done)
+        {
+            accent = brush("text-100");
+        }
+
         return new Border
         {
             Width = size,
             Height = size,
             CornerRadius = new CornerRadius(4),
             BorderThickness = new Thickness(1.5),
-            BorderBrush = closed ? brush("text-200") : accent,
-            Background = closed ? brush("text-200") : fill,
+            BorderBrush = done ? brush("text-200") : accent,
+            Background = done ? brush("text-200") : fill,
             Margin = new Thickness(0, 0, 0, -2),
 
             // An inline object sits on the line's descent; lift it to the middle of the capitals without making the line taller.
@@ -250,7 +257,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 Text = glyph,
                 FontSize = size * 0.75,
                 FontWeight = FontWeight.Bold,
-                Foreground = closed ? brush("fill-100") : accent,
+                Foreground = done ? brush("fill-100") : accent,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },

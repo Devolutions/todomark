@@ -65,6 +65,14 @@ public partial class TodoWorkspaceView
         }, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
         this.ApplyAppearance();
         TodoAppearance.Changed += this.OnAppearanceChanged;
+
+        // The window may move its content (the palette wraps it): a sheet put back listens again and catches up.
+        this.AttachedToVisualTree += (_, _) =>
+        {
+            TodoAppearance.Changed -= this.OnAppearanceChanged;
+            TodoAppearance.Changed += this.OnAppearanceChanged;
+            this.ApplyAppearance();
+        };
         this.DetachedFromVisualTree += (_, _) => TodoAppearance.Changed -= this.OnAppearanceChanged;
     }
 
@@ -305,6 +313,7 @@ public partial class TodoWorkspaceView
         {
             this.selectionTimer!.Stop();
             this.UpdateSelectionBar();
+            this.UpdateSelectionCount();
         });
         this.selectionTimer.Stop();
         this.selectionTimer.Start();
@@ -350,7 +359,7 @@ public partial class TodoWorkspaceView
 
     private void UpdateSelectionBar()
     {
-        if (this.viewModel == null || this.completion != null || this.SelectionSpan() is not { } span || this.viewModel.ShowRaw)
+        if (this.viewModel == null || this.completion != null || this.popupsPaused || !this.IsEffectivelyVisible || this.SelectionSpan() is not { } span || this.viewModel.ShowRaw)
         {
             this.HideSelectionBar();
             return;
@@ -855,6 +864,7 @@ public partial class TodoWorkspaceView
         this.Editor.FontSize = TodoAppearance.FontSize;
         this.Editor.FontFamily = new global::Avalonia.Media.FontFamily(TodoAppearance.Font);
         this.Editor.WordWrap = TodoAppearance.WordWrap;
+        this.UpdateWrapPart();
         this.Editor.HorizontalScrollBarVisibility = TodoAppearance.WordWrap ? global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
 
         // Badges are built once per visual line: drop them so they come back at the new size and colours.

@@ -56,7 +56,7 @@ public class TodoPlanningTests
     {
         TodoDocument doc = TodoParser.Parse(TodoSample.Create(Now));
         Dictionary<string, TodoTask> byId = doc.TasksById();
-        TodoTask patch = doc.AllTasks().Single(static t => t.Title == "Patch SQL01");
+        TodoTask patch = doc.AllTasks().Single(static t => t.Title == "Publish the new pricing page");
         TodoTask bugBash = doc.AllTasks().Single(static t => t.Title.StartsWith("Plan the", StringComparison.Ordinal));
 
         Assert.Single(TodoPlanning.BlockedBy(patch, byId));
@@ -83,8 +83,8 @@ public class TodoPlanningTests
         TodoViewGroup plan = groups.Single(static g => g.IsSuggestion);
 
         Assert.Equal(135, today.Total);
-        Assert.Contains(plan.Tasks, static t => t.Id == "backup");
-        Assert.DoesNotContain(plan.Tasks, static t => t.Title == "Patch SQL01");
+        Assert.Contains(plan.Tasks, static t => t.Id == "copy");
+        Assert.DoesNotContain(plan.Tasks, static t => t.Title == "Publish the new pricing page");
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class TodoPlanningTests
         TodoDocument doc = TodoParser.Parse(TodoSample.Create(Now));
 
         Assert.Single(TodoViews.Build(doc, "Waiting", Now).Single().Tasks);
-        Assert.Equal(4, TodoViews.Build(doc, "Ops", Now).Single().Tasks.Count);
-        Assert.True(TodoViews.CompileQuery("due<=+3 @@ops", Now)(doc.AllTasks().Single(static t => t.Id == "backup")));
+        Assert.Equal(4, TodoViews.Build(doc, "Website", Now).Single().Tasks.Count);
+        Assert.True(TodoViews.CompileQuery("due<=+3 @@website", Now)(doc.AllTasks().Single(static t => t.Id == "copy")));
     }
 }
