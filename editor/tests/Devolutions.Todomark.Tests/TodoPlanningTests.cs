@@ -33,7 +33,7 @@ public class TodoPlanningTests
     [Theory]
     [InlineData("monday", null, "2026-12-14")]
     [InlineData("weekdays", "2026-12-18", "2026-12-21")]
-    [InlineData("2w", "2026-12-01", "2026-12-15")]
+    [InlineData("2weeks", "2026-12-01", "2026-12-15")]
     [InlineData("monthly", "2026-01-15", "2026-12-15")]
     public void NextOccurrence(string rule, string? due, string expected)
     {

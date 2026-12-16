@@ -321,7 +321,7 @@ public static partial class TodoPlanning
     [GeneratedRegex(@"^(1st|2nd|3rd|4th|last):([a-z]+)$")]
     private static partial Regex NthRuleRegex();
 
-    [GeneratedRegex(@"^(\d+)(day|days|d|week|weeks|w|month|months|m|year|years|y)$")]
+    [GeneratedRegex(@"^(\d+)(day|days|week|weeks|month|months|year|years)$")]
     private static partial Regex RuleRegex();
 
     public static Rule? ParseRule(string? rule)

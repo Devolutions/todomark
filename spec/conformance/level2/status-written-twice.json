@@ -1,0 +1,79 @@
+{
+  "header": {
+    "version": null,
+    "statuses": [
+      {
+        "char": "/",
+        "name": "paused",
+        "kind": "active"
+      },
+      {
+        "char": "$",
+        "name": "billed",
+        "kind": "closed"
+      },
+      {
+        "char": "/",
+        "name": "parked",
+        "kind": "closed"
+      }
+    ],
+    "views": [],
+    "settings": {}
+  },
+  "lines": [
+    "header",
+    "header",
+    "header",
+    "header",
+    "header",
+    "task",
+    "task"
+  ],
+  "tasks": [
+    {
+      "line": 6,
+      "status": "/",
+      "kind": "closed",
+      "title": "A",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    },
+    {
+      "line": 7,
+      "status": "$",
+      "kind": "closed",
+      "title": "B",
+      "section": null,
+      "id": null,
+      "due": null,
+      "start": null,
+      "priority": null,
+      "estimate": null,
+      "category": null,
+      "people": [],
+      "after": [],
+      "tags": [],
+      "links": [],
+      "sheetLinks": [],
+      "notes": [],
+      "properties": [],
+      "description": [],
+      "children": []
+    }
+  ]
+}

@@ -164,7 +164,7 @@ Built-in statuses, valid without a header:
 | `[~]` | dropped | closed |
 | `[@]` | doing | active. Read for [x]it! files; a tool that changes the status writes `[-]`. |
 
-- A `status` header line adds a character or renames a built-in one. The space can not be redefined.
+- A `status` header line adds a character or renames a built-in one. The space can not be redefined. When two `status` lines name the same character, the last one wins, like a setting.
 - A box whose character is not built in and not declared is a task only when the character is not a letter or a digit. `[*] Something` is a task with an unknown status, treated as `active` and shown as written. `[1] see below` and `[a] first option` are text. To use a letter or a digit as a status, declare it.
 - A writer writes the character the user chose. It does not rewrite `[X]` into `[x]`.
 
@@ -283,7 +283,7 @@ One rule for every field, then the cases outside fields.
 - **The one that loses** stays in the file as written. A tool does not delete it, and in the [data model](#data-model) it is in no field.
 - **A free tag** may repeat; every occurrence is kept, in line order.
 - **An id**: a task with two ids is known by the first. Two lines with the same id: the first in the file owns it ([Ids](#ids)).
-- **A setting** written twice: the last line wins, because the header is read top to bottom like a list of assignments, while a task line is read like a sentence where the first mention counts.
+- **A setting** written twice, or **a status** declared twice: the last line wins, because the header is read top to bottom like a list of assignments, while a task line is read like a sentence where the first mention counts.
 - **A heading name** used twice: the first in the file wins.
 - **A property name** used twice: both values are kept.
 
@@ -299,7 +299,7 @@ Every value form used by a field, a setting or a filter.
 | Time | `HH:mm`, 24 hours, 00:00 to 23:59. | `@at`, `@remind` |
 | Work duration | A number, whole or decimal, and `m`, `h` or `d`: `30m`, `1.5h`, `2d`. A day is 8 hours of work. | `@estimate` |
 | Calendar duration | A whole number and a unit: `7d` is seven days on the calendar; `400ms` is a delay. | Settings (`archive-after`) |
-| Recurrence rule | See [Recurrence](#recurrence). A writer spells the unit out (`2weeks`), so a rule never looks like a duration. | `@every` |
+| Recurrence rule | See [Recurrence](#recurrence). Its units are spelled out (`2weeks`), so a rule never looks like a duration. | `@every` |
 | Day offset | `+7`, `-2`: days from today. | The `due` filter of a saved view |
 | Percent | A whole number from 0 to 100, with or without `%`: `40%`, `40`. | `@progress` |
 | Colour name | `green`, `yellow`, `orange`, `red`, `purple` or `blue`, compared without case. | `@color` |
@@ -365,7 +365,7 @@ Due dates are compared by their last day: a day is itself, a week (`2027-W05`) e
 `@every=` takes one of:
 
 - `day`, `weekday`, `week`, `month`, `year` (also `daily`, `weekdays`, `weekly`, `monthly`, `yearly`),
-- a number and a unit: `2days`, `3weeks`, `6months`, `1year`; the unit may be singular. Readers also accept `d`, `w`, `m` and `y`, where `m` is months; writers spell the unit out,
+- a number and a unit, spelled out: `2days`, `3weeks`, `6months`, `1year`; the unit may be singular. A one-letter unit (`2w`, `6m`) is not a rule, because `m` would mean months here and minutes in an estimate,
 - day names separated by commas, in full or as their first three letters: `monday`, `mon,thu`,
 - `month:` and a day of the month, 1 to 31: `month:15`; a day the month does not have becomes its last day,
 - `1st`, `2nd`, `3rd`, `4th` or `last`, `:` and a day name: `3rd:friday`, `last:friday`,
@@ -470,7 +470,7 @@ A query is one or more groups separated by spaces; every group must match. A gro
 
 | Term | Matches |
 |---|---|
-| `[c]` | Status character `c` |
+| `[c]` | Status character `c`. `[ ]`, the todo box, is one term even though it holds a space. |
 | `open`, `active`, `closed` | Status kind |
 | `@tag`, `@tag=value` | A tag with that name as written on the line, with any value or with that one |
 | `@@category` | Category, in either form |
@@ -651,7 +651,7 @@ What a reader produces, and what `todomark parse`, `todomark list --json` and th
 }
 ```
 
-- `header.statuses` lists only the `status` lines of the file; `header.settings` holds every `set` line, known or not, plus the older `lanes`, `archive` and `weekstart` keys under those names. `header` is `null` when the file has none.
+- `header.statuses` lists only the `status` lines of the file, every one of them in file order, also when two name the same character; `header.settings` holds every `set` line, known or not, plus the older `lanes`, `archive` and `weekstart` keys under those names. `header` is `null` when the file has none.
 - `lines` has one entry per line: `header`, `blank`, `heading`, `title`, `text`, `task`, `note`, `property` or `description`.
 - `tasks` holds top-level tasks in file order; subtasks are in `children`, with the same shape.
 - `kind` is `open`, `active` or `closed`. `status` is the character as written.
@@ -737,7 +737,7 @@ A reserved tag sets its field only when its whole value matches. `day` below is 
 query  = group ( " " group )*
 group  = term ( " | " term )*
 term   = "-"? ( status | kind | tag | category | person | "!" | due | in | filter | word )
-status = "[" char "]"
+status = "[" char "]"                                  (char may be a space: "[ ]" is one term)
 kind   = "open" | "active" | "closed"
 due    = "due" ( "<" | "<=" | "=" | ">=" | ">" ) ( date | "today" | ("+"|"-") digits )
 in     = "in:" value

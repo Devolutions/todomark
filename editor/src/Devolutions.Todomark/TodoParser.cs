@@ -208,6 +208,8 @@ public static partial class TodoParser
                 continue;
             }
 
+
+
             // A lone ! ending the line is punctuation.
             if (token == "!" && string.IsNullOrWhiteSpace(text[end..]))
             {
