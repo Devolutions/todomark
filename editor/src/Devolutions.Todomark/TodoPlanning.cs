@@ -504,7 +504,7 @@ public static partial class TodoPlanning
         text = TodoEdits.SetTag(text, "day", null);
 
         // The next occurrence starts from nothing.
-        text = TodoEdits.SetTag(text, "progress", null);
+        text = TodoTaskStyle.SetProgress(text, null);
         output = TodoEdits.SetText(output, task.Line, scheduledOnly ? text : TodoEdits.SetDue(text, next));
         Reopen(task.Children);
         output = TodoEdits.Insert(output, task.End, new string(' ', task.Indent + 4) + "> " + Today(now) + " " + who + ": done, next " + next);

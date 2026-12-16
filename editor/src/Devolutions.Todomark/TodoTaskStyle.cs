@@ -35,8 +35,23 @@ public static class TodoTaskStyle
         return task.Children.Count == 0 ? null : (int)Math.Round(100.0 * task.Children.Count(static c => c.IsClosed) / task.Children.Count);
     }
 
-    public static string SetColor(string text, string? color) => TodoEdits.SetTag(text, "color", color);
+    public static string SetColor(string text, string? color) => Set(text, "color", color);
 
     public static string SetProgress(string text, int? percent) =>
-        TodoEdits.SetTag(text, "progress", percent is { } p ? Math.Clamp(p, 0, 100).ToString(CultureInfo.InvariantCulture) + "%" : null);
+        Set(text, "progress", percent is { } p ? Math.Clamp(p, 0, 100).ToString(CultureInfo.InvariantCulture) + "%" : null);
+
+    // Changes the tag that counts (the first with a valid value) where it is, or adds one at the end. A tag of that
+    // name with another value (@color=pink) is the user's own tag and is left alone, like the rest of the line.
+    private static string Set(string text, string name, string? value)
+    {
+        TodoMarker? current = TodoParser.ParseMarkers(text).FirstOrDefault(m => m.Type == TodoMarkerType.Tag
+            && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase) && TodoPlanning.IsValidReservedValue(name, m.Value));
+        string written = "@" + name + "=" + value;
+        if (current == null)
+        {
+            return value == null ? text : text.Length > 0 ? text + " " + written : written;
+        }
+
+        return value == null ? TodoEdits.CutMarker(text, current) : text[..current.Start] + written + text[current.End..];
+    }
 }

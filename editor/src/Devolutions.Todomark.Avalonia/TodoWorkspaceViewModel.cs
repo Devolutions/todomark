@@ -107,6 +107,9 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public bool HasFooter => this.HasProgress || this.HasPeople;
 
+    // set weekstart = sunday: a week due date then ends on Saturday.
+    public bool WeekStartsSunday { get; init; }
+
     // The facts under a card's title, each in its own chip. The list rows keep the one-line Details.
     public IReadOnlyList<TodoCardChip> Chips
     {
@@ -116,7 +119,7 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
             if (this.Task.Due is { } due)
             {
                 DateOnly today = DateOnly.FromDateTime(DateTime.Now);
-                DateOnly? end = TodoPlanning.DueEnd(due, false);
+                DateOnly? end = TodoPlanning.DueEnd(due, this.WeekStartsSunday);
                 bool open = !this.Task.IsClosed;
                 string shown = DateOnly.TryParseExact(due, "yyyy-MM-dd", out DateOnly day)
                     ? day.ToString(day.Year == today.Year ? "MMM d" : "MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)
@@ -1211,11 +1214,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         if (this.IsBoardView)
         {
             bool bySection = TodoBoard.LaneKind(this.document.Header) == "section";
+            bool sunday = TodoPlanning.WeekStartsSunday(this.document);
             TodoRowViewModel Card(TodoTask t)
             {
                 List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
                 string? image = TodoImages.FirstImage(t) is { } target ? TodoLinks.ResolveFile(target, this.FilePath) : null;
-                return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image };
+                return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image, WeekStartsSunday = sunday };
             }
 
             foreach (TodoBoardLane lane in TodoBoard.Build(this.document))

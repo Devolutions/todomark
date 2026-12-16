@@ -72,7 +72,17 @@ public partial class TodoWorkspaceView
                 this.ShowCardPrompt(at, TodoBulkAction.Due, "Due date, e.g. friday", lines, line);
                 return true;
             case Key.C:
-                this.viewModel.ToggleDone(row.Task);
+                // Every selected card follows the one that has the keys: all closed, or all reopened.
+                if (lines.Count > 1)
+                {
+                    this.ApplyBulk(TodoBulkAction.Status, (row.Task.IsClosed ? ' ' : TodoActions.DoneChar(this.viewModel.Document)).ToString(), lines);
+                    this.ClearBoardSelection();
+                }
+                else
+                {
+                    this.viewModel.ToggleDone(row.Task);
+                }
+
                 this.FocusRowLater(line);
                 return true;
             case Key.T or Key.E:
@@ -86,7 +96,7 @@ public partial class TodoWorkspaceView
                 this.AddCardAfter(row);
                 return true;
             case Key.Space:
-                this.ToggleMe(row);
+                this.ToggleMe(row, lines);
                 return true;
             default:
                 return false;
@@ -201,7 +211,9 @@ public partial class TodoWorkspaceView
         string indent = source[..TodoParser.IndentOf(source).Length];
         List<string> lines = [.. doc.Lines];
         int at = Math.Min(row.Task.End, lines.Count);
-        lines.Insert(at, indent + "[" + row.Task.Char + "] ");
+        // Under a closed card the new one is open: a task is not born done, and a closed column shows only its
+        // latest cards, so the new one could be out of sight.
+        lines.Insert(at, indent + "[" + (row.Task.IsClosed ? ' ' : row.Task.Char) + "] ");
         this.ApplyLines(lines, at);
         this.EditRowLater(at);
     }
@@ -220,15 +232,18 @@ public partial class TodoWorkspaceView
         }
     }, DispatcherPriority.Background);
 
-    // Space: assign the card to me, or take me off it.
-    private void ToggleMe(TodoRowViewModel row)
+    // Space: assign the card to me, or take me off it. Every selected card follows the one that has the keys.
+    private void ToggleMe(TodoRowViewModel row, List<int> targets)
     {
         string me = this.viewModel!.Me;
         bool mine = row.Task.People.Any(p => string.Equals(p.Name, me, StringComparison.OrdinalIgnoreCase));
-        TodoUpdateRequest request = mine ? new TodoUpdateRequest { RemovePeople = [me] } : new TodoUpdateRequest { AddPeople = [me] };
-        (List<string> lines, int line) = TodoUpdate.Apply(this.viewModel.Document, row.Task, request);
-        this.ApplyLines(lines, line);
-        this.viewModel.Status = (mine ? "Removed #" : "Assigned to #") + me + "  ·  Ctrl+Z undoes it";
-        this.FocusRowLater(line);
+        if (TodoBulk.SetPerson(this.viewModel.Document, targets, me, !mine) is not { } lines)
+        {
+            return;
+        }
+
+        this.ApplyLines(lines, row.Task.Line);
+        this.viewModel.Status = (mine ? "Removed #" : "Assigned to #") + me + (targets.Count > 1 ? " on " + targets.Count + " tasks" : string.Empty) + "  ·  Ctrl+Z undoes it";
+        this.FocusRowLater(row.Task.Line);
     }
 }

@@ -81,4 +81,42 @@ public sealed class TodoTaskStyleTests
         Assert.StartsWith("[ ] Report -> 2026-12-23 @every=week @color=blue", lines[0]);
         Assert.DoesNotContain("@progress", lines[0]);
     }
+
+    [Fact]
+    public void AnOrdinaryTagOfThatNameAndTheRestOfTheLineAreLeftAlone()
+    {
+        TodoDocument doc = TodoParser.Parse("[ ] Fix `a  b` @color=pink @note=\"x  y\" @progress=half\n");
+        Assert.Equal("[ ] Fix `a  b` @color=pink @note=\"x  y\" @progress=half @color=green", TodoBulk.Apply(doc, [0], TodoBulkAction.Color, "green", "me", Now)![0]);
+        Assert.Equal(doc.Lines[0], TodoBulk.Apply(doc, [0], TodoBulkAction.Color, "none", "me", Now)![0]);
+        Assert.Equal(doc.Lines[0], TodoBulk.Apply(doc, [0], TodoBulkAction.Progress, "none", "me", Now)![0]);
+
+        TodoDocument both = TodoParser.Parse("[ ] A @color=pink @color=red  two  spaces\n");
+        Assert.Equal("[ ] A @color=pink @color=blue  two  spaces", TodoBulk.Apply(both, [0], TodoBulkAction.Color, "blue", "me", Now)![0]);
+        Assert.Equal("[ ] A @color=pink  two  spaces", TodoBulk.Apply(both, [0], TodoBulkAction.Color, "none", "me", Now)![0]);
+    }
+
+    [Fact]
+    public void ARecurringTaskKeepsAProgressTagThatIsNotAPercent()
+    {
+        TodoDocument doc = TodoParser.Parse("[ ] Report -> 2026-12-16 @every=week @progress=half\n");
+        List<string> lines = TodoPlanning.CloseTask(doc.Lines, TodoEdits.AllTasks(doc).First(), 'x', "me", Now);
+        Assert.Contains("@progress=half", lines[0]);
+    }
+
+    [Fact]
+    public void APersonIsPutOnOrTakenOffEveryTaskInEitherForm()
+    {
+        TodoDocument doc = TodoParser.Parse("[ ] A #me\n[ ] B @who=me #ana\n[ ] C\n");
+        Assert.Equal(["[ ] A", "[ ] B #ana", "[ ] C"], TodoBulk.SetPerson(doc, [0, 1, 2], "me", false)!.Take(3));
+        Assert.Equal(["[ ] A #me", "[ ] B @who=me #ana", "[ ] C #me"], TodoBulk.SetPerson(doc, [0, 1, 2], "me", true)!.Take(3));
+        (List<string> updated, _) = TodoUpdate.Apply(doc, TodoEdits.AllTasks(doc).ElementAt(1), new TodoUpdateRequest { RemovePeople = ["me"] });
+        Assert.Equal("[ ] B #ana", updated[1]);
+    }
+
+    [Fact]
+    public void DoneUsesAClosedStatusWhenXWasGivenAnotherKind()
+    {
+        Assert.Equal('x', TodoActions.DoneChar(TodoParser.Parse("[ ] A\n")));
+        Assert.Equal('~', TodoActions.DoneChar(TodoParser.Parse("---\nstatus x reviewing active\nstatus X checking active\n---\n[ ] A\n")));
+    }
 }

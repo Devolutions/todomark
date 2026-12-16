@@ -797,7 +797,7 @@ On a board, where a key is never text, one key acts on the card that has the key
 | D | Asks for a due date. |
 | < > | Moves the card to the column before or after (also Ctrl+← →). |
 | C | Closes the card with the first closed status, or reopens it. |
-| N | Adds a card below, with the same status. |
+| N | Adds a card below, with the same status; an open one under a closed card. |
 | T, E | Edits the card's line. |
 | Space | Adds or removes the user as a person. |
 | J, K | Next card, previous card. |

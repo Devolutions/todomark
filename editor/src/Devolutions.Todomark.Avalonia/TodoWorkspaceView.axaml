@@ -114,12 +114,12 @@
             <Setter Property="TextElement.Foreground" Value="{DynamicResource text-300}" />
         </Style>
         <Style Selector="Border.chip.today">
-            <Setter Property="Background" Value="#33E2B203" />
-            <Setter Property="TextElement.Foreground" Value="#B97A00" />
+            <Setter Property="Background" Value="{DynamicResource accent-warning-100}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource accent-warning-600}" />
         </Style>
         <Style Selector="Border.chip.overdue">
-            <Setter Property="Background" Value="#2EE5484D" />
-            <Setter Property="TextElement.Foreground" Value="#E5484D" />
+            <Setter Property="Background" Value="{DynamicResource accent-danger-100}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource accent-danger-500}" />
         </Style>
         <Style Selector="Border.avatar">
             <Setter Property="Width" Value="22" />

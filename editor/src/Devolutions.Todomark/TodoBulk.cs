@@ -108,6 +108,43 @@ public static class TodoBulk
 
     private static string Append(string body, string marker) => body.Length > 0 ? body + " " + marker : marker;
 
+    // Puts a person on every task, or takes them off every task, written either way (#ana, @who=ana).
+    public static List<string>? SetPerson(TodoDocument doc, IEnumerable<int> taskLines, string person, bool assigned)
+    {
+        string name = TodoCompletion.ToName(person.TrimStart('#'));
+        Dictionary<int, TodoTask> tasks = TodoEdits.AllTasks(doc).ToDictionary(static t => t.Line);
+        List<int> targets = [.. taskLines.Distinct().Where(tasks.ContainsKey)];
+        if (targets.Count == 0 || !TodoParser.IsPersonValue(name))
+        {
+            return null;
+        }
+
+        List<string> lines = [.. doc.Lines];
+        foreach (int i in targets)
+        {
+            string line = lines[i];
+            int head = Math.Min(TodoParser.IndentOf(line).Length + 3, line.Length);
+            string body = line[head..].Trim();
+            bool has = tasks[i].People.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (assigned && !has)
+            {
+                body = Append(body, "#" + name);
+            }
+            else if (!assigned && has)
+            {
+                foreach (TodoMarker marker in TodoParser.ParseMarkers(body).Where(m => (m.Type == TodoMarkerType.Person && string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase))
+                    || (m.Type == TodoMarkerType.Tag && string.Equals(m.Name, "who", StringComparison.OrdinalIgnoreCase) && string.Equals(m.Value, name, StringComparison.OrdinalIgnoreCase))).Reverse())
+                {
+                    body = TodoEdits.CutMarker(body, marker);
+                }
+            }
+
+            lines[i] = line[..head] + (body.Length > 0 ? " " + body : string.Empty);
+        }
+
+        return lines;
+    }
+
     // Bottom-up, so a task moved to a Done section at the end never shifts the lines of the tasks still to change.
     private static List<string> SetStatus(TodoDocument doc, List<int> targets, char c, string who, DateTime now)
     {
