@@ -27,7 +27,13 @@ public static class UpdateInstaller
 
     private static readonly HttpClient Http = CreateClient();
 
-    private static string WorkFolder => Path.Combine(Path.GetTempPath(), "Todomark-update");
+    // What Swap renames a replaced file to. Not ".old": a portable folder can hold the user's own "tasks.todomark.old".
+    private const string ReplacedSuffix = ".todomark-replaced";
+
+    private static string WorkRoot => Path.Combine(Path.GetTempPath(), "Todomark-update");
+
+    // One folder per running copy: a copy started beside the main one must not clear the package the main one holds.
+    private static string WorkFolder => Path.Combine(WorkRoot, Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     // The kind of install must match the file: an ARM64 ZIP install is offered the MSI when a release has no ZIP for
     // it, and that one is for the browser.
@@ -139,8 +145,8 @@ public static class UpdateInstaller
         "start \"\" \"%LOCALAPPDATA%\\Devolutions\\Todomark\\Todomark.exe\"",
         string.Empty);
 
-    // Windows lets a running program's files be renamed, not overwritten: each current file steps aside as .old and
-    // the new one takes its name. A failure puts everything back. The next start removes the .old files.
+    // Windows lets a running program's files be renamed, not overwritten: each current file steps aside under another name and
+    // the new one takes its name. A failure puts everything back. The next start removes the files that stepped aside.
     public static void ApplyZip(UpdatePackage package) => Swap(package.Path, AppContext.BaseDirectory);
 
     public static void Swap(string from, string to)
@@ -155,7 +161,7 @@ public static class UpdateInstaller
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 if (File.Exists(target))
                 {
-                    string old = target + ".old";
+                    string old = target + ReplacedSuffix;
                     File.Delete(old);
                     File.Move(target, old);
                     moved.Add((target, old));
@@ -193,16 +199,28 @@ public static class UpdateInstaller
     {
         try
         {
-            if (Directory.Exists(WorkFolder))
+            if (Directory.Exists(WorkRoot))
             {
-                Directory.Delete(WorkFolder, true);
+                // Loose files are from a version that kept everything in the root.
+                foreach (string file in Directory.GetFiles(WorkRoot))
+                {
+                    TryDelete(file);
+                }
+
+                foreach (string folder in Directory.GetDirectories(WorkRoot))
+                {
+                    if (!IsRunningCopy(Path.GetFileName(folder)))
+                    {
+                        Directory.Delete(folder, true);
+                    }
+                }
             }
 
             if (UpdateChecker.InstallKind == "zip")
             {
-                foreach (string old in Directory.GetFiles(AppContext.BaseDirectory, "*.old", SearchOption.AllDirectories))
+                foreach (string old in Directory.GetFiles(AppContext.BaseDirectory, "*" + ReplacedSuffix, SearchOption.AllDirectories))
                 {
-                    if (File.Exists(old[..^4]))
+                    if (File.Exists(old[..^ReplacedSuffix.Length]))
                     {
                         TryDelete(old);
                     }
@@ -212,6 +230,25 @@ public static class UpdateInstaller
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Debug.WriteLine("Update cleanup failed: " + ex.Message);
+        }
+    }
+
+    // A work folder is named after the process that made it. A number reused by another program only delays the clean-up.
+    private static bool IsRunningCopy(string folderName)
+    {
+        if (!int.TryParse(folderName, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int id))
+        {
+            return false;
+        }
+
+        try
+        {
+            using Process process = Process.GetProcessById(id);
+            return !process.HasExited;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return false;
         }
     }
 

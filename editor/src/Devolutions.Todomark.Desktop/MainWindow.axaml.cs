@@ -352,11 +352,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Not a copy run beside the main one: the folder may hold the update the main copy is about to install.
-        if (!Program.MultiInstance)
-        {
-            _ = Task.Run(UpdateInstaller.CleanUp);
-        }
+        _ = Task.Run(UpdateInstaller.CleanUp);
         this.ShowUpdateBanner();
         this.updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         this.updateTimer.Tick += async (_, _) =>
@@ -648,6 +644,7 @@ public partial class MainWindow : Window
             return false;
         }
 
+        HashSet<SheetTab> asked = [];
         if (this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
         {
             this.ShowFromTray();
@@ -656,6 +653,7 @@ public partial class MainWindow : Window
             {
                 foreach (SheetTab tab in this.model.Tabs.Where(static t => t.NeedsSaveBeforeExit).ToList())
                 {
+                    asked.Add(tab);
                     if (!await this.ConfirmUnsaved(tab))
                     {
                         return false;
@@ -671,6 +669,17 @@ public partial class MainWindow : Window
         if (update != null)
         {
             this.SaveAll();
+
+            // A sheet nobody was asked about and that is still not on disk: its save just failed, or the file changed
+            // under it. Exiting now would lose those edits, so the update waits.
+            if (this.model.Tabs.FirstOrDefault(t => t.Store != null && t.IsDirty && !asked.Contains(t)) is { } unsaved)
+            {
+                this.ShowFromTray();
+                this.Activate(unsaved);
+                this.notifications?.Show(new Notification("Update not installed", "\"" + unsaved.Title + "\" could not be saved. Save it, then choose Update and restart again.", NotificationType.Warning, TimeSpan.FromSeconds(15)));
+                return false;
+            }
+
             if (update.Kind == "msi")
             {
                 // Its script waits for this process to end before it installs.

@@ -54,9 +54,11 @@
     </StandardDirectory>
 
     <!-- Todomark usually stays in the tray: the copy being replaced or removed is asked to save and exit first, so its
-         files are free. Todomark.exe is a window program, so these show no console. -->
+         files are free. If it stays open (a question about unsaved changes left unanswered), the installer stops
+         before it changes anything, rather than replace files in use. Todomark.exe is a window program, so these show
+         no console. -->
     <CustomAction Id="QuitRunning" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Todomark.exe&quot; --quit"
-                  Execute="immediate" Return="ignore" />
+                  Execute="immediate" Return="check" />
     <!-- "Start with Windows" is the app's own setting: a real uninstall takes its entry away. -->
     <CustomAction Id="RemoveStartup" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Todomark.exe&quot; --remove-startup"
                   Execute="immediate" Return="ignore" />
