@@ -21,12 +21,14 @@ public sealed class AboutWindow : Window
     private const string ProjectUrl = "https://github.com/Devolutions/todomark";
 
     public AboutWindow()
-        : this(null, null)
+        : this(null, null, null, null, false)
     {
     }
 
-    // Check runs an update check and returns the line to show; status is what the last check found.
-    public AboutWindow(Func<Task<string>>? check, string? status)
+    // Check runs an update check and returns the line to show; status is what the last check found. UpdateLabel names
+    // what Update does when a newer version is out ("Update and restart", "Download"), null when there is none.
+    // CheckOnOpen follows the "Check for new versions" setting.
+    public AboutWindow(Func<Task<string>>? check, string? status, Func<string?>? updateLabel, Action? update, bool checkOnOpen)
     {
         this.Title = "About Todomark";
         this.Width = 440;
@@ -108,21 +110,65 @@ public sealed class AboutWindow : Window
         StackPanel? updates = null;
         if (check != null)
         {
-            TextBlock line = new() { Text = status ?? string.Empty, FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-            Res(line, TextBlock.ForegroundProperty, "text-300");
+            TextBlock line = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
             Button checkNow = new() { Content = "Check for updates", FontSize = 12, Padding = new Thickness(10, 4) };
-            checkNow.Click += async (_, _) =>
+            Button updateNow = new() { FontSize = 12, Padding = new Thickness(10, 4), Classes = { "accent" }, IsVisible = false };
+            Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            Border band = new() { CornerRadius = new CornerRadius(8), Margin = new Thickness(24, 12, 24, 0), Child = row };
+
+            // A newer version stands out: a tinted band, the line in bold and the button that gets it, in place of
+            // "Check for updates".
+            void Show(string text)
+            {
+                string? label = updateLabel?.Invoke();
+                bool newer = label != null && update != null;
+                line.Text = text;
+                line.FontWeight = newer ? FontWeight.SemiBold : FontWeight.Normal;
+                line.FontSize = newer ? 13 : 12;
+                Res(line, TextBlock.ForegroundProperty, newer ? "text-400" : "text-300");
+                updateNow.Content = label;
+                updateNow.IsVisible = newer;
+                checkNow.IsVisible = !newer;
+                band.Padding = newer ? new Thickness(12, 8) : default;
+                if (newer)
+                {
+                    Res(band, Border.BackgroundProperty, "accent-brand-100");
+                }
+                else
+                {
+                    band.Background = null;
+                }
+            }
+
+            async Task CheckAsync()
             {
                 checkNow.IsEnabled = false;
-                line.Text = "Checking…";
-                line.Text = await check();
+                if (!updateNow.IsVisible)
+                {
+                    line.Text = "Checking…";
+                }
+
+                Show(await check());
                 checkNow.IsEnabled = true;
+            }
+
+            checkNow.Click += async (_, _) => await CheckAsync();
+            updateNow.Click += (_, _) =>
+            {
+                this.Close();
+                update?.Invoke();
             };
-            Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(24, 12, 24, 0) };
             Grid.SetColumn(checkNow, 1);
+            Grid.SetColumn(updateNow, 1);
             row.Children.Add(line);
             row.Children.Add(checkNow);
-            updates = new StackPanel { Children = { row } };
+            row.Children.Add(updateNow);
+            updates = new StackPanel { Children = { band } };
+            Show(status ?? string.Empty);
+            if (checkOnOpen)
+            {
+                this.Opened += async (_, _) => await CheckAsync();
+            }
         }
 
         // Footer: the actions on the window's chrome colour, like the settings window.

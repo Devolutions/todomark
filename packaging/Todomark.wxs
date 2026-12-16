@@ -4,10 +4,41 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of Todomark is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <Icon Id="Todomark.ico" SourceFile="$(sys.SOURCEFILEDIR)..\editor\src\Devolutions.Todomark.Desktop\Assets\todo.ico" />
+
+    <!-- What "Installed apps" shows beside the name. -->
     <Property Id="ARPPRODUCTICON" Value="Todomark.ico" />
+    <Property Id="ARPCOMMENTS" Value="Plain-text to-do lists, one task per line" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Devolutions/todomark" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Devolutions/todomark/issues" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/Devolutions/todomark/releases/latest" />
+
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="TodomarkCompanyFolder" Name="Devolutions">
-        <Directory Id="INSTALLFOLDER" Name="Todomark" />
+        <Directory Id="INSTALLFOLDER" Name="Todomark">
+          <!-- Double-clicking a .todomark sheet opens it; .todo, .txt and .md only list Todomark under "Open with". -->
+          <Component Id="FileType">
+            <RegistryValue Root="HKCU" Key="Software\Classes\.todomark" Type="string" Value="Devolutions.Todomark.Sheet" KeyPath="yes" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\.todomark" Name="Content Type" Type="string" Value="text/plain" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\.todomark" Name="PerceivedType" Type="string" Value="text" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\.todomark\OpenWithProgids" Name="Devolutions.Todomark.Sheet" Type="string" Value="" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\.todo\OpenWithProgids" Name="Devolutions.Todomark.Sheet" Type="string" Value="" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Devolutions.Todomark.Sheet" Type="string" Value="Todomark sheet" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Devolutions.Todomark.Sheet\DefaultIcon" Type="string" Value="&quot;[INSTALLFOLDER]Todomark.exe&quot;,0" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Devolutions.Todomark.Sheet\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]Todomark.exe&quot; &quot;%1&quot;" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Applications\Todomark.exe" Name="FriendlyAppName" Type="string" Value="Todomark" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Applications\Todomark.exe\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]Todomark.exe&quot; &quot;%1&quot;" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Applications\Todomark.exe\SupportedTypes" Name=".todomark" Type="string" Value="" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Applications\Todomark.exe\SupportedTypes" Name=".todo" Type="string" Value="" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Applications\Todomark.exe\SupportedTypes" Name=".txt" Type="string" Value="" />
+            <RegistryValue Root="HKCU" Key="Software\Classes\Applications\Todomark.exe\SupportedTypes" Name=".md" Type="string" Value="" />
+          </Component>
+
+          <!-- "todomark" in a terminal: the folder joins the user's PATH, where Todomark.com answers before Todomark.exe. -->
+          <Component Id="UserPath">
+            <RegistryValue Root="HKCU" Key="Software\Devolutions\Todomark" Name="OnPath" Type="integer" Value="1" KeyPath="yes" />
+            <Environment Id="TodomarkPath" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="no" Permanent="no" />
+          </Component>
+        </Directory>
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder">
@@ -21,9 +52,29 @@
         </Component>
       </Directory>
     </StandardDirectory>
+
+    <!-- Todomark usually stays in the tray: the copy being replaced or removed is asked to save and exit first, so its
+         files are free. Todomark.exe is a window program, so these show no console. -->
+    <CustomAction Id="QuitRunning" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Todomark.exe&quot; --quit"
+                  Execute="immediate" Return="ignore" />
+    <!-- "Start with Windows" is the app's own setting: a real uninstall takes its entry away. -->
+    <CustomAction Id="RemoveStartup" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Todomark.exe&quot; --remove-startup"
+                  Execute="immediate" Return="ignore" />
+    <!-- There is no last page to tick "Launch" on: the app opens once it is installed. Silent installs (/qn) and
+         LAUNCH=0 leave it closed. -->
+    <CustomAction Id="LaunchTodomark" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Todomark.exe&quot;"
+                  Execute="immediate" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="QuitRunning" After="CostFinalize" Condition="Installed OR WIX_UPGRADE_DETECTED" />
+      <Custom Action="RemoveStartup" After="QuitRunning" Condition="(REMOVE = &quot;ALL&quot;) AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="LaunchTodomark" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt;= 3 AND NOT (LAUNCH = &quot;0&quot;)" />
+    </InstallExecuteSequence>
+
     <Feature Id="Todomark" Title="Todomark">
       <Files Directory="INSTALLFOLDER" Include="$(var.Stage)\**" />
       <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="FileType" />
+      <ComponentRef Id="UserPath" />
     </Feature>
   </Package>
 </Wix>

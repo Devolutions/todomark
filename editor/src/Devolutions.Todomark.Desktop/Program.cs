@@ -21,6 +21,12 @@ internal static class Program
             args = args[1..];
         }
 
+        if (args.Length == 1 && args[0] == StartWithWindows.RemoveArgument)
+        {
+            StartWithWindows.RemoveOwn();
+            return 0;
+        }
+
         if (args.Length == 1 && args[0] == QuitSignal.Argument)
         {
             if (OperatingSystem.IsWindows())

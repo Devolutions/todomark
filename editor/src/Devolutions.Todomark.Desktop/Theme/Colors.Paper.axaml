@@ -53,6 +53,9 @@
             <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="Transparent" />
             <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
             <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
+            <!-- Submenus are drawn by the Fluent menu item itself: the same card colours as the menu they open from. -->
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#FFE5E3DF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <Color x:Key="box-open">#FF3AA3FF</Color>
@@ -61,6 +64,8 @@
             <Color x:Key="primary-fill">#FF0A7FE6</Color>
             <Color x:Key="primary-fill-hover">#FF36A6F7</Color>
             <Color x:Key="primary-text">#FFFFFFFF</Color>
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FF141414" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#FF4D4D4D" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="{x:Static thm:ThemeVariants.DarkBlue}">
             <Color x:Key="box-open">#FF3AA3FF</Color>
@@ -69,6 +74,8 @@
             <Color x:Key="primary-fill">#FF0A7FE6</Color>
             <Color x:Key="primary-fill-hover">#FF36A6F7</Color>
             <Color x:Key="primary-text">#FFFFFFFF</Color>
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FF161B26" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#FF2F3441" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

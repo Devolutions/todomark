@@ -46,6 +46,7 @@ $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Directory |
   Where-Object { $_.Name -match '^10\.\d+\.\d+\.\d+$' -and (Test-Path "$($_.FullName)\x64\makeappx.exe") } |
   Sort-Object { [version] $_.Name } -Descending | Select-Object -First 1
 if (-not $sdk) { throw 'A Windows SDK with MakeAppx is required.' }
+if (-not (Test-Path "$($sdk.FullName)\x64\makepri.exe")) { throw 'A Windows SDK with MakePri is required.' }
 
 function ConvertTo-AppInstallerFeed {
   param([string] $Name, [string] $Publisher)
@@ -91,14 +92,40 @@ try {
 
   $layout = (New-Item -ItemType Directory (Join-Path $work layout)).FullName
   Copy-Item -Path "$stagePath\*" -Destination $layout -Recurse
+  # The "todomark" alias in the manifest must name an .exe: the console twin takes that name inside the package.
+  Rename-Item -LiteralPath (Join-Path $layout 'Todomark.com') -NewName 'TodomarkCli.exe'
+
+  # One picture per size Windows asks for, so the Start menu, the taskbar and the file icons stay sharp on dense
+  # screens. "unplated" is the icon drawn alone, without the coloured square Windows otherwise puts behind it.
+  # Nothing is larger than the 256-pixel source.
   $assets = (New-Item -ItemType Directory (Join-Path $layout Assets)).FullName
   Add-Type -AssemblyName System.Drawing.Common
   $logo = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot '..\editor\src\Devolutions.Todomark.Desktop\Assets\logo-256.png'))
+  function Save-Logo([string] $Name, [int] $Size) {
+    $bitmap = [Drawing.Bitmap]::new($Size, $Size, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    try {
+      $graphics = [Drawing.Graphics]::FromImage($bitmap)
+      try {
+        $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $graphics.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $graphics.CompositingQuality = [Drawing.Drawing2D.CompositingQuality]::HighQuality
+        $graphics.DrawImage($logo, 0, 0, $Size, $Size)
+      } finally { $graphics.Dispose() }
+      $bitmap.Save((Join-Path $assets "$Name.png"), [Drawing.Imaging.ImageFormat]::Png)
+    } finally { $bitmap.Dispose() }
+  }
   try {
-    foreach ($asset in @{ StoreLogo = 50; Square44x44Logo = 44; Square150x150Logo = 150 }.GetEnumerator()) {
-      $bitmap = [Drawing.Bitmap]::new($logo, $asset.Value, $asset.Value)
-      try { $bitmap.Save((Join-Path $assets "$($asset.Key).png"), [Drawing.Imaging.ImageFormat]::Png) }
-      finally { $bitmap.Dispose() }
+    foreach ($scale in 100, 125, 150, 200, 400) {
+      Save-Logo "Square44x44Logo.scale-$scale" ([int] [Math]::Round(44 * $scale / 100))
+      Save-Logo "StoreLogo.scale-$scale" ([int] [Math]::Round(50 * $scale / 100))
+    }
+    foreach ($scale in 100, 125, 150) {
+      Save-Logo "Square150x150Logo.scale-$scale" ([int] [Math]::Round(150 * $scale / 100))
+    }
+    foreach ($size in 16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256) {
+      Save-Logo "Square44x44Logo.targetsize-$size" $size
+      Save-Logo "Square44x44Logo.targetsize-${size}_altform-unplated" $size
+      Save-Logo "Square44x44Logo.targetsize-${size}_altform-lightunplated" $size
     }
   } finally { $logo.Dispose() }
 
@@ -112,6 +139,16 @@ try {
   $feed = ConvertTo-AppInstallerFeed -Name $identity.Name -Publisher $publisher
   [IO.File]::WriteAllBytes((Join-Path $layout 'Update.appinstaller'), $feed)
   [IO.File]::WriteAllBytes((Join-Path $outputPath $feedName), $feed)
+
+  # The index that tells Windows which picture fits which size and theme.
+  $priConfig = Join-Path $work 'priconfig.xml'
+  & "$($sdk.FullName)\x64\makepri.exe" createconfig /cf $priConfig /dq en-US /o
+  # Without this the index is split into one file per scale and language, which only a Store bundle can carry.
+  [xml] $pri = Get-Content -Raw -LiteralPath $priConfig
+  foreach ($split in @($pri.resources.SelectNodes('packaging'))) { $null = $pri.resources.RemoveChild($split) }
+  $pri.Save($priConfig)
+  & "$($sdk.FullName)\x64\makepri.exe" new /pr $layout /cf $priConfig /mn (Join-Path $layout 'AppxManifest.xml') `
+    /of (Join-Path $layout 'resources.pri') /o
 
   $msix = Join-Path $outputPath "$stem.msix"
   & "$($sdk.FullName)\x64\makeappx.exe" pack /d $layout /p $msix /o

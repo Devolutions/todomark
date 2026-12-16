@@ -23,8 +23,6 @@ public sealed class DesktopSettings
     // System, Light or Dark.
     public string Theme { get; set; } = "System";
 
-    // Fluent (Avalonia's theme, shown as the Default look) or WinUI (Avalonia's Fluent 2 theme, closer to Windows 11).
-    public string Look { get; set; } = "Fluent";
 
     public string Me { get; set; } = "me";
 
@@ -32,6 +30,9 @@ public sealed class DesktopSettings
 
     // Windows only: a minimized window goes to the tray instead of keeping a taskbar button beside the tray icon.
     public bool MinimizeToTray { get; set; } = true;
+
+    // The system-wide shortcut that opens quick add, as TodoHotKey reads it; empty turns it off. Windows only.
+    public string QuickAddHotKey { get; set; } = TodoHotKey.Default;
 
     // Sheets with a file save a moment after each change; off, only Save (Ctrl+S) writes them.
     public bool Autosave { get; set; } = true;
@@ -59,6 +60,9 @@ public sealed class DesktopSettings
     public string? UpdateETag { get; set; }
 
     public string? LatestVersion { get; set; }
+
+    // When LatestVersion was first seen: an MSIX that still runs an older one days later did not update itself.
+    public DateTime? LatestSeen { get; set; }
 
     public string? LatestPage { get; set; }
 

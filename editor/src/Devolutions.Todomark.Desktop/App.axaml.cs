@@ -28,7 +28,16 @@ public partial class App : Application
         {
             this.window = new MainWindow(desktop.Args ?? []);
             desktop.MainWindow = this.window;
-            this.window.Show();
+            if (Array.IndexOf(desktop.Args ?? [], StartWithWindows.TrayArgument) >= 0)
+            {
+                this.window.StartInTray();
+            }
+            else
+            {
+                this.window.Show();
+            }
+
+            StartWithWindows.Refresh();
             if (!Program.MultiInstance)
             {
                 SingleInstance.Listen(args => Avalonia.Threading.Dispatcher.UIThread.Post(() => this.window?.OpenFromAnotherStart(args)));
@@ -43,7 +52,8 @@ public partial class App : Application
     private Avalonia.Threading.DispatcherTimer? trayClickTimer;
 
     // The tray icon has only Clicked: a double-click is a second click within the system's double-click time. Quick add
-    // waits out that time, so a double-click shows or hides the window without the box flashing open and shut first.
+    // waits out that time and a little more (Clicked comes when the button is released, later than the press Windows
+    // times), so a double-click always shows the window, never the box.
     private void OnTrayClicked(object? sender, EventArgs e)
     {
         if (sender is not TrayIcon)
@@ -56,7 +66,7 @@ public partial class App : Application
         {
             this.trayClickTimer.Stop();
             this.window?.CloseQuickAdd();
-            this.window?.ToggleFromTray();
+            this.window?.ShowFromTray();
             return;
         }
 
@@ -71,7 +81,7 @@ public partial class App : Application
             };
         }
 
-        this.trayClickTimer.Interval = doubleClick;
+        this.trayClickTimer.Interval = doubleClick + TimeSpan.FromMilliseconds(150);
         this.trayClickTimer.Start();
     }
 
