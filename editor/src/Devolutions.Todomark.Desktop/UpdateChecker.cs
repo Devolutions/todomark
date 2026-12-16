@@ -61,8 +61,14 @@ public static class UpdateChecker
         }
     }
 
-    // The MSIX updates itself from its App Installer feed when it starts: no notice for it.
+    // The MSIX updates itself from its App Installer feed when it starts, so its notice waits: see StillWaiting.
     public static bool UpdatesItself => InstallKind == "msix";
+
+    // How long an MSIX is given to update itself before the notice offers its package. One installed from the .msix
+    // file alone, on Windows before 11 24H2, never does.
+    public static readonly TimeSpan SelfUpdateGrace = TimeSpan.FromDays(3);
+
+    public static bool StillWaiting(DateTime? seen, DateTime now) => UpdatesItself && (seen is not { } since || now - since < SelfUpdateGrace);
 
     public static async Task<UpdateCheckResult> CheckAsync(string? etag)
     {

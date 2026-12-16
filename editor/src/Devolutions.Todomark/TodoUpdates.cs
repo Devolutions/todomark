@@ -58,7 +58,10 @@ public static class TodoUpdates
     {
         string[] order = kind switch
         {
-            "msi" or "msix" => [".msi", ".zip"],
+            "msi" => [".msi", ".zip"],
+
+            // Only its own package updates an MSIX in place; the MSI would install a second Todomark beside it.
+            "msix" => [".msix"],
             "zip" => [".zip", ".msi"],
             "dmg" => [".dmg", ".tar.gz"],
             "deb" => [".deb", ".tar.gz"],
@@ -72,6 +75,62 @@ public static class TodoUpdates
             {
                 return url;
             }
+        }
+
+        return null;
+    }
+
+    private const string ReleaseFiles = "/Devolutions/todomark/releases/download/";
+
+    // The only addresses the app downloads a package from: a file of this repository's releases, over https from
+    // github.com, with the name the release workflow gives it (so it is also safe as a file name and in a script).
+    public static bool IsReleaseFile(string? url) => ReleaseFileName(url) != null;
+
+    public static string? ReleaseFileName(string? url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) || uri.Scheme != Uri.UriSchemeHttps
+            || !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+            || !uri.AbsolutePath.StartsWith(ReleaseFiles, StringComparison.OrdinalIgnoreCase)
+            || uri.Query.Length > 0 || uri.Fragment.Length > 0)
+        {
+            return null;
+        }
+
+        string[] parts = uri.AbsolutePath[ReleaseFiles.Length..].Split('/');
+        if (parts.Length != 2 || !parts[1].StartsWith("Devolutions.Todomark-", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        foreach (char c in parts[0] + parts[1])
+        {
+            if (!(char.IsAsciiLetterOrDigit(c) || c is '.' or '-'))
+            {
+                return null;
+            }
+        }
+
+        return parts[1];
+    }
+
+    // SHA256SUMS.txt sits beside every file of a release.
+    public static string? ChecksumsUrl(string? downloadUrl) =>
+        ReleaseFileName(downloadUrl) is { } name ? downloadUrl![..^name.Length] + "SHA256SUMS.txt" : null;
+
+    // The SHA-256 of one file in a SHA256SUMS.txt ("<64 hex>  <name>" per line), lower case; null when it is not listed.
+    public static string? FindChecksum(string sums, string fileName)
+    {
+        foreach (string raw in sums.Split('\n'))
+        {
+            string line = raw.Trim();
+            int space = line.IndexOf(' ');
+            if (space != 64 || !string.Equals(line[space..].TrimStart(' ', '*'), fileName, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string hash = line[..64];
+            return hash.All(Uri.IsHexDigit) ? hash.ToLowerInvariant() : null;
         }
 
         return null;

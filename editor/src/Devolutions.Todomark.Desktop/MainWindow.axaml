@@ -124,9 +124,6 @@
                                 <MenuItem x:Name="ThemeSystem" Header="Match system" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="System" />
                                 <MenuItem x:Name="ThemeLight" Header="Light" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Light" />
                                 <MenuItem x:Name="ThemeDark" Header="Dark" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Dark" />
-                                <Separator x:Name="LookSeparator" />
-                                <MenuItem x:Name="LookFluent" Header="Default look" ToggleType="Radio" GroupName="look" Click="OnLook" Tag="Fluent" />
-                                <MenuItem x:Name="LookWinUI" Header="Windows 11 look" ToggleType="Radio" GroupName="look" Click="OnLook" Tag="WinUI" />
                                 <Separator />
                                 <MenuItem x:Name="EditorFontMenu" Header="Font" />
                                 <MenuItem x:Name="BadgeColorsMenu" Header="Badge colours" />

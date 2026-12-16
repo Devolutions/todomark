@@ -57,10 +57,12 @@ Pre-built, self-contained packages (no .NET runtime required) are published on [
 All Windows releases are signed with Azure Trusted Signing and include both `Todomark.exe` (the desktop app) and `Todomark.com` (the console twin for terminal use).
 
 - **App Installer / MSIX (recommended, automatic updates)** — Install using the [Windows x64 App Installer](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-x64.appinstaller) or [Windows ARM64 App Installer](https://github.com/Devolutions/todomark/releases/latest/download/Devolutions.Todomark-win-arm64.appinstaller). The feed tracks the latest GitHub release and updates automatically at launch and in the background without prompting. On Windows 11 24H2 or later, a directly installed `.msix` from [Releases](https://github.com/Devolutions/todomark/releases/latest) also updates automatically.
-- **MSI installer (per-user, no admin required)** — Download `Devolutions.Todomark-<version>-win-<arch>.msi` from [Releases](https://github.com/Devolutions/todomark/releases/latest). Installs to `%LOCALAPPDATA%\Devolutions\Todomark` and adds a Start Menu shortcut.
-- **Portable ZIP** — Download `Devolutions.Todomark-<version>-win-<arch>.zip`, extract anywhere, and run `Todomark.exe`.
+- **MSI installer (per-user, no admin required)** — Download `Devolutions.Todomark-<version>-win-<arch>.msi` from [Releases](https://github.com/Devolutions/todomark/releases/latest). Installs to `%LOCALAPPDATA%\Devolutions\Todomark` and adds a Start Menu shortcut. When a new version is out, the notice in the app offers **Update and restart**.
+- **Portable ZIP** — Download `Devolutions.Todomark-<version>-win-<arch>.zip`, extract anywhere, and run `Todomark.exe`. It updates in place from the same **Update and restart** notice when its folder is writable.
 
-> **Using the CLI on Windows:** Add the install folder (for example `%LOCALAPPDATA%\Devolutions\Todomark` for the MSI, or your extracted ZIP folder) to your user `PATH`. Running `todomark` in a terminal invokes `Todomark.com` so output prints and pipes cleanly, while launching the app opens `Todomark.exe`.
+> **Using the CLI on Windows:** `todomark` works in a new terminal after either install: the MSI adds its folder to your user `PATH`, and the MSIX registers a `todomark` command. For the portable ZIP, add the extracted folder to your user `PATH` yourself. In a terminal, `todomark` runs the console twin, so output prints and pipes cleanly, while launching the app opens `Todomark.exe`.
+
+> **On Windows, both installers** open `.todomark` files on a double-click and list Todomark under "Open with" for `.todo`. **Start with Windows** puts Todomark in the tray at sign-in: Settings > Behaviour for the MSI and the ZIP, Windows' own Settings > Apps > Startup for the MSIX. A silent MSI install (`/qn`) does not open the app; `LAUNCH=0` does the same for `/passive`.
 
 ### macOS (`osx-arm64`, `osx-x64`)
 

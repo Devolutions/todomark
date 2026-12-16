@@ -52,8 +52,21 @@ public sealed class QuickAddWindow : Window
         this.status = new TextBlock { [Grid.ColumnProperty] = 1, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
 
         // The inbox first, then every heading, indented by level; the heading named like the inbox is the inbox itself.
+        // A sheet without that heading starts on its first section instead, and offers the inbox last as the new
+        // section the task would create; one with no section at all takes the task at its top.
         this.section = new ComboBox { MinWidth = 150, MaxWidth = 240, FontSize = 12, Padding = new Thickness(8, 2), MinHeight = 26, [AutomationProperties.NameProperty] = "Section", [ToolTip.TipProperty] = "Section the task goes to (Alt+Down)" };
-        this.section.Items.Add(new ComboBoxItem { Content = inbox + "  (inbox)", Tag = (int?)null });
+        bool hasInbox = false;
+        foreach ((string name, int _) in sections)
+        {
+            hasInbox |= string.Equals(name.Trim(), inbox, StringComparison.OrdinalIgnoreCase);
+        }
+
+        ComboBoxItem inboxItem = new() { Content = sections.Count == 0 ? "Top of the sheet" : hasInbox ? inbox + "  (inbox)" : inbox + "  (new section)", Tag = (int?)null };
+        if (hasInbox || sections.Count == 0)
+        {
+            this.section.Items.Add(inboxItem);
+        }
+
         for (int i = 0; i < sections.Count; i++)
         {
             (string name, int level) = sections[i];
@@ -63,8 +76,13 @@ public sealed class QuickAddWindow : Window
             }
         }
 
+        if (!this.section.Items.Contains(inboxItem))
+        {
+            this.section.Items.Add(inboxItem);
+        }
+
         this.section.SelectedIndex = 0;
-        for (int i = 1; i < this.section.Items.Count; i++)
+        for (int i = 0; i < this.section.Items.Count; i++)
         {
             // Two sections of that name: the first, as the spec picks it everywhere.
             if (this.section.Items[i] is ComboBoxItem { Tag: int index } && string.Equals(sections[index].Name.Trim(), lastSection, StringComparison.OrdinalIgnoreCase))

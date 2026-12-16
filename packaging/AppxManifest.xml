@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+         xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
          xmlns:uap13="http://schemas.microsoft.com/appx/manifest/uap/windows10/13"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-         IgnorableNamespaces="uap uap13 rescap">
+         IgnorableNamespaces="uap uap5 uap10 uap13 desktop desktop4 rescap">
   <Identity Name="Devolutions.Todomark" Publisher="CN=Devolutions Todomark CI" Version="1.0.0.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Todomark</DisplayName>
@@ -20,10 +24,35 @@
     <Resource Language="en-us" />
   </Resources>
   <Applications>
-    <Application Id="Todomark" Executable="Todomark.exe" EntryPoint="Windows.FullTrustApplication">
+    <!-- SupportsMultipleInstances: the console alias below requires it. A second start still hands over to the running
+         copy, which Todomark does itself. -->
+    <Application Id="Todomark" Executable="Todomark.exe" EntryPoint="Windows.FullTrustApplication" desktop4:SupportsMultipleInstances="true">
       <uap:VisualElements DisplayName="Todomark" Description="Plain-text task editor"
                           Square150x150Logo="Assets\Square150x150Logo.png"
                           Square44x44Logo="Assets\Square44x44Logo.png" BackgroundColor="transparent" />
+      <Extensions>
+        <!-- Double-clicking a sheet opens it here. -->
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="todomark">
+            <uap:DisplayName>Todomark sheet</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="text/plain">.todomark</uap:FileType>
+              <uap:FileType ContentType="text/plain">.todo</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <!-- "todomark" in a terminal: the package folder is out of reach of PATH, so Windows publishes this alias. It
+             runs the console twin, packed as TodomarkCli.exe because an alias must name an .exe. -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="TodomarkCli.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias desktop4:Subsystem="console">
+            <uap5:ExecutionAlias Alias="todomark.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+        <!-- Off until the user turns it on under Settings > Apps > Startup; it starts in the tray. -->
+        <desktop:Extension Category="windows.startupTask" Executable="Todomark.exe" EntryPoint="Windows.FullTrustApplication" uap10:Parameters="--tray">
+          <desktop:StartupTask TaskId="TodomarkStartup" Enabled="false" DisplayName="Todomark" />
+        </desktop:Extension>
+      </Extensions>
     </Application>
   </Applications>
   <Capabilities>

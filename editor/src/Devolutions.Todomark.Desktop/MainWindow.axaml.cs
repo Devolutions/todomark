@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -65,8 +66,7 @@ public partial class MainWindow : Window
         SheetTab.Autosave = this.settings.Autosave;
         this.AutosaveItem.IsChecked = this.settings.Autosave;
         this.ApplyPlatformChrome();
-        this.Deactivated += (_, _) => this.lastDeactivated = DateTime.UtcNow;
-        this.ApplyLook(this.settings.Look);
+
         this.ApplyTheme(this.settings.Theme);
         Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont, this.settings.WordWrap);
         Devolutions.Todomark.Views.TodoAppearance.LoadHiddenStatusParts(this.settings.HiddenStatusParts);
@@ -159,7 +159,8 @@ public partial class MainWindow : Window
     // Todomark started again while this copy runs: the files it was given open here and the window comes to the front.
     public void OpenFromAnotherStart(string[] args)
     {
-        if (this.exiting)
+        // The start at sign-in while a copy already runs: nothing to open, and no window asked for.
+        if (this.exiting || Array.IndexOf(args, StartWithWindows.TrayArgument) >= 0)
         {
             return;
         }
@@ -195,8 +196,12 @@ public partial class MainWindow : Window
             // After the first layout: a notice shown while the window is still opening is never seen.
             Dispatcher.UIThread.Post(() => this.notifications?.Show(new Notification("Todomark restarted", "The display stopped after an error, so your sheets were saved and reopened. Details are in errors.log.", NotificationType.Warning, TimeSpan.FromSeconds(15))), DispatcherPriority.Background);
         }
-        this.normalPosition ??= this.Position;
-        this.normalSize ??= this.ClientSize;
+        // A window opened minimized (the start in the tray) is not at a place worth remembering.
+        if (this.WindowState != WindowState.Minimized)
+        {
+            this.normalPosition ??= this.Position;
+            this.normalSize ??= this.ClientSize;
+        }
         this.model.ActiveTab?.View.FocusEditor();
         if (this.pendingLine >= 0 && this.model.ActiveTab is { } tab)
         {
@@ -207,14 +212,47 @@ public partial class MainWindow : Window
 
         this.CheckReminders();
         this.ScheduleUpdateCheck();
-        this.hotKey ??= GlobalHotKey.Register(this);
-        if (this.hotKey != null)
+        if (!this.hotKeyApplied)
         {
-            this.hotKey.Pressed += (_, _) => this.ShowQuickAdd(nearTray: false);
+            this.hotKeyApplied = true;
+
+            // Said once at start, or the shortcut would just seem broken. A copy run beside the main one always loses it.
+            if (!this.ApplyQuickAddHotKey() && !Program.MultiInstance)
+            {
+                this.notifications?.Show(new Notification("Quick add shortcut", this.settings.QuickAddHotKey + " is already used by another app, so it does not open quick add. Choose another one in Settings.", NotificationType.Warning, TimeSpan.FromSeconds(12)));
+            }
         }
     }
 
-    // Tray click and Win+Alt+N: the box adds to the active sheet, saved or not.
+    // Once per window: Opened comes again each time the window returns from the tray.
+    private bool hotKeyApplied;
+
+    // Registers the shortcut from the settings in place of the current one. False when another app holds it: quick add
+    // then has no shortcut until another one is chosen.
+    private bool ApplyQuickAddHotKey()
+    {
+        this.hotKey?.Dispose();
+        this.hotKey = null;
+        TodoHotKey? keys = null;
+        bool wanted = OperatingSystem.IsWindows() && TodoHotKey.TryParse(this.settings.QuickAddHotKey, out keys);
+        if (wanted && keys != null)
+        {
+            this.hotKey = GlobalHotKey.Register(this, keys);
+            if (this.hotKey != null)
+            {
+                this.hotKey.Pressed += (_, _) => this.ShowQuickAdd(nearTray: false);
+            }
+        }
+
+        if (OperatingSystem.IsWindows() && TrayIcon.GetIcons(Application.Current!) is { Count: > 0 } icons)
+        {
+            icons[0].ToolTipText = "Todomark: click to add a task" + (this.hotKey != null ? " (" + keys + ")" : string.Empty) + ", double-click to open";
+        }
+
+        return !wanted || this.hotKey != null;
+    }
+
+    // Tray click and the quick-add shortcut: the box adds to the active sheet, saved or not.
     public void ShowQuickAdd(bool nearTray = true)
     {
         if (this.QuickAddTarget() is not { } target)
@@ -314,6 +352,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        _ = Task.Run(UpdateInstaller.CleanUp);
         this.ShowUpdateBanner();
         this.updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         this.updateTimer.Tick += async (_, _) =>
@@ -348,6 +387,11 @@ public partial class MainWindow : Window
         this.settings.UpdateETag = result.ETag;
         if (result.Release is { } release)
         {
+            if (this.settings.LatestSeen == null || !string.Equals(this.settings.LatestVersion, release.Version, StringComparison.OrdinalIgnoreCase))
+            {
+                this.settings.LatestSeen = DateTime.UtcNow;
+            }
+
             this.settings.LatestVersion = release.Version;
             this.settings.LatestPage = release.PageUrl;
             this.settings.LatestDownload = release.DownloadUrl;
@@ -357,13 +401,15 @@ public partial class MainWindow : Window
             this.settings.LatestVersion = null;
         }
 
+        // An answer kept from before this field existed still starts the wait.
+        this.settings.LatestSeen ??= DateTime.UtcNow;
         this.settings.Save();
         this.ShowUpdateBanner();
         return this.UpdateStatus();
     }
 
     public string UpdateStatus() => this.NewerVersion() is { } version
-        ? "Todomark " + version + " is available" + (UpdateChecker.UpdatesItself ? ": it installs the next time Todomark starts." : ".")
+        ? "Todomark " + version + " is available" + (UpdateChecker.StillWaiting(this.settings.LatestSeen, DateTime.UtcNow) ? ": it installs the next time Todomark starts." : ".")
         : this.settings.LastUpdateCheck is { } last
             ? "You're up to date (checked " + last.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) + ")."
             : "Not checked yet.";
@@ -371,32 +417,140 @@ public partial class MainWindow : Window
     private string? NewerVersion() =>
         this.settings.LatestVersion is { } version && TodoUpdates.IsNewer(version, AboutWindow.Version) ? version : null;
 
+    // "Update and restart": the download or install under way, and the checked package, kept when the exit it asked
+    // for was cancelled so the next click does not download again.
+    private CancellationTokenSource? updateWork;
+
+    private UpdatePackage? updatePackage;
+
+    private string? updatePackageVersion;
+
+    // After a failed try the button opens the download in the browser, as it does where the app cannot update itself.
+    private bool updateHereFailed;
+
+    // The file must be the one of the version the notice names: an older signed package is not an update.
+    private bool CanUpdateHere => !this.updateHereFailed && this.NewerVersion() is { } version
+        && TodoUpdates.ReleaseFileName(this.settings.LatestDownload) is { } name
+        && name.StartsWith("Devolutions.Todomark-" + version + "-", StringComparison.OrdinalIgnoreCase)
+        && UpdateInstaller.Supports(UpdateChecker.InstallKind, this.settings.LatestDownload);
+
     private void ShowUpdateBanner()
     {
+        if (this.updateWork != null)
+        {
+            return;
+        }
+
         string? version = this.NewerVersion();
-        bool show = version != null && this.settings.CheckForUpdates && !this.updateDismissed && !UpdateChecker.UpdatesItself
+        bool show = version != null && this.settings.CheckForUpdates && !this.updateDismissed && !UpdateChecker.StillWaiting(this.settings.LatestSeen, DateTime.UtcNow)
             && !string.Equals(version, this.settings.SkippedVersion, StringComparison.OrdinalIgnoreCase);
         this.UpdateBanner.IsVisible = show;
         if (show)
         {
             this.UpdateText.Text = "Todomark " + version + " is available. You have " + AboutWindow.ShortVersion + ".";
-            this.UpdateDownload.IsVisible = this.settings.LatestDownload != null;
+            this.UpdateDownload.IsVisible = this.DownloadForThisInstall() != null;
+            bool here = this.CanUpdateHere;
+            this.UpdateDownload.Content = here ? "Update and restart" : "Download";
+            ToolTip.SetTip(this.UpdateDownload, here ? "Downloads and checks the new version, saves your sheets, then restarts Todomark" : null);
         }
     }
 
-    private void OnUpdateDownload(object? sender, RoutedEventArgs e) => this.OpenUrl(this.settings.LatestDownload ?? this.settings.LatestPage);
+    private async void OnUpdateDownload(object? sender, RoutedEventArgs e)
+    {
+        if (!this.CanUpdateHere || this.settings.LatestDownload is not { } url || this.NewerVersion() is not { } version)
+        {
+            this.OpenUrl(this.DownloadForThisInstall() ?? this.settings.LatestPage);
+            return;
+        }
+
+        if (this.updateWork != null)
+        {
+            return;
+        }
+
+        CancellationTokenSource work = this.updateWork = new CancellationTokenSource();
+        string? failure = null;
+
+        // Started from About while the notice was closed or skipped: the progress shows there all the same.
+        this.UpdateBanner.IsVisible = true;
+        this.UpdateDownload.IsEnabled = false;
+        try
+        {
+            if (this.updatePackage == null || this.updatePackageVersion != version)
+            {
+                this.UpdateText.Text = "Downloading Todomark " + version + "...";
+                Progress<double> progress = new(done =>
+                {
+                    if (this.updateWork == work && !work.IsCancellationRequested)
+                    {
+                        this.UpdateText.Text = "Downloading Todomark " + version + "... " + Math.Floor(done * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+                    }
+                });
+                this.updatePackage = await UpdateInstaller.DownloadAsync(UpdateChecker.InstallKind, url, progress, work.Token);
+                this.updatePackageVersion = version;
+            }
+
+            work.Token.ThrowIfCancellationRequested();
+            this.UpdateText.Text = "Installing Todomark " + version + "...";
+            await this.ExitAsync(this.updatePackage);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // An async void handler: anything that escapes would end the app.
+            if (ex is not UpdateException)
+            {
+                Program.Log(ex);
+            }
+
+            this.updateHereFailed = true;
+            this.updatePackage = null;
+            failure = "Todomark " + version + " could not be installed from here: " + (ex is UpdateException ? ex.Message : "an unexpected error") + ". Download it instead.";
+        }
+        finally
+        {
+            work.Dispose();
+            this.updateWork = null;
+            this.UpdateDownload.IsEnabled = true;
+            this.ShowUpdateBanner();
+            if (failure != null)
+            {
+                this.UpdateText.Text = failure;
+            }
+        }
+    }
+
+    // An answer kept from an older version offered the MSI to an MSIX install: that one is not for it.
+    private string? DownloadForThisInstall() =>
+        this.settings.LatestDownload is { } url && (!UpdateChecker.UpdatesItself || url.EndsWith(".msix", StringComparison.OrdinalIgnoreCase)) ? url : null;
 
     private void OnUpdateNotes(object? sender, RoutedEventArgs e) => this.OpenUrl(this.settings.LatestPage);
 
     private void OnUpdateSkip(object? sender, RoutedEventArgs e)
     {
+        this.CancelUpdateDownload();
         this.settings.SkippedVersion = this.settings.LatestVersion;
         this.settings.Save();
         this.ShowUpdateBanner();
     }
 
+    // Closing or skipping the notice stops a download under way; the banner is drawn again when it has stopped.
+    private void CancelUpdateDownload()
+    {
+        try
+        {
+            this.updateWork?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
     private void OnUpdateDismiss(object? sender, RoutedEventArgs e)
     {
+        this.CancelUpdateDownload();
         this.updateDismissed = true;
         this.ShowUpdateBanner();
     }
@@ -413,49 +567,84 @@ public partial class MainWindow : Window
 
     public void CloseQuickAdd() => this.quickAdd?.Close();
 
-    private DateTime lastDeactivated;
-
-    // Tray double-click: the window in front goes to the tray; one behind other windows, minimized or hidden comes
-    // forward. The first click takes the focus from the window, so "in front" is: active, or it lost the focus just now.
-    public void ToggleFromTray()
-    {
-        bool inFront = this.IsActive || DateTime.UtcNow - this.lastDeactivated < TimeSpan.FromSeconds(1.5);
-        if (this.IsVisible && this.WindowState != WindowState.Minimized && inFront)
-        {
-            this.SaveAll();
-            this.PersistOpenSheets();
-            this.Hide();
-        }
-        else
-        {
-            this.ShowFromTray();
-        }
-    }
-
-    // How the window was before "Minimize to the tray" hid it.
+    // How the window was before it was minimized, to the tray or not.
     private WindowState stateBeforeTray = WindowState.Normal;
 
-    public void ShowFromTray()
+    // Started with Windows: only the tray icon shows. The window opens minimized, without a taskbar button, for the
+    // time of the call, so everything its first opening sets up (the shortcut, reminders, the update check) is in place.
+    public void StartInTray()
     {
+        this.ShowActivated = false;
+        this.ShowInTaskbar = false;
+        this.WindowState = WindowState.Minimized;
         this.Show();
+
+        // Once the opening has settled: hidden any sooner, the window is shown again by what the opening still has queued.
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                if (this.WindowState == WindowState.Minimized)
+                {
+                    this.Hide();
+                }
+
+                this.ShowInTaskbar = true;
+                this.ShowActivated = true;
+            },
+            DispatcherPriority.Background);
+    }
+
+    // The tray (double-click, Show Todomark), a second start: whatever state the window is in (hidden, minimized,
+    // behind other windows), it ends up restored, in front and with the keyboard. Without takeFocus it is only shown.
+    public void ShowFromTray(bool takeFocus = true)
+    {
+        // Before Show, so a window hidden while minimized comes back in one step instead of minimized then restored.
         if (this.WindowState == WindowState.Minimized)
         {
             this.WindowState = this.stateBeforeTray;
         }
 
+        if (!takeFocus)
+        {
+            this.ShowActivated = false;
+            this.Show();
+            this.ShowActivated = true;
+            return;
+        }
+
+        this.Show();
         this.Activate();
+        this.BringToFront();
+
+        // Showing a hidden window finishes after this call returns, and Windows can refuse the first request then.
+        Dispatcher.UIThread.Post(this.BringToFront, DispatcherPriority.Background);
+    }
+
+    private void BringToFront()
+    {
+        if (this.exiting || !this.IsVisible || this.TryGetPlatformHandle()?.Handle is not { } handle || ForegroundWindow.IsInFront(handle))
+        {
+            return;
+        }
+
+        ForegroundWindow.BringToFront(handle);
     }
 
     // Set while ExitApp waits on the unsaved-changes questions: a second Exit (the tray, --quit again) adds no prompt.
     private bool exitAsking;
 
-    public async void ExitApp()
+    public async void ExitApp() => await this.ExitAsync(null);
+
+    // With a package, the update is installed on the way out and the new copy starts. False when the app stays open:
+    // a sheet's question was cancelled. An update that cannot be applied throws before anything is closed.
+    private async Task<bool> ExitAsync(UpdatePackage? update)
     {
         if (this.exitAsking)
         {
-            return;
+            return false;
         }
 
+        HashSet<SheetTab> asked = [];
         if (this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
         {
             this.ShowFromTray();
@@ -464,15 +653,41 @@ public partial class MainWindow : Window
             {
                 foreach (SheetTab tab in this.model.Tabs.Where(static t => t.NeedsSaveBeforeExit).ToList())
                 {
+                    asked.Add(tab);
                     if (!await this.ConfirmUnsaved(tab))
                     {
-                        return;
+                        return false;
                     }
                 }
             }
             finally
             {
                 this.exitAsking = false;
+            }
+        }
+
+        if (update != null)
+        {
+            this.SaveAll();
+
+            // A sheet nobody was asked about and that is still not on disk: its save just failed, or the file changed
+            // under it. Exiting now would lose those edits, so the update waits.
+            if (this.model.Tabs.FirstOrDefault(t => t.Store != null && t.IsDirty && !asked.Contains(t)) is { } unsaved)
+            {
+                this.ShowFromTray();
+                this.Activate(unsaved);
+                this.notifications?.Show(new Notification("Update not installed", "\"" + unsaved.Title + "\" could not be saved. Save it, then choose Update and restart again.", NotificationType.Warning, TimeSpan.FromSeconds(15)));
+                return false;
+            }
+
+            if (update.Kind == "msi")
+            {
+                // Its script waits for this process to end before it installs.
+                UpdateInstaller.StartMsi(update);
+            }
+            else
+            {
+                UpdateInstaller.ApplyZip(update);
             }
         }
 
@@ -486,10 +701,31 @@ public partial class MainWindow : Window
             tab.Dispose();
         }
 
+        // The portable copy's files are already the new ones: start them. The MSI's script starts the installed copy.
+        if (update is { Kind: "zip" } && Environment.ProcessPath is { } exe)
+        {
+            ProcessStartInfo start = new(exe) { UseShellExecute = false };
+            if (Program.MultiInstance)
+            {
+                start.ArgumentList.Add(Program.MultiInstanceArgument);
+            }
+
+            try
+            {
+                Process.Start(start)?.Dispose();
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+            {
+                Program.Log(ex);
+            }
+        }
+
         if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.Shutdown();
         }
+
+        return true;
     }
 
     // After an error while drawing, the window shows no new frame: save, start a new copy that reopens the same tabs, quit.
@@ -930,7 +1166,8 @@ public partial class MainWindow : Window
         this.notifications?.Show(new Notification("Reminder · " + tab.Title, task.Title, NotificationType.Information, TimeSpan.FromSeconds(30), () => this.Activate(tab)));
         if (!this.IsVisible)
         {
-            this.ShowFromTray();
+            // Shown, not brought in front: a reminder must not take the keys someone is typing in another app.
+            this.ShowFromTray(takeFocus: false);
         }
     }
 
@@ -1019,11 +1256,6 @@ public partial class MainWindow : Window
             this.CloseButton.Content = new TodoIcon { Kind = "close", Width = 12, Height = 12, Thickness = 1.5 };
         }
 
-        // The Windows 11 look (Fluent 2) is a Windows look: elsewhere it is not offered.
-        bool windows = OperatingSystem.IsWindows();
-        this.LookSeparator.IsVisible = windows;
-        this.LookFluent.IsVisible = windows;
-        this.LookWinUI.IsVisible = windows;
     }
 
     // macOS: the Todomark menu's commands in the system menu bar, with their ⌘ shortcuts.
@@ -1080,39 +1312,6 @@ public partial class MainWindow : Window
         this.settings.Save();
     }
 
-    // Picks the base control theme at startup; swapping it live leaves controls half-restyled, so a change waits for a restart.
-    private void ApplyLook(string look)
-    {
-        this.settings.Look = look;
-        Avalonia.Styling.Styles? styles = Application.Current?.Styles;
-        if (styles != null && styles.Count > 0)
-        {
-            bool winUI = look == "WinUI" && OperatingSystem.IsWindows();
-            if (winUI && styles[0] is not Avalonia.Themes.Fluent2.Fluent2Theme)
-            {
-                styles[0] = new Avalonia.Themes.Fluent2.Fluent2Theme();
-            }
-            else if (!winUI && styles[0] is not Avalonia.Themes.Fluent.FluentTheme)
-            {
-                styles[0] = new Avalonia.Themes.Fluent.FluentTheme();
-            }
-        }
-
-        this.LookFluent.IsChecked = look != "WinUI";
-        this.LookWinUI.IsChecked = look == "WinUI";
-    }
-
-    private void OnLook(object? sender, RoutedEventArgs e)
-    {
-        if (sender is MenuItem { Tag: string look })
-        {
-            this.settings.Look = look;
-            this.settings.Save();
-            this.LookFluent.IsChecked = look != "WinUI";
-            this.LookWinUI.IsChecked = look == "WinUI";
-            this.notifications?.Show(new Notification("Look changed", "Restart Todomark to apply it to every control.", NotificationType.Information));
-        }
-    }
 
     // ---------- commands ----------
 
@@ -1133,12 +1332,16 @@ public partial class MainWindow : Window
             this.normalSize = this.ClientSize;
         }
 
+        if (change.Property == WindowStateProperty && this.WindowState == WindowState.Minimized)
+        {
+            // Coming back restores the window as it was, maximized or not.
+            this.stateBeforeTray = change.GetOldValue<WindowState>() == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+        }
+
         if (change.Property == WindowStateProperty && this.WindowState == WindowState.Minimized && OperatingSystem.IsWindows()
             && this.settings.MinimizeToTray && !this.exiting && this.IsVisible)
         {
-            // The tray icon already stands for the app: minimizing hides the taskbar button too. Coming back from the tray
-            // restores the window as it was, maximized or not.
-            this.stateBeforeTray = change.GetOldValue<WindowState>() == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+            // The tray icon already stands for the app: minimizing hides the taskbar button too.
             Dispatcher.UIThread.Post(() =>
             {
                 if (this.WindowState == WindowState.Minimized && !this.exiting)
@@ -1339,21 +1542,6 @@ public partial class MainWindow : Window
             }
         }
 
-        public string Look
-        {
-            get => window.settings.Look;
-            set
-            {
-                if (value != window.settings.Look)
-                {
-                    window.settings.Look = value;
-                    window.settings.Save();
-                    window.LookFluent.IsChecked = value != "WinUI";
-                    window.LookWinUI.IsChecked = value == "WinUI";
-                    window.notifications?.Show(new Notification("Look changed", "Restart Todomark to apply it to every control.", NotificationType.Information));
-                }
-            }
-        }
 
         public string Me
         {
@@ -1405,6 +1593,40 @@ public partial class MainWindow : Window
             {
                 window.settings.MinimizeToTray = value;
                 window.settings.Save();
+            }
+        }
+
+        public string StartupMode => Desktop.StartWithWindows.Mode;
+
+        public bool StartWithWindows
+        {
+            get => Desktop.StartWithWindows.IsOn;
+            set
+            {
+                if (value != Desktop.StartWithWindows.IsOn)
+                {
+                    Desktop.StartWithWindows.Set(value);
+                }
+            }
+        }
+
+        public string QuickAddHotKey
+        {
+            get => window.settings.QuickAddHotKey;
+            set
+            {
+                string text = TodoHotKey.TryParse(value, out TodoHotKey? keys) && keys != null ? keys.ToString() : string.Empty;
+                if (text == window.settings.QuickAddHotKey)
+                {
+                    return;
+                }
+
+                window.settings.QuickAddHotKey = text;
+                window.settings.Save();
+                if (!window.ApplyQuickAddHotKey())
+                {
+                    window.notifications?.Show(new Notification("Quick add shortcut", text + " is already used by another app, so it does not open quick add. Choose another one in Settings.", NotificationType.Warning, TimeSpan.FromSeconds(12)));
+                }
             }
         }
 
@@ -1612,7 +1834,12 @@ public partial class MainWindow : Window
     // A new unsaved sheet each time, so trying the examples never changes a file.
     private void OnWalkthrough(object? sender, RoutedEventArgs e) => this.OpenSheet(null, newText: TodoWalkthrough.Create(DateTime.Now));
 
-    private void OnAbout(object? sender, RoutedEventArgs e) => _ = new AboutWindow(this.CheckForUpdatesAsync, this.UpdateStatus()).ShowDialog(this);
+    private void OnAbout(object? sender, RoutedEventArgs e) => _ = new AboutWindow(
+        this.CheckForUpdatesAsync,
+        this.UpdateStatus(),
+        () => this.NewerVersion() == null || UpdateChecker.StillWaiting(this.settings.LatestSeen, DateTime.UtcNow) ? null : this.CanUpdateHere ? "Update and restart" : "Download",
+        () => this.OnUpdateDownload(null, new RoutedEventArgs()),
+        this.settings.CheckForUpdates).ShowDialog(this);
 
     private void OnExit(object? sender, RoutedEventArgs e) => this.ExitApp();
 }

@@ -18,8 +18,6 @@ public interface ITodoAppSettings
     // System, Light or Dark.
     string Theme { get; set; }
 
-    // Fluent (shown as Default) or WinUI (shown as Windows 11); applies after a restart.
-    string Look { get; set; }
 
     string Me { get; set; }
 
@@ -28,6 +26,15 @@ public interface ITodoAppSettings
     bool CloseToTray { get; set; }
 
     bool MinimizeToTray { get; set; }
+
+    // "app" when StartWithWindows below switches it, "windows" when Windows' own startup settings do (the MSIX),
+    // "none" where there is no such thing.
+    string StartupMode { get; }
+
+    bool StartWithWindows { get; set; }
+
+    // The system-wide quick-add shortcut as TodoHotKey reads it; empty for none.
+    string QuickAddHotKey { get; set; }
 
     bool CheckForUpdates { get; set; }
 }
@@ -71,8 +78,6 @@ public sealed class TodoSettingsWindow : Window
     // App settings chosen in the window, applied on Save.
     private string theme;
 
-    private string look;
-
     private string me;
 
     private bool autosave;
@@ -80,6 +85,10 @@ public sealed class TodoSettingsWindow : Window
     private bool closeToTray;
 
     private bool minimizeToTray;
+
+    private string quickAddHotKey = TodoHotKey.Default;
+
+    private bool startWithWindows;
 
     private bool checkForUpdates;
 
@@ -100,11 +109,12 @@ public sealed class TodoSettingsWindow : Window
         this.sheetPath = sheetPath;
         this.sheetName = sheetPath == null ? "this sheet" : Path.GetFileName(sheetPath);
         this.theme = App?.Theme ?? "System";
-        this.look = App?.Look ?? "Fluent";
         this.me = App?.Me ?? "me";
         this.autosave = App?.Autosave ?? true;
         this.closeToTray = App?.CloseToTray ?? true;
         this.minimizeToTray = App?.MinimizeToTray ?? true;
+        this.quickAddHotKey = App?.QuickAddHotKey ?? TodoHotKey.Default;
+        this.startWithWindows = App?.StartWithWindows ?? false;
         this.checkForUpdates = App?.CheckForUpdates ?? true;
 
         this.Title = "Settings";
@@ -296,11 +306,21 @@ public sealed class TodoSettingsWindow : Window
         if (App != null)
         {
             App.Theme = this.theme;
-            App.Look = this.look;
             App.Me = string.IsNullOrWhiteSpace(this.me) ? "me" : this.me.Trim();
             App.Autosave = this.autosave;
             App.CloseToTray = this.closeToTray;
             App.MinimizeToTray = this.minimizeToTray;
+
+            if (App.StartupMode == "app")
+            {
+                App.StartWithWindows = this.startWithWindows;
+            }
+
+            // Text that is not a shortcut keeps the one in use.
+            if (string.IsNullOrWhiteSpace(this.quickAddHotKey) || TodoHotKey.TryParse(this.quickAddHotKey, out _))
+            {
+                App.QuickAddHotKey = this.quickAddHotKey.Trim();
+            }
             App.CheckForUpdates = this.checkForUpdates;
             TodoAppearance.Load(this.fontSize, this.colors.Where(static c => c.Value != null).ToDictionary(static c => c.Key, static c => c.Value!), this.font, this.wordWrap);
         }
@@ -706,11 +726,6 @@ public sealed class TodoSettingsWindow : Window
     {
         StackPanel p = NewPage(AppScope("Not saved in any sheet. Others who open your files keep their own."));
         p.Children.Add(this.AppChoice("Theme", null, () => this.theme, v => this.theme = v, ("System", "Match system"), ("Light", "Light"), ("Dark", "Dark")));
-        // The Windows 11 look is offered on Windows only.
-        if (OperatingSystem.IsWindows())
-        {
-            p.Children.Add(this.AppChoice("Look", "Windows 11 is closer to the system's own apps. Applies after a restart.", () => this.look, v => this.look = v, ("Fluent", "Default"), ("WinUI", "Windows 11")));
-        }
 
         p.Children.Add(this.AppChoice("Word wrap", "Wrap long tasks onto the next line, or keep one line per task and scroll sideways (Alt+Z).", () => this.wordWrap ? "on" : "off", v => this.wordWrap = v == "on", ("on", "Wrap"), ("off", "One line, scroll")));
 
@@ -774,6 +789,28 @@ public sealed class TodoSettingsWindow : Window
         if (OperatingSystem.IsWindows())
         {
             p.Children.Add(this.AppSwitch("Minimize to the tray", "Minimizing the window leaves only the tray icon, not a taskbar button. Click the icon twice to bring it back.", () => this.minimizeToTray, v => this.minimizeToTray = v));
+
+            if (App?.StartupMode == "app")
+            {
+                p.Children.Add(this.AppSwitch("Start with Windows", "Todomark starts in the tray when you sign in, so quick add and reminders are there without opening it.", () => this.startWithWindows, v => this.startWithWindows = v));
+            }
+            else if (App?.StartupMode == "windows")
+            {
+                // This package cannot switch it itself: Windows lists Todomark with the other startup apps.
+                Button open = new() { Content = "Startup apps…", [AutomationProperties.NameProperty] = "Open Windows startup apps" };
+                open.Click += async (_, _) => await this.Launcher.LaunchUriAsync(new Uri("ms-settings:startupapps"));
+                p.Children.Add(this.Row("Start with Windows", "Turn Todomark on in Windows' startup apps to have it in the tray when you sign in.", open, null));
+            }
+
+            // Typed, not captured: pressing a shortcut that Windows or another app owns would run it instead.
+            TextBox keys = new() { Text = this.quickAddHotKey, Width = 200, PlaceholderText = "None", [AutomationProperties.NameProperty] = "Quick add shortcut" };
+            TextBlock problem = new() { Classes = { "caption" }, Text = "Not a shortcut. Write Ctrl, Alt, Shift or Win, then a letter, a digit, Space or F1 to F24, with + between them.", TextWrapping = TextWrapping.Wrap, IsVisible = false };
+            keys.TextChanged += (_, _) =>
+            {
+                this.quickAddHotKey = keys.Text ?? string.Empty;
+                problem.IsVisible = !string.IsNullOrWhiteSpace(this.quickAddHotKey) && !TodoHotKey.TryParse(this.quickAddHotKey, out _);
+            };
+            p.Children.Add(this.Row("Quick add shortcut", "Opens quick add from any app, for example Win+Alt+N or Ctrl+Alt+T. Leave it empty for none.", keys, null, problem));
         }
         p.Children.Add(this.AppSwitch("Check for new versions", "Once a day, asks GitHub for the latest Todomark release and shows a notice when there is a newer one. Nothing about you is sent.", () => this.checkForUpdates, v => this.checkForUpdates = v));
         return p;
