@@ -12,6 +12,8 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
 {
     private IBrush Muted => brush("text-200");
 
+    private IBrush Faint => brush("text-100");
+
     private IBrush Box => brush("text-brand");
 
     private IBrush BoxActive => brush("accent-warning-500");
@@ -80,10 +82,11 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
         bool blocked = !task.IsClosed && TodoPlanning.BlockedBy(task, doc.TasksById()).Count > 0;
         if (task.IsClosed || blocked)
         {
-            this.Paint(boxStart + 3, line.EndOffset, fore: this.Muted, strike: task.IsClosed);
+            // Dropped work fades further than done work.
+            this.Paint(boxStart + 3, line.EndOffset, fore: task.IsClosed && !task.IsDone ? this.Faint : this.Muted, strike: task.IsClosed);
         }
 
-        this.Paint(boxStart, boxStart + 3, fore: task.Status.Kind == TodoStatusKind.Active ? this.BoxActive : task.IsClosed ? this.Muted : this.Box, bold: true);
+        this.Paint(boxStart, boxStart + 3, fore: task.Status.Kind == TodoStatusKind.Active ? this.BoxActive : task.IsClosed ? (task.IsDone ? this.Muted : this.Faint) : this.Box, bold: true);
         if (task.IsClosed)
         {
             return;

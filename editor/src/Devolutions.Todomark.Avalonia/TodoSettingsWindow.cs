@@ -27,6 +27,8 @@ public interface ITodoAppSettings
 
     bool CloseToTray { get; set; }
 
+    bool MinimizeToTray { get; set; }
+
     bool CheckForUpdates { get; set; }
 }
 
@@ -77,6 +79,8 @@ public sealed class TodoSettingsWindow : Window
 
     private bool closeToTray;
 
+    private bool minimizeToTray;
+
     private bool checkForUpdates;
 
     private bool wordWrap = TodoAppearance.WordWrap;
@@ -100,6 +104,7 @@ public sealed class TodoSettingsWindow : Window
         this.me = App?.Me ?? "me";
         this.autosave = App?.Autosave ?? true;
         this.closeToTray = App?.CloseToTray ?? true;
+        this.minimizeToTray = App?.MinimizeToTray ?? true;
         this.checkForUpdates = App?.CheckForUpdates ?? true;
 
         this.Title = "Settings";
@@ -295,6 +300,7 @@ public sealed class TodoSettingsWindow : Window
             App.Me = string.IsNullOrWhiteSpace(this.me) ? "me" : this.me.Trim();
             App.Autosave = this.autosave;
             App.CloseToTray = this.closeToTray;
+            App.MinimizeToTray = this.minimizeToTray;
             App.CheckForUpdates = this.checkForUpdates;
             TodoAppearance.Load(this.fontSize, this.colors.Where(static c => c.Value != null).ToDictionary(static c => c.Key, static c => c.Value!), this.font, this.wordWrap);
         }
@@ -763,6 +769,12 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.Row("Your name", "What #me means in searches, and who signs done notes.", name, null));
         p.Children.Add(this.AppSwitch("Autosave", "Save a moment after each change. Off, only Save (Ctrl+S) writes the file.", () => this.autosave, v => this.autosave = v));
         p.Children.Add(this.AppSwitch("Keep running in the tray", "Closing the window keeps Todomark in the notification area, so quick add stays available.", () => this.closeToTray, v => this.closeToTray = v));
+
+        // The taskbar is Windows': on a Mac a minimized window belongs in the Dock, and Linux trays are not always shown.
+        if (OperatingSystem.IsWindows())
+        {
+            p.Children.Add(this.AppSwitch("Minimize to the tray", "Minimizing the window leaves only the tray icon, not a taskbar button. Click the icon twice to bring it back.", () => this.minimizeToTray, v => this.minimizeToTray = v));
+        }
         p.Children.Add(this.AppSwitch("Check for new versions", "Once a day, asks GitHub for the latest Todomark release and shows a notice when there is a newer one. Nothing about you is sent.", () => this.checkForUpdates, v => this.checkForUpdates = v));
         return p;
     }

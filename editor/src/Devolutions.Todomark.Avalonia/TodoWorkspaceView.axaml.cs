@@ -79,6 +79,7 @@ public partial class TodoWorkspaceView : UserControl
 
     private static readonly (string Keys, string Action)[] Shortcuts =
     [
+        ("Ctrl+K", "Search, go to a sheet, section or task, or run a command"),
         ("Enter", "New task below"),
         ("Shift+Enter", "Split the line"),
         ("Ctrl+Enter", "Done / reopen"),
@@ -97,7 +98,7 @@ public partial class TodoWorkspaceView : UserControl
         ("Alt+↑ ↓", "Move the task"),
         ("Ctrl+Z", "Undo anything"),
         ("Ctrl+N", "Quick add"),
-        ("Ctrl+F", "Search"),
+        ("Ctrl+F", "Search this sheet: the same box as Ctrl+K"),
         ("Alt+1…9", "Open a view: List, Board, Today…"),
         ("Ctrl+L", "Back to the list"),
         ("Esc", "Close a view"),
@@ -357,10 +358,13 @@ public partial class TodoWorkspaceView : UserControl
         if (!this.viewModel.IsListView)
         {
             this.viewModel.ContextHint = "Click a box for done · right-click it to choose a status · click a task to edit it here · Esc closes the view";
+            this.viewModel.CaretPlace = string.Empty;
+            this.viewModel.SelectionText = string.Empty;
             return;
         }
 
         (int index, string _, TodoLineInfo info) = this.CurrentLine();
+        this.UpdateCaretPlace(index);
         TodoHeader header = this.viewModel.Document.Header;
         this.viewModel.ContextHint = index >= header.Start && index < header.End && header.Start >= 0
             ? "List settings: statuses, board lanes and saved views. F1 explains them."
@@ -384,7 +388,10 @@ public partial class TodoWorkspaceView : UserControl
             this.viewModel.RevealLineRequested -= this.OnRevealLine;
             this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
             this.viewModel.SectionsChanged -= this.OnSectionsChanged;
+            this.viewModel.PropertyChanged -= this.OnStatusChanged;
         }
+
+        this.HideToast();
 
         this.viewModel = this.DataContext as TodoWorkspaceViewModel;
         if (this.viewModel == null)
@@ -396,6 +403,7 @@ public partial class TodoWorkspaceView : UserControl
         this.viewModel.RevealLineRequested += this.OnRevealLine;
         this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
         this.viewModel.SectionsChanged += this.OnSectionsChanged;
+        this.viewModel.PropertyChanged += this.OnStatusChanged;
         this.LoadText(this.viewModel.Text);
         this.SyncNavSelection();
     }
@@ -1470,6 +1478,11 @@ public partial class TodoWorkspaceView : UserControl
         if (this.MoveToSectionItem(doc, index) is { } move)
         {
             menu.Items.Add(move);
+        }
+
+        if (this.MoveSectionOutItem(doc, index) is { } moveOut)
+        {
+            menu.Items.Add(moveOut);
         }
 
         if (TodoSort.RunAt(doc, index) is { } run)

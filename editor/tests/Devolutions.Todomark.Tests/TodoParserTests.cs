@@ -51,13 +51,13 @@ public class TodoParserTests
         Assert.Equal(TodoStatusKind.Active, all.Single(static t => t.Char == '%').Status.Kind);
         Assert.Equal("testing", all.Single(static t => t.Char == '%').Status.Name);
         Assert.True(all.Single(static t => t.Char == 'X').IsClosed);
-        Assert.Equal(["NEXT", "LATER", "Inbox"], doc.Sections.Select(static s => s.Name));
+        Assert.Equal(["This week", "Later", "Inbox"], doc.Sections.Select(static s => s.Name));
         Assert.Equal(2, doc.SavedViewsCount());
         TodoTask parent = all.Single(static t => t.Char == '?');
         Assert.Equal(2, parent.Children.Count);
         Assert.Single(parent.Notes);
-        Assert.Equal("claude", parent.Notes[0].Who);
-        Assert.Equal("LATER", all.Single(static t => t.Id == "backup").Section!.Name);
+        Assert.Equal("assistant", parent.Notes[0].Who);
+        Assert.Equal("Later", all.Single(static t => t.Id == "copy").Section!.Name);
     }
 
     [Theory]

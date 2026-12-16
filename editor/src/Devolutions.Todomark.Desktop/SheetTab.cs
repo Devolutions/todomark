@@ -81,6 +81,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
         this.startText = this.ViewModel.Text;
         this.ViewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+        this.RefreshSaveState();
         if (this.Store == null)
         {
             this.BackupId = backupId ?? Guid.NewGuid().ToString("N")[..12];
@@ -272,7 +273,40 @@ public sealed class SheetTab : ObservableObject, IDisposable
     {
         this.OnPropertyChanged(nameof(this.IsDirty));
         this.OnPropertyChanged(nameof(this.ToolTip));
+        this.ScheduleSaveState();
     }
+
+    // The text is joined from its lines on each read: a burst of keystrokes costs one read, when the app is idle.
+    internal void ScheduleSaveState()
+    {
+        if (!this.saveStatePending)
+        {
+            this.saveStatePending = true;
+            Dispatcher.UIThread.Post(this.RefreshSaveState, DispatcherPriority.Background);
+        }
+    }
+
+    private bool saveStatePending;
+
+    // The status bar's save part: quiet for an untouched sample or new sheet, a warning when work is not in a file.
+    private void RefreshSaveState()
+    {
+        this.saveStatePending = false;
+        string text = this.ViewModel.Text;
+        bool changed = this.Store != null ? text != this.Store.BaseText : text != this.startText;
+        (TodoSaveState state, string tip) = this switch
+        {
+            { saveFailed: true } => (TodoSaveState.Failed, this.ViewModel.Status + "  ·  click to try again"),
+            { Store: null } when !string.IsNullOrWhiteSpace(text) && text != this.template => (TodoSaveState.Unsaved, "Not in a file yet, kept in a backup  ·  click to save it (Ctrl+S)"),
+            { Store: null } => (TodoSaveState.None, string.Empty),
+            _ when changed && (!Autosave || this.HasConflict) => (TodoSaveState.Unsaved, "Changes not saved  ·  click to save (Ctrl+S)"),
+            _ => (TodoSaveState.Saved, this.Store!.Path + "  ·  click to show it in its folder"),
+        };
+        this.ViewModel.SaveState = state;
+        this.ViewModel.SaveTip = tip;
+    }
+
+    private bool saveFailed;
 
     public bool IsActive
     {
@@ -298,6 +332,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
             if (this.SetProperty(ref this.conflict, value))
             {
                 this.OnPropertyChanged(nameof(this.HasConflict));
+                this.ScheduleSaveState();
             }
         }
     }
@@ -405,11 +440,14 @@ public sealed class SheetTab : ObservableObject, IDisposable
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(ex);
             }
 
+            this.saveFailed = true;
             this.ViewModel.Status = "Not saved, retrying: " + ex.Message;
+            this.RefreshSaveState();
             this.saveTimer.Start();
         }
         else if (done.Result)
         {
+            this.saveFailed = false;
             this.ViewModel.Status = "Saved";
             this.RefreshDirty();
         }
@@ -465,6 +503,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         {
             if (this.Store.Save(this.ViewModel.Text))
             {
+                this.saveFailed = false;
                 this.ViewModel.Status = "Saved";
                 this.RefreshDirty();
             }
@@ -475,7 +514,9 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            this.saveFailed = true;
             this.ViewModel.Status = "Not saved, retrying: " + ex.Message;
+            this.RefreshSaveState();
             this.saveTimer.Start();
         }
     }

@@ -153,9 +153,12 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public bool HasBadges => this.Badges.Count > 0;
 
-    public string Box => this.Task.IsClosed ? "✓" : this.Task.Char == ' ' ? string.Empty : this.Task.Char.ToString();
+    public string Box => this.Task.BoxGlyph;
 
     public bool IsClosed => this.Task.IsClosed;
+
+    // Dropped and other closed-but-not-done statuses: an outlined box, paler than a done one.
+    public bool IsDropped => this.Task.IsClosed && !this.Task.IsDone;
 
     public bool IsActive => this.Task.Status.Kind == TodoStatusKind.Active;
 
@@ -284,7 +287,7 @@ public sealed class TodoGroupViewModel(TodoViewGroup group, IEnumerable<TodoRowV
 
 // The state behind the workspace: the file text, the current view, and edits as whole new line lists. The editor applies
 // those edits to its document, so they join its undo history.
-public sealed class TodoWorkspaceViewModel : ObservableObject
+public sealed partial class TodoWorkspaceViewModel : ObservableObject
 {
     public const string ListKey = "list";
 
@@ -1058,6 +1061,8 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
         this.countsPending = false;
         this.RefreshSections();
         DateTime now = this.Now;
+        int todayMinutes = 0;
+        int todayTasks = 0;
         foreach (TodoNavItem item in this.NavItems)
         {
             if (item.IsSeparator || item.Key is ListKey or BoardKey)
@@ -1066,9 +1071,17 @@ public sealed class TodoWorkspaceViewModel : ObservableObject
                 continue;
             }
 
-            IEnumerable<TodoViewGroup> groups = item.IsSearch ? this.SearchGroups(now) : TodoViews.Build(this.document, item.Key, now);
-            item.Count = groups.Where(static g => !g.IsSuggestion).Sum(static g => g.Tasks.Count(static t => !t.IsClosed));
+            List<TodoViewGroup> groups = [.. (item.IsSearch ? this.SearchGroups(now) : TodoViews.Build(this.document, item.Key, now)).Where(static g => !g.IsSuggestion)];
+            item.Count = groups.Sum(static g => g.Tasks.Count(static t => !t.IsClosed));
+            if (item.Key == TodoViews.Today && !item.IsSearch)
+            {
+                // The status bar's Today load: this sheet's own, as the view was just built for its count.
+                todayMinutes = groups.Sum(static g => g.Total);
+                todayTasks = item.Count;
+            }
         }
+
+        this.RefreshProgress(todayMinutes, todayTasks);
     }
 
     // Board columns whose hidden closed cards were asked for, by lane and status; kept for as long as the sheet is open.

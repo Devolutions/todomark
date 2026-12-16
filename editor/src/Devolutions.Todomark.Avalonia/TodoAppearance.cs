@@ -45,7 +45,7 @@ public static class TodoAppearance
     public static string Font { get; private set; } = DefaultFont;
 
     // Off: one line per line of the file, with a horizontal scrollbar, which keeps columns and long lists aligned.
-    public static bool WordWrap { get; private set; } = true;
+    public static bool WordWrap { get; private set; }
 
     public static void SetWordWrap(bool wrap)
     {
@@ -125,6 +125,59 @@ public static class TodoAppearance
         }
 
         Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    // The status bar's parts a person can hide, by key, with the name its right-click menu shows. The last action stays.
+    public static readonly (string Key, string Name)[] StatusParts =
+    [
+        ("save", "Save state"),
+        ("open", "Open tasks and progress"),
+        ("doing", "Tasks in progress"),
+        ("overdue", "Overdue tasks"),
+        ("today", "Today's planned time"),
+        ("selection", "Selected tasks"),
+        ("place", "Section and line"),
+        ("wrap", "Word wrap"),
+        ("shortcuts", "Keyboard shortcuts"),
+    ];
+
+    private static readonly HashSet<string> HiddenParts = new(StringComparer.OrdinalIgnoreCase);
+
+    public static IReadOnlyCollection<string> HiddenStatusParts => HiddenParts;
+
+    public static bool IsStatusPartShown(string key) => !HiddenParts.Contains(key);
+
+    public static void SetStatusPartShown(string key, bool shown)
+    {
+        if (shown ? HiddenParts.Remove(key) : HiddenParts.Add(key))
+        {
+            Changed?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    // One change, so the host saves its settings once.
+    public static void ShowAllStatusParts()
+    {
+        int before = HiddenParts.Count;
+        foreach ((string key, string _) in StatusParts)
+        {
+            HiddenParts.Remove(key);
+        }
+
+        if (HiddenParts.Count != before)
+        {
+            Changed?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    // Read once at start; unknown keys from a newer version are kept, so going back and forth loses nothing.
+    public static void LoadHiddenStatusParts(IEnumerable<string>? keys)
+    {
+        HiddenParts.Clear();
+        foreach (string key in keys ?? [])
+        {
+            HiddenParts.Add(key);
+        }
     }
 
     public static Color? ColorFor(string kind) => Colors.TryGetValue(kind, out string? hex) && Color.TryParse(hex, out Color color) ? color : null;

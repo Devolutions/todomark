@@ -54,6 +54,18 @@ public partial class TodoWorkspaceView
             return false;
         }
 
+        this.OpenSectionPicker();
+        return true;
+    }
+
+    // The side panel on the sections, the current one selected and focused: Ctrl+Shift+O and the status bar's place.
+    private void OpenSectionPicker()
+    {
+        if (this.viewModel is not { HasSections: true })
+        {
+            return;
+        }
+
         this.viewModel.ShowSidePanel = true;
         this.viewModel.SectionsExpanded = true;
         this.MarkCurrentSection();
@@ -64,7 +76,6 @@ public partial class TodoWorkspaceView
             this.SectionList.ScrollIntoView(index);
             (this.SectionList.ContainerFromIndex(index) ?? this.SectionList).Focus(NavigationMethod.Directional);
         }, DispatcherPriority.Input);
-        return true;
     }
 
     // The heading goes to the top of the list, with the caret on it.
@@ -125,7 +136,12 @@ public partial class TodoWorkspaceView
         e.Handled = true;
     }
 
-    private void OnSectionsChanged(object? sender, EventArgs e) => this.MarkCurrentSection();
+    // A renamed or moved heading changes the status bar's place too, though the caret stays on its line.
+    private void OnSectionsChanged(object? sender, EventArgs e)
+    {
+        this.MarkCurrentSection();
+        this.UpdateCaretPlace(this.Editor.TextArea.Caret.Line - 1);
+    }
 
     // Selects the last section that starts at or above the caret. Only while the list is shown: a hidden list has
     // nothing to mark, and walking it on every caret move would cost a large sheet for nothing.

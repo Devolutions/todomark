@@ -69,6 +69,7 @@ public partial class MainWindow : Window
         this.ApplyLook(this.settings.Look);
         this.ApplyTheme(this.settings.Theme);
         Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont, this.settings.WordWrap);
+        Devolutions.Todomark.Views.TodoAppearance.LoadHiddenStatusParts(this.settings.HiddenStatusParts);
         this.WordWrapItem.IsChecked = this.settings.WordWrap;
         Devolutions.Todomark.Views.TodoAppearance.Changed += (_, _) =>
         {
@@ -77,6 +78,7 @@ public partial class MainWindow : Window
             this.settings.FontSize = Devolutions.Todomark.Views.TodoAppearance.FontSize;
             this.settings.BadgeColors = new(Devolutions.Todomark.Views.TodoAppearance.CustomColors);
             this.settings.EditorFont = Devolutions.Todomark.Views.TodoAppearance.Font == Devolutions.Todomark.Views.TodoAppearance.DefaultFont ? null : Devolutions.Todomark.Views.TodoAppearance.Font;
+            this.settings.HiddenStatusParts = [.. Devolutions.Todomark.Views.TodoAppearance.HiddenStatusParts];
             this.settings.Save();
         };
 
@@ -430,12 +432,15 @@ public partial class MainWindow : Window
         }
     }
 
+    // How the window was before "Minimize to the tray" hid it.
+    private WindowState stateBeforeTray = WindowState.Normal;
+
     public void ShowFromTray()
     {
         this.Show();
         if (this.WindowState == WindowState.Minimized)
         {
-            this.WindowState = WindowState.Normal;
+            this.WindowState = this.stateBeforeTray;
         }
 
         this.Activate();
@@ -597,6 +602,20 @@ public partial class MainWindow : Window
             existing.ViewModel.OtherSheets = () => [.. this.model.Tabs.Where(t => !ReferenceEquals(t, self)).Select(static t => t.ViewModel)];
             existing.ViewModel.RevealInOtherSheetRequested += (_, request) => this.RevealInSheet(request.Sheet, request.Line);
             existing.View.SheetTabUnderPointer = e => this.SheetTabAt(self, e);
+            existing.View.SectionMovedOut += (_, section) => this.OpenMovedSection(self, section.Name, section.Lines);
+
+            // The status bar's save part: a saved sheet shows in its folder; anything else is saved now.
+            existing.ViewModel.SaveStateClicked += (_, _) =>
+            {
+                if (self.ViewModel.SaveState == TodoSaveState.Saved && self.FilePath is { } path)
+                {
+                    this.ShowInFolder(path);
+                }
+                else
+                {
+                    _ = this.SaveTab(self);
+                }
+            };
             existing.ViewModel.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(TodoWorkspaceViewModel.Text) && this.model.ActiveTab is { } active && !ReferenceEquals(active, self))
@@ -979,6 +998,8 @@ public partial class MainWindow : Window
     {
         if (OperatingSystem.IsMacOS())
         {
+            this.PaletteHintText.Text = "⌘K";
+
             // The traffic lights stay on the left, drawn by macOS; the app menu moves to the system menu bar.
             this.WindowDecorations = WindowDecorations.Full;
             this.CaptionButtons.IsVisible = false;
@@ -1112,6 +1133,23 @@ public partial class MainWindow : Window
             this.normalSize = this.ClientSize;
         }
 
+        if (change.Property == WindowStateProperty && this.WindowState == WindowState.Minimized && OperatingSystem.IsWindows()
+            && this.settings.MinimizeToTray && !this.exiting && this.IsVisible)
+        {
+            // The tray icon already stands for the app: minimizing hides the taskbar button too. Coming back from the tray
+            // restores the window as it was, maximized or not.
+            this.stateBeforeTray = change.GetOldValue<WindowState>() == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (this.WindowState == WindowState.Minimized && !this.exiting)
+                {
+                    this.SaveAll();
+                    this.PersistOpenSheets();
+                    this.Hide();
+                }
+            });
+        }
+
         if (change.Property == WindowStateProperty && this.MaximizeButton != null)
         {
             bool maximized = this.WindowState == WindowState.Maximized;
@@ -1133,19 +1171,24 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.O)
+        // While the palette is open its keys are its own: a shortcut would act on the sheet underneath.
+        if (this.IsPaletteOpen && !(e.KeyModifiers == TodoKeys.Command && e.Key is Key.K or Key.F))
+        {
+            return;
+        }
+
+        if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.K)
+        {
+            this.TogglePalette();
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.O)
         {
             this.OnOpen(null, new RoutedEventArgs());
         }
         else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.F && this.model.HasTabs)
         {
-            this.SearchBox.Focus();
-            this.SearchBox.SelectAll();
-        }
-        else if (e.Key == Key.Escape && this.SearchBox.IsKeyboardFocusWithin && this.model.ActiveSheet != null)
-        {
-            this.model.ActiveSheet.SearchText = string.Empty;
-            this.model.ActiveTab?.View.FocusEditor();
+            // Search and the palette are one box: Ctrl+F opens it as Ctrl+K does.
+            this.TogglePalette();
         }
         else if (e.KeyModifiers == ctrlShift && e.Key == Key.N)
         {
@@ -1236,6 +1279,10 @@ public partial class MainWindow : Window
         this.settings.Autosave = sender is MenuItem { IsChecked: true };
         SheetTab.Autosave = this.settings.Autosave;
         this.settings.Save();
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            tab.ScheduleSaveState();
+        }
 
         // Turning it back on writes what was waiting.
         this.SaveAll();
@@ -1347,6 +1394,16 @@ public partial class MainWindow : Window
             set
             {
                 window.settings.CloseToTray = value;
+                window.settings.Save();
+            }
+        }
+
+        public bool MinimizeToTray
+        {
+            get => window.settings.MinimizeToTray;
+            set
+            {
+                window.settings.MinimizeToTray = value;
                 window.settings.Save();
             }
         }

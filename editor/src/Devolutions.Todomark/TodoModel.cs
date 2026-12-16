@@ -156,6 +156,12 @@ public sealed class TodoTask
     public TodoTitleGroup? TitleGroup { get; set; }
 
     public bool IsClosed => this.Status.Kind == TodoStatusKind.Closed;
+
+    // Closed by finishing it ([x] or [X]); dropped ([~]) and other closed statuses were closed without doing the work.
+    public bool IsDone => this.IsClosed && this.Char is 'x' or 'X';
+
+    // What a box shows on screen: a tick when done, a cross when dropped, the character itself for any other status.
+    public string BoxGlyph => this.IsDone ? "✓" : this.Char == '~' && this.IsClosed ? "×" : this.Char == ' ' ? string.Empty : this.Char.ToString();
 }
 
 public enum TodoLineKind

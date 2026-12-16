@@ -94,6 +94,8 @@
                     </StackPanel>
                     <Button.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuItem Header="Command palette…" InputGesture="Ctrl+K" Click="OnPalette"><MenuItem.Icon><v:TodoIcon Kind="search" /></MenuItem.Icon></MenuItem>
+                            <Separator />
                             <MenuItem Header="New sheet…" InputGesture="Ctrl+Shift+N" Click="OnNew"><MenuItem.Icon><v:TodoIcon Kind="new" /></MenuItem.Icon></MenuItem>
                             <MenuItem Header="Open sheet…" InputGesture="Ctrl+O" Click="OnOpen"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
                             <MenuItem x:Name="RecentMenu" Header="Open recent"><MenuItem.Icon><v:TodoIcon Kind="recent" /></MenuItem.Icon></MenuItem>
@@ -183,20 +185,33 @@
                     </Button>
                 </Grid>
 
-                <TextBox x:Name="SearchBox" Grid.Column="3" Classes="field" Width="280" VerticalAlignment="Center" Margin="8,0" MinHeight="32"
-                         IsVisible="{Binding HasTabs}" Text="{Binding ActiveSheet.SearchText, Mode=TwoWay, FallbackValue=''}"
-                         PlaceholderText="Search  (Ctrl+F)" AutomationProperties.Name="Search this sheet"
-                         ToolTip.Tip="Words, or @tag @@category #person [x] open closed in:Section. Esc clears.">
-                    <TextBox.InnerLeftContent>
-                        <v:TodoIcon Kind="search" Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource text-200}" />
-                    </TextBox.InnerLeftContent>
-                    <TextBox.InnerRightContent>
-                        <Button Classes="ghost" Content="Pin" Padding="8,2" Margin="0,0,4,0" Click="OnPinSearch"
+                <!-- One box for search and the command palette: a click, Ctrl+K or Ctrl+F opens the palette, whose first row filters
+                     the sheet. While a filter is on, the box shows it, with Pin and a clear button. -->
+                <Border x:Name="SearchBar" Grid.Column="3" Width="300" MinHeight="32" VerticalAlignment="Center" Margin="8,0" Cursor="Hand"
+                        Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="6"
+                        IsVisible="{Binding HasTabs}" PointerReleased="OnSearchBarClick"
+                        ToolTip.Tip="Search this sheet, jump to a sheet, section or task, or run a command"
+                        AutomationProperties.Name="Search or jump to">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                        <v:TodoIcon Kind="search" Width="14" Height="14" Margin="10,0,8,0" Foreground="{DynamicResource text-200}" />
+                        <TextBlock Grid.Column="1" Text="Search or jump to…" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource text-200}"
+                                   IsVisible="{Binding !ActiveSheet.SearchText.Length, FallbackValue=True}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding ActiveSheet.SearchText, FallbackValue=''}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource text-brand}" IsVisible="{Binding ActiveSheet.SearchText.Length, FallbackValue=0}" TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="2" Classes="ghost" Content="Pin" Padding="8,2" Margin="4,0,0,0" Click="OnPinSearch"
                                 IsVisible="{Binding ActiveSheet.SearchText.Length, FallbackValue=0}"
                                 ToolTip.Tip="Add this search to the side panel. Right-click it there to remove it."
                                 AutomationProperties.Name="Pin search to side panel" />
-                    </TextBox.InnerRightContent>
-                </TextBox>
+                        <Button Grid.Column="3" Classes="ghost" Content="✕" Padding="7,2" Margin="0,0,4,0" Click="OnClearSearch"
+                                IsVisible="{Binding ActiveSheet.SearchText.Length, FallbackValue=0}"
+                                ToolTip.Tip="Clear the filter" AutomationProperties.Name="Clear the filter" />
+                        <Border Grid.Column="4" Padding="6,1" Margin="0,0,7,0" VerticalAlignment="Center" CornerRadius="4"
+                                Background="{DynamicResource fill-200}" BorderBrush="{DynamicResource border-200}" BorderThickness="1,1,1,2"
+                                IsVisible="{Binding !ActiveSheet.SearchText.Length, FallbackValue=True}">
+                            <TextBlock x:Name="PaletteHintText" Text="Ctrl K" FontSize="11" Foreground="{DynamicResource text-200}" />
+                        </Border>
+                    </Grid>
+                </Border>
                 <!-- Windows draws these three; macOS keeps its own traffic lights and Linux shows close only (ApplyPlatformChrome). -->
                 <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
                     <Button x:Name="MinimizeButton" Classes="caption" Content="&#xE921;" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton" AutomationProperties.Name="Minimize" />
