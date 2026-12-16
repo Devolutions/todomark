@@ -22,7 +22,7 @@ public sealed partial class TodoWorkspaceViewModel
 
     public const string DoingQuery = "[-]";
 
-    public const string OverdueQuery = "open due<today";
+    public const string OverdueQuery = "-closed due<today";
 
     private TodoSaveState saveState;
 

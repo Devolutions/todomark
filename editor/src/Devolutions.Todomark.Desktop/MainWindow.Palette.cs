@@ -260,9 +260,10 @@ public partial class MainWindow
     private void OpenMovedSection(SheetTab from, string name, List<string> lines)
     {
         string eol = from.ViewModel.Document.Eol;
-        this.OpenSheet(null, newText: string.Join(eol, lines) + eol);
+        this.OpenSheet(null, newText: string.Empty);
         if (this.model.ActiveSheet is { } created)
         {
+            this.model.ActiveTab?.View.ReplaceText(string.Join(eol, lines) + eol);
             created.Status = "From " + from.Title + ": " + name + ". Save it (Ctrl+S) to give it a file.";
         }
     }

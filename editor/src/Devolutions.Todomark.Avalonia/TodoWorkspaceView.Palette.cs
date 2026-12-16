@@ -66,6 +66,21 @@ public partial class TodoWorkspaceView
 
     // The section a line is in, with everything under it up to the next heading of the same or a higher level, taken
     // out of this sheet in one edit (Ctrl+Z puts it back) and handed to the host as a new sheet.
+    // Only the status lines of the header: other settings (views, lanes, archive) belong to the sheet they were written for.
+    private static List<string> WithStatusLines(TodoDocument doc, List<string> taken)
+    {
+        List<string> statuses = [];
+        for (int i = 0; i < doc.Lines.Count && i < doc.LineInfo.Count && doc.LineInfo[i].Kind == TodoLineKind.Header; i++)
+        {
+            if (doc.Lines[i].TrimStart().StartsWith("status ", StringComparison.OrdinalIgnoreCase))
+            {
+                statuses.Add(doc.Lines[i].Trim());
+            }
+        }
+
+        return statuses.Count == 0 ? taken : ["---", .. statuses, "---", string.Empty, .. taken];
+    }
+
     private void MoveSectionToNewSheet(int line)
     {
         if (this.viewModel?.Document is not { } doc)
@@ -106,7 +121,7 @@ public partial class TodoWorkspaceView
 
         this.ApplyLines(rest, Math.Min(heading.Line, Math.Max(0, rest.Count - 1)), 0);
         this.viewModel.Status = "Moved " + heading.Name.Trim() + " to a new sheet  ·  Ctrl+Z here puts it back";
-        this.SectionMovedOut?.Invoke(this, (heading.Name.Trim(), taken));
+        this.SectionMovedOut?.Invoke(this, (heading.Name.Trim(), WithStatusLines(doc, taken)));
     }
 
     // Every completed task outside the Done section moved under it, as the line menu's "Move N completed tasks to Done"

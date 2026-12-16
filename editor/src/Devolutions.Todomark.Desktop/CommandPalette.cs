@@ -105,6 +105,7 @@ public sealed class CommandPalette : Panel
         card.PointerPressed += (_, e) => e.Handled = true;
         this.Children.Add(dim);
         this.Children.Add(card);
+        KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
     }
 
     // The items are read again at each opening: sheets, sections and tasks change between two.
@@ -141,14 +142,20 @@ public sealed class CommandPalette : Panel
             List<TodoPaletteMatch> matches = TodoPaletteSearch.Search(this.all, query);
 
             // First, as search was before: keep the list filtered to these words (saved-view syntax too). Not for ">".
+            // With "#" or "@" the jumps come first and the filter row after them: those are valid filters as well.
             string words = query.Trim();
-            if (!words.StartsWith('>') && !words.StartsWith('#') && !words.StartsWith('@'))
+            bool jumpFirst = words.StartsWith('#') || words.StartsWith('@');
+            TodoPaletteItem filterRow = new(TodoPaletteKind.Command, "Filter this sheet: " + words, "stays on, Pin keeps it") { Tag = (Action)(() => this.filter(words)) };
+            if (!words.StartsWith('>') && !jumpFirst)
             {
-                TodoPaletteItem filterRow = new(TodoPaletteKind.Command, "Filter this sheet: " + words, "stays on, Pin keeps it") { Tag = (Action)(() => this.filter(words)) };
                 shown.Add(("Search", new TodoPaletteMatch(filterRow, 0, [])));
             }
 
             shown.AddRange(matches.Select(static m => ((string?)GroupName(m.Item.Kind), m)));
+            if (jumpFirst)
+            {
+                shown.Add(("Search", new TodoPaletteMatch(filterRow, 0, [])));
+            }
             this.footer.Text = (matches.Count == 0 ? "No sheet, section, task or command matches" : matches.Count == 1 ? "1 result" : matches.Count + " results") + "          ↑ ↓  move     Enter  open     Esc  close";
         }
 
@@ -243,7 +250,10 @@ public sealed class CommandPalette : Panel
         row.PointerReleased += (_, e) =>
         {
             e.Handled = true;
-            this.Choose(item);
+            if (e.InitialPressMouseButton == MouseButton.Left)
+            {
+                this.Choose(item);
+            }
         };
         return row;
     }
