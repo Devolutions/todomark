@@ -64,7 +64,13 @@ public static class TodoSettings
 
     // What the app chooses for a setting the sheet leaves out (or sets to "default"): the host fills it from the user's own
     // settings, so every sheet follows it until it says otherwise.
-    public static IReadOnlyDictionary<string, string> AppDefaults { get; set; } = new Dictionary<string, string>();
+    public static IReadOnlyDictionary<string, string> AppDefaults
+    {
+        get => appDefaults;
+        set => appDefaults = value ?? new Dictionary<string, string>();
+    }
+
+    private static IReadOnlyDictionary<string, string> appDefaults = new Dictionary<string, string>();
 
     public static string Get(TodoDocument doc, string name)
     {
