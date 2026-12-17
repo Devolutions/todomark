@@ -249,4 +249,45 @@
   <data name="Date_Yesterday" xml:space="preserve"><value>gestern</value></data>
   <data name="Date_Short" xml:space="preserve"><value>d. MMM</value></data>
   <data name="Date_ShortYear" xml:space="preserve"><value>d. MMM yyyy</value></data>
+  <data name="Pill_ProgressTip" xml:space="preserve"><value>Zu {0}&#160;% erledigt</value></data>
+  <data name="Bulk_Color" xml:space="preserve"><value>Farbe</value></data>
+  <data name="Bulk_Color_Tip" xml:space="preserve"><value>Allen eine Farbe geben</value></data>
+  <data name="Bulk_Progress" xml:space="preserve"><value>Fortschritt</value></data>
+  <data name="Bulk_Progress_Tip" xml:space="preserve"><value>Den Fortschritt aller festlegen</value></data>
+  <data name="Panel_Close_Tip" xml:space="preserve"><value>Aufgabenbereich ausblenden ({0})</value></data>
+  <data name="Panel_Close_Name" xml:space="preserve"><value>Aufgabenbereich ausblenden</value></data>
+  <data name="Panel_Resize_Tip" xml:space="preserve"><value>Ziehen zum Ändern der Breite, Doppelklick für die übliche Breite</value></data>
+  <data name="Panel_Empty" xml:space="preserve"><value>Wählen Sie eine Aufgabe in der Liste oder auf dem Board, um ihre Felder hier zu sehen.</value></data>
+  <data name="Panel_Title_None" xml:space="preserve"><value>Aufgabe</value></data>
+  <data name="Panel_Title_One" xml:space="preserve"><value>Aufgabe · Zeile {0}</value></data>
+  <data name="Panel_Title_Many" xml:space="preserve"><value>{0} Aufgaben</value></data>
+  <data name="Panel_Lines_One" xml:space="preserve"><value>Die Zeile in der Datei</value></data>
+  <data name="Panel_Lines_Other" xml:space="preserve"><value>Die {0} Zeilen in der Datei</value></data>
+  <data name="Panel_Mixed" xml:space="preserve"><value>Felder, die alle Aufgaben teilen, zeigen ihren Wert; leere Felder unterscheiden sich. Eine Änderung betrifft nur das geänderte Feld.</value></data>
+  <data name="Panel_MixedShort" xml:space="preserve"><value>Gemischt</value></data>
+  <data name="Panel_Title_Name" xml:space="preserve"><value>Titel</value></data>
+  <data name="Panel_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Panel_Priority" xml:space="preserve"><value>Priorität</value></data>
+  <data name="Panel_None" xml:space="preserve"><value>Keine</value></data>
+  <data name="Panel_Color" xml:space="preserve"><value>Farbe</value></data>
+  <data name="Panel_Progress" xml:space="preserve"><value>Fortschritt</value></data>
+  <data name="Panel_Due" xml:space="preserve"><value>Fällig</value></data>
+  <data name="Panel_Due_Placeholder" xml:space="preserve"><value>2027-01-15</value></data>
+  <data name="Panel_Estimate" xml:space="preserve"><value>Schätzung</value></data>
+  <data name="Panel_BadEstimate" xml:space="preserve"><value>Eine Schätzung ist eine Zahl mit m, h oder d: 30m, 2h, 1.5d</value></data>
+  <data name="Panel_Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Panel_People" xml:space="preserve"><value>Personen</value></data>
+  <data name="Panel_Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Panel_SpacesHint" xml:space="preserve"><value>durch Leerzeichen getrennt</value></data>
+  <data name="Status_Panel_Title" xml:space="preserve"><value>Titel geändert für {0}</value></data>
+  <data name="Status_Panel_Due" xml:space="preserve"><value>Fälligkeit entfernt für {0}</value></data>
+  <data name="Status_Panel_Estimate" xml:space="preserve"><value>Schätzung gesetzt für {0}</value></data>
+  <data name="Status_Panel_Category" xml:space="preserve"><value>Kategorie gesetzt für {0}</value></data>
+  <data name="Status_Panel_People" xml:space="preserve"><value>Personen geändert für {0}</value></data>
+  <data name="Status_Panel_Tags" xml:space="preserve"><value>Tags geändert für {0}</value></data>
+  <data name="Panel_Priority_Low" xml:space="preserve"><value>Niedrig</value></data>
+  <data name="Panel_Priority_Medium" xml:space="preserve"><value>Mittel</value></data>
+  <data name="Panel_Priority_High" xml:space="preserve"><value>Hoch</value></data>
+  <data name="Panel_Progress_None" xml:space="preserve"><value>Keiner</value></data>
+  <data name="Panel_Color_None" xml:space="preserve"><value>Keine</value></data>
 </root>

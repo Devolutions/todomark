@@ -172,4 +172,8 @@
   <data name="Menu_Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="Menu_Paste" xml:space="preserve"><value>Einfügen</value></data>
   <data name="Menu_PasteAsText" xml:space="preserve"><value>Als unformatierten Text einfügen</value></data>
+  <data name="Menu_Color" xml:space="preserve"><value>Farbe</value></data>
+  <data name="Menu_Progress" xml:space="preserve"><value>Fortschritt</value></data>
+  <data name="Toolbar_Panel_Tip" xml:space="preserve"><value>Aufgabenbereich ({0})</value></data>
+  <data name="Toolbar_Panel_Name" xml:space="preserve"><value>Aufgabenbereich</value></data>
 </root>

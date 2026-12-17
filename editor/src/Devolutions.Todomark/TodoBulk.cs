@@ -108,6 +108,27 @@ public static class TodoBulk
 
     private static string Append(string body, string marker) => body.Length > 0 ? body + " " + marker : marker;
 
+    // The same kind of change on several tasks, each asked of its own task (people and tags differ from one to the
+    // next), as one new set of lines. Every edit stays on its task's own line, so the other line numbers hold. Null when
+    // nothing changes.
+    public static List<string>? Update(TodoDocument doc, IEnumerable<int> taskLines, Func<TodoTask, TodoUpdateRequest> request)
+    {
+        HashSet<int> targets = [.. taskLines];
+        List<string> lines = [.. doc.Lines];
+        bool changed = false;
+        foreach (TodoTask task in TodoEdits.AllTasks(doc).Where(t => targets.Contains(t.Line)))
+        {
+            string text = TodoUpdate.ApplyText(task, request(task));
+            if (text != task.Text)
+            {
+                lines[task.Line] = TodoEdits.WithText(lines[task.Line], text);
+                changed = true;
+            }
+        }
+
+        return changed ? lines : null;
+    }
+
     // Puts a person on every task, or takes them off every task, written either way (#ana, @who=ana).
     public static List<string>? SetPerson(TodoDocument doc, IEnumerable<int> taskLines, string person, bool assigned)
     {

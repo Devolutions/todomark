@@ -106,7 +106,7 @@ public partial class TodoWorkspaceView
     }
 
     // The colour as the menu names it; the file keeps the English name.
-    private static string ColorName(string color) => color switch
+    internal static string ColorName(string color) => color switch
     {
         "green" => ViewStrings.Color_Green,
         "yellow" => ViewStrings.Color_Yellow,
@@ -117,9 +117,25 @@ public partial class TodoWorkspaceView
         _ => char.ToUpperInvariant(color[0]) + color[1..],
     };
 
-    private void ShowColorMenu(Control at, List<int> lines, int focusLine)
+    private void ShowColorMenu(Control at, List<int> lines, int focusLine) => ShowItems(at, this.ColorItems(() => lines, () => this.FocusRowLater(focusLine)));
+
+    private void ShowProgressMenu(Control at, List<int> lines, int focusLine) => ShowItems(at, this.ProgressItems(() => lines, () => this.FocusRowLater(focusLine)));
+
+    private static void ShowItems(Control at, List<Control> items)
     {
         MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        foreach (Control item in items)
+        {
+            menu.Items.Add(item);
+        }
+
+        menu.ShowAt(at);
+    }
+
+    // The colour menu, shared by the board (L), the selection bar and the editor's right-click menu.
+    private List<Control> ColorItems(Func<List<int>> lines, Action? after = null)
+    {
+        List<Control> items = [];
         for (int i = 0; i < TodoTaskStyle.Colors.Length; i++)
         {
             string color = TodoTaskStyle.Colors[i];
@@ -131,46 +147,47 @@ public partial class TodoWorkspaceView
             };
             item.Click += (_, _) =>
             {
-                this.ApplyBulk(TodoBulkAction.Color, color, lines);
-                this.FocusRowLater(focusLine);
+                this.ApplyBulk(TodoBulkAction.Color, color, lines());
+                after?.Invoke();
             };
-            menu.Items.Add(item);
+            items.Add(item);
         }
 
-        menu.Items.Add(new Separator());
+        items.Add(new Separator());
         MenuItem none = new() { Header = ViewStrings.Color_None, InputGesture = new KeyGesture(Key.D0) };
         none.Click += (_, _) =>
         {
-            this.ApplyBulk(TodoBulkAction.Color, TodoUpdate.None, lines);
-            this.FocusRowLater(focusLine);
+            this.ApplyBulk(TodoBulkAction.Color, TodoUpdate.None, lines());
+            after?.Invoke();
         };
-        menu.Items.Add(none);
-        menu.ShowAt(at);
+        items.Add(none);
+        return items;
     }
 
-    private void ShowProgressMenu(Control at, List<int> lines, int focusLine)
+    // The progress menu, shared like the colour menu (P on the board).
+    private List<Control> ProgressItems(Func<List<int>> lines, Action? after = null)
     {
-        MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        List<Control> items = [];
         foreach (int step in ProgressSteps)
         {
             MenuItem item = new() { Header = step.ToString(CultureInfo.InvariantCulture) + "%" };
             item.Click += (_, _) =>
             {
-                this.ApplyBulk(TodoBulkAction.Progress, step.ToString(CultureInfo.InvariantCulture), lines);
-                this.FocusRowLater(focusLine);
+                this.ApplyBulk(TodoBulkAction.Progress, step.ToString(CultureInfo.InvariantCulture), lines());
+                after?.Invoke();
             };
-            menu.Items.Add(item);
+            items.Add(item);
         }
 
-        menu.Items.Add(new Separator());
+        items.Add(new Separator());
         MenuItem none = new() { Header = ViewStrings.Progress_None };
         none.Click += (_, _) =>
         {
-            this.ApplyBulk(TodoBulkAction.Progress, TodoUpdate.None, lines);
-            this.FocusRowLater(focusLine);
+            this.ApplyBulk(TodoBulkAction.Progress, TodoUpdate.None, lines());
+            after?.Invoke();
         };
-        menu.Items.Add(none);
-        menu.ShowAt(at);
+        items.Add(none);
+        return items;
     }
 
     // A field under the card: Enter applies it to the card (or the selection), Esc closes it.

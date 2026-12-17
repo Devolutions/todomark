@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Todomark task panel mock</title>
+<style>
+  :root { --brand: #0068C3; --brand-soft: #E7F1FB; --line: #E6E4E0; --chrome: #F4F3F1; --text: #1F2328; --muted: #595959; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 14px/1.4 "Segoe UI", "Open Sans", system-ui, sans-serif; color: var(--text); background: #DADADA; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .app { height: 100vh; display: flex; flex-direction: column; background: #fff; }
+  .titlebar { height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--chrome); border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .logo i { width: 18px; height: 18px; border-radius: 4px; background: var(--brand); }
+  .tab { padding: 6px 14px; margin-top: 8px; background: #fff; border-radius: 8px 8px 0 0; font-weight: 600; }
+  .search { margin-left: auto; width: 300px; height: 28px; border: 1px solid #DDDBD7; border-radius: 6px; background: #fff; color: var(--muted); font-size: 13px; display: flex; align-items: center; padding: 0 10px; }
+  .search kbd { margin-left: auto; font: 11px inherit; border: 1px solid #DDDBD7; border-radius: 4px; padding: 0 4px; }
+  .body { flex: 1; display: flex; min-height: 0; }
+  .side { width: 200px; flex-shrink: 0; background: var(--chrome); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .side button { text-align: left; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; }
+  .side button.on { background: #E6E4E0; font-weight: 600; }
+  .side hr { border: 0; height: 1px; background: #E0DED9; margin: 10px 0; width: 100%; }
+  .side .label { margin: 16px 10px 6px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+  .side .static { padding: 8px 10px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .head { padding: 14px 24px 12px; border-bottom: 1px solid #EDEDED; display: flex; align-items: center; gap: 12px; }
+  .head h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  .head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .toggle { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; font-size: 13px; border: 1px solid #D6D6D6; background: #fff; }
+  .toggle.on { border-color: var(--brand); background: var(--brand-soft); color: #00509A; }
+  .toggle kbd { font: 11px inherit; opacity: .75; }
+  .list { padding: 14px 16px; overflow: auto; font: 13px/1.4 "Cascadia Mono", "JetBrains Mono", Consolas, monospace; display: flex; flex-direction: column; gap: 2px; }
+  .list h2 { font-size: 15px; margin: 4px 8px 8px; }
+  .row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 5px 8px; background: transparent; font: inherit; }
+  .row:hover { background: #F6F8FB; }
+  .row.sel, .row.sel:hover { background: var(--brand-soft); }
+  .box { width: 13px; height: 13px; border-radius: 3px; border: 1.6px solid; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 4px; }
+  .box i { width: 7px; height: 2px; border-radius: 1px; }
+  .title { font-weight: 600; margin-right: 4px; }
+  .title.done { color: #8A8F96; text-decoration: line-through; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; height: 20px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 4px; }
+  .pill .bar { width: 26px; height: 4px; border-radius: 2px; background: #D9DDE3; overflow: hidden; display: inline-block; }
+  .pill .bar i { display: block; height: 4px; }
+  .board { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; gap: 14px; background: #F7F7F6; font-size: 13px; }
+  .lane { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+  .lane-head { display: flex; align-items: center; gap: 8px; font-weight: 700; padding: 2px 4px; }
+  .lane-head span { font-weight: 400; color: var(--muted); }
+  .lane-head small { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; text-align: left; background: #fff; border-radius: 8px; padding: 10px 12px; border: 1px solid #E3E3E3; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .card.colored { padding-top: 14px; }
+  .card.sel { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(0,104,195,.25); }
+  .card .strip { position: absolute; left: 0; right: 0; top: 0; height: 5px; }
+  .card .top { display: flex; align-items: flex-start; gap: 4px; }
+  .card .top .box { margin-top: 2px; }
+  .card .pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .panel { width: 360px; flex-shrink: 0; border-left: 1px solid var(--line); background: #FBFBFA; display: flex; flex-direction: column; min-height: 0; }
+  .panel[hidden] { display: none; }
+  .panel-head { display: flex; align-items: center; padding: 14px 16px 10px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+  .close { margin-left: auto; width: 28px; height: 28px; border: 0; background: transparent; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .close:hover { background: #EDEDED; }
+  .fields { flex: 1; overflow: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #555; }
+  .field .hint { font-weight: 400; color: var(--muted); }
+  .field input { height: 32px; border: 1px solid #D6D6D6; border-radius: 6px; padding: 0 8px; font-size: 13px; font-weight: 400; background: #fff; color: var(--text); }
+  .field input:focus, .titlebox:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(0,104,195,.2); }
+  .titlebox { width: 100%; font-size: 16px; font-weight: 600; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: #fff; }
+  .note { font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { height: 28px; padding: 0 10px; border-radius: 14px; font-size: 12px; font-weight: 400; border: 1px solid #D6D6D6; background: #fff; color: #333; display: inline-flex; align-items: center; gap: 6px; }
+  .chip:hover { background: #EEF4FB; }
+  .chip.on { border-color: var(--brand); background: var(--brand-soft); color: #00509A; font-weight: 600; }
+  .chip code { font: 11px Consolas, monospace; color: var(--muted); font-weight: 400; }
+  .swatch { width: 28px; height: 28px; border-radius: 14px; border: 2px solid #fff; box-shadow: 0 0 0 1px #D6D6D6; }
+  .swatch.on { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+  .progress { height: 6px; border-radius: 3px; background: #E3E6EA; overflow: hidden; }
+  .progress i { display: block; height: 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .raw { border-top: 1px solid var(--line); padding: 12px 16px 14px; background: #fff; }
+  .raw .field { margin-bottom: 6px; }
+  .raw pre { margin: 0; font: 12px/1.5 "Cascadia Mono", Consolas, monospace; background: var(--chrome); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; max-height: 92px; overflow: auto; }
+  .status { height: 28px; flex-shrink: 0; border-top: 1px solid var(--line); background: var(--chrome); display: flex; align-items: center; gap: 16px; padding: 0 14px; font-size: 12px; color: #555; }
+  .status .saved::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 4px; background: #2DA44E; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="titlebar">
+    <div class="logo"><i></i>Todomark</div>
+    <div class="tab">demo.todomark</div>
+    <div class="search">Search or go to…<kbd>Ctrl K</kbd></div>
+  </div>
+  <div class="body">
+    <nav class="side">
+      <button id="nav-list" class="on">List</button>
+      <button id="nav-board">Board</button>
+      <hr>
+      <div class="static">Today</div>
+      <div class="static">Planned</div>
+      <div class="static">Important</div>
+      <div class="label">SECTIONS</div>
+      <button class="on" style="font-size:13px">Release 2027.2</button>
+    </nav>
+    <main class="main">
+      <div class="head">
+        <div>
+          <h1 id="view-name">List</h1>
+          <p>Click to select, Ctrl or Shift + click for several. Each change rewrites only those lines.</p>
+        </div>
+        <button id="toggle" class="toggle on" title="Task panel (Ctrl+I)">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3v12" stroke="currentColor" stroke-width="1.5"/></svg>
+          Panel <kbd>Ctrl+I</kbd>
+        </button>
+      </div>
+      <div id="list" class="list"></div>
+      <div id="board" class="board" hidden></div>
+    </main>
+    <aside id="panel" class="panel">
+      <div class="panel-head"><span id="panel-title">TASK</span>
+        <button class="close" id="close" aria-label="Close the panel (Ctrl+I)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#555" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="fields">
+        <input id="f-title" class="titlebox" aria-label="Title">
+        <div id="f-multi" class="note" hidden>Fields the tasks share show their value; blank ones differ. A change applies only to the field you touch.</div>
+        <div class="field">Status<div id="f-status" class="chips"></div></div>
+        <div class="field">Priority<div id="f-priority" class="chips"></div></div>
+        <div class="field"><span>Colour <span class="hint">· keys 1–6, 0 for none</span></span><div id="f-color" class="chips" style="align-items:center;gap:8px"></div></div>
+        <div class="field"><span>Progress <span class="hint" id="f-progress-text"></span></span><div class="progress"><i id="f-progress-fill"></i></div><div id="f-progress" class="chips"></div></div>
+        <div class="two">
+          <label class="field">Due<input id="f-due" type="date"></label>
+          <label class="field">Estimate<input id="f-est" placeholder="2h, 3d"></label>
+        </div>
+        <label class="field">Category<input id="f-cat" placeholder="none"></label>
+        <label class="field"><span>People <span class="hint">separated by spaces</span></span><input id="f-people"></label>
+        <label class="field"><span>Tags <span class="hint">separated by spaces</span></span><input id="f-tags"></label>
+      </div>
+      <div class="raw">
+        <div class="field" id="raw-title">The line in the file</div>
+        <pre id="raw"></pre>
+      </div>
+    </aside>
+  </div>
+  <div class="status"><span class="saved">Saved</span><span id="said">Line 11 selected</span></div>
+</div>
+<script>
+const COLORS = [['green','Green','#22A06B'],['yellow','Yellow','#D9A400'],['orange','Orange','#E8772E'],['red','Red','#E2483D'],['purple','Purple','#8F7EE7'],['blue','Blue','#3D7FF0']];
+const STATUS = [[' ','To do'],['-','Doing'],['?','Review'],['!','Blocked'],['>','Waiting'],['x','Done'],['~','Dropped']];
+const LANES = [['Open',[' '],'[ ]'],['Active',['-','?','!','>'],'[-] [?] [!] [>]'],['Closed',['x','~'],'[x] [~]']];
+const BOX = {' ':'#9AA0A6','-':'#E8772E','?':'#8F7EE7','!':'#E2483D','>':'#3D7FF0','x':'#8A8F96','~':'#8A8F96'};
+// Priority 3 is the highest (spec). Shown by name with a coloured flag; the marker it writes stays visible.
+const PRIORITY = [[0,'None',null],[1,'Low','#6B7280'],[2,'Medium','#E8772E'],[3,'High','#E2483D']];
+const flag = (c) => `<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14" stroke="${c}" stroke-width="2"/><path d="M4 2h9l-2 3.5 2 3.5H4z" fill="${c}"/></svg>`;
+const TODAY = '2026-12-16';
+
+let tasks = [
+  { line: 3, status: '-', title: 'Write the release notes', tags: [], cat: 'docs', people: ['dhervieux'], pri: 1, due: '2026-12-18', est: '2h', color: null, progress: 50 },
+  { line: 7, status: ' ', title: 'New card from N', tags: [], cat: '', people: [], pri: 0, due: '', est: '', color: null, progress: null },
+  { line: 8, status: '!', title: 'Fix the tray icon on Linux', tags: [], cat: '', people: ['marc', 'ana'], pri: 3, due: '2026-12-10', est: '', color: 'purple', progress: null },
+  { line: 11, status: ' ', title: 'Calendar view', tags: [], cat: 'editor', people: [], pri: 0, due: '2027-01-20', est: '3d', color: 'blue', progress: 40 },
+  { line: 13, status: ' ', title: 'Plain card with nothing on it', tags: [], cat: '', people: [], pri: 0, due: '', est: '', color: null, progress: null },
+  { line: 14, status: '-', title: 'Group the idioms in one table', tags: ['spec'], cat: '', people: ['dhervieux'], pri: 2, due: '', est: '', color: 'purple', progress: 75 },
+  { line: 15, status: '-', title: 'Sign the macOS build', tags: [], cat: 'release', people: [], pri: 0, due: '', est: '1h', color: 'orange', progress: null },
+  { line: 16, status: 'x', title: 'Windows installer gaps', tags: [], cat: '', people: [], pri: 0, due: '', est: '', color: 'yellow', progress: null },
+];
+let sel = [3], anchor = 3, view = 'list', open = true;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function raw(t) {
+  const p = ['[' + t.status + ']', t.title];
+  t.tags.forEach((x) => p.push('@' + x));
+  if (t.cat) p.push('@@' + t.cat);
+  t.people.forEach((x) => p.push('#' + x));
+  if (t.pri) p.push('!'.repeat(t.pri));
+  if (t.due) p.push('-> ' + t.due);
+  if (t.est) p.push('~' + t.est);
+  if (t.color) p.push('@color=' + t.color);
+  if (t.progress != null) p.push('@progress=' + t.progress);
+  return p.join(' ');
+}
+function pill(fg, bg, inner) { return `<span class="pill" style="color:${fg};background:${bg}">${inner}</span>`; }
+function pills(t, board) {
+  let h = '';
+  const late = t.due && t.due < TODAY && t.status !== 'x';
+  if (t.due) h += pill(late ? '#B42318' : '#B54708', late ? '#FDE4E1' : '#FDEBD9', '→ ' + t.due.slice(5));
+  if (t.est) h += pill('#444', '#ECECEC', '~' + esc(t.est));
+  if (t.pri) { const [, name, c] = PRIORITY[t.pri]; h += pill(c, 'transparent', flag(c) + name); }
+  if (t.cat) h += pill('#1A7F37', '#DDF4E4', esc(t.cat));
+  t.people.forEach((p) => (h += pill('#3730A3', '#E4E7FB', esc(p))));
+  t.tags.forEach((p) => (h += pill('#6E40C9', '#EEE7FB', esc(p))));
+  const c = COLORS.find((k) => k[0] === t.color);
+  if (c && !board) h += pill('#444', '#F1F1F1', `<span class="dot" style="background:${c[2]}"></span>${c[1]}`);
+  if (t.progress != null) h += pill('#444', 'transparent', `<span class="bar"><i style="width:${t.progress}%;background:${t.progress === 100 ? '#2DA44E' : '#0068C3'}"></i></span>${t.progress}%`);
+  return h;
+}
+function box(t) {
+  const mark = t.status === ' ' || t.status === 'x' ? '' : `<i style="background:${BOX[t.status]}"></i>`;
+  return `<span class="box" style="border-color:${BOX[t.status]};background:${t.status === 'x' ? '#8A8F96' : 'transparent'}">${mark}</span>`;
+}
+function titleHtml(t) { return `<span class="title${t.status === 'x' || t.status === '~' ? ' done' : ''}">${esc(t.title)}</span>`; }
+function order() { return view === 'list' ? tasks.map((_, i) => i) : LANES.flatMap((l) => tasks.map((_, i) => i).filter((i) => l[1].includes(tasks[i].status))); }
+
+function renderTasks() {
+  const on = (i) => open && sel.includes(i);
+  $('list').innerHTML = '<h2>Release 2027.2</h2>' + tasks.map((t, i) =>
+    `<button class="row${on(i) ? ' sel' : ''}" data-i="${i}">${box(t)}${titleHtml(t)}${pills(t, false)}</button>`).join('');
+  $('board').innerHTML = LANES.map(([name, chars, label]) => {
+    const cards = tasks.map((t, i) => [t, i]).filter(([t]) => chars.includes(t.status));
+    return `<div class="lane"><div class="lane-head">${name}<span>${cards.length}</span><small>${label}</small></div>` +
+      cards.map(([t, i]) => {
+        const c = COLORS.find((k) => k[0] === t.color);
+        return `<button class="card${c ? ' colored' : ''}${on(i) ? ' sel' : ''}" data-i="${i}">${c ? `<span class="strip" style="background:${c[2]}"></span>` : ''}<span class="top">${box(t)}${titleHtml(t)}</span><span class="pills">${pills(t, true)}</span></button>`;
+      }).join('') + '</div>';
+  }).join('');
+}
+
+function same(key) { const v = JSON.stringify(tasks[sel[0]][key]); return sel.every((i) => JSON.stringify(tasks[i][key]) === v); }
+function common(key, empty) { return same(key) ? tasks[sel[0]][key] : empty; }
+function chipsHtml(items, isOn) { return items.map(([v, label, extra]) => `<button class="chip${isOn(v) ? ' on' : ''}" data-v="${v}">${label}${extra || ''}</button>`).join(''); }
+
+function renderPanel() {
+  $('panel').hidden = !open;
+  $('toggle').classList.toggle('on', open);
+  if (!open) return;
+  const one = sel.length === 1, t = tasks[sel[0]], focused = document.activeElement;
+  $('panel-title').textContent = one ? 'TASK · LINE ' + t.line : sel.length + ' TASKS';
+  $('f-title').hidden = !one; $('f-multi').hidden = one;
+  if (focused !== $('f-title')) $('f-title').value = t.title;
+  const st = common('status', null);
+  $('f-status').innerHTML = chipsHtml(STATUS.map(([c, l]) => [c, `<code>[${c}]</code>${l}`]), (v) => v === st);
+  const pr = common('pri', -1);
+  $('f-priority').innerHTML = chipsHtml(PRIORITY.map(([v, l, c]) => [v, (c ? flag(c) : '') + l, v ? `<code>${'!'.repeat(v)}</code>` : '']), (v) => +v === pr);
+  const col = common('color', undefined);
+  $('f-color').innerHTML = COLORS.map(([k, n, hex], i) => `<button class="swatch${col === k ? ' on' : ''}" data-v="${k}" title="${n} (${i + 1})" aria-label="${n}" style="background:${hex}"></button>`).join('') +
+    `<button class="chip${col === null ? ' on' : ''}" data-v="">None</button>`;
+  const pg = common('progress', undefined);
+  $('f-progress-text').textContent = pg === undefined ? '· mixed' : pg == null ? '· none' : '· ' + pg + '%';
+  $('f-progress-fill').style.cssText = `width:${pg || 0}%;background:${pg === 100 ? '#2DA44E' : '#0068C3'}`;
+  $('f-progress').innerHTML = chipsHtml([0, 25, 50, 75, 100].map((v) => [v, v + '%']).concat([['', 'None']]), (v) => (v === '' ? pg === null : +v === pg && pg != null));
+  for (const [id, key, ph] of [['f-due', 'due', ''], ['f-est', 'est', '2h, 3d'], ['f-cat', 'cat', 'none']]) {
+    if (focused !== $(id)) $(id).value = common(key, '');
+    $(id).placeholder = same(key) ? ph : 'Mixed';
+  }
+  for (const [id, key] of [['f-people', 'people'], ['f-tags', 'tags']]) {
+    if (focused !== $(id)) $(id).value = same(key) ? tasks[sel[0]][key].join(' ') : '';
+    $(id).placeholder = same(key) ? '' : 'Mixed';
+  }
+  $('raw-title').textContent = one ? 'The line in the file' : `The ${sel.length} lines in the file`;
+  $('raw').textContent = sel.map((i) => raw(tasks[i])).join('\n');
+}
+function render() { renderTasks(); renderPanel(); }
+function say(text) { $('said').textContent = text + (sel.length > 1 ? ' for ' + sel.length + ' tasks' : ''); }
+function edit(change, text) { sel.forEach((i) => Object.assign(tasks[i], change)); say(text); render(); }
+
+function pick(i, e) {
+  if (e.shiftKey) { const o = order(), a = o.indexOf(anchor), b = o.indexOf(i); sel = o.slice(Math.min(a, b), Math.max(a, b) + 1); }
+  else if (e.ctrlKey || e.metaKey) { sel = sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]; if (!sel.length) sel = [i]; anchor = i; }
+  else { sel = [i]; anchor = i; }
+  $('said').textContent = sel.length > 1 ? sel.length + ' tasks selected' : 'Line ' + tasks[i].line + ' selected';
+  render();
+}
+function setView(v) {
+  view = v;
+  $('nav-list').classList.toggle('on', v === 'list'); $('nav-board').classList.toggle('on', v === 'board');
+  $('list').hidden = v !== 'list'; $('board').hidden = v !== 'board';
+  $('view-name').textContent = v === 'list' ? 'List' : 'Board';
+  render();
+}
+function togglePanel() { open = !open; $('said').textContent = open ? 'Panel shown' : 'Panel hidden (Ctrl+I shows it)'; render(); }
+
+for (const id of ['list', 'board']) $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i, e); });
+$('nav-list').onclick = () => setView('list');
+$('nav-board').onclick = () => setView('board');
+$('toggle').onclick = togglePanel;
+$('close').onclick = togglePanel;
+$('f-status').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) edit({ status: b.dataset.v }, 'Status: ' + STATUS.find((s) => s[0] === b.dataset.v)[1]); };
+$('f-priority').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) edit({ pri: +b.dataset.v }, 'Priority: ' + PRIORITY[+b.dataset.v][1]); };
+$('f-color').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) edit({ color: b.dataset.v || null }, b.dataset.v ? 'Colour: ' + COLORS.find((c) => c[0] === b.dataset.v)[1] : 'Colour removed'); };
+$('f-progress').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v === '' ? null : +b.dataset.v; edit({ progress: v }, v == null ? 'Progress removed' : 'Progress: ' + v + '%'); };
+$('f-title').oninput = (e) => edit({ title: e.target.value }, 'Title changed');
+$('f-due').oninput = (e) => edit({ due: e.target.value }, e.target.value ? 'Due: ' + e.target.value : 'Due removed');
+$('f-est').oninput = (e) => edit({ est: e.target.value.replace(/^~/, '').trim() }, 'Estimate changed');
+$('f-cat').oninput = (e) => edit({ cat: e.target.value.replace(/^@+/, '').trim() }, 'Category changed');
+$('f-people').oninput = (e) => edit({ people: e.target.value.split(/\s+/).map((v) => v.replace(/^#/, '')).filter(Boolean) }, 'People changed');
+$('f-tags').oninput = (e) => edit({ tags: e.target.value.split(/\s+/).map((v) => v.replace(/^@/, '')).filter(Boolean) }, 'Tags changed');
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') { e.preventDefault(); togglePanel(); return; }
+  if (e.target.tagName === 'INPUT') return;
+  if (/^[0-6]$/.test(e.key) && open) { const k = +e.key; edit({ color: k ? COLORS[k - 1][0] : null }, k ? 'Colour: ' + COLORS[k - 1][1] : 'Colour removed'); }
+});
+render();
+</script>
+</body>
+</html>

@@ -141,7 +141,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid ColumnDefinitions="Auto,*,Auto">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <!-- Views -->
         <Border Grid.Column="0" Width="210" Background="{DynamicResource fill-300}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,1,0"
                 IsVisible="{Binding ShowSidePanel}">
@@ -232,6 +232,8 @@
                         <Button Classes="ghost" Click="OnEditHeader" ToolTip.Tip="{Binding SettingsTip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Settings_Name}"><v:TodoIcon Kind="settings" /></Button>
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowRaw}"
                                       ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Raw_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Raw_Name}"><v:TodoIcon Kind="raw" /></ToggleButton>
+                        <ToggleButton x:Name="PanelToggle" Classes="ghost" Click="OnPanelToggle"
+                                      AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Panel_Name}"><v:TodoIcon Kind="panel" /></ToggleButton>
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowGuide}"
                                       ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Guide_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Guide_Name}"><v:TodoIcon Kind="help" /></ToggleButton>
                     </StackPanel>
@@ -542,8 +544,11 @@
             </Border>
         </Grid>
 
+        <!-- Task panel: the selected task's fields, built in TodoWorkspaceView.TaskPanel.cs -->
+        <Border x:Name="TaskPanelHost" Grid.Column="2" IsVisible="False" BorderThickness="1,0,0,0" />
+
         <!-- Guide: what the settings mean and how to write a task -->
-        <Border Grid.Column="2" Width="320" Background="{DynamicResource fill-200}" BorderBrush="{DynamicResource border-200}" BorderThickness="1,0,0,0"
+        <Border Grid.Column="3" Width="320" Background="{DynamicResource fill-200}" BorderBrush="{DynamicResource border-200}" BorderThickness="1,0,0,0"
                 IsVisible="{Binding ShowGuide}">
             <Grid RowDefinitions="Auto,*">
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14,10,10">

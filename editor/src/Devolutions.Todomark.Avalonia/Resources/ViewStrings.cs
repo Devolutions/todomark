@@ -498,6 +498,88 @@ public static class ViewStrings
 
     public static string Date_ShortYear => Get("Date_ShortYear");
 
+    public static string Pill_ProgressTip => Get("Pill_ProgressTip");
+
+    public static string Bulk_Color => Get("Bulk_Color");
+
+    public static string Bulk_Color_Tip => Get("Bulk_Color_Tip");
+
+    public static string Bulk_Progress => Get("Bulk_Progress");
+
+    public static string Bulk_Progress_Tip => Get("Bulk_Progress_Tip");
+
+    public static string Panel_Close_Tip => Get("Panel_Close_Tip");
+
+    public static string Panel_Close_Name => Get("Panel_Close_Name");
+
+    public static string Panel_Resize_Tip => Get("Panel_Resize_Tip");
+
+    public static string Panel_Empty => Get("Panel_Empty");
+
+    public static string Panel_Title_None => Get("Panel_Title_None");
+
+    public static string Panel_Title_One => Get("Panel_Title_One");
+
+    public static string Panel_Title_Many => Get("Panel_Title_Many");
+
+    public static string Panel_Lines_One => Get("Panel_Lines_One");
+
+    public static string Panel_Lines_Other => Get("Panel_Lines_Other");
+
+    public static string Panel_Mixed => Get("Panel_Mixed");
+
+    public static string Panel_MixedShort => Get("Panel_MixedShort");
+
+    public static string Panel_Title_Name => Get("Panel_Title_Name");
+
+    public static string Panel_Status => Get("Panel_Status");
+
+    public static string Panel_Priority => Get("Panel_Priority");
+
+    public static string Panel_None => Get("Panel_None");
+
+    public static string Panel_Color => Get("Panel_Color");
+
+    public static string Panel_Progress => Get("Panel_Progress");
+
+    public static string Panel_Due => Get("Panel_Due");
+
+    public static string Panel_Due_Placeholder => Get("Panel_Due_Placeholder");
+
+    public static string Panel_Estimate => Get("Panel_Estimate");
+
+    public static string Panel_BadEstimate => Get("Panel_BadEstimate");
+
+    public static string Panel_Category => Get("Panel_Category");
+
+    public static string Panel_People => Get("Panel_People");
+
+    public static string Panel_Tags => Get("Panel_Tags");
+
+    public static string Panel_SpacesHint => Get("Panel_SpacesHint");
+
+    public static string Status_Panel_Title => Get("Status_Panel_Title");
+
+    public static string Status_Panel_Due => Get("Status_Panel_Due");
+
+    public static string Status_Panel_Estimate => Get("Status_Panel_Estimate");
+
+    public static string Status_Panel_Category => Get("Status_Panel_Category");
+
+    public static string Status_Panel_People => Get("Status_Panel_People");
+
+    public static string Status_Panel_Tags => Get("Status_Panel_Tags");
+
+    public static string Panel_Priority_Low => Get("Panel_Priority_Low");
+
+    public static string Panel_Priority_Medium => Get("Panel_Priority_Medium");
+
+    public static string Panel_Priority_High => Get("Panel_Priority_High");
+
+    public static string Panel_Progress_None => Get("Panel_Progress_None");
+
+    public static string Panel_Color_None => Get("Panel_Color_None");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

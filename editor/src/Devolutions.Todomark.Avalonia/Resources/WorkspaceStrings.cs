@@ -344,6 +344,14 @@ public static class WorkspaceStrings
 
     public static string Menu_PasteAsText => Get("Menu_PasteAsText");
 
+    public static string Menu_Color => Get("Menu_Color");
+
+    public static string Menu_Progress => Get("Menu_Progress");
+
+    public static string Toolbar_Panel_Tip => Get("Toolbar_Panel_Tip");
+
+    public static string Toolbar_Panel_Name => Get("Toolbar_Panel_Name");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

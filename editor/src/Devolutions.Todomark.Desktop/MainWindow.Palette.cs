@@ -197,6 +197,7 @@ public partial class MainWindow
             yield return Command(sheet.ShowRaw ? WindowStrings.Palette_RawOff : WindowStrings.Palette_RawOn, () => sheet.ShowRaw = !sheet.ShowRaw, "Ctrl+R");
             yield return Command(TodoAppearance.WordWrap ? WindowStrings.Palette_WrapOff : WindowStrings.Palette_WrapOn, () => TodoAppearance.SetWordWrap(!TodoAppearance.WordWrap), "Alt+Z");
             yield return Command(sheet.ShowGuide ? WindowStrings.Palette_GuideHide : WindowStrings.Palette_GuideShow, () => sheet.ShowGuide = !sheet.ShowGuide, "F1");
+            yield return Command(Devolutions.Todomark.Views.TodoAppearance.TaskPanel ? WindowStrings.Palette_PanelHide : WindowStrings.Palette_PanelShow, () => Devolutions.Todomark.Views.TodoAppearance.SetTaskPanel(!Devolutions.Todomark.Views.TodoAppearance.TaskPanel), Devolutions.Todomark.Views.TodoKeys.Command == global::Avalonia.Input.KeyModifiers.Meta ? "Cmd+I" : "Ctrl+I");
             yield return Command(tab.IsPinned ? WindowStrings.Palette_UnpinTab : WindowStrings.Palette_PinTab, () => this.SetPinned(tab, !tab.IsPinned));
             yield return Command(WindowStrings.Palette_SheetSettings, tab.View.OpenSettings);
             if (tab.FilePath is { } path)

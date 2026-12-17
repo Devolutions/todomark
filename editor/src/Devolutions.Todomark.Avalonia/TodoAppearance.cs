@@ -45,6 +45,42 @@ public static class TodoAppearance
 
     public static string Font { get; private set; } = DefaultFont;
 
+    public const double DefaultTaskPanelWidth = 340;
+
+    public const double MinTaskPanelWidth = 260;
+
+    public const double MaxTaskPanelWidth = 640;
+
+    // The task panel beside the list and the board: off until asked for, then kept with its width for every sheet.
+    public static bool TaskPanel { get; private set; }
+
+    public static double TaskPanelWidth { get; private set; } = DefaultTaskPanelWidth;
+
+    public static event EventHandler? TaskPanelChanged;
+
+    public static void LoadTaskPanel(bool open, double width)
+    {
+        TaskPanel = open;
+        TaskPanelWidth = width > 0 ? Math.Clamp(width, MinTaskPanelWidth, MaxTaskPanelWidth) : DefaultTaskPanelWidth;
+        TaskPanelChanged?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static void SetTaskPanel(bool open)
+    {
+        if (open != TaskPanel)
+        {
+            TaskPanel = open;
+            TaskPanelChanged?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    public static void SetTaskPanelWidth(double width)
+    {
+        width = Math.Round(Math.Clamp(width, MinTaskPanelWidth, MaxTaskPanelWidth));
+        TaskPanelWidth = width;
+        TaskPanelChanged?.Invoke(null, EventArgs.Empty);
+    }
+
     // Off: one line per line of the file, with a horizontal scrollbar, which keeps columns and long lists aligned.
     public static bool WordWrap { get; private set; }
 

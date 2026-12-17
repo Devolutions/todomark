@@ -162,4 +162,6 @@
   <data name="Conflict_Damaged_Text" xml:space="preserve"><value>Le fichier sur le disque semble maintenant endommagé (vidé, ou avec des caractères NUL laissés par une coupure de courant ou un client de synchronisation). Votre version est conservée ici&#160;: Garder la mienne la réécrit.</value></data>
   <data name="Disk_Updated_One" xml:space="preserve"><value>Mise à jour depuis le disque&#160;: {0} ligne modifiée par un autre programme  ·  Ctrl+Z pour annuler</value></data>
   <data name="Disk_Updated_Other" xml:space="preserve"><value>Mise à jour depuis le disque&#160;: {0} lignes modifiées par un autre programme  ·  Ctrl+Z pour annuler</value></data>
+  <data name="Palette_PanelShow" xml:space="preserve"><value>Afficher le panneau de tâche</value></data>
+  <data name="Palette_PanelHide" xml:space="preserve"><value>Masquer le panneau de tâche</value></data>
 </root>
