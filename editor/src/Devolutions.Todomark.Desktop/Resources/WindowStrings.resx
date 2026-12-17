@@ -162,4 +162,6 @@
   <data name="Conflict_Damaged_Text" xml:space="preserve"><value>The file on disk now looks damaged (emptied, or NUL characters from a power cut or a sync client). Your version is kept here: Keep mine writes it back.</value></data>
   <data name="Disk_Updated_One" xml:space="preserve"><value>Updated from disk: {0} line changed by another program  ·  Ctrl+Z undoes it</value></data>
   <data name="Disk_Updated_Other" xml:space="preserve"><value>Updated from disk: {0} lines changed by another program  ·  Ctrl+Z undoes it</value></data>
+  <data name="Palette_PanelShow" xml:space="preserve"><value>Show the task panel</value></data>
+  <data name="Palette_PanelHide" xml:space="preserve"><value>Hide the task panel</value></data>
 </root>

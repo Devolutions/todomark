@@ -72,6 +72,13 @@ public partial class MainWindow : Window
         this.ApplyTheme(this.settings.Theme);
         Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont, this.settings.WordWrap);
         Devolutions.Todomark.Views.TodoAppearance.LoadHiddenStatusParts(this.settings.HiddenStatusParts);
+        Devolutions.Todomark.Views.TodoAppearance.LoadTaskPanel(this.settings.TaskPanel, this.settings.TaskPanelWidth);
+        Devolutions.Todomark.Views.TodoAppearance.TaskPanelChanged += (_, _) =>
+        {
+            this.settings.TaskPanel = Devolutions.Todomark.Views.TodoAppearance.TaskPanel;
+            this.settings.TaskPanelWidth = Devolutions.Todomark.Views.TodoAppearance.TaskPanelWidth;
+            this.settings.Save();
+        };
         this.WordWrapItem.IsChecked = this.settings.WordWrap;
         Devolutions.Todomark.Views.TodoAppearance.Changed += (_, _) =>
         {
@@ -1005,7 +1012,7 @@ public partial class MainWindow : Window
             return !tab.IsDirty;
         }
 
-        string? path = await this.PickSavePath("tasks.todomark", tab.IsNew ? WindowStrings.Save_NewTitle : WindowStrings.Save_AsTitle);
+        string? path = await this.PickSavePath(tab.SuggestedFileName, tab.IsNew ? WindowStrings.Save_NewTitle : WindowStrings.Save_AsTitle);
         if (path == null)
         {
             return false;
@@ -1803,7 +1810,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        string? path = await this.PickSavePath(tab.FilePath != null ? Path.GetFileName(tab.FilePath) : "tasks.todomark", tab.IsNew ? WindowStrings.Save_NewTitle : WindowStrings.Save_AsTitle);
+        string? path = await this.PickSavePath(tab.SuggestedFileName, tab.IsNew ? WindowStrings.Save_NewTitle : WindowStrings.Save_AsTitle);
         if (path != null)
         {
             SaveTextTo(path, tab.ViewModel.Text);

@@ -9,6 +9,7 @@ using Devolutions.Todomark.Views.Resources;
 using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
+using global::Avalonia.Controls.Shapes;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
 using global::Avalonia.VisualTree;
@@ -431,6 +432,17 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             (fore, back) = ("accent-danger-500", "accent-danger-100");
         }
 
+        if (drawn == TodoMarkerType.Tag && this.StylePill(marker) is { } styled)
+        {
+            if (filters)
+            {
+                ToolTip.SetTip(styled, tip);
+                this.FilterOnClick(styled, marker.Raw);
+            }
+
+            return styled;
+        }
+
         Border pill = this.PillShape(Label(marker, drawn, today), fore, back, tip, 8);
         if (filters)
         {
@@ -438,6 +450,62 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         }
 
         return pill;
+    }
+
+    // @color and @progress drawn as what they mean, as on a board card: a dot of the colour with its name, a small bar
+    // with the percent. Null for any other tag, or a value the board would not show either.
+    private Border? StylePill(TodoMarker marker)
+    {
+        if (marker.Name == "color" && TodoTaskStyle.IsColor(marker.Value))
+        {
+            string color = marker.Value!.ToLowerInvariant();
+            Border pill = this.PillShape(TodoWorkspaceView.ColorName(color), "text-300", "fill-100", marker.Raw, 8);
+            TextBlock name = (TextBlock)pill.Child!;
+            pill.Child = null;
+            pill.Child = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 4,
+                Children =
+                {
+                    new Ellipse { Width = Math.Round(fontSize() * 0.6), Height = Math.Round(fontSize() * 0.6), Fill = TodoRowViewModel.BrushOf(color), VerticalAlignment = VerticalAlignment.Center },
+                    name,
+                },
+            };
+            return pill;
+        }
+
+        if (marker.Name == "progress" && TodoTaskStyle.ProgressOf(marker.Value) is >= 0 and int percent)
+        {
+            Border pill = this.PillShape(percent.ToString(CultureInfo.InvariantCulture) + "%", "text-300", "fill-100", Fmt(ViewStrings.Pill_ProgressTip, percent), 8);
+            TextBlock label = (TextBlock)pill.Child!;
+            pill.Child = null;
+            double width = Math.Round(fontSize() * 2.2);
+            double height = Math.Max(3, Math.Round(fontSize() * 0.3));
+            pill.Child = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 5,
+                Children =
+                {
+                    new Grid
+                    {
+                        Width = width,
+                        Height = height,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Children =
+                        {
+                            new Border { CornerRadius = new CornerRadius(height / 2), Background = brush("fill-400") },
+                            new Border { CornerRadius = new CornerRadius(height / 2), Background = brush(percent == 100 ? "accent-success-500" : "accent-brand-500"), Width = width * percent / 100, HorizontalAlignment = HorizontalAlignment.Left },
+                        },
+                    },
+                    label,
+                },
+            };
+            return pill;
+        }
+
+        return null;
     }
 
     // Squarer than a tag's pill, so a badge reads as a group label rather than one more marker.

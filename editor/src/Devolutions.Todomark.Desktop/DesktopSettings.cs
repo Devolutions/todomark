@@ -29,6 +29,11 @@ public sealed class DesktopSettings
 
     public string Me { get; set; } = "me";
 
+    // Values from a newer build that this one does not know: read and written back as they were, so going back a
+    // version and forward again loses no setting.
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Unknown { get; set; }
+
     public bool CloseToTray { get; set; } = true;
 
     // Windows only: a minimized window goes to the tray instead of keeping a taskbar button beside the tray icon.
@@ -46,6 +51,11 @@ public sealed class DesktopSettings
     // Off: long lines scroll sideways instead of wrapping (View > Word wrap, Alt+Z). Off for new installs; settings saved
     // before keep their value, since every field is written out.
     public bool WordWrap { get; set; }
+
+    // The task panel beside the list and the board, and its width.
+    public bool TaskPanel { get; set; }
+
+    public double TaskPanelWidth { get; set; } = 340;
 
     public Dictionary<string, string> BadgeColors { get; set; } = [];
 
@@ -91,6 +101,19 @@ public sealed class DesktopSettings
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
+            // A file this build can't read (a value a newer build changed the shape of) would be overwritten by the next
+            // save: keep it beside, as settings.json.unreadable, so nothing is lost for good.
+            if (ex is JsonException)
+            {
+                try
+                {
+                    File.Copy(SettingsPath, SettingsPath + ".unreadable", overwrite: true);
+                }
+                catch (Exception copy) when (copy is IOException or UnauthorizedAccessException)
+                {
+                }
+            }
+
             return new DesktopSettings();
         }
     }
@@ -130,6 +153,9 @@ public sealed class WindowPlacement
     public double Height { get; set; }
 
     public bool Maximized { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Unknown { get; set; }
 }
 
 public sealed class SheetState
@@ -144,6 +170,9 @@ public sealed class SheetState
 
     // "Not for this sheet" on the offer to archive its closed tasks.
     public bool NoArchiveOffer { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Unknown { get; set; }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true)]

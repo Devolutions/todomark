@@ -15,6 +15,9 @@ public sealed class TodoUpdateRequest
 
     public string? Category { get; init; }
 
+    // 2h, 1.5d, 30m.
+    public string? Estimate { get; init; }
+
     public IReadOnlyList<string> AddTags { get; init; } = [];
 
     public IReadOnlyList<string> RemoveTags { get; init; } = [];
@@ -33,6 +36,14 @@ public static class TodoUpdate
     public const string None = "none";
 
     public static (List<string> Lines, int Line) Apply(TodoDocument doc, TodoTask task, TodoUpdateRequest request)
+    {
+        string text = ApplyText(task, request);
+        List<string> lines = text == task.Text ? [.. doc.Lines] : TodoEdits.SetText(doc.Lines, task.Line, text);
+        return request.Section is { } section ? MoveToSection(lines, task, section) : (lines, task.Line);
+    }
+
+    // The task's new text after its box; Section is not applied here.
+    public static string ApplyText(TodoTask task, TodoUpdateRequest request)
     {
         string text = task.Text;
         if (request.Title is { } title)
@@ -58,6 +69,15 @@ public static class TodoUpdate
         if (request.Category is { } category)
         {
             text = TodoEdits.SetCategory(text, string.Equals(category, None, StringComparison.OrdinalIgnoreCase) ? null : category.TrimStart('@'));
+        }
+
+        // Empty removes it; a value that is not an estimate changes nothing.
+        if (request.Estimate is { } estimate && (estimate.Trim().TrimStart('~') is not { Length: > 0 } typed || TodoParser.IsEstimateValue(typed)))
+        {
+            // ~2h and its twin @estimate=2h both go; a new one is written in the short form.
+            string value = estimate.Trim().TrimStart('~');
+            text = TodoEdits.RemoveMarkers(text, static m => m.Type == TodoMarkerType.Estimate || IsTag(m, "estimate"));
+            text = TodoParser.IsEstimateValue(value) ? Append(text, "~" + value.ToLowerInvariant()) : text;
         }
 
         foreach (string tag in request.RemoveTags)
@@ -87,8 +107,7 @@ public static class TodoUpdate
             text = present ? text : Append(text, "#" + name);
         }
 
-        List<string> lines = text == task.Text ? [.. doc.Lines] : TodoEdits.SetText(doc.Lines, task.Line, text);
-        return request.Section is { } section ? MoveToSection(lines, task, section) : (lines, task.Line);
+        return text;
     }
 
     // Moves the task's block to the end of a section, created at the end of the file when missing. A subtask moved out

@@ -204,6 +204,31 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
     public string ToolTip => (this.Store?.Path ?? WindowStrings.Sheet_NotSavedAnywhere) + (this.IsDirty ? "\n" + WindowStrings.Sheet_Unsaved_Tip : string.Empty);
 
+    // The name Save offers: the file's own, else the sheet's first heading ("# Release 2027.2" gives
+    // "Release 2027.2.todomark"), else tasks.todomark.
+    public string SuggestedFileName
+    {
+        get
+        {
+            if (this.FilePath != null)
+            {
+                return Path.GetFileName(this.FilePath);
+            }
+
+            string? heading = TodoParser.Parse(this.ViewModel.Text).Sections.Select(static s => s.Name).FirstOrDefault(static n => !string.IsNullOrWhiteSpace(n));
+            string stem = heading == null ? string.Empty : string.Concat(heading.Select(static c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? ' ' : c));
+            stem = string.Join(' ', stem.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Trim('.', ' ');
+            if (stem.Length > 60)
+            {
+                stem = stem[..60].TrimEnd('.', ' ');
+            }
+
+            // Windows refuses a file named after a device, whatever the extension.
+            bool reserved = System.Text.RegularExpressions.Regex.IsMatch(stem, @"^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return (stem.Length == 0 || reserved ? "tasks" : stem) + ".todomark";
+        }
+    }
+
     // Edits that are not in the file yet, or a sheet without a file that was changed.
     public bool IsDirty => this.Store != null ? this.ViewModel.Text != this.Store.BaseText : this.ViewModel.Text != this.startText;
 

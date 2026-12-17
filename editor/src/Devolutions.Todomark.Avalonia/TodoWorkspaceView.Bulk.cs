@@ -65,6 +65,7 @@ public partial class TodoWorkspaceView
 
     private void RefreshBoardSelection()
     {
+        this.QueueTaskPanel();
         foreach (Border card in this.BoardScroller.GetVisualDescendants().OfType<Border>().Where(static b => b.Classes.Contains("card")))
         {
             card.Classes.Set("selected", card.DataContext is TodoRowViewModel row && this.boardSelection.Contains(row.Task.Line));
@@ -142,6 +143,13 @@ public partial class TodoWorkspaceView
             };
             row.Children.Add(button);
         }
+
+        Button colorButton = this.BarButton(ViewStrings.Bulk_Color, ViewStrings.Bulk_Color_Tip);
+        colorButton.Click += (_, _) => ShowItems(colorButton, this.ColorItems(lines, done));
+        row.Children.Add(colorButton);
+        Button progressButton = this.BarButton(ViewStrings.Bulk_Progress, ViewStrings.Bulk_Progress_Tip);
+        progressButton.Click += (_, _) => ShowItems(progressButton, this.ProgressItems(lines, done));
+        row.Children.Add(progressButton);
 
         // Only when one of their badges, tags or categories can become another kind.
         if (this.viewModel?.Document is { } doc && this.LabelMoveItems(doc, lines(), wholeSheet: false).Count > 0)

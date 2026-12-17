@@ -62,4 +62,32 @@ public sealed class TodoBulkTests
         Assert.Equal("A note line", lines[3]);
         Assert.Equal(6, lines.Count);
     }
+
+    [Fact]
+    public void UpdateWritesEachTaskOnItsOwnLine()
+    {
+        TodoDocument doc = TodoParser.Parse("# Work\n[ ] Write the report @ops #ana ~1h\n[ ] Review the build #ana #marc\nA note line\n");
+        List<string> lines = TodoBulk.Update(doc, [1, 2, 3], _ => new TodoUpdateRequest { Estimate = "2H", RemovePeople = ["ana"], AddTags = ["review"] })!;
+        Assert.Equal("[ ] Write the report @ops ~2h @review", lines[1]);
+        Assert.Equal("[ ] Review the build #marc ~2h @review", lines[2]);
+        Assert.Equal("A note line", lines[3]);
+        Assert.Equal(doc.Lines.Count, lines.Count);
+    }
+
+    [Fact]
+    public void UpdateRemovesAnEstimateInEitherFormAndRefusesABadOne()
+    {
+        TodoDocument doc = TodoParser.Parse("[ ] One ~1h\n[ ] Two @estimate=3d\n");
+        List<string> cleared = TodoBulk.Update(doc, [0, 1], _ => new TodoUpdateRequest { Estimate = string.Empty })!;
+        Assert.Equal("[ ] One", cleared[0]);
+        Assert.Equal("[ ] Two", cleared[1]);
+        Assert.Null(TodoBulk.Update(doc, [0], _ => new TodoUpdateRequest { Estimate = "soon" }));
+    }
+
+    [Fact]
+    public void UpdateThatChangesNothingIsNull()
+    {
+        TodoDocument doc = TodoParser.Parse("[ ] One @@ops\n");
+        Assert.Null(TodoBulk.Update(doc, [0], _ => new TodoUpdateRequest { Category = "ops" }));
+    }
 }

@@ -29,6 +29,7 @@ public partial class TodoWorkspaceView : UserControl
     public TodoWorkspaceView()
     {
         this.InitializeComponent();
+        this.InitTaskPanel();
         this.NavList.ContainerPrepared += static (_, e) =>
         {
             // Separator rows stay thin and out of keyboard navigation.
@@ -395,6 +396,7 @@ public partial class TodoWorkspaceView : UserControl
             this.viewModel.PropertyChanged -= this.OnViewModelPropertyChanged;
             this.viewModel.SectionsChanged -= this.OnSectionsChanged;
             this.viewModel.PropertyChanged -= this.OnStatusChanged;
+            this.viewModel.PropertyChanged -= this.OnTaskPanelViewModelChanged;
         }
 
         this.HideToast();
@@ -410,7 +412,9 @@ public partial class TodoWorkspaceView : UserControl
         this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
         this.viewModel.SectionsChanged += this.OnSectionsChanged;
         this.viewModel.PropertyChanged += this.OnStatusChanged;
+        this.viewModel.PropertyChanged += this.OnTaskPanelViewModelChanged;
         this.LoadText(this.viewModel.Text);
+        this.QueueTaskPanel();
         this.SyncNavSelection();
     }
 
@@ -1479,6 +1483,22 @@ public partial class TodoWorkspaceView : UserControl
             MenuItem due = new() { Header = WorkspaceStrings.Menu_DueDate };
             due.Click += (_, _) => this.ShowDuePicker(index);
             menu.Items.Add(due);
+
+            List<int> TargetLines() => this.SelectionSpan() is { } span && span.EndLine > span.Line && index >= span.Line && index <= span.EndLine ? this.SelectedTaskLines() : [index];
+            MenuItem color = new() { Header = WorkspaceStrings.Menu_Color };
+            foreach (Control item in this.ColorItems(TargetLines))
+            {
+                color.Items.Add(item);
+            }
+
+            MenuItem progress = new() { Header = WorkspaceStrings.Menu_Progress };
+            foreach (Control item in this.ProgressItems(TargetLines))
+            {
+                progress.Items.Add(item);
+            }
+
+            menu.Items.Add(color);
+            menu.Items.Add(progress);
         }
 
         if (this.MoveToSectionItem(doc, index) is { } move)

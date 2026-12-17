@@ -162,4 +162,6 @@
   <data name="Conflict_Damaged_Text" xml:space="preserve"><value>Die Datei auf dem Datenträger scheint jetzt beschädigt zu sein (geleert, oder NUL-Zeichen nach einem Stromausfall oder von einem Synchronisierungsclient). Ihre Version bleibt hier erhalten: „Meine behalten“ schreibt sie zurück.</value></data>
   <data name="Disk_Updated_One" xml:space="preserve"><value>Vom Datenträger aktualisiert: {0} Zeile von einem anderen Programm geändert  ·  Strg+Z macht es rückgängig</value></data>
   <data name="Disk_Updated_Other" xml:space="preserve"><value>Vom Datenträger aktualisiert: {0} Zeilen von einem anderen Programm geändert  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Palette_PanelShow" xml:space="preserve"><value>Aufgabenbereich einblenden</value></data>
+  <data name="Palette_PanelHide" xml:space="preserve"><value>Aufgabenbereich ausblenden</value></data>
 </root>
