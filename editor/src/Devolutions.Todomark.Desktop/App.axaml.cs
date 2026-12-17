@@ -91,5 +91,12 @@ public partial class App : Application
 
     private void OnTrayShow(object? sender, EventArgs e) => this.window?.ShowFromTray();
 
+    // A dialog needs its owner on screen.
+    private void OnTraySettings(object? sender, EventArgs e)
+    {
+        this.window?.ShowFromTray();
+        this.window?.OpenAppSettings();
+    }
+
     private void OnTrayExit(object? sender, EventArgs e) => this.window?.ExitApp();
 }

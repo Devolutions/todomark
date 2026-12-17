@@ -114,6 +114,7 @@ public partial class TodoWorkspaceView : UserControl
         (WorkspaceStrings.Shortcut_BoardSelect_Keys, WorkspaceStrings.Shortcut_BoardSelect),
         ("F2", WorkspaceStrings.Shortcut_EditRow),
         (WorkspaceStrings.Shortcut_ViewsPanel_Keys, WorkspaceStrings.Shortcut_ViewsPanel),
+        (WorkspaceStrings.Shortcut_AppSettings_Keys, WorkspaceStrings.Shortcut_AppSettings),
         (WorkspaceStrings.Shortcut_ListSettings_Keys, WorkspaceStrings.Shortcut_ListSettings),
         (WorkspaceStrings.Shortcut_RawText_Keys, WorkspaceStrings.Shortcut_RawText),
         (WorkspaceStrings.Shortcut_NextSheet_Keys, WorkspaceStrings.Shortcut_NextSheet),

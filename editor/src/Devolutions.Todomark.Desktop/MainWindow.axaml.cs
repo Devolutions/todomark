@@ -1298,6 +1298,8 @@ public partial class MainWindow : Window
             Item(WindowStrings.Menu_ShowInFinder, () => this.OnShowInFolder(null, args)),
             new NativeMenuItemSeparator(),
             Item(WindowStrings.Menu_CloseSheet, () => this.OnCloseActive(null, args), "Meta+W"),
+            new NativeMenuItemSeparator(),
+            Item(WindowStrings.Palette_AppSettings, this.OpenAppSettings, "Meta+OemComma"),
         };
         NativeMenu appearance = new()
         {
@@ -1395,6 +1397,10 @@ public partial class MainWindow : Window
         if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.K)
         {
             this.TogglePalette();
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.OemComma)
+        {
+            this.OpenAppSettings();
         }
         else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.O)
         {
@@ -1855,6 +1861,11 @@ public partial class MainWindow : Window
     }
 
     private void OnSample(object? sender, RoutedEventArgs e) => this.OpenSheet(null);
+
+    private void OnAppSettings(object? sender, RoutedEventArgs e) => this.OpenAppSettings();
+
+    // The app's settings, with or without a sheet open; ShowApp keeps it to one window.
+    public async void OpenAppSettings() => await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this);
 
     // A new unsaved sheet each time, so trying the examples never changes a file.
     private void OnWalkthrough(object? sender, RoutedEventArgs e) => this.OpenSheet(null, newText: TodoWalkthrough.Create(DateTime.Now));

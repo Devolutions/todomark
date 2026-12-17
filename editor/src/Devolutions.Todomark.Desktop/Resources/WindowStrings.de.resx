@@ -164,4 +164,5 @@
   <data name="Disk_Updated_Other" xml:space="preserve"><value>Vom Datenträger aktualisiert: {0} Zeilen von einem anderen Programm geändert  ·  Strg+Z macht es rückgängig</value></data>
   <data name="Palette_PanelShow" xml:space="preserve"><value>Aufgabenbereich einblenden</value></data>
   <data name="Palette_PanelHide" xml:space="preserve"><value>Aufgabenbereich ausblenden</value></data>
+  <data name="Palette_AppSettings" xml:space="preserve"><value>App-Einstellungen…</value></data>
 </root>

@@ -136,7 +136,7 @@
   <data name="Appearance_Language_Name" xml:space="preserve"><value>Language</value></data>
   <data name="Appearance_Language_Desc" xml:space="preserve"><value>Applies the next time Todomark starts.</value></data>
   <data name="Appearance_Wrap_Name" xml:space="preserve"><value>Word wrap</value></data>
-  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Wrap long tasks onto the next line, or keep one line per task and scroll sideways (Alt+Z).</value></data>
+  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Keep one line per task and scroll sideways, or wrap long tasks onto the next line (Alt+Z).</value></data>
   <data name="Appearance_Wrap_On" xml:space="preserve"><value>Wrap</value></data>
   <data name="Appearance_Wrap_Off" xml:space="preserve"><value>One line, scroll</value></data>
   <data name="Appearance_Font_Name" xml:space="preserve"><value>Editor font</value></data>
@@ -200,4 +200,6 @@
   <data name="StatusPart_Place" xml:space="preserve"><value>Section and line</value></data>
   <data name="StatusPart_Wrap" xml:space="preserve"><value>Word wrap</value></data>
   <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Settings_SheetTitle" xml:space="preserve"><value>Sheet settings — {0}</value></data>
+  <data name="Link_AppSettings" xml:space="preserve"><value>App settings…</value></data>
 </root>

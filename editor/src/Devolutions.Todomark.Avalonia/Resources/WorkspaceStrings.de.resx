@@ -125,7 +125,7 @@
   <data name="Shortcut_EditRow" xml:space="preserve"><value>Heute, Geplant…: Aufgabe bearbeiten</value></data>
   <data name="Shortcut_ViewsPanel_Keys" xml:space="preserve"><value>Strg+B</value></data>
   <data name="Shortcut_ViewsPanel" xml:space="preserve"><value>Ansichtenleiste</value></data>
-  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Strg+,</value></data>
+  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Strg+Umschalt+,</value></data>
   <data name="Shortcut_ListSettings" xml:space="preserve"><value>Listeneinstellungen</value></data>
   <data name="Shortcut_RawText_Keys" xml:space="preserve"><value>Strg+R</value></data>
   <data name="Shortcut_RawText" xml:space="preserve"><value>Rohtext</value></data>
@@ -176,4 +176,6 @@
   <data name="Menu_Progress" xml:space="preserve"><value>Fortschritt</value></data>
   <data name="Toolbar_Panel_Tip" xml:space="preserve"><value>Aufgabenbereich ({0})</value></data>
   <data name="Toolbar_Panel_Name" xml:space="preserve"><value>Aufgabenbereich</value></data>
+  <data name="Shortcut_AppSettings" xml:space="preserve"><value>App-Einstellungen</value></data>
+  <data name="Shortcut_AppSettings_Keys" xml:space="preserve"><value>Strg+,</value></data>
 </root>

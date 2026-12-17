@@ -130,6 +130,7 @@
                                 <MenuItem x:Name="BadgeColorsMenu" Header="{x:Static res:MainStrings.Menu_BadgeColours}" />
                                 <MenuItem Header="{x:Static res:MainStrings.Menu_TextSize}" IsEnabled="False" />
                             </MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Settings}" InputGesture="Ctrl+OemComma" Click="OnAppSettings"><MenuItem.Icon><v:TodoIcon Kind="settings" /></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{x:Static res:MainStrings.Menu_Sample}" Click="OnSample"><MenuItem.Icon><v:TodoIcon Kind="sample" /></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{x:Static res:MainStrings.Menu_Walkthrough}" Click="OnWalkthrough" ToolTip.Tip="{x:Static res:MainStrings.Menu_Walkthrough_Tip}" />
                             <MenuItem Header="{x:Static res:MainStrings.Menu_About}" Click="OnAbout" />

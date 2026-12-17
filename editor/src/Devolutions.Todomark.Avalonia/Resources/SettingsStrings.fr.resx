@@ -136,7 +136,7 @@
   <data name="Appearance_Language_Name" xml:space="preserve"><value>Langue</value></data>
   <data name="Appearance_Language_Desc" xml:space="preserve"><value>S'applique au prochain démarrage de Todomark.</value></data>
   <data name="Appearance_Wrap_Name" xml:space="preserve"><value>Retour automatique à la ligne</value></data>
-  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Renvoie les longues tâches à la ligne suivante, ou garde une ligne par tâche avec défilement horizontal (Alt+Z).</value></data>
+  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Garde une ligne par tâche avec défilement horizontal, ou renvoie les longues tâches à la ligne suivante (Alt+Z).</value></data>
   <data name="Appearance_Wrap_On" xml:space="preserve"><value>Renvoyer</value></data>
   <data name="Appearance_Wrap_Off" xml:space="preserve"><value>Une ligne, défilement</value></data>
   <data name="Appearance_Font_Name" xml:space="preserve"><value>Police de l'éditeur</value></data>
@@ -200,4 +200,6 @@
   <data name="StatusPart_Place" xml:space="preserve"><value>Section et ligne</value></data>
   <data name="StatusPart_Wrap" xml:space="preserve"><value>Retour automatique à la ligne</value></data>
   <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
+  <data name="Settings_SheetTitle" xml:space="preserve"><value>Paramètres de la feuille — {0}</value></data>
+  <data name="Link_AppSettings" xml:space="preserve"><value>Paramètres de l'application…</value></data>
 </root>
