@@ -1864,26 +1864,8 @@ public partial class MainWindow : Window
 
     private void OnAppSettings(object? sender, RoutedEventArgs e) => this.OpenAppSettings();
 
-    private bool appSettingsOpen;
-
-    // The app's settings, with or without a sheet open. One at a time: the tray and the shortcut can both ask.
-    public async void OpenAppSettings()
-    {
-        if (this.appSettingsOpen)
-        {
-            return;
-        }
-
-        this.appSettingsOpen = true;
-        try
-        {
-            await Devolutions.Todomark.Views.TodoSettingsWindow.ForApp().ShowDialog(this);
-        }
-        finally
-        {
-            this.appSettingsOpen = false;
-        }
-    }
+    // The app's settings, with or without a sheet open; ShowApp keeps it to one window.
+    public async void OpenAppSettings() => await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this);
 
     // A new unsaved sheet each time, so trying the examples never changes a file.
     private void OnWalkthrough(object? sender, RoutedEventArgs e) => this.OpenSheet(null, newText: TodoWalkthrough.Create(DateTime.Now));

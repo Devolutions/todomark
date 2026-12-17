@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Devolutions.Todomark.Views.Resources;
 using global::Avalonia;
 using global::Avalonia.Automation;
@@ -184,7 +185,7 @@ public sealed class TodoSettingsWindow : Window
             {
                 // The way across: a sheet's settings are not where the theme or the language are.
                 Button appLink = LinkButton(SettingsStrings.Link_AppSettings, 13);
-                appLink.Click += async (_, _) => await ForApp().ShowDialog(this);
+                appLink.Click += async (_, _) => await ShowApp(this);
                 left.Children.Add(appLink);
             }
 
@@ -220,6 +221,29 @@ public sealed class TodoSettingsWindow : Window
 
     // The app's own settings, which need no sheet: the window the app menu, the palette and the tray open.
     public static TodoSettingsWindow ForApp(string? startPage = null) => new([], null, appOnly: true) { StartPage = startPage };
+
+    private static TodoSettingsWindow? openApp;
+
+    // The app's settings, one window at a time whichever way it is asked for: each Save writes every app setting, so a
+    // second window would put back what the first one changed. Asked again, the open one comes forward.
+    public static async Task ShowApp(Window owner)
+    {
+        if (openApp != null)
+        {
+            openApp.Activate();
+            return;
+        }
+
+        openApp = ForApp();
+        try
+        {
+            await openApp.ShowDialog(owner);
+        }
+        finally
+        {
+            openApp = null;
+        }
+    }
 
     protected override void OnOpened(EventArgs e)
     {

@@ -63,7 +63,8 @@ $published = (Invoke-RestMethod -Uri "https://api.github.com/repos/$Repository/r
 $releaseDate = ([datetime] $published).ToUniversalTime().ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
 
 $folder = Join-Path $OutputDirectory "manifests/d/Devolutions/Todomark/$Version"
-New-Item -ItemType Directory -Force -Path $folder | Out-Null
+# Absolute: the .NET writes below resolve a relative path from the process's folder, not PowerShell's location.
+$folder = (New-Item -ItemType Directory -Force -Path $folder).FullName
 $header = { param($type) "# yaml-language-server: `$schema=https://aka.ms/winget-manifest.$type.$schema.schema.json`n" }
 
 $versionYaml = (& $header 'version') + @"
