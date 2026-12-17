@@ -56,6 +56,23 @@ public static class TodoAppearance
 
     public static double TaskPanelWidth { get; private set; } = DefaultTaskPanelWidth;
 
+    // Views a user can do without: the board, and the sections list beside the sheet. Both shown until turned off.
+    public static bool HideBoard { get; private set; }
+
+    public static bool HideSections { get; private set; }
+
+    public static event EventHandler? ViewsChanged;
+
+    public static void LoadHiddenViews(bool board, bool sections)
+    {
+        if (board != HideBoard || sections != HideSections)
+        {
+            HideBoard = board;
+            HideSections = sections;
+            ViewsChanged?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
     public static event EventHandler? TaskPanelChanged;
 
     public static void LoadTaskPanel(bool open, double width)

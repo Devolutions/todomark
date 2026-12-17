@@ -42,8 +42,8 @@
   <data name="Tab_Close_Tip" xml:space="preserve"><value>Schließen (Strg+W)</value></data>
   <data name="Tab_Pinned_Tip" xml:space="preserve"><value>Angeheftet: Rechtsklick auf die Registerkarte zum Lösen</value></data>
   <data name="Tabs_AllSheets" xml:space="preserve"><value>Alle geöffneten Blätter</value></data>
-  <data name="Tabs_Add_Tip" xml:space="preserve"><value>Blatt neu anlegen oder öffnen</value></data>
-  <data name="Tabs_Add_Name" xml:space="preserve"><value>Blatt hinzufügen</value></data>
+  <data name="Tabs_Add_Tip" xml:space="preserve"><value>Neues Blatt</value></data>
+  <data name="Tabs_Add_Name" xml:space="preserve"><value>Neues Blatt</value></data>
   <data name="Search_Tip" xml:space="preserve"><value>Dieses Blatt durchsuchen, zu einem Blatt, Abschnitt oder einer Aufgabe springen oder einen Befehl ausführen</value></data>
   <data name="Search_Name" xml:space="preserve"><value>Suchen oder springen zu</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Suchen oder springen zu…</value></data>
@@ -87,4 +87,6 @@
   <data name="Tray_Add" xml:space="preserve"><value>Aufgabe hinzufügen…</value></data>
   <data name="Tray_Show" xml:space="preserve"><value>Todomark anzeigen</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
+  <data name="Tabs_More_Tip" xml:space="preserve"><value>Ein Blatt öffnen oder importieren</value></data>
+  <data name="Tabs_More_Name" xml:space="preserve"><value>Öffnen oder importieren</value></data>
 </root>

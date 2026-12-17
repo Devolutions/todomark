@@ -404,6 +404,14 @@ public static class SettingsStrings
 
     public static string Link_AppSettings => Get("Link_AppSettings");
 
+    public static string Behaviour_Board_Name => Get("Behaviour_Board_Name");
+
+    public static string Behaviour_Board_Desc => Get("Behaviour_Board_Desc");
+
+    public static string Behaviour_Sections_Name => Get("Behaviour_Sections_Name");
+
+    public static string Behaviour_Sections_Desc => Get("Behaviour_Sections_Desc");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

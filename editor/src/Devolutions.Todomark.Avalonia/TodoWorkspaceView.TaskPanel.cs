@@ -164,11 +164,19 @@ public sealed partial class TodoWorkspaceView
 
         ToolTip.SetTip(this.PanelToggle, Fmt(WorkspaceStrings.Toolbar_Panel_Tip, PanelKeyText()));
         TodoAppearance.TaskPanelChanged += this.OnTaskPanelSetting;
-        this.DetachedFromVisualTree += (_, _) => TodoAppearance.TaskPanelChanged -= this.OnTaskPanelSetting;
+        TodoAppearance.ViewsChanged += this.OnHiddenViewsSetting;
+        this.DetachedFromVisualTree += (_, _) =>
+        {
+            TodoAppearance.TaskPanelChanged -= this.OnTaskPanelSetting;
+            TodoAppearance.ViewsChanged -= this.OnHiddenViewsSetting;
+        };
         this.AttachedToVisualTree += (_, _) =>
         {
             TodoAppearance.TaskPanelChanged -= this.OnTaskPanelSetting;
             TodoAppearance.TaskPanelChanged += this.OnTaskPanelSetting;
+            TodoAppearance.ViewsChanged -= this.OnHiddenViewsSetting;
+            TodoAppearance.ViewsChanged += this.OnHiddenViewsSetting;
+            this.viewModel?.RefreshHiddenViews();
             this.OnTaskPanelSetting(null, EventArgs.Empty);
         };
 
@@ -217,6 +225,8 @@ public sealed partial class TodoWorkspaceView
         double max = Math.Max(TodoAppearance.MinTaskPanelWidth, Math.Min(TodoAppearance.MaxTaskPanelWidth, room));
         return Math.Clamp(width, TodoAppearance.MinTaskPanelWidth, max);
     }
+
+    private void OnHiddenViewsSetting(object? sender, EventArgs e) => this.viewModel?.RefreshHiddenViews();
 
     private void OnTaskPanelSetting(object? sender, EventArgs e)
     {
