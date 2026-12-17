@@ -104,9 +104,9 @@ jobs:
   package:
     needs: preflight
     runs-on: ${{ matrix.runner }}
-    # Manual runs sign the Windows packages with Azure Trusted Signing from this environment.
+    # Manual runs sign the Windows and macOS packages with the credentials of this environment.
     environment:
-      name: ${{ startsWith(matrix.rid, 'win-') && needs.preflight.outputs.signing_environment || '' }}
+      name: ${{ !startsWith(matrix.rid, 'linux-') && needs.preflight.outputs.signing_environment || '' }}
     permissions:
       contents: read
       id-token: write
@@ -125,6 +125,9 @@ jobs:
       VERSION: ${{ needs.preflight.outputs.version }}
       BINARY_VERSION: ${{ needs.preflight.outputs.binary_version }}
       SIGN: ${{ startsWith(matrix.rid, 'win-') && needs.preflight.outputs.signing_environment != '' }}
+      # Only publish-prod holds the Apple certificate and notarization credentials.
+      SIGN_MACOS: ${{ startsWith(matrix.rid, 'osx-') && needs.preflight.outputs.signing_environment == 'publish-prod' }}
+      MACOS_IDENTITY: "${{ startsWith(matrix.rid, 'osx-') && needs.preflight.outputs.signing_environment == 'publish-prod' && 'Developer ID Application: Devolutions inc.' || '-' }}"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -293,9 +296,70 @@ jobs:
             throw "The installed MSIX is incomplete or has version $($installed.Version), not $env:BINARY_VERSION."
           }
           Remove-AppxPackage -Package $installed.PackageFullName
+      - name: Check out shared Apple signing actions
+        if: env.SIGN_MACOS == 'true'
+        uses: actions/checkout@v6
+        with:
+          repository: Devolutions/actions
+          ref: v1
+          token: ${{ secrets.DEVOLUTIONSBOT_TOKEN }}
+          path: .ci/devolutions-actions
+          persist-credentials: false
+      - name: Set up Apple signing
+        if: env.SIGN_MACOS == 'true'
+        uses: ./.ci/devolutions-actions/macos-code-sign-setup
+        with:
+          base64_certificate: ${{ secrets.APPLE_APP_DEV_ID_APP_CERTIFICATE }}
+          certificate_password: ${{ secrets.APPLE_APP_DEV_ID_APP_CERTIFICATE_PASSWORD }}
+      - name: Keep the signing keychain unlocked through notarization
+        if: env.SIGN_MACOS == 'true'
+        run: security set-keychain-settings -lut 21600 build.keychain
+      - name: Build macOS app
+        if: runner.os == 'macOS'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $app = Join-Path $env:RUNNER_TEMP Todomark.app
+          ./packaging/macos-app.ps1 -Stage $env:STAGE -App $app -Version $env:VERSION -Identity $env:MACOS_IDENTITY
+          if ($env:SIGN_MACOS -eq 'true') {
+            ditto -c -k --keepParent $app (Join-Path $env:RUNNER_TEMP Todomark.zip)
+          }
+          "APP=$app" >> $env:GITHUB_ENV
+      - name: Notarize macOS app
+        if: env.SIGN_MACOS == 'true'
+        uses: ./.ci/devolutions-actions/macos-notarize
+        with:
+          apple_password: ${{ secrets.APPLE_BOT_PASSWORD }}
+          package_path: ${{ runner.temp }}/Todomark.zip
+          skip_checksum_validation: 'true'
+          skip_stapling: 'true'
+      - name: Staple macOS app
+        if: env.SIGN_MACOS == 'true'
+        run: xcrun stapler staple $env:APP
       - name: Build macOS app archive and disk image
         if: runner.os == 'macOS'
-        run: ./packaging/macos.ps1 -Stage $env:STAGE -OutputDirectory dist -Version $env:VERSION -Rid $env:RID
+        run: |
+          ./packaging/macos.ps1 -App $env:APP -OutputDirectory dist -Version $env:VERSION -Rid $env:RID `
+            -Identity $env:MACOS_IDENTITY
+      - name: Notarize macOS disk image
+        if: env.SIGN_MACOS == 'true'
+        uses: ./.ci/devolutions-actions/macos-notarize
+        with:
+          apple_password: ${{ secrets.APPLE_BOT_PASSWORD }}
+          package_path: dist/Devolutions.Todomark-${{ env.VERSION }}-${{ env.RID }}.dmg
+      - name: Verify macOS Gatekeeper acceptance
+        if: env.SIGN_MACOS == 'true'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $dmg = "dist/Devolutions.Todomark-$env:VERSION-$env:RID.dmg"
+          xcrun stapler validate $env:APP
+          spctl --assess --type execute --verbose $env:APP
+          spctl --assess --type open --context context:primary-signature --verbose $dmg
+          $sheet = Join-Path $env:RUNNER_TEMP signed.todo
+          Set-Content $sheet '[ ] Signed bundle smoke test'
+          $result = & "$env:APP/Contents/MacOS/Todomark" list --json --file $sheet | Out-String
+          if (($result | ConvertFrom-Json).title -cne 'Signed bundle smoke test') {
+            throw "The signed bundle did not list the smoke-test task: $result"
+          }
       - name: Build Linux archive, DEB and RPM
         if: runner.os == 'Linux'
         run: ./packaging/linux.ps1 -Stage $env:STAGE -OutputDirectory dist -Version $env:VERSION -Rid $env:RID

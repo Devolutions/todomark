@@ -71,8 +71,6 @@ Download the package for Apple Silicon (`osx-arm64`) or Intel (`osx-x64`) from [
 - **Disk image (`.dmg`)** — Open `Devolutions.Todomark-<version>-osx-<arch>.dmg` and drag **Todomark.app** into **Applications**.
 - **Archive (`.tar.gz`)** — Extract `Devolutions.Todomark-<version>-osx-<arch>.tar.gz` and move `Todomark.app` to `/Applications`.
 
-> **First launch note:** macOS builds are currently ad-hoc signed and not notarized, so Gatekeeper may show a warning the first time you open the app (allow it in **System Settings → Privacy & Security**).
->
 > **Using the CLI on macOS:** The same `Todomark` binary serves as both app and CLI. To use `todomark` from any terminal, symlink it onto your `PATH`:
 > ```sh
 > ln -sf /Applications/Todomark.app/Contents/MacOS/Todomark /usr/local/bin/todomark
