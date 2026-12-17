@@ -48,4 +48,13 @@ public class TodoOutlineTests
     {
         Assert.Empty(TodoOutline.Build(TodoParser.Parse("[ ] A\n[ ] B\n")));
     }
+
+    [Fact]
+    public void ASectionOfOnlyClosedTasksCountsThemApartFromTheOpenOnes()
+    {
+        List<TodoOutlineEntry> outline = TodoOutline.Build(TodoParser.Parse("# Todo\n[ ] A\n[x] B\n\n# Done\n[x] C\n[X] D\n[~] E"));
+
+        Assert.Equal([1, 0], outline.Select(static e => e.Open));
+        Assert.Equal([1, 3], outline.Select(static e => e.Closed));
+    }
 }

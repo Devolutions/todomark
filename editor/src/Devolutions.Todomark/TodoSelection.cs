@@ -201,7 +201,7 @@ public static class TodoSelection
                 // One category per task: the words leave the title and replace any category it had.
                 string rest = Tidy(left + right);
                 (int _, int indent) = TodoParser.IndentOf(rest);
-                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetCategory(rest[(indent + 4 <= rest.Length ? indent + 4 : rest.Length)..], name).Trim();
+                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetCategory(rest[TextStart(rest)..], name).Trim();
                 break;
             }
 
@@ -215,7 +215,7 @@ public static class TodoSelection
 
                 string rest = Tidy(left + right);
                 (int _, int indent) = TodoParser.IndentOf(rest);
-                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetDue(rest[Math.Min(indent + 4, rest.Length)..], due).Trim();
+                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetDue(rest[TextStart(rest)..], due).Trim();
                 break;
             }
 
@@ -237,7 +237,8 @@ public static class TodoSelection
         return from < to ? text[from..to] : null;
     }
 
-    private static int TextStart(string text) => Math.Min(TodoParser.IndentOf(text).Length + 4, text.Length);
+    // After the box and what follows it: one space as written, but a tab, more spaces or none are read as tasks too.
+    private static int TextStart(string text) => TodoLabels.TextStart(text) is >= 0 and var at ? at : Math.Min(TodoParser.IndentOf(text).Length + 4, text.Length);
 
     private static (int From, int To) Trim(string text, int from, int to)
     {

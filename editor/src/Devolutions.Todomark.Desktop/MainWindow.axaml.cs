@@ -92,6 +92,7 @@ public partial class MainWindow : Window
         };
 
         Devolutions.Todomark.Views.TodoSettingsWindow.App = new AppSettings(this);
+        this.Deactivated += (_, _) => this.lastDeactivated = DateTime.UtcNow;
 
         // Rebuilt when opened, never while open: replacing the clicked item kept the menu from closing.
         this.FillBadgeColorsMenu();
@@ -601,6 +602,22 @@ public partial class MainWindow : Window
                 this.ShowActivated = true;
             },
             DispatcherPriority.Background);
+    }
+
+    private DateTime lastDeactivated = DateTime.MinValue;
+
+    // In front just before the tray icon was clicked: pressing the icon makes the taskbar the active window first, so a
+    // window deactivated a moment ago counts as in front.
+    public bool WasInFront => this.IsVisible && this.WindowState != WindowState.Minimized
+        && (this.IsActive || DateTime.UtcNow - this.lastDeactivated < TimeSpan.FromSeconds(1));
+
+    // The tray icon's double-click on a window in front: to the tray, whatever the close button does. The icon brings it
+    // back, so nothing quits and nothing asks.
+    public void HideToTray()
+    {
+        this.SaveAll();
+        this.PersistOpenSheets();
+        this.Hide();
     }
 
     // The tray (double-click, Show Todomark), a second start: whatever state the window is in (hidden, minimized,

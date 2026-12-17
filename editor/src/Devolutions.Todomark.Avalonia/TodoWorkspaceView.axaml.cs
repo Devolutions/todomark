@@ -30,6 +30,7 @@ public partial class TodoWorkspaceView : UserControl
     {
         this.InitializeComponent();
         this.InitTaskPanel();
+        this.InitCardClicks();
         this.NavList.ContainerPrepared += static (_, e) =>
         {
             // Separator rows stay thin and out of keyboard navigation.
@@ -570,8 +571,16 @@ public partial class TodoWorkspaceView : UserControl
 
     private void OnRowEdit(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: TodoRowViewModel row } && this.viewModel != null)
+        if (sender is Control { DataContext: TodoRowViewModel row } card && this.viewModel != null)
         {
+            // On the board a click on the card's words edits it, a click on its padding only selects it (so its one-key
+            // shortcuts 1…6, D, C, P… work). Enter and F2 from the keyboard edit at once.
+            if (this.viewModel.IsBoardView && this.cardPressed && !this.cardPressedOnText)
+            {
+                card.Focus(NavigationMethod.Pointer);
+                return;
+            }
+
             this.viewModel.StartEdit(row);
         }
     }

@@ -51,7 +51,7 @@ public class TodoSpecDatesAndPlanningTagsTests
     }
 
     [Fact]
-    public void AHeadingNeedsTextAfterASpaceOrALetterAndATaskBoxNeedsASpaceAfterIt()
+    public void AHeadingNeedsTextAfterASpaceOrALetterAndATaskBoxMayLackItsSpace()
     {
         Assert.Single(TodoParser.Parse("#Title\n").Sections);
         Assert.Empty(TodoParser.Parse("#+TITLE: Plans\n").Sections);
@@ -60,7 +60,8 @@ public class TodoSpecDatesAndPlanningTagsTests
         Assert.Empty(TodoParser.Parse("####### Deep\n").Sections);
         Assert.Single(TodoParser.Parse("###### Six\n").Sections);
         Assert.Single(TodoParser.Parse("#  Spaced\n").Sections);
-        Assert.Empty(TodoParser.Parse("[ ]x\n").AllTasks());
+        Assert.Single(TodoParser.Parse("[ ]x\n").AllTasks());
+        Assert.Empty(TodoParser.Parse("[ ](x)\n").AllTasks());
         Assert.Single(TodoParser.Parse("[ ]\n").AllTasks());
         Assert.Equal("x", One("[ ] x").Title);
     }

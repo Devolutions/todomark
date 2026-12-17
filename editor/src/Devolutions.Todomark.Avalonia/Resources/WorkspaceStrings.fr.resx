@@ -32,7 +32,7 @@
   <data name="Badge_Help" xml:space="preserve"><value>Badge&#160;: n'affiche que les tâches qui l'ont&#160;; le menu contextuel le convertit</value></data>
   <data name="Badge_Tip" xml:space="preserve"><value>Clic pour n'afficher que ces tâches · clic droit pour convertir</value></data>
   <data name="Card_Tip" xml:space="preserve"><value>Glisser vers une autre colonne pour changer le statut · Ctrl+clic en sélectionne plusieurs</value></data>
-  <data name="Card_Edit_Tip" xml:space="preserve"><value>Clic pour modifier · F2</value></data>
+  <data name="Card_Edit_Tip" xml:space="preserve"><value>Clic pour sélectionner, re-clic pour modifier · E ou F2</value></data>
   <data name="Card_Progress_Tip" xml:space="preserve"><value>Avancement&#160;: @progress de la tâche, ou ses sous-tâches fermées</value></data>
   <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Afficher toutes les cartes de cette colonne</value></data>
   <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Afficher les tâches ouvertes</value></data>
@@ -118,7 +118,7 @@
   <data name="Shortcut_BoardColor" xml:space="preserve"><value>Tableau&#160;: colorier la carte en vert, jaune, orange, rouge, violet, bleu&#160;; 0 la retire (L les liste)</value></data>
   <data name="Shortcut_BoardDates" xml:space="preserve"><value>Tableau&#160;: échéance, avancement</value></data>
   <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Espace</value></data>
-  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Tableau&#160;: terminé ou non, m'assigner</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Tableau&#160;: terminé ou non, m'assigner, abandonner la carte (A ou Suppr)</value></data>
   <data name="Shortcut_BoardNew" xml:space="preserve"><value>Tableau&#160;: nouvelle carte dessous, modifier la carte</value></data>
   <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Ctrl+Espace</value></data>
   <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Tableau&#160;: sélectionner plusieurs cartes</value></data>

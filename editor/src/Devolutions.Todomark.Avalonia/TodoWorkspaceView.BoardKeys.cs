@@ -11,6 +11,7 @@ using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
 using global::Avalonia.Controls.Shapes;
 using global::Avalonia.Input;
+using global::Avalonia.Interactivity;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
 using global::Avalonia.Threading;
@@ -23,6 +24,36 @@ public partial class TodoWorkspaceView
     private static readonly int[] ProgressSteps = [0, 25, 50, 75, 100];
 
     private Popup? cardPrompt;
+
+    // Where the pointer went down on the board: a click on a card's words edits it, one on its padding only selects it.
+    private bool cardPressedOnText;
+
+    private bool cardPressedOnButton;
+
+    private bool cardPressed;
+
+    private void InitCardClicks()
+    {
+        this.BoardScroller.AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            this.cardPressed = true;
+            Visual? source = e.Source as Visual;
+            this.cardPressedOnText = source is TextBlock || (source as Control)?.GetSelfAndVisualAncestors().OfType<TextBlock>().Any() == true;
+            this.cardPressedOnButton = source?.GetSelfAndVisualAncestors().OfType<Button>().Any() == true;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+
+        // After the click the release raises, so a later Enter is the keyboard's.
+        this.BoardScroller.AddHandler(PointerReleasedEvent, (_, _) => Dispatcher.UIThread.Post(() => this.cardPressed = false, DispatcherPriority.Background), RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    // The card's title button holds the keyboard focus for the card: a click on the padding around it selects the card.
+    private void FocusCard(Control card)
+    {
+        if (card.GetVisualDescendants().OfType<Button>().FirstOrDefault(static b => b.Classes.Contains("link")) is { } button)
+        {
+            button.Focus(NavigationMethod.Pointer);
+        }
+    }
 
     private bool HandleBoardCardKeys(KeyEventArgs e, TodoRowViewModel row)
     {
@@ -87,7 +118,14 @@ public partial class TodoWorkspaceView
 
                 this.FocusRowLater(line);
                 return true;
-            case Key.T or Key.E:
+            case Key.A or Key.Delete:
+                // Dropped, not erased: the card leaves the board's columns but stays in the file, and Ctrl+Z brings it back.
+                this.ApplyBulk(TodoBulkAction.Status, "~", lines);
+                this.ClearBoardSelection();
+                this.viewModel.Status = TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Card_Dropped);
+                this.FocusRowLater(line);
+                return true;
+            case Key.T or Key.E or Key.F2:
                 this.viewModel.StartEdit(row);
                 return true;
             case Key.J:

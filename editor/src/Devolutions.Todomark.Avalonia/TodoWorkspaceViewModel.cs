@@ -61,7 +61,10 @@ public sealed class TodoSectionItem(TodoOutlineEntry entry)
 
     public string Name => this.Entry.Name;
 
-    public string CountText => this.Entry.Open == 0 ? string.Empty : this.Entry.Open.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    // The open tasks; a section with none (Done) shows its closed ones, paler, so it never looks empty.
+    public string CountText => (this.Entry.Open > 0 ? this.Entry.Open : this.Entry.Closed) is var n and > 0 ? n.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+
+    public double CountOpacity => this.Entry.Open > 0 ? 1 : 0.55;
 
     public global::Avalonia.Thickness Indent => new(Math.Max(0, this.Entry.Level - 1) * 12, 0, 0, 0);
 }
@@ -333,11 +336,13 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
 public sealed class TodoBoardColumnViewModel
 {
-    // A closed column (done, dropped) shows this many cards until asked for the rest: a sheet with thousands of done
-    // tasks would otherwise build thousands of cards on every change.
+    // A closed column (done, dropped) shows this many cards at first, and this many more each time it is asked: a card
+    // costs a few hundred kilobytes, so building thousands of done ones takes seconds and gigabytes.
     public const int ClosedLimit = 20;
 
-    public TodoBoardColumnViewModel(TodoBoardColumn column, IReadOnlyList<TodoTask> tasks, Func<TodoTask, TodoRowViewModel> row, bool showAll = true, Action? showMore = null)
+    public const int ClosedPage = 100;
+
+    public TodoBoardColumnViewModel(TodoBoardColumn column, IReadOnlyList<TodoTask> tasks, Func<TodoTask, TodoRowViewModel> row, int closedShown = ClosedLimit, Action? showMore = null)
     {
         this.Name = column.Status.Name + "  [" + column.Status.Char + "]";
         this.Status = column.Status.Char;
@@ -346,7 +351,7 @@ public sealed class TodoBoardColumnViewModel
         // cards are the last ones done.
         bool closed = column.Status.Kind == TodoStatusKind.Closed;
         IEnumerable<TodoTask> ordered = closed ? tasks.OrderByDescending(static t => TodoArchive.ClosedAt(t) ?? DateTime.MinValue) : tasks;
-        int shown = showAll || !closed ? tasks.Count : Math.Min(tasks.Count, ClosedLimit);
+        int shown = closed ? Math.Min(tasks.Count, closedShown) : tasks.Count;
         this.Rows = [.. ordered.Take(shown).Select(row)];
         this.Total = tasks.Count;
         this.ShowMoreCommand = new RelayCommand(_ => showMore?.Invoke());
@@ -366,7 +371,7 @@ public sealed class TodoBoardColumnViewModel
 
     public bool HasMore => this.Total > this.Rows.Count;
 
-    public string MoreText => Fmt(ViewStrings.Board_ShowMore, (this.Total - this.Rows.Count).ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
+    public string MoreText => Fmt(ViewStrings.Board_ShowMore, Math.Min(ClosedPage, this.Total - this.Rows.Count).ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
 
     public System.Windows.Input.ICommand ShowMoreCommand { get; }
 }
@@ -941,6 +946,18 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public void ToggleDone(TodoTask task) => this.Apply(TodoActions.ToggleDone(this.document, task, this.Me, this.Now));
 
+    // False when there was nothing to reorder (a subtask, or dropped on itself).
+    public bool MoveTaskNextTo(TodoTask task, TodoTask target, bool after)
+    {
+        if (TodoUpdate.MoveNextTo(this.document.Lines, task, target, after) is not { } lines)
+        {
+            return false;
+        }
+
+        this.Apply(lines);
+        return true;
+    }
+
     // A task (with its subtasks) or lines dragged here from another sheet's tab: to this sheet's inbox.
     public void ReceiveLines(IReadOnlyList<string> block)
     {
@@ -1208,8 +1225,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.RefreshProgress(todayMinutes, todayTasks);
     }
 
-    // Board columns whose hidden closed cards were asked for, by lane and status; kept for as long as the sheet is open.
-    private readonly HashSet<string> expandedColumns = [];
+    // How many cards each closed column shows, by lane and status, kept for as long as the sheet is open; a column not in
+    // it shows the first ClosedLimit.
+    private readonly Dictionary<string, int> closedShown = [];
 
     private void RefreshGroups()
     {
@@ -1239,9 +1257,10 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                 this.Lanes.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>
                 {
                     string key = lane.Name + "\n" + c.Status.Char;
-                    return new TodoBoardColumnViewModel(c, c.Tasks, Card, this.expandedColumns.Contains(key), () =>
+                    int shown = this.closedShown.GetValueOrDefault(key, TodoBoardColumnViewModel.ClosedLimit);
+                    return new TodoBoardColumnViewModel(c, c.Tasks, Card, shown, () =>
                     {
-                        this.expandedColumns.Add(key);
+                        this.closedShown[key] = shown + TodoBoardColumnViewModel.ClosedPage;
                         this.RefreshGroups();
                     });
                 })));

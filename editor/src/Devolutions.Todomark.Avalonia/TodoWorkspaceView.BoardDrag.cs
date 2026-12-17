@@ -136,10 +136,17 @@ public partial class TodoWorkspaceView
 
         if (!this.boardDragging || this.boardPress is not { } press)
         {
+            TodoRowViewModel? clicked = this.boardPress?.Row;
+            Border? clickedCard = this.boardPress?.Card;
             this.boardPress = null;
             if (this.boardSelection.Count > 0)
             {
                 this.ClearBoardSelection();
+            }
+
+            if (clicked != null && clickedCard != null && !this.cardPressedOnButton)
+            {
+                this.FocusCard(clickedCard);
             }
 
             return;
@@ -164,7 +171,21 @@ public partial class TodoWorkspaceView
 
             this.ClearBoardSelection();
         }
-        else if (target.Status != press.Row.Task.Char)
+        else if (target.Status == press.Row.Task.Status.Char)
+        {
+            // Same column: dropped on a card, it goes above it or below it, whichever half the pointer is in.
+            Point drop = e.GetPosition(this.BoardScroller);
+            if (FindClassed(this.BoardScroller.GetVisualAt(drop), "card") is { DataContext: TodoRowViewModel over } card && over.Owner == null && press.Row.Owner == null
+                && over.Task.Line != press.Row.Task.Line)
+            {
+                bool after = e.GetPosition(card).Y > card.Bounds.Height / 2;
+                if (this.viewModel.MoveTaskNextTo(press.Row.Task, over.Task, after))
+                {
+                    this.viewModel.Status = TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Card_Reordered);
+                }
+            }
+        }
+        else
         {
             this.viewModel.SetTaskStatus(press.Row.Task, target.Status);
             this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(ViewStrings.Status_Moved_To, target.StatusName));
