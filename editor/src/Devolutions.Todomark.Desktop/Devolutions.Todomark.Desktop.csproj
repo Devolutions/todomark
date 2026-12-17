@@ -13,6 +13,8 @@
         <!-- Precompiled code starts about 40% faster; a compressed single file would unpack itself on every start. -->
         <PublishReadyToRun Condition="'$(PublishAot)' != 'true'">true</PublishReadyToRun>
         <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+        <!-- The app's languages. Without this, every package's translations (dozens of languages) would ship too. -->
+        <SatelliteResourceLanguages>en;fr;de</SatelliteResourceLanguages>
     </PropertyGroup>
 
     <ItemGroup>

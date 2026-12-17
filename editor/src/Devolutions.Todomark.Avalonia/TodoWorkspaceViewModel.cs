@@ -1066,7 +1066,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private void RefreshNav()
     {
-        List<(string Key, string Name)> wanted = [(ListKey, "List"), (BoardKey, "Board"), (string.Empty, string.Empty), (TodoViews.Today, "Today"), (TodoViews.Planned, "Planned"), (TodoViews.Important, "Important")];
+        List<(string Key, string Name)> wanted = [(ListKey, Resources.Strings.Nav_List), (BoardKey, Resources.Strings.Nav_Board), (string.Empty, string.Empty), (TodoViews.Today, Resources.Strings.Nav_Today), (TodoViews.Planned, Resources.Strings.Nav_Planned), (TodoViews.Important, Resources.Strings.Nav_Important)];
         List<TodoSavedView> saved = TodoViews.SavedViews(this.document.Header).ToList();
         if (saved.Count > 0)
         {

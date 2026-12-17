@@ -23,6 +23,9 @@ public sealed class DesktopSettings
     // System, Light or Dark.
     public string Theme { get; set; } = "System";
 
+    // The language of the app: empty for the system's, or "en", "fr", "de". Applied at the next start.
+    public string Language { get; set; } = string.Empty;
+
 
     public string Me { get; set; } = "me";
 

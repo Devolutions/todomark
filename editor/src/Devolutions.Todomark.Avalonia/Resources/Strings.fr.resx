@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="Nav_Board" xml:space="preserve"><value>Tableau</value></data>
+  <data name="Nav_Today" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="Nav_Planned" xml:space="preserve"><value>Planifié</value></data>
+  <data name="Nav_Important" xml:space="preserve"><value>Important</value></data>
+  <data name="Sections_Header" xml:space="preserve"><value>SECTIONS</value></data>
+  <data name="Sections_Tip" xml:space="preserve"><value>Afficher ou masquer les sections de cette feuille (Ctrl+Maj+O pour y aller)</value></data>
+</root>

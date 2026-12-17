@@ -5,6 +5,7 @@
              x:Class="Devolutions.Todomark.Views.TodoWorkspaceView"
              xmlns:v="using:Devolutions.Todomark.Views"
              xmlns:sys="using:System"
+             xmlns:res="using:Devolutions.Todomark.Views.Resources"
              x:DataType="vm:TodoWorkspaceViewModel">
     <UserControl.Styles>
         <!-- A leading "{Group}" of a task, as the editor draws it: squarer than a tag pill -->
@@ -177,10 +178,10 @@
             <Border Grid.Row="1" IsVisible="{Binding HasSections}" Margin="10,4,10,0" Padding="0,8,0,0"
                     BorderBrush="{DynamicResource border-200}" BorderThickness="0,1,0,0">
                 <Button Classes="link" Click="OnToggleSections" Padding="10,4" Cursor="Hand"
-                        ToolTip.Tip="Show or hide the sections of this sheet (Ctrl+Shift+O jumps to one)"
+                        ToolTip.Tip="{x:Static res:Strings.Sections_Tip}"
                         AutomationProperties.Name="Sections">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="SECTIONS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static res:Strings.Sections_Header}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Text="{Binding SectionsChevron}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
