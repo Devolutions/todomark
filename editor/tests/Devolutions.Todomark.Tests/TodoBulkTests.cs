@@ -85,6 +85,16 @@ public sealed class TodoBulkTests
     }
 
     [Fact]
+    public void UpdateClearsACategoryInEitherForm()
+    {
+        TodoDocument doc = TodoParser.Parse("[ ] One @category=ops\n[ ] Two @@ops\n");
+        List<string> cleared = TodoBulk.Update(doc, [0, 1], _ => new TodoUpdateRequest { Category = TodoUpdate.None })!;
+        Assert.Equal("[ ] One", cleared[0]);
+        Assert.Equal("[ ] Two", cleared[1]);
+        Assert.Equal("[ ] One @@docs", TodoBulk.Update(doc, [0], _ => new TodoUpdateRequest { Category = "docs" })![0]);
+    }
+
+    [Fact]
     public void UpdateThatChangesNothingIsNull()
     {
         TodoDocument doc = TodoParser.Parse("[ ] One @@ops\n");

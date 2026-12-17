@@ -68,6 +68,8 @@ public static class TodoUpdate
 
         if (request.Category is { } category)
         {
+            // @@ops and its twin @category=ops both go; a new one is written in the short form.
+            text = TodoEdits.RemoveMarkers(text, static m => IsTag(m, "category"));
             text = TodoEdits.SetCategory(text, string.Equals(category, None, StringComparison.OrdinalIgnoreCase) ? null : category.TrimStart('@'));
         }
 

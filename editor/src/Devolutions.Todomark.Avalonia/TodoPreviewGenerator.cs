@@ -456,7 +456,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     // with the percent. Null for any other tag, or a value the board would not show either.
     private Border? StylePill(TodoMarker marker)
     {
-        if (marker.Name == "color" && TodoTaskStyle.IsColor(marker.Value))
+        if (string.Equals(marker.Name, "color", StringComparison.OrdinalIgnoreCase) && TodoTaskStyle.IsColor(marker.Value))
         {
             string color = marker.Value!.ToLowerInvariant();
             Border pill = this.PillShape(TodoWorkspaceView.ColorName(color), "text-300", "fill-100", marker.Raw, 8);
@@ -475,7 +475,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             return pill;
         }
 
-        if (marker.Name == "progress" && TodoTaskStyle.ProgressOf(marker.Value) is >= 0 and int percent)
+        if (string.Equals(marker.Name, "progress", StringComparison.OrdinalIgnoreCase) && TodoTaskStyle.ProgressOf(marker.Value) is >= 0 and int percent)
         {
             Border pill = this.PillShape(percent.ToString(CultureInfo.InvariantCulture) + "%", "text-300", "fill-100", Fmt(ViewStrings.Pill_ProgressTip, percent), 8);
             TextBlock label = (TextBlock)pill.Child!;

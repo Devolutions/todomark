@@ -648,7 +648,7 @@ public partial class TodoWorkspaceView : UserControl
         {
             e.Handled = true;
         }
-        else if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && this.boardSelection.Count > 0)
+        else if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && this.boardSelection.Count > 0 && !(inText && this.TaskPanelHost.IsKeyboardFocusWithin))
         {
             this.ClearBoardSelection();
             e.Handled = true;

@@ -1101,20 +1101,22 @@ public partial class MainWindow : Window
                 continue;
             }
 
+            this.settings.Sheets.TryGetValue(key, out SheetState? old);
             this.settings.Sheets[key] = new SheetState
             {
                 View = tab.ViewModel.CurrentView == TodoWorkspaceViewModel.SearchKey ? null : tab.ViewModel.CurrentView,
                 Raw = tab.ViewModel.ShowRaw,
                 SidePanel = tab.ViewModel.ShowSidePanel,
                 Pinned = tab.IsPinned,
-                NoArchiveOffer = this.settings.Sheets.TryGetValue(key, out SheetState? old) && old.NoArchiveOffer,
+                NoArchiveOffer = old?.NoArchiveOffer == true,
+                Unknown = old?.Unknown,
             };
         }
 
         // A minimized window keeps the placement it had before.
         if (this.WindowState != WindowState.Minimized && this.normalPosition is { } position && this.normalSize is { } size)
         {
-            this.settings.Window = new WindowPlacement { X = position.X, Y = position.Y, Width = size.Width, Height = size.Height, Maximized = this.WindowState == WindowState.Maximized };
+            this.settings.Window = new WindowPlacement { X = position.X, Y = position.Y, Width = size.Width, Height = size.Height, Maximized = this.WindowState == WindowState.Maximized, Unknown = this.settings.Window?.Unknown };
         }
 
         this.settings.Save();

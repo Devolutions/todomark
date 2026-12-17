@@ -223,8 +223,8 @@ public sealed class SheetTab : ObservableObject, IDisposable
                 stem = stem[..60].TrimEnd('.', ' ');
             }
 
-            // Windows refuses a file named after a device, whatever the extension.
-            bool reserved = System.Text.RegularExpressions.Regex.IsMatch(stem, @"^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            // Windows refuses a file named after a device, whatever follows its first dot.
+            bool reserved = System.Text.RegularExpressions.Regex.IsMatch(stem.Split('.')[0].TrimEnd(), @"^(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
             return (stem.Length == 0 || reserved ? "tasks" : stem) + ".todomark";
         }
     }

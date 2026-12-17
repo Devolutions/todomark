@@ -210,9 +210,10 @@ public sealed partial class TodoWorkspaceView
 
     private double ClampPanelWidth(double width)
     {
-        // The list or the board keeps room to work: about 640 px for the views and the main area. Before the first
-        // layout the view has no width yet, and only the saved bounds apply.
-        double room = this.Bounds.Width > 0 ? this.Bounds.Width - 640 : TodoAppearance.MaxTaskPanelWidth;
+        // The list or the board keeps room to work: about 640 px for the views and the main area, plus the guide when it
+        // shows beside the panel. Before the first layout the view has no width yet, and only the saved bounds apply.
+        double guide = this.viewModel?.ShowGuide == true ? 320 : 0;
+        double room = this.Bounds.Width > 0 ? this.Bounds.Width - 640 - guide : TodoAppearance.MaxTaskPanelWidth;
         double max = Math.Max(TodoAppearance.MinTaskPanelWidth, Math.Min(TodoAppearance.MaxTaskPanelWidth, room));
         return Math.Clamp(width, TodoAppearance.MinTaskPanelWidth, max);
     }
@@ -235,6 +236,10 @@ public sealed partial class TodoWorkspaceView
         if (e.PropertyName is nameof(TodoWorkspaceViewModel.Text) or nameof(TodoWorkspaceViewModel.CurrentView))
         {
             this.QueueTaskPanel();
+        }
+        else if (e.PropertyName == nameof(TodoWorkspaceViewModel.ShowGuide) && !this.panelResizing)
+        {
+            this.TaskPanelHost.Width = this.ClampPanelWidth(TodoAppearance.TaskPanelWidth);
         }
     }
 
@@ -470,22 +475,26 @@ public sealed partial class TodoWorkspaceView
         this.panelFields.Children.Add(this.PanelField(ViewStrings.Panel_People, ViewStrings.Panel_SpacesHint, this.PanelText(string.Join(' ', people), string.Empty, ViewStrings.Panel_People, text =>
         {
             List<string> wanted = [.. text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(static n => TodoCompletion.ToName(n.TrimStart('#'))).Where(static n => n.Length > 0)];
-            return this.PanelUpdate(_ => new TodoUpdateRequest
+            bool written = this.PanelUpdate(_ => new TodoUpdateRequest
             {
                 RemovePeople = [.. people.Where(n => !wanted.Contains(n, StringComparer.OrdinalIgnoreCase))],
                 AddPeople = [.. wanted.Where(n => !people.Contains(n, StringComparer.OrdinalIgnoreCase))],
             }, ViewStrings.Status_Panel_People);
+            people = written ? wanted : people;
+            return written;
         })));
 
         List<string> tags = [.. TagsOf(first).Where(n => tasks.All(t => TagsOf(t).Contains(n, StringComparer.OrdinalIgnoreCase)))];
         this.panelFields.Children.Add(this.PanelField(ViewStrings.Panel_Tags, ViewStrings.Panel_SpacesHint, this.PanelText(string.Join(' ', tags), string.Empty, ViewStrings.Panel_Tags, text =>
         {
             List<string> wanted = [.. text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(static n => TodoCompletion.ToName(n.TrimStart('@'))).Where(static n => n.Length > 0)];
-            return this.PanelUpdate(_ => new TodoUpdateRequest
+            bool written = this.PanelUpdate(_ => new TodoUpdateRequest
             {
                 RemoveTags = [.. tags.Where(n => !wanted.Contains(n, StringComparer.OrdinalIgnoreCase))],
                 AddTags = [.. wanted.Where(n => !tags.Contains(n, StringComparer.OrdinalIgnoreCase))],
             }, ViewStrings.Status_Panel_Tags);
+            tags = written ? wanted : tags;
+            return written;
         })));
     }
 
@@ -583,7 +592,8 @@ public sealed partial class TodoWorkspaceView
         };
     }
 
-    // A text field written on Enter or when it loses the keys; Escape puts back what it showed.
+    // A text field written on Enter or when it loses the keys; Escape puts back what it showed. The panel keeps its fields
+    // while the keys stay in it, so after a commit what was written is the value the next edit starts from.
     private TextBox PanelText(string value, string placeholder, string name, Func<string, bool> commit, bool big = false)
     {
         TextBox box = new()
@@ -596,18 +606,20 @@ public sealed partial class TodoWorkspaceView
             TextWrapping = big ? TextWrapping.Wrap : TextWrapping.NoWrap,
             [global::Avalonia.Automation.AutomationProperties.NameProperty] = name,
         };
-        bool done = false;
         void Commit()
         {
-            if (done || (box.Text ?? string.Empty) == value)
+            string typed = box.Text ?? string.Empty;
+            if (typed == value)
             {
                 return;
             }
 
-            done = true;
-            if (!commit(box.Text ?? string.Empty))
+            if (commit(typed))
             {
-                done = false;
+                value = typed;
+            }
+            else
+            {
                 box.Text = value;
             }
 
@@ -675,12 +687,26 @@ public sealed partial class TodoWorkspaceView
         }
 
         (int Line, int Start, int End, int EndLine)? span = this.viewModel.IsListView ? this.SelectionSpan() : null;
+        List<string> before = [.. this.viewModel.Document.Lines.Select(static l => l.TrimEnd('\r'))];
+        HashSet<int> targets = [.. this.panelTargets];
         if (!apply())
         {
             return false;
         }
 
-        if (span is { } s && s.EndLine > s.Line)
+        string[] after = this.Editor.Text.Split('\n');
+        bool inPlace = after.Length == before.Count && Enumerable.Range(0, before.Count).All(i => targets.Contains(i) || after[i].TrimEnd('\r') == before[i]);
+        if (!inPlace)
+        {
+            this.panelTargets = [];
+            this.panelBoardLine = -1;
+            if (this.boardSelection.Count > 0)
+            {
+                this.ClearBoardSelection();
+            }
+        }
+
+        if (inPlace && span is { } s && s.EndLine > s.Line)
         {
             AvaloniaEdit.Document.TextDocument document = this.Editor.Document;
             int start = document.GetLineByNumber(s.Line + 1).Offset;
