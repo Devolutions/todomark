@@ -33,7 +33,7 @@ public static partial class TodoLabels
     public static int TextStart(string line)
     {
         int indent = TodoParser.IndentOf(line).Length;
-        return TodoParser.TaskRegex().Match(line, indent, line.Length - indent).Success ? Math.Min(line.Length, indent + 4) : -1;
+        return TodoParser.TaskRegex().Match(line, indent, line.Length - indent) is { Success: true } m ? m.Groups[2].Index : -1;
     }
 
     // The badges leading a task's text, with offsets in that text.

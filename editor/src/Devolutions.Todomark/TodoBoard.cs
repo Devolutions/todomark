@@ -34,9 +34,9 @@ public static class TodoBoard
         // Every status the file uses gets a column, plus the first open, active and closed ones (todo, doing, done) so a
         // card always has somewhere to be dragged.
         HashSet<char> main = [.. doc.Statuses.GroupBy(static s => s.Kind).Select(static g => g.First().Char)];
-        List<TodoStatus> used = doc.Statuses.Where(s => main.Contains(s.Char) || tasks.Any(x => x.Task.Char == s.Char)).ToList();
+        List<TodoStatus> used = doc.Statuses.Where(s => main.Contains(s.Char) || tasks.Any(x => x.Task.Status.Char == s.Char)).ToList();
         return lanes.Select(lane => new TodoBoardLane(lane, used
-            .Select(s => new TodoBoardColumn(s, tasks.Where(x => x.Lane == lane && x.Task.Char == s.Char).Select(static x => x.Task).ToList()))
+            .Select(s => new TodoBoardColumn(s, tasks.Where(x => x.Lane == lane && x.Task.Status.Char == s.Char).Select(static x => x.Task).ToList()))
             .ToList())).ToList();
     }
 

@@ -290,4 +290,6 @@
   <data name="Panel_Priority_High" xml:space="preserve"><value>High</value></data>
   <data name="Panel_Progress_None" xml:space="preserve"><value>None</value></data>
   <data name="Panel_Color_None" xml:space="preserve"><value>None</value></data>
+  <data name="Status_Card_Reordered" xml:space="preserve"><value>Card moved</value></data>
+  <data name="Status_Card_Dropped" xml:space="preserve"><value>Card dropped</value></data>
 </root>

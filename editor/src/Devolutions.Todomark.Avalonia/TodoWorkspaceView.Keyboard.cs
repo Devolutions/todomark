@@ -529,7 +529,7 @@ public partial class TodoWorkspaceView
         List<TodoBoardColumnViewModel> columns = [.. this.BoardScroller.GetVisualDescendants().OfType<Border>()
             .Where(static b => b.Classes.Contains("column")).Select(static b => b.DataContext).OfType<TodoBoardColumnViewModel>()];
         List<char> statuses = [.. columns.Select(static c => c.Status).Distinct()];
-        int at = statuses.IndexOf(row.Task.Char);
+        int at = statuses.IndexOf(row.Task.Status.Char);
         int next = at + step;
         if (at < 0 || next < 0 || next >= statuses.Count)
         {

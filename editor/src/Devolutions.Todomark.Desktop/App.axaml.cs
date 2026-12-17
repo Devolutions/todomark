@@ -53,6 +53,9 @@ public partial class App : Application
 
     private Avalonia.Threading.DispatcherTimer? trayClickTimer;
 
+    // Read at the first click of a double-click, before showing anything changes it.
+    private bool trayWindowWasInFront;
+
     // The tray icon has only Clicked: a double-click is a second click within the system's double-click time. Quick add
     // waits out that time and a little more (Clicked comes when the button is released, later than the press Windows
     // times), so a double-click always shows the window, never the box.
@@ -64,13 +67,24 @@ public partial class App : Application
             return;
         }
 
+        // A double-click switches the window: away to the tray when it was in front, back in front otherwise.
         if (this.trayClickTimer is { IsEnabled: true })
         {
             this.trayClickTimer.Stop();
             this.window?.CloseQuickAdd();
-            this.window?.ShowFromTray();
+            if (this.trayWindowWasInFront)
+            {
+                this.window?.HideToTray();
+            }
+            else
+            {
+                this.window?.ShowFromTray();
+            }
+
             return;
         }
+
+        this.trayWindowWasInFront = this.window?.WasInFront == true;
 
         TimeSpan doubleClick = this.PlatformSettings?.GetDoubleTapTime(Avalonia.Input.PointerType.Mouse) ?? TimeSpan.FromMilliseconds(500);
         if (this.trayClickTimer == null)

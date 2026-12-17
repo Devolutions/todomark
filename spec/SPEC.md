@@ -149,7 +149,7 @@ The order of lines is the order of the list. There is no sort key in the file. A
 
 ## Statuses
 
-A task starts with a box: `[`, one character, `]`, then a space or the end of the line. The character is the status. `[]` with nothing inside is text.
+A task starts with a box: `[`, one character, `]`, then a space or the end of the line. A reader also takes a tab or several spaces, and a missing space (`[x]Sent`) unless `(`, `[`, `]` or `:` follows, so `[x](link)` stays text. A writer writes one space. The character is the status. `[]` with nothing inside is text.
 
 Built-in statuses, valid without a header:
 

@@ -580,6 +580,10 @@ public static class ViewStrings
 
     public static string Panel_Color_None => Get("Panel_Color_None");
 
+    public static string Status_Card_Reordered => Get("Status_Card_Reordered");
+
+    public static string Status_Card_Dropped => Get("Status_Card_Dropped");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

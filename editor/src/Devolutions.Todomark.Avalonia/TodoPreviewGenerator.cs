@@ -185,7 +185,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             spans.Add(new Span(line.Offset + indent, 3, SpanKind.Box, task, null));
             // A closed task stays plain struck text, except for the Done stamps, which would read as noise.
             {
-                int textStart = line.Offset + indent + 4;
+                int textStart = line.Offset + (TodoLabels.TextStart(text) is >= 0 and var at ? at : indent + 4);
                 bool closed = task.IsClosed;
                 foreach ((int open, int close) in TodoParser.LiteralSpans(task.Text))
                 {

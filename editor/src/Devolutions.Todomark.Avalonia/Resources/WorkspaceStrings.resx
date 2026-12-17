@@ -32,7 +32,7 @@
   <data name="Badge_Help" xml:space="preserve"><value>Badge: shows only the tasks that have it; the context menu converts it</value></data>
   <data name="Badge_Tip" xml:space="preserve"><value>Click to show only these tasks · right-click to convert</value></data>
   <data name="Card_Tip" xml:space="preserve"><value>Drag to another column to change the status · Ctrl+click selects several</value></data>
-  <data name="Card_Edit_Tip" xml:space="preserve"><value>Click to edit · F2</value></data>
+  <data name="Card_Edit_Tip" xml:space="preserve"><value>Click to select, click again to edit · E or F2</value></data>
   <data name="Card_Progress_Tip" xml:space="preserve"><value>Progress: @progress on the task, or its closed subtasks</value></data>
   <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Show every card of this column</value></data>
   <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Show the open tasks</value></data>
@@ -118,7 +118,7 @@
   <data name="Shortcut_BoardColor" xml:space="preserve"><value>Board: colour the card green, yellow, orange, red, purple, blue; 0 removes it (L lists them)</value></data>
   <data name="Shortcut_BoardDates" xml:space="preserve"><value>Board: due date, progress</value></data>
   <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Space</value></data>
-  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: done or not done, assign to me</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: done or not done, assign to me, drop the card (A or Delete)</value></data>
   <data name="Shortcut_BoardNew" xml:space="preserve"><value>Board: new card below, edit the card</value></data>
   <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Ctrl+Space</value></data>
   <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Board: select several cards</value></data>

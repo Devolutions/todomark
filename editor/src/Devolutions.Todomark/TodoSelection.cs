@@ -188,7 +188,9 @@ public static class TodoSelection
             {
                 // Words naming a heading link to it; anything else becomes a sheet link with that name.
                 TodoHeading? heading = doc.Sections.FirstOrDefault(h => string.Equals(h.Name.Trim(), words.Trim(), StringComparison.OrdinalIgnoreCase));
-                lines[line] = left + "[[" + (heading != null ? "#" + heading.Name.Trim() : words.Trim()) + "]]" + right;
+                // "[ ]" then "[[": a task needs something other than [ after its box, so a space goes in when the box is bare.
+                string gap = left.TrimStart() is ['[', _, ']'] ? " " : string.Empty;
+                lines[line] = left + gap + "[[" + (heading != null ? "#" + heading.Name.Trim() : words.Trim()) + "]]" + right;
                 break;
             }
 
@@ -201,7 +203,7 @@ public static class TodoSelection
                 // One category per task: the words leave the title and replace any category it had.
                 string rest = Tidy(left + right);
                 (int _, int indent) = TodoParser.IndentOf(rest);
-                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetCategory(rest[(indent + 4 <= rest.Length ? indent + 4 : rest.Length)..], name).Trim();
+                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetCategory(rest[TextStart(rest)..], name).Trim();
                 break;
             }
 
@@ -215,7 +217,7 @@ public static class TodoSelection
 
                 string rest = Tidy(left + right);
                 (int _, int indent) = TodoParser.IndentOf(rest);
-                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetDue(rest[Math.Min(indent + 4, rest.Length)..], due).Trim();
+                lines[line] = rest[..(indent + 3)] + " " + TodoEdits.SetDue(rest[TextStart(rest)..], due).Trim();
                 break;
             }
 
@@ -237,7 +239,8 @@ public static class TodoSelection
         return from < to ? text[from..to] : null;
     }
 
-    private static int TextStart(string text) => Math.Min(TodoParser.IndentOf(text).Length + 4, text.Length);
+    // After the box and what follows it: one space as written, but a tab, more spaces or none are read as tasks too.
+    private static int TextStart(string text) => TodoLabels.TextStart(text) is >= 0 and var at ? at : Math.Min(TodoParser.IndentOf(text).Length + 4, text.Length);
 
     private static (int From, int To) Trim(string text, int from, int to)
     {

@@ -194,7 +194,7 @@
                     <DataTemplate x:DataType="vm:TodoSectionItem">
                         <Grid ColumnDefinitions="*,Auto" Margin="{Binding Indent}" Background="Transparent" ToolTip.Tip="{Binding Name}">
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13" />
-                            <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding CountText}" Opacity="{Binding CountOpacity}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" Margin="6,0,0,0" />
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

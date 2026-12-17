@@ -32,7 +32,7 @@
   <data name="Badge_Help" xml:space="preserve"><value>Badge: zeigt nur die Aufgaben, die es haben; das Kontextmenü wandelt es um</value></data>
   <data name="Badge_Tip" xml:space="preserve"><value>Klicken, um nur diese Aufgaben zu zeigen · Rechtsklick zum Umwandeln</value></data>
   <data name="Card_Tip" xml:space="preserve"><value>In eine andere Spalte ziehen, um den Status zu ändern · Strg+Klick wählt mehrere aus</value></data>
-  <data name="Card_Edit_Tip" xml:space="preserve"><value>Klicken zum Bearbeiten · F2</value></data>
+  <data name="Card_Edit_Tip" xml:space="preserve"><value>Klicken zum Auswählen, erneut klicken zum Bearbeiten · E oder F2</value></data>
   <data name="Card_Progress_Tip" xml:space="preserve"><value>Fortschritt: @progress der Aufgabe oder ihre geschlossenen Unteraufgaben</value></data>
   <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Alle Karten dieser Spalte anzeigen</value></data>
   <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Die offenen Aufgaben anzeigen</value></data>
@@ -118,7 +118,7 @@
   <data name="Shortcut_BoardColor" xml:space="preserve"><value>Board: Karte grün, gelb, orange, rot, lila, blau färben; 0 entfernt die Farbe (L listet sie auf)</value></data>
   <data name="Shortcut_BoardDates" xml:space="preserve"><value>Board: Fälligkeit, Fortschritt</value></data>
   <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Leertaste</value></data>
-  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: erledigt oder nicht erledigt, mir zuweisen</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: erledigt oder nicht erledigt, mir zuweisen, Karte verwerfen (A oder Entf)</value></data>
   <data name="Shortcut_BoardNew" xml:space="preserve"><value>Board: neue Karte darunter, Karte bearbeiten</value></data>
   <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Strg+Leertaste</value></data>
   <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Board: mehrere Karten auswählen</value></data>

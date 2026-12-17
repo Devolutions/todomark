@@ -37,7 +37,9 @@ public static partial class TodoParser
     [GeneratedRegex(@"^(#{1,6})(?: +(\S.*)|(\p{L}.*))$")]
     private static partial Regex HeadingRegex();
 
-    [GeneratedRegex(@"^\[(.)\](?: (.*)|$)")]
+    // The box, then spaces or a tab, or the end of the line. A writer writes one space; a reader also takes a tab, and a
+    // missing space unless a ( [ ] or : follows, which makes "[x](link)" and "[a]: note" text.
+    [GeneratedRegex(@"^\[(.)\](?:[ \t]+|(?=$)|(?![(\[\]:]))(.*)")]
     public static partial Regex TaskRegex();
 
     // A name: letters, digits, _ - . ; it starts with a letter, a digit or _ and never ends with . or - (those stay text).
