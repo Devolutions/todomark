@@ -2,11 +2,14 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
+using Devolutions.Todomark.Desktop.Resources;
 using Devolutions.Todomark.Views;
+using Devolutions.Todomark.Views.Resources;
 
 // One open sheet: its file, its own editor (so undo and caret survive tab switches), autosave and disk watching.
 public sealed class SheetTab : ObservableObject, IDisposable
@@ -42,19 +45,19 @@ public sealed class SheetTab : ObservableObject, IDisposable
         if (backupId != null)
         {
             this.View.LoadText(File.ReadAllText(Path.Combine(BackupFolder, backupId + ".todomark")));
-            this.ViewModel.Status = "Kept from last time, not saved to a file yet: Ctrl+S picks where it goes";
+            this.ViewModel.Status = WindowStrings.Sheet_Kept_Status;
         }
         else if (newText != null)
         {
             this.View.LoadText(newText);
             this.template = newText;
-            this.ViewModel.Status = "New sheet, not saved yet: Ctrl+S picks where it goes";
+            this.ViewModel.Status = WindowStrings.Sheet_New_Status;
         }
         else if (path == null)
         {
             this.View.LoadText(TodoSample.Create(DateTime.Now));
             this.template = this.ViewModel.Text;
-            this.ViewModel.Status = "Sample sheet, not saved: File > Save as keeps it";
+            this.ViewModel.Status = WindowStrings.Sheet_Sample_Status;
         }
         else
         {
@@ -63,7 +66,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.Store.ChangedOnDisk += (_, text) => Dispatcher.UIThread.Post(() => this.OnChangedOnDisk(text));
             string loaded = this.Store.Load();
             this.View.LoadText(loaded);
-            this.ViewModel.Status = "Opened " + this.Store.Path;
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Sheet_Opened_Status, this.Store.Path);
             if (TodoBackups.LooksDamaged(loaded))
             {
                 this.ReportDamage(emptied: false);
@@ -133,9 +136,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         int closed = TodoArchive.AllClosed(doc).Count;
         if (closed >= ArchiveOfferThreshold)
         {
-            this.ArchiveOffer = "This sheet holds " + closed.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)
-                + " closed tasks, which make it slower to open and edit. Move them to " + Path.GetFileName(archive)
-                + "? They keep their dates, and the archive opens like any sheet.";
+            this.ArchiveOffer = string.Format(CultureInfo.CurrentCulture, WindowStrings.Archive_Offer, closed, Path.GetFileName(archive));
         }
     }
 
@@ -154,12 +155,11 @@ public sealed class SheetTab : ObservableObject, IDisposable
         {
             this.SaveNow();
             int moved = TodoArchive.Run(this.Store.Path, DateTime.Now, allClosed: true);
-            this.ViewModel.Status = "Moved " + moved.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + (moved == 1 ? " closed task" : " closed tasks")
-                + " to the archive · List settings > Archive automatically keeps it short";
+            this.ViewModel.Status = Plural.Pick(moved, WindowStrings.Archive_Moved_One, WindowStrings.Archive_Moved_Other);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            this.ViewModel.Status = "Could not archive: " + ex.Message;
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Archive_Failed_Status, ex.Message);
         }
     }
 
@@ -177,12 +177,12 @@ public sealed class SheetTab : ObservableObject, IDisposable
             int moved = TodoArchive.Run(this.Store.Path, DateTime.Now);
             if (moved > 0)
             {
-                this.ViewModel.Status = "Archived " + moved + (moved == 1 ? " closed task" : " closed tasks");
+                this.ViewModel.Status = Plural.Pick(moved, WindowStrings.Archive_Done_One, WindowStrings.Archive_Done_Other);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            this.ViewModel.Status = "Archive skipped: " + ex.Message;
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Archive_Skipped_Status, ex.Message);
         }
     }
 
@@ -200,9 +200,9 @@ public sealed class SheetTab : ObservableObject, IDisposable
     // Untitled sheets are told apart by a number, like Notepad++'s "new 1"; the window gives the lowest one free.
     public int UntitledNumber { get; set; } = 1;
 
-    public string Title => this.IsNew ? "Untitled " + this.UntitledNumber : this.Store == null ? "Sample" : TrimExtension(Path.GetFileName(this.Store.Path));
+    public string Title => this.IsNew ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Sheet_Untitled, this.UntitledNumber) : this.Store == null ? WindowStrings.Sheet_Sample : TrimExtension(Path.GetFileName(this.Store.Path));
 
-    public string ToolTip => (this.Store?.Path ?? "Not saved anywhere") + (this.IsDirty ? "\nChanges not saved: Ctrl+S" : string.Empty);
+    public string ToolTip => (this.Store?.Path ?? WindowStrings.Sheet_NotSavedAnywhere) + (this.IsDirty ? "\n" + WindowStrings.Sheet_Unsaved_Tip : string.Empty);
 
     // Edits that are not in the file yet, or a sheet without a file that was changed.
     public bool IsDirty => this.Store != null ? this.ViewModel.Text != this.Store.BaseText : this.ViewModel.Text != this.startText;
@@ -235,7 +235,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            this.ViewModel.Status = "Could not keep a copy of this sheet: " + ex.Message;
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Backup_Failed_Status, ex.Message);
         }
     }
 
@@ -296,11 +296,11 @@ public sealed class SheetTab : ObservableObject, IDisposable
         bool changed = this.Store != null ? text != this.Store.BaseText : text != this.startText;
         (TodoSaveState state, string tip) = this switch
         {
-            { saveFailed: true } => (TodoSaveState.Failed, this.ViewModel.Status + "  ·  click to try again"),
-            { Store: null } when !string.IsNullOrWhiteSpace(text) && text != this.template => (TodoSaveState.Unsaved, "Not in a file yet, kept in a backup  ·  click to save it (Ctrl+S)"),
+            { saveFailed: true } => (TodoSaveState.Failed, string.Format(CultureInfo.CurrentCulture, WindowStrings.Save_Failed_Tip, this.ViewModel.Status)),
+            { Store: null } when !string.IsNullOrWhiteSpace(text) && text != this.template => (TodoSaveState.Unsaved, WindowStrings.Save_NotInFile_Tip),
             { Store: null } => (TodoSaveState.None, string.Empty),
-            _ when changed && (!Autosave || this.HasConflict) => (TodoSaveState.Unsaved, "Changes not saved  ·  click to save (Ctrl+S)"),
-            _ => (TodoSaveState.Saved, this.Store!.Path + "  ·  click to show it in its folder"),
+            _ when changed && (!Autosave || this.HasConflict) => (TodoSaveState.Unsaved, WindowStrings.Save_Unsaved_Tip),
+            _ => (TodoSaveState.Saved, string.Format(CultureInfo.CurrentCulture, WindowStrings.Save_Saved_Tip, this.Store!.Path)),
         };
         this.ViewModel.SaveState = state;
         this.ViewModel.SaveTip = tip;
@@ -363,15 +363,15 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
     public bool CanRestore => this.HasDamage && this.restoreFrom != null;
 
-    public string RestoreLabel => this.restoreFrom == null ? string.Empty : "Restore the copy from " + this.restoreFrom.LastWriteTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture);
+    public string RestoreLabel => this.restoreFrom == null ? string.Empty : string.Format(CultureInfo.CurrentCulture, WindowStrings.Restore_Label, this.restoreFrom.LastWriteTime.ToString("g", CultureInfo.CurrentCulture));
 
     private void ReportDamage(bool emptied)
     {
         this.restoreFrom = this.Store == null ? null : TodoBackups.Of(this.Store.Path).FirstOrDefault();
-        this.Damage = (emptied
-                ? "This sheet is empty, but it had tasks before: a crash or a sync client may have emptied it. "
-                : "This sheet looks damaged: it holds NUL characters, which a power cut or a sync client can leave behind. ")
-            + (this.restoreFrom == null ? "Todomark has no copy of it from before." : "Todomark kept a copy from before.");
+        bool copy = this.restoreFrom != null;
+        this.Damage = emptied
+            ? copy ? WindowStrings.Damage_Emptied_Copy : WindowStrings.Damage_Emptied_NoCopy
+            : copy ? WindowStrings.Damage_Nul_Copy : WindowStrings.Damage_Nul_NoCopy;
     }
 
     // Brings the backup back as an edit, so Ctrl+Z still returns to the damaged text, and saves it.
@@ -391,11 +391,11 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
             // An explicit choice: written like Keep mine, over whatever is on disk, even while a conflict is shown.
             this.KeepMine();
-            this.ViewModel.Status = "Restored the copy from " + backup.LastWriteTime.ToString("g", System.Globalization.CultureInfo.CurrentCulture) + "  ·  Ctrl+Z undoes it";
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Restore_Done_Status, backup.LastWriteTime.ToString("g", CultureInfo.CurrentCulture));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            this.ViewModel.Status = "Could not read the copy: " + ex.Message;
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Restore_Failed_Status, ex.Message);
         }
     }
 
@@ -441,14 +441,14 @@ public sealed class SheetTab : ObservableObject, IDisposable
             }
 
             this.saveFailed = true;
-            this.ViewModel.Status = "Not saved, retrying: " + ex.Message;
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Save_Retrying_Status, ex.Message);
             this.RefreshSaveState();
             this.saveTimer.Start();
         }
         else if (done.Result)
         {
             this.saveFailed = false;
-            this.ViewModel.Status = "Saved";
+            this.ViewModel.Status = Devolutions.Todomark.Views.TodoWorkspaceViewModel.SavedStatus;
             this.RefreshDirty();
         }
         else if (!this.HasConflict)
@@ -504,7 +504,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
             if (this.Store.Save(this.ViewModel.Text))
             {
                 this.saveFailed = false;
-                this.ViewModel.Status = "Saved";
+                this.ViewModel.Status = Devolutions.Todomark.Views.TodoWorkspaceViewModel.SavedStatus;
                 this.RefreshDirty();
             }
             else
@@ -515,7 +515,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             this.saveFailed = true;
-            this.ViewModel.Status = "Not saved, retrying: " + ex.Message;
+            this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Save_Retrying_Status, ex.Message);
             this.RefreshSaveState();
             this.saveTimer.Start();
         }
@@ -535,7 +535,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         this.Conflict = null;
         this.pendingDiskText = null;
         this.View.LoadText(text);
-        this.ViewModel.Status = "Reloaded the version on disk";
+        this.ViewModel.Status = WindowStrings.Conflict_Reloaded_Status;
         this.RefreshDirty();
     }
 
@@ -551,7 +551,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         this.pendingDiskText = null;
         this.WaitForBackgroundSave();
         this.Store.Save(this.ViewModel.Text, force: true);
-        this.ViewModel.Status = "Saved your version over the one on disk";
+        this.ViewModel.Status = WindowStrings.Conflict_KeptMine_Status;
         this.RefreshDirty();
     }
 
@@ -568,9 +568,9 @@ public sealed class SheetTab : ObservableObject, IDisposable
         this.Store?.Dispose();
     }
 
-    private const string ConflictText = "This sheet changed on disk while you were editing, on the same lines you changed. Your edits are kept here, not saved yet.";
+    private static string ConflictText => WindowStrings.Conflict_Text;
 
-    private const string DamagedOnDiskText = "The file on disk now looks damaged (emptied, or NUL characters from a power cut or a sync client). Your version is kept here: Keep mine writes it back.";
+    private static string DamagedOnDiskText => WindowStrings.Conflict_Damaged_Text;
 
     // Combines the disk version with unsaved edits when they touch different lines, then saves the result.
     private bool TryMerge(string theirs)
@@ -597,7 +597,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.Store.Save(merged);
         }
 
-        this.ViewModel.Status = "Merged the changes made on disk with yours";
+        this.ViewModel.Status = WindowStrings.Conflict_Merged_Status;
         this.RefreshDirty();
         return true;
     }
@@ -666,6 +666,6 @@ public sealed class SheetTab : ObservableObject, IDisposable
         this.View.ReplaceText(text);
         this.saveTimer.Stop();
         this.RefreshDirty();
-        this.ViewModel.Status = "Updated from disk: " + changed + (changed == 1 ? " line" : " lines") + " changed by another program  ·  Ctrl+Z undoes it";
+        this.ViewModel.Status = Plural.Pick(changed, WindowStrings.Disk_Updated_One, WindowStrings.Disk_Updated_Other);
     }
 }

@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
@@ -69,7 +71,7 @@ public partial class TodoWorkspaceView
                 this.ShowProgressMenu(at, lines, line);
                 return true;
             case Key.D:
-                this.ShowCardPrompt(at, TodoBulkAction.Due, "Due date, e.g. friday", lines, line);
+                this.ShowCardPrompt(at, TodoBulkAction.Due, ViewStrings.Bulk_Due_Prompt, lines, line);
                 return true;
             case Key.C:
                 // Every selected card follows the one that has the keys: all closed, or all reopened.
@@ -103,6 +105,18 @@ public partial class TodoWorkspaceView
         }
     }
 
+    // The colour as the menu names it; the file keeps the English name.
+    private static string ColorName(string color) => color switch
+    {
+        "green" => ViewStrings.Color_Green,
+        "yellow" => ViewStrings.Color_Yellow,
+        "orange" => ViewStrings.Color_Orange,
+        "red" => ViewStrings.Color_Red,
+        "purple" => ViewStrings.Color_Purple,
+        "blue" => ViewStrings.Color_Blue,
+        _ => char.ToUpperInvariant(color[0]) + color[1..],
+    };
+
     private void ShowColorMenu(Control at, List<int> lines, int focusLine)
     {
         MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
@@ -111,7 +125,7 @@ public partial class TodoWorkspaceView
             string color = TodoTaskStyle.Colors[i];
             MenuItem item = new()
             {
-                Header = char.ToUpperInvariant(color[0]) + color[1..],
+                Header = ColorName(color),
                 InputGesture = new KeyGesture(Key.D1 + i),
                 Icon = new Ellipse { Width = 12, Height = 12, Fill = TodoRowViewModel.BrushOf(color) },
             };
@@ -124,7 +138,7 @@ public partial class TodoWorkspaceView
         }
 
         menu.Items.Add(new Separator());
-        MenuItem none = new() { Header = "No colour", InputGesture = new KeyGesture(Key.D0) };
+        MenuItem none = new() { Header = ViewStrings.Color_None, InputGesture = new KeyGesture(Key.D0) };
         none.Click += (_, _) =>
         {
             this.ApplyBulk(TodoBulkAction.Color, TodoUpdate.None, lines);
@@ -149,7 +163,7 @@ public partial class TodoWorkspaceView
         }
 
         menu.Items.Add(new Separator());
-        MenuItem none = new() { Header = "No progress (use the subtasks)" };
+        MenuItem none = new() { Header = ViewStrings.Progress_None };
         none.Click += (_, _) =>
         {
             this.ApplyBulk(TodoBulkAction.Progress, TodoUpdate.None, lines);
@@ -170,7 +184,7 @@ public partial class TodoWorkspaceView
 
         Popup host = this.cardPrompt;
         TextBox box = new() { PlaceholderText = prompt, Width = 200, FontSize = 12, MinHeight = 26, Padding = new Thickness(6, 3) };
-        TextBlock hint = new() { Text = "Enter applies · Esc", FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), Foreground = this.FindBrush("text-200") };
+        TextBlock hint = new() { Text = ViewStrings.Bulk_Hint, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), Foreground = this.FindBrush("text-200") };
         box.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)
@@ -189,7 +203,7 @@ public partial class TodoWorkspaceView
                 }
                 else
                 {
-                    hint.Text = "That date can't be read";
+                    hint.Text = ViewStrings.Bulk_BadDate;
                 }
             }
         };
@@ -243,7 +257,10 @@ public partial class TodoWorkspaceView
         }
 
         this.ApplyLines(lines, row.Task.Line);
-        this.viewModel.Status = (mine ? "Removed #" : "Assigned to #") + me + (targets.Count > 1 ? " on " + targets.Count + " tasks" : string.Empty) + "  ·  Ctrl+Z undoes it";
+        string onTasks = Plural.Pick(targets.Count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other);
+        this.viewModel.Status = TodoWorkspaceViewModel.Undoable(targets.Count > 1
+            ? Fmt(mine ? ViewStrings.Status_Person_RemovedOn : ViewStrings.Status_Person_AssignedOn, me, onTasks)
+            : Fmt(mine ? ViewStrings.Status_Person_Removed : ViewStrings.Status_Person_Assigned, me));
         this.FocusRowLater(row.Task.Line);
     }
 }

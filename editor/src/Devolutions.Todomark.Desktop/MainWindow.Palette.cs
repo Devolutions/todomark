@@ -2,13 +2,16 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Devolutions.Todomark.Desktop.Resources;
 using Devolutions.Todomark.Views;
+using Devolutions.Todomark.Views.Resources;
 
 // Ctrl+K: the command palette over the window. Its items are built at each opening from the open sheets, so it always
 // lists what is there now; the commands are the menus' actions plus a few the menus don't reach.
@@ -121,12 +124,12 @@ public partial class MainWindow
         {
             items.AddRange(active.ViewModel.NavItems
                 .Where(static n => n.Key != TodoWorkspaceViewModel.SearchKey)
-                .Select(static n => new TodoPaletteItem(TodoPaletteKind.View, n.Name, "view") { Tag = n.Key }));
+                .Select(static n => new TodoPaletteItem(TodoPaletteKind.View, n.Name, WindowStrings.Palette_View_Detail) { Tag = n.Key }));
         }
 
         foreach (SheetTab tab in this.model.Tabs)
         {
-            string where = tab.IsActive ? "this sheet" : tab.FilePath is { } path ? Path.GetDirectoryName(path) ?? "sheet" : "not saved";
+            string where = tab.IsActive ? WindowStrings.Palette_ThisSheet : tab.FilePath is { } path ? Path.GetDirectoryName(path) ?? WindowStrings.Palette_SheetFallback : WindowStrings.Palette_NotSaved;
             items.Add(new TodoPaletteItem(TodoPaletteKind.Sheet, tab.Title, where) { Tag = tab });
         }
 
@@ -139,7 +142,7 @@ public partial class MainWindow
             string sheet = several ? tab.Title : string.Empty;
             foreach (TodoOutlineEntry entry in TodoOutline.Build(doc))
             {
-                string open = entry.Open == 1 ? "1 open" : entry.Open + " open";
+                string open = string.Format(CultureInfo.CurrentCulture, WindowStrings.Palette_Section_Open, entry.Open);
                 items.Add(new TodoPaletteItem(TodoPaletteKind.Section, entry.Name.Trim(), several ? open + " · " + sheet : open) { Tag = (tab, entry.Line) });
             }
 
@@ -160,7 +163,7 @@ public partial class MainWindow
         }
 
         items.AddRange(tasks);
-        items.AddRange(tags.OrderByDescending(static t => t.Value).Select(static t => new TodoPaletteItem(TodoPaletteKind.Tag, "@" + t.Key, t.Value == 1 ? "1 open task" : t.Value + " open tasks") { Tag = "@" + t.Key }));
+        items.AddRange(tags.OrderByDescending(static t => t.Value).Select(static t => new TodoPaletteItem(TodoPaletteKind.Tag, "@" + t.Key, Plural.Pick(t.Value, WindowStrings.Palette_Tag_One, WindowStrings.Palette_Tag_Other)) { Tag = "@" + t.Key }));
         items.AddRange(this.PaletteCommands());
         return items;
     }
@@ -168,7 +171,7 @@ public partial class MainWindow
     private IEnumerable<TodoPaletteItem> PaletteCommands()
     {
         static TodoPaletteItem Command(string title, Action action, string? shortcut = null) =>
-            new(TodoPaletteKind.Command, title, string.Empty, shortcut) { Tag = action };
+            new(TodoPaletteKind.Command, title, string.Empty, shortcut == null ? null : shortcut.Replace("Ctrl", WindowStrings.Key_Ctrl).Replace("Shift", WindowStrings.Key_Shift)) { Tag = action };
 
         RoutedEventArgs args = new();
         SheetTab? tab = this.model.ActiveTab;
@@ -176,50 +179,50 @@ public partial class MainWindow
 
         if (sheet is { SearchText.Length: > 0 })
         {
-            yield return Command("Clear the filter", () => this.FilterSheet(string.Empty));
+            yield return Command(WindowStrings.Palette_ClearFilter, () => this.FilterSheet(string.Empty));
         }
 
-        yield return Command("New sheet", () => this.OnNew(this, args), "Ctrl+Shift+N");
-        yield return Command("Open sheet…", () => this.OnOpen(this, args), "Ctrl+O");
-        yield return Command("Reopen closed sheet", () => this.OnReopenClosed(this, args), "Ctrl+Shift+T");
-        yield return Command("Import from another app…", () => this.OnImport(this, args));
+        yield return Command(WindowStrings.Palette_NewSheet, () => this.OnNew(this, args), "Ctrl+Shift+N");
+        yield return Command(WindowStrings.Menu_OpenSheet, () => this.OnOpen(this, args), "Ctrl+O");
+        yield return Command(WindowStrings.Menu_ReopenClosed, () => this.OnReopenClosed(this, args), "Ctrl+Shift+T");
+        yield return Command(WindowStrings.Menu_Import, () => this.OnImport(this, args));
         if (tab != null && sheet != null)
         {
-            yield return Command("Find and replace", tab.View.OpenFindReplace, OperatingSystem.IsMacOS() ? "Cmd+Option+F" : "Ctrl+H");
-            yield return Command("Move this section to a new sheet", tab.View.MoveSectionAtCaretToNewSheet);
-            yield return Command("Move completed tasks to Done", () => tab.View.MoveCompletedToDone());
-            yield return Command("Save", () => _ = this.SaveTab(tab), "Ctrl+S");
-            yield return Command("Save as…", () => this.OnSaveAs(this, args), "Ctrl+Shift+S");
-            yield return Command(sheet.ShowSidePanel ? "Hide the views panel" : "Show the views panel", () => sheet.ShowSidePanel = !sheet.ShowSidePanel, "Ctrl+B");
-            yield return Command(sheet.ShowRaw ? "Turn raw text off" : "Turn raw text on", () => sheet.ShowRaw = !sheet.ShowRaw, "Ctrl+R");
-            yield return Command(TodoAppearance.WordWrap ? "Turn word wrap off" : "Turn word wrap on", () => TodoAppearance.SetWordWrap(!TodoAppearance.WordWrap), "Alt+Z");
-            yield return Command(sheet.ShowGuide ? "Hide the guide" : "Show the guide", () => sheet.ShowGuide = !sheet.ShowGuide, "F1");
-            yield return Command(tab.IsPinned ? "Unpin this tab" : "Pin this tab", () => this.SetPinned(tab, !tab.IsPinned));
-            yield return Command("Sheet settings…", tab.View.OpenSettings);
+            yield return Command(WindowStrings.Palette_FindReplace, tab.View.OpenFindReplace, OperatingSystem.IsMacOS() ? "Cmd+Option+F" : "Ctrl+H");
+            yield return Command(WindowStrings.Palette_MoveSection, tab.View.MoveSectionAtCaretToNewSheet);
+            yield return Command(WindowStrings.Palette_MoveCompleted, () => tab.View.MoveCompletedToDone());
+            yield return Command(WindowStrings.Common_Save, () => _ = this.SaveTab(tab), "Ctrl+S");
+            yield return Command(WindowStrings.Menu_SaveAs, () => this.OnSaveAs(this, args), "Ctrl+Shift+S");
+            yield return Command(sheet.ShowSidePanel ? WindowStrings.Palette_HidePanel : WindowStrings.Palette_ShowPanel, () => sheet.ShowSidePanel = !sheet.ShowSidePanel, "Ctrl+B");
+            yield return Command(sheet.ShowRaw ? WindowStrings.Palette_RawOff : WindowStrings.Palette_RawOn, () => sheet.ShowRaw = !sheet.ShowRaw, "Ctrl+R");
+            yield return Command(TodoAppearance.WordWrap ? WindowStrings.Palette_WrapOff : WindowStrings.Palette_WrapOn, () => TodoAppearance.SetWordWrap(!TodoAppearance.WordWrap), "Alt+Z");
+            yield return Command(sheet.ShowGuide ? WindowStrings.Palette_GuideHide : WindowStrings.Palette_GuideShow, () => sheet.ShowGuide = !sheet.ShowGuide, "F1");
+            yield return Command(tab.IsPinned ? WindowStrings.Palette_UnpinTab : WindowStrings.Palette_PinTab, () => this.SetPinned(tab, !tab.IsPinned));
+            yield return Command(WindowStrings.Palette_SheetSettings, tab.View.OpenSettings);
             if (tab.FilePath is { } path)
             {
-                yield return Command("Copy the sheet's path", async () =>
+                yield return Command(WindowStrings.Palette_CopyPath, async () =>
                 {
                     if (this.Clipboard is { } clipboard)
                     {
                         await clipboard.SetTextAsync(path);
-                        sheet.Status = "Copied " + path;
+                        sheet.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Status_Copied, path);
                     }
                 });
-                yield return Command(OperatingSystem.IsMacOS() ? "Show in Finder" : "Show in folder", () => this.ShowInFolder(path));
-                yield return Command("Show backups of this sheet", () => this.OnShowBackups(this, args));
+                yield return Command(OperatingSystem.IsMacOS() ? WindowStrings.Menu_ShowInFinder : WindowStrings.Menu_ShowInFolder, () => this.ShowInFolder(path));
+                yield return Command(WindowStrings.Palette_ShowBackups, () => this.OnShowBackups(this, args));
             }
 
-            yield return Command("Close sheet", () => this.OnCloseActive(this, args), "Ctrl+W");
+            yield return Command(WindowStrings.Menu_CloseSheet, () => this.OnCloseActive(this, args), "Ctrl+W");
         }
 
-        yield return Command("Theme: light", () => this.OnTheme(this.ThemeLight, args));
-        yield return Command("Theme: dark", () => this.OnTheme(this.ThemeDark, args));
-        yield return Command("Theme: match the system", () => this.OnTheme(this.ThemeSystem, args));
-        yield return Command("Open the walkthrough", () => this.OnWalkthrough(this, args));
-        yield return Command("Open the sample sheet", () => this.OnSample(this, args));
-        yield return Command("About Todomark", () => this.OnAbout(this, args));
-        yield return Command("Exit", () => this.OnExit(this, args));
+        yield return Command(WindowStrings.Palette_ThemeLight, () => this.OnTheme(this.ThemeLight, args));
+        yield return Command(WindowStrings.Palette_ThemeDark, () => this.OnTheme(this.ThemeDark, args));
+        yield return Command(WindowStrings.Palette_ThemeSystem, () => this.OnTheme(this.ThemeSystem, args));
+        yield return Command(WindowStrings.Palette_Walkthrough, () => this.OnWalkthrough(this, args));
+        yield return Command(WindowStrings.Menu_OpenSample, () => this.OnSample(this, args));
+        yield return Command(WindowStrings.Menu_About, () => this.OnAbout(this, args));
+        yield return Command(WindowStrings.Palette_Exit, () => this.OnExit(this, args));
     }
 
     private void RunPaletteItem(TodoPaletteItem item)
@@ -264,7 +267,7 @@ public partial class MainWindow
         if (this.model.ActiveSheet is { } created)
         {
             this.model.ActiveTab?.View.ReplaceText(string.Join(eol, lines) + eol);
-            created.Status = "From " + from.Title + ": " + name + ". Save it (Ctrl+S) to give it a file.";
+            created.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Status_SectionMoved, from.Title, name);
         }
     }
 }

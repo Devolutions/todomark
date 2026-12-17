@@ -2,6 +2,8 @@ namespace Devolutions.Todomark.Views;
 
 using System;
 using System.Collections.Generic;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
@@ -60,20 +62,20 @@ public partial class TodoWorkspaceView
 
     private Border BuildFindBar()
     {
-        this.findBox = new TextBox { Classes = { "field" }, PlaceholderText = "Find", Width = 220, [global::Avalonia.Automation.AutomationProperties.NameProperty] = "Find" };
-        this.replaceBox = new TextBox { Classes = { "field" }, PlaceholderText = "Replace with", Width = 220, [global::Avalonia.Automation.AutomationProperties.NameProperty] = "Replace with" };
-        this.matchCase = new CheckBox { Content = "Aa", [ToolTip.TipProperty] = "Match case", [global::Avalonia.Automation.AutomationProperties.NameProperty] = "Match case", MinWidth = 0 };
+        this.findBox = new TextBox { Classes = { "field" }, PlaceholderText = ViewStrings.Find_Find, Width = 220, [global::Avalonia.Automation.AutomationProperties.NameProperty] = ViewStrings.Find_Find };
+        this.replaceBox = new TextBox { Classes = { "field" }, PlaceholderText = ViewStrings.Find_ReplaceWith, Width = 220, [global::Avalonia.Automation.AutomationProperties.NameProperty] = ViewStrings.Find_ReplaceWith };
+        this.matchCase = new CheckBox { Content = "Aa", [ToolTip.TipProperty] = ViewStrings.Find_MatchCase, [global::Avalonia.Automation.AutomationProperties.NameProperty] = ViewStrings.Find_MatchCase, MinWidth = 0 };
         this.findCount = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, MinWidth = 64 };
         this.findBox.TextChanged += (_, _) => this.UpdateFindCount();
         this.matchCase.IsCheckedChanged += (_, _) => this.UpdateFindCount();
         this.findBox.KeyDown += (_, e) => this.OnFindBarKey(e, replacing: false);
         this.replaceBox.KeyDown += (_, e) => this.OnFindBarKey(e, replacing: true);
 
-        Button previous = this.FindBarButton("↑", "Previous match (Shift+Enter)", () => this.FindNext(backwards: true));
-        Button next = this.FindBarButton("↓", "Next match (Enter)", () => this.FindNext(backwards: false));
-        Button replace = this.FindBarButton("Replace", "Replace this match and go to the next (Enter in the replace box)", this.ReplaceOne);
-        Button all = this.FindBarButton("Replace all", "Replace every match: one Ctrl+Z puts them back (Ctrl+Alt+Enter)", this.ReplaceAll);
-        Button close = this.FindBarButton("✕", "Close (Esc)", this.HideFindReplace);
+        Button previous = this.FindBarButton("↑", ViewStrings.Find_Previous, () => this.FindNext(backwards: true));
+        Button next = this.FindBarButton("↓", ViewStrings.Find_Next, () => this.FindNext(backwards: false));
+        Button replace = this.FindBarButton(ViewStrings.Find_Replace, ViewStrings.Find_Replace_Tip, this.ReplaceOne);
+        Button all = this.FindBarButton(ViewStrings.Find_ReplaceAll, ViewStrings.Find_ReplaceAll_Tip, this.ReplaceAll);
+        Button close = this.FindBarButton("✕", ViewStrings.Find_Close, this.HideFindReplace);
 
         Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), RowSpacing = 6, ColumnSpacing = 4 };
         Add(grid, this.findBox, 0, 0);
@@ -214,9 +216,9 @@ public partial class TodoWorkspaceView
         List<int> found = this.Matches();
         int current = found.IndexOf(this.Editor.SelectionStart);
         this.findCount.Text = this.Needle.Length == 0 ? string.Empty
-            : found.Count == 0 ? "No results"
-            : current >= 0 && this.Editor.SelectionLength == this.Needle.Length ? (current + 1) + " of " + found.Count
-            : found.Count == 1 ? "1 match" : found.Count + " matches";
+            : found.Count == 0 ? ViewStrings.Find_NoResults
+            : current >= 0 && this.Editor.SelectionLength == this.Needle.Length ? Fmt(ViewStrings.Find_Position, current + 1, found.Count)
+            : Plural.Pick(found.Count, ViewStrings.Find_Matches_One, ViewStrings.Find_Matches_Other);
     }
 
     private void FindNext(bool backwards)
@@ -284,7 +286,7 @@ public partial class TodoWorkspaceView
             this.Editor.Document.EndUpdate();
         }
 
-        this.viewModel.Status = "Replaced " + found.Count + (found.Count == 1 ? " match" : " matches") + "  ·  Ctrl+Z puts them back";
+        this.viewModel.Status = Plural.Pick(found.Count, ViewStrings.Status_Replaced_One, ViewStrings.Status_Replaced_Other);
         this.UpdateFindCount();
     }
 }

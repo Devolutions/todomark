@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Import_Title" xml:space="preserve"><value>Importer des tâches</value></data>
+  <data name="Import_Subtitle" xml:space="preserve"><value>Importez une liste d'une autre application dans une nouvelle feuille. Votre fichier d'origine n'est jamais modifié.</value></data>
+  <data name="Import_Format_Eyebrow" xml:space="preserve"><value>FORMAT</value></data>
+  <data name="Import_Format_Name" xml:space="preserve"><value>Format</value></data>
+  <data name="Import_File_Eyebrow" xml:space="preserve"><value>FICHIER</value></data>
+  <data name="Import_Drop" xml:space="preserve"><value>Déposez un fichier ici</value></data>
+  <data name="Import_Drop_Formats" xml:space="preserve"><value>todo.txt, TaskPaper, Markdown, Logseq, [x]it!, Org-mode, Todoist, TickTick, Asana, Google Tasks, Trello, iCalendar ou une simple liste</value></data>
+  <data name="Import_Choose" xml:space="preserve"><value>Choisir un fichier…</value></data>
+  <data name="Import_ChooseAnother" xml:space="preserve"><value>Choisir un autre fichier</value></data>
+  <data name="Import_Footer_Note" xml:space="preserve"><value>Tout ce que Todomark ne sait pas exprimer est conservé sous forme de tag, par exemple @todotxt.h=1, jamais supprimé en silence.</value></data>
+  <data name="Import_Button" xml:space="preserve"><value>Importer dans une nouvelle feuille…</value></data>
+  <data name="Import_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Import_Format_Auto" xml:space="preserve"><value>Détecter automatiquement</value></data>
+  <data name="Import_Format_Auto_Hint" xml:space="preserve"><value>D'après le nom et le contenu du fichier</value></data>
+  <data name="Import_Format_Logseq_Hint" xml:space="preserve"><value>Fichiers de journal et de pages</value></data>
+  <data name="Import_Format_CsvExport_Hint" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Import_Format_CsvBackup_Hint" xml:space="preserve"><value>Sauvegarde CSV</value></data>
+  <data name="Import_Format_Trello_Hint" xml:space="preserve"><value>Export JSON du tableau</value></data>
+  <data name="Import_Format_ICal" xml:space="preserve"><value>Tâches iCalendar</value></data>
+  <data name="Import_Format_Plain" xml:space="preserve"><value>Liste simple</value></data>
+  <data name="Import_Format_Plain_Hint" xml:space="preserve"><value>Copiée depuis Microsoft To Do, Rappels d'Apple, Things...</value></data>
+  <data name="Import_Picker_Title" xml:space="preserve"><value>Choisir un fichier à importer</value></data>
+  <data name="Import_Picker_Filter" xml:space="preserve"><value>Tâches d'une autre application</value></data>
+  <data name="Import_ReadError" xml:space="preserve"><value>Impossible de lire ce fichier&#160;: {0}</value></data>
+  <data name="Import_NotRecognised" xml:space="preserve"><value>Format non reconnu&#160;: choisissez-en un à gauche</value></data>
+  <data name="Import_Detected" xml:space="preserve"><value>Détecté&#160;: {0}</value></data>
+  <data name="Import_Tasks_One" xml:space="preserve"><value>{0} tâche</value></data>
+  <data name="Import_Tasks_Other" xml:space="preserve"><value>{0} tâches</value></data>
+  <data name="Import_Exact_One" xml:space="preserve"><value>{0} type correspond exactement</value></data>
+  <data name="Import_Exact_Other" xml:space="preserve"><value>{0} types correspondent exactement</value></data>
+  <data name="Import_Kept" xml:space="preserve"><value>Conservés sous une autre forme&#160;: {0}</value></data>
+  <data name="Import_Lost" xml:space="preserve"><value>Ignorés&#160;: {0}</value></data>
+  <data name="About_Title" xml:space="preserve"><value>À propos de Todomark</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Des tâches en texte brut que tous les outils peuvent lire</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="About_Version_Name" xml:space="preserve"><value>Version</value></data>
+  <data name="About_Unknown" xml:space="preserve"><value>inconnue</value></data>
+  <data name="About_Fact_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="About_Fact_Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="About_Fact_System" xml:space="preserve"><value>Système</value></data>
+  <data name="About_Project_Tip" xml:space="preserve"><value>Code source, tickets et spécification du format</value></data>
+  <data name="About_CheckForUpdates" xml:space="preserve"><value>Rechercher des mises à jour</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Recherche en cours…</value></data>
+  <data name="About_Copy" xml:space="preserve"><value>Copier les détails</value></data>
+  <data name="About_Copy_Tip" xml:space="preserve"><value>Version, runtime et système, pour un rapport de bogue</value></data>
+  <data name="About_Copied" xml:space="preserve"><value>Copié</value></data>
+  <data name="About_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="QuickAdd_Title" xml:space="preserve"><value>Ajout rapide</value></data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Ajouter une tâche, p. ex. Appeler le FAI friday !! @@ops ~30m</value></data>
+  <data name="QuickAdd_Section_Name" xml:space="preserve"><value>Section</value></data>
+  <data name="QuickAdd_Section_Tip" xml:space="preserve"><value>Section où va la tâche (Alt+Bas)</value></data>
+  <data name="QuickAdd_TopOfSheet" xml:space="preserve"><value>Haut de la feuille</value></data>
+  <data name="QuickAdd_Inbox" xml:space="preserve"><value>{0}  (boîte de réception)</value></data>
+  <data name="QuickAdd_NewSection" xml:space="preserve"><value>{0}  (nouvelle section)</value></data>
+  <data name="QuickAdd_Keys" xml:space="preserve"><value>Entrée ajouter  ·  Maj+Entrée un autre  ·  Échap fermer</value></data>
+  <data name="QuickAdd_Target" xml:space="preserve"><value>dans {0}</value></data>
+  <data name="QuickAdd_Added" xml:space="preserve"><value>Ajoutée  ·  dans {0}</value></data>
+  <data name="Tray_Tip" xml:space="preserve"><value>Todomark&#160;: cliquez pour ajouter une tâche, double-cliquez pour ouvrir</value></data>
+  <data name="Update_Error_CannotUpdateItself" xml:space="preserve"><value>cette copie ne peut pas se mettre à jour elle-même</value></data>
+  <data name="Update_Error_NoChecksum" xml:space="preserve"><value>la version n'indique aucune somme de contrôle pour {0}</value></data>
+  <data name="Update_Error_ChecksumMismatch" xml:space="preserve"><value>le téléchargement ne correspond pas à la somme de contrôle de la version</value></data>
+  <data name="Update_Error_NoExe" xml:space="preserve"><value>l'archive ne contient pas de Todomark.exe</value></data>
+  <data name="Update_Error_DownloadFailed" xml:space="preserve"><value>le téléchargement a échoué ({0})</value></data>
+  <data name="Update_Error_InstallerNotStarted" xml:space="preserve"><value>le programme d'installation n'a pas pu démarrer ({0})</value></data>
+  <data name="Update_Error_ReplaceFailed" xml:space="preserve"><value>les fichiers de {0} n'ont pas pu être remplacés ({1})</value></data>
+  <data name="Update_Error_NotSigned" xml:space="preserve"><value>{0} n'est pas signé par {1}</value></data>
+  <data name="Update_Error_TooLarge" xml:space="preserve"><value>le téléchargement est plus volumineux que prévu</value></data>
+</root>

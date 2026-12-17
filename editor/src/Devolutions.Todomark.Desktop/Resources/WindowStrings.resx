@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="FileType_Import" xml:space="preserve"><value>Tasks from another app</value></data>
+  <data name="FileType_Sheet" xml:space="preserve"><value>Todo sheet</value></data>
+  <data name="Key_Ctrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="Key_Shift" xml:space="preserve"><value>Shift</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Common_DontSave" xml:space="preserve"><value>Don't save</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Notice_Restarted_Title" xml:space="preserve"><value>Todomark restarted</value></data>
+  <data name="Notice_Restarted_Text" xml:space="preserve"><value>The display stopped after an error, so your sheets were saved and reopened. Details are in errors.log.</value></data>
+  <data name="Notice_QuickAdd_Title" xml:space="preserve"><value>Quick add shortcut</value></data>
+  <data name="Notice_QuickAdd_Taken" xml:space="preserve"><value>{0} is already used by another app, so it does not open quick add. Choose another one in Settings.</value></data>
+  <data name="Notice_OpenFailed_Title" xml:space="preserve"><value>Could not open the sheet</value></data>
+  <data name="Notice_Reminder_Title" xml:space="preserve"><value>Reminder · {0}</value></data>
+  <data name="Notice_NotFound_Title" xml:space="preserve"><value>Sheet not found</value></data>
+  <data name="Notice_NotFound_Text" xml:space="preserve"><value>{0} was moved or deleted; it is removed from Recent.</value></data>
+  <data name="Notice_UpdateNotInstalled_Title" xml:space="preserve"><value>Update not installed</value></data>
+  <data name="Notice_UpdateNotInstalled_Text" xml:space="preserve"><value>"{0}" could not be saved. Save it, then choose Update and restart again.</value></data>
+  <data name="Tray_Tip" xml:space="preserve"><value>Todomark: click to add a task, double-click to open</value></data>
+  <data name="Tray_Tip_Keys" xml:space="preserve"><value>Todomark: click to add a task ({0}), double-click to open</value></data>
+  <data name="QuickAdd_NoSheet" xml:space="preserve"><value>No sheet is open</value></data>
+  <data name="QuickAdd_Conflict" xml:space="preserve"><value>{0} has changes on disk to resolve first</value></data>
+  <data name="Update_Unreachable" xml:space="preserve"><value>Could not reach GitHub to check for updates.</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Todomark {0} is available.</value></data>
+  <data name="Update_AvailableWaiting" xml:space="preserve"><value>Todomark {0} is available: it installs the next time Todomark starts.</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>You're up to date (checked {0}).</value></data>
+  <data name="Update_NotChecked" xml:space="preserve"><value>Not checked yet.</value></data>
+  <data name="Update_Banner" xml:space="preserve"><value>Todomark {0} is available. You have {1}.</value></data>
+  <data name="Update_Restart" xml:space="preserve"><value>Update and restart</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Update_Restart_Tip" xml:space="preserve"><value>Downloads and checks the new version, saves your sheets, then restarts Todomark</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading Todomark {0}...</value></data>
+  <data name="Update_DownloadingPercent" xml:space="preserve"><value>Downloading Todomark {0}... {1}%</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Installing Todomark {0}...</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Todomark {0} could not be installed from here: {1}. Download it instead.</value></data>
+  <data name="Update_Failed_Unexpected" xml:space="preserve"><value>an unexpected error</value></data>
+  <data name="Tab_Pinned_Status" xml:space="preserve"><value>This sheet is pinned: right-click its tab and choose Unpin to close it</value></data>
+  <data name="Save_NewTitle" xml:space="preserve"><value>Save the new sheet</value></data>
+  <data name="Save_AsTitle" xml:space="preserve"><value>Save the sheet as</value></data>
+  <data name="Save_ImportedTitle" xml:space="preserve"><value>Save the imported sheet as</value></data>
+  <data name="Open_Title" xml:space="preserve"><value>Open a sheet</value></data>
+  <data name="Ask_Save_Text" xml:space="preserve"><value>Save the changes to '{0}'?</value></data>
+  <data name="Recent_None" xml:space="preserve"><value>No recent sheets</value></data>
+  <data name="Color_Theme" xml:space="preserve"><value>Theme colour</value></data>
+  <data name="Color_ResetAll" xml:space="preserve"><value>Reset all colours</value></data>
+  <data name="Window_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Backup_None_Status" xml:space="preserve"><value>No backup of this sheet yet: one is kept before a save replaces it, at most every {0} minutes</value></data>
+  <data name="Import_Done_Status" xml:space="preserve"><value>Imported from {0}</value></data>
+  <data name="Import_Kept_Status" xml:space="preserve"><value>{0} kept in another form</value></data>
+  <data name="Import_Left_Status" xml:space="preserve"><value>{0} left out</value></data>
+  <data name="Menu_File" xml:space="preserve"><value>File</value></data>
+  <data name="Menu_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Menu_NewSheet" xml:space="preserve"><value>New sheet…</value></data>
+  <data name="Menu_OpenSheet" xml:space="preserve"><value>Open sheet…</value></data>
+  <data name="Menu_ReopenClosed" xml:space="preserve"><value>Reopen closed sheet</value></data>
+  <data name="Menu_Import" xml:space="preserve"><value>Import from another app…</value></data>
+  <data name="Menu_SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="Menu_ShowInFinder" xml:space="preserve"><value>Show in Finder</value></data>
+  <data name="Menu_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Menu_CloseSheet" xml:space="preserve"><value>Close sheet</value></data>
+  <data name="Menu_MatchSystem" xml:space="preserve"><value>Match system</value></data>
+  <data name="Menu_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Menu_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Menu_OpenSample" xml:space="preserve"><value>Open the sample sheet</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>About Todomark</value></data>
+  <data name="Tab_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Tab_CloseOthers" xml:space="preserve"><value>Close other sheets</value></data>
+  <data name="Tab_CloseRight" xml:space="preserve"><value>Close sheets to the right</value></data>
+  <data name="Tab_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Tab_Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Tab_CopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="Tab_AllSheets_Name" xml:space="preserve"><value>All open sheets, {0} not shown</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Copied {0}</value></data>
+  <data name="Palette_Placeholder" xml:space="preserve"><value>Search this sheet, or jump to a sheet, section, task or command</value></data>
+  <data name="Palette_Name" xml:space="preserve"><value>Command palette</value></data>
+  <data name="Palette_Group_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Palette_Group_OpenSheets" xml:space="preserve"><value>Open sheets</value></data>
+  <data name="Palette_Group_Commands" xml:space="preserve"><value>Commands</value></data>
+  <data name="Palette_Group_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Palette_Group_Views" xml:space="preserve"><value>Views</value></data>
+  <data name="Palette_Group_Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="Palette_Group_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="Palette_Group_Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Palette_Footer_Idle" xml:space="preserve"><value>&gt;  commands only     #  sections     @  tags          ↑ ↓  move     Enter  open     Esc  close</value></data>
+  <data name="Palette_Footer_Results" xml:space="preserve"><value>{0}          ↑ ↓  move     Enter  open     Esc  close</value></data>
+  <data name="Palette_NoMatch" xml:space="preserve"><value>No sheet, section, task or command matches</value></data>
+  <data name="Palette_Result_One" xml:space="preserve"><value>{0} result</value></data>
+  <data name="Palette_Result_Other" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Palette_FilterRow" xml:space="preserve"><value>Filter this sheet: {0}</value></data>
+  <data name="Palette_FilterRow_Detail" xml:space="preserve"><value>stays on, Pin keeps it</value></data>
+  <data name="Palette_View_Detail" xml:space="preserve"><value>view</value></data>
+  <data name="Palette_ThisSheet" xml:space="preserve"><value>this sheet</value></data>
+  <data name="Palette_SheetFallback" xml:space="preserve"><value>sheet</value></data>
+  <data name="Palette_NotSaved" xml:space="preserve"><value>not saved</value></data>
+  <data name="Palette_Section_Open" xml:space="preserve"><value>{0} open</value></data>
+  <data name="Palette_Tag_One" xml:space="preserve"><value>{0} open task</value></data>
+  <data name="Palette_Tag_Other" xml:space="preserve"><value>{0} open tasks</value></data>
+  <data name="Palette_ClearFilter" xml:space="preserve"><value>Clear the filter</value></data>
+  <data name="Palette_NewSheet" xml:space="preserve"><value>New sheet</value></data>
+  <data name="Palette_FindReplace" xml:space="preserve"><value>Find and replace</value></data>
+  <data name="Palette_MoveSection" xml:space="preserve"><value>Move this section to a new sheet</value></data>
+  <data name="Palette_MoveCompleted" xml:space="preserve"><value>Move completed tasks to Done</value></data>
+  <data name="Palette_HidePanel" xml:space="preserve"><value>Hide the views panel</value></data>
+  <data name="Palette_ShowPanel" xml:space="preserve"><value>Show the views panel</value></data>
+  <data name="Palette_RawOff" xml:space="preserve"><value>Turn raw text off</value></data>
+  <data name="Palette_RawOn" xml:space="preserve"><value>Turn raw text on</value></data>
+  <data name="Palette_WrapOff" xml:space="preserve"><value>Turn word wrap off</value></data>
+  <data name="Palette_WrapOn" xml:space="preserve"><value>Turn word wrap on</value></data>
+  <data name="Palette_GuideHide" xml:space="preserve"><value>Hide the guide</value></data>
+  <data name="Palette_GuideShow" xml:space="preserve"><value>Show the guide</value></data>
+  <data name="Palette_UnpinTab" xml:space="preserve"><value>Unpin this tab</value></data>
+  <data name="Palette_PinTab" xml:space="preserve"><value>Pin this tab</value></data>
+  <data name="Palette_SheetSettings" xml:space="preserve"><value>Sheet settings…</value></data>
+  <data name="Palette_CopyPath" xml:space="preserve"><value>Copy the sheet's path</value></data>
+  <data name="Palette_ShowBackups" xml:space="preserve"><value>Show backups of this sheet</value></data>
+  <data name="Palette_ThemeLight" xml:space="preserve"><value>Theme: light</value></data>
+  <data name="Palette_ThemeDark" xml:space="preserve"><value>Theme: dark</value></data>
+  <data name="Palette_ThemeSystem" xml:space="preserve"><value>Theme: match the system</value></data>
+  <data name="Palette_Walkthrough" xml:space="preserve"><value>Open the walkthrough</value></data>
+  <data name="Palette_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Status_SectionMoved" xml:space="preserve"><value>From {0}: {1}. Save it (Ctrl+S) to give it a file.</value></data>
+  <data name="Sheet_Untitled" xml:space="preserve"><value>Untitled {0}</value></data>
+  <data name="Sheet_Sample" xml:space="preserve"><value>Sample</value></data>
+  <data name="Sheet_NotSavedAnywhere" xml:space="preserve"><value>Not saved anywhere</value></data>
+  <data name="Sheet_Unsaved_Tip" xml:space="preserve"><value>Changes not saved: Ctrl+S</value></data>
+  <data name="Sheet_Kept_Status" xml:space="preserve"><value>Kept from last time, not saved to a file yet: Ctrl+S picks where it goes</value></data>
+  <data name="Sheet_New_Status" xml:space="preserve"><value>New sheet, not saved yet: Ctrl+S picks where it goes</value></data>
+  <data name="Sheet_Sample_Status" xml:space="preserve"><value>Sample sheet, not saved: File &gt; Save as keeps it</value></data>
+  <data name="Sheet_Opened_Status" xml:space="preserve"><value>Opened {0}</value></data>
+  <data name="Archive_Offer" xml:space="preserve"><value>This sheet holds {0:N0} closed tasks, which make it slower to open and edit. Move them to {1}? They keep their dates, and the archive opens like any sheet.</value></data>
+  <data name="Archive_Moved_One" xml:space="preserve"><value>Moved {0:N0} closed task to the archive · List settings &gt; Archive automatically keeps it short</value></data>
+  <data name="Archive_Moved_Other" xml:space="preserve"><value>Moved {0:N0} closed tasks to the archive · List settings &gt; Archive automatically keeps it short</value></data>
+  <data name="Archive_Failed_Status" xml:space="preserve"><value>Could not archive: {0}</value></data>
+  <data name="Archive_Done_One" xml:space="preserve"><value>Archived {0} closed task</value></data>
+  <data name="Archive_Done_Other" xml:space="preserve"><value>Archived {0} closed tasks</value></data>
+  <data name="Archive_Skipped_Status" xml:space="preserve"><value>Archive skipped: {0}</value></data>
+  <data name="Save_Failed_Tip" xml:space="preserve"><value>{0}  ·  click to try again</value></data>
+  <data name="Save_NotInFile_Tip" xml:space="preserve"><value>Not in a file yet, kept in a backup  ·  click to save it (Ctrl+S)</value></data>
+  <data name="Save_Unsaved_Tip" xml:space="preserve"><value>Changes not saved  ·  click to save (Ctrl+S)</value></data>
+  <data name="Save_Saved_Tip" xml:space="preserve"><value>{0}  ·  click to show it in its folder</value></data>
+  <data name="Restore_Label" xml:space="preserve"><value>Restore the copy from {0}</value></data>
+  <data name="Damage_Emptied_Copy" xml:space="preserve"><value>This sheet is empty, but it had tasks before: a crash or a sync client may have emptied it. Todomark kept a copy from before.</value></data>
+  <data name="Damage_Emptied_NoCopy" xml:space="preserve"><value>This sheet is empty, but it had tasks before: a crash or a sync client may have emptied it. Todomark has no copy of it from before.</value></data>
+  <data name="Damage_Nul_Copy" xml:space="preserve"><value>This sheet looks damaged: it holds NUL characters, which a power cut or a sync client can leave behind. Todomark kept a copy from before.</value></data>
+  <data name="Damage_Nul_NoCopy" xml:space="preserve"><value>This sheet looks damaged: it holds NUL characters, which a power cut or a sync client can leave behind. Todomark has no copy of it from before.</value></data>
+  <data name="Restore_Done_Status" xml:space="preserve"><value>Restored the copy from {0}  ·  Ctrl+Z undoes it</value></data>
+  <data name="Restore_Failed_Status" xml:space="preserve"><value>Could not read the copy: {0}</value></data>
+  <data name="Backup_Failed_Status" xml:space="preserve"><value>Could not keep a copy of this sheet: {0}</value></data>
+  <data name="Save_Retrying_Status" xml:space="preserve"><value>Not saved, retrying: {0}</value></data>
+  <data name="Conflict_Reloaded_Status" xml:space="preserve"><value>Reloaded the version on disk</value></data>
+  <data name="Conflict_KeptMine_Status" xml:space="preserve"><value>Saved your version over the one on disk</value></data>
+  <data name="Conflict_Merged_Status" xml:space="preserve"><value>Merged the changes made on disk with yours</value></data>
+  <data name="Conflict_Text" xml:space="preserve"><value>This sheet changed on disk while you were editing, on the same lines you changed. Your edits are kept here, not saved yet.</value></data>
+  <data name="Conflict_Damaged_Text" xml:space="preserve"><value>The file on disk now looks damaged (emptied, or NUL characters from a power cut or a sync client). Your version is kept here: Keep mine writes it back.</value></data>
+  <data name="Disk_Updated_One" xml:space="preserve"><value>Updated from disk: {0} line changed by another program  ·  Ctrl+Z undoes it</value></data>
+  <data name="Disk_Updated_Other" xml:space="preserve"><value>Updated from disk: {0} lines changed by another program  ·  Ctrl+Z undoes it</value></data>
+</root>

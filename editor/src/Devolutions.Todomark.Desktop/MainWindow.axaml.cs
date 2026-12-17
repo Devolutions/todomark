@@ -3,6 +3,7 @@ namespace Devolutions.Todomark.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -15,13 +16,14 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Devolutions.Todomark.Desktop.Resources;
 using Devolutions.Todomark.Views;
 
 public partial class MainWindow : Window
 {
-    private static readonly FilePickerFileType ImportFiles = new("Tasks from another app") { Patterns = ["*.txt", "*.taskpaper", "*.md", "*.markdown", "*.xit", "*.org", "*.csv", "*.json", "*.ics"] };
+    private static readonly FilePickerFileType ImportFiles = new(WindowStrings.FileType_Import) { Patterns = ["*.txt", "*.taskpaper", "*.md", "*.markdown", "*.xit", "*.org", "*.csv", "*.json", "*.ics"] };
 
-    private static readonly FilePickerFileType TodoFiles = new("Todo sheet") { Patterns = ["*.todomark", "*.todo", "*.todo.txt", "*.txt", "*.md"] };
+    private static readonly FilePickerFileType TodoFiles = new(WindowStrings.FileType_Sheet) { Patterns = ["*.todomark", "*.todo", "*.todo.txt", "*.txt", "*.md"] };
 
     private readonly DesktopSettings settings = DesktopSettings.Load();
 
@@ -194,7 +196,7 @@ public partial class MainWindow : Window
         if (Program.StartedAfterRenderError)
         {
             // After the first layout: a notice shown while the window is still opening is never seen.
-            Dispatcher.UIThread.Post(() => this.notifications?.Show(new Notification("Todomark restarted", "The display stopped after an error, so your sheets were saved and reopened. Details are in errors.log.", NotificationType.Warning, TimeSpan.FromSeconds(15))), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() => this.notifications?.Show(new Notification(WindowStrings.Notice_Restarted_Title, WindowStrings.Notice_Restarted_Text, NotificationType.Warning, TimeSpan.FromSeconds(15))), DispatcherPriority.Background);
         }
         // A window opened minimized (the start in the tray) is not at a place worth remembering.
         if (this.WindowState != WindowState.Minimized)
@@ -219,7 +221,7 @@ public partial class MainWindow : Window
             // Said once at start, or the shortcut would just seem broken. A copy run beside the main one always loses it.
             if (!this.ApplyQuickAddHotKey() && !Program.MultiInstance)
             {
-                this.notifications?.Show(new Notification("Quick add shortcut", this.settings.QuickAddHotKey + " is already used by another app, so it does not open quick add. Choose another one in Settings.", NotificationType.Warning, TimeSpan.FromSeconds(12)));
+                this.notifications?.Show(new Notification(WindowStrings.Notice_QuickAdd_Title, string.Format(CultureInfo.CurrentCulture, WindowStrings.Notice_QuickAdd_Taken, this.settings.QuickAddHotKey), NotificationType.Warning, TimeSpan.FromSeconds(12)));
             }
         }
     }
@@ -246,7 +248,7 @@ public partial class MainWindow : Window
 
         if (OperatingSystem.IsWindows() && TrayIcon.GetIcons(Application.Current!) is { Count: > 0 } icons)
         {
-            icons[0].ToolTipText = "Todomark: click to add a task" + (this.hotKey != null ? " (" + keys + ")" : string.Empty) + ", double-click to open";
+            icons[0].ToolTipText = this.hotKey != null ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Tray_Tip_Keys, keys) : WindowStrings.Tray_Tip;
         }
 
         return !wanted || this.hotKey != null;
@@ -302,12 +304,12 @@ public partial class MainWindow : Window
     {
         if (this.QuickAddTarget() is not { } target)
         {
-            return "No sheet is open";
+            return WindowStrings.QuickAdd_NoSheet;
         }
 
         if (target.HasConflict)
         {
-            return target.Title + " has changes on disk to resolve first";
+            return string.Format(CultureInfo.CurrentCulture, WindowStrings.QuickAdd_Conflict, target.Title);
         }
 
         target.ViewModel.AddFromOutside(text, sectionIndex);
@@ -380,7 +382,7 @@ public partial class MainWindow : Window
         UpdateCheckResult result = await UpdateChecker.CheckAsync(this.settings.UpdateETag);
         if (result.Failed)
         {
-            return "Could not reach GitHub to check for updates.";
+            return WindowStrings.Update_Unreachable;
         }
 
         this.settings.LastUpdateCheck = DateTime.UtcNow;
@@ -409,10 +411,10 @@ public partial class MainWindow : Window
     }
 
     public string UpdateStatus() => this.NewerVersion() is { } version
-        ? "Todomark " + version + " is available" + (UpdateChecker.StillWaiting(this.settings.LatestSeen, DateTime.UtcNow) ? ": it installs the next time Todomark starts." : ".")
+        ? string.Format(CultureInfo.CurrentCulture, UpdateChecker.StillWaiting(this.settings.LatestSeen, DateTime.UtcNow) ? WindowStrings.Update_AvailableWaiting : WindowStrings.Update_Available, version)
         : this.settings.LastUpdateCheck is { } last
-            ? "You're up to date (checked " + last.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) + ")."
-            : "Not checked yet.";
+            ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Update_UpToDate, last.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+            : WindowStrings.Update_NotChecked;
 
     private string? NewerVersion() =>
         this.settings.LatestVersion is { } version && TodoUpdates.IsNewer(version, AboutWindow.Version) ? version : null;
@@ -447,11 +449,11 @@ public partial class MainWindow : Window
         this.UpdateBanner.IsVisible = show;
         if (show)
         {
-            this.UpdateText.Text = "Todomark " + version + " is available. You have " + AboutWindow.ShortVersion + ".";
+            this.UpdateText.Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Update_Banner, version, AboutWindow.ShortVersion);
             this.UpdateDownload.IsVisible = this.DownloadForThisInstall() != null;
             bool here = this.CanUpdateHere;
-            this.UpdateDownload.Content = here ? "Update and restart" : "Download";
-            ToolTip.SetTip(this.UpdateDownload, here ? "Downloads and checks the new version, saves your sheets, then restarts Todomark" : null);
+            this.UpdateDownload.Content = here ? WindowStrings.Update_Restart : WindowStrings.Update_Download;
+            ToolTip.SetTip(this.UpdateDownload, here ? WindowStrings.Update_Restart_Tip : null);
         }
     }
 
@@ -478,12 +480,12 @@ public partial class MainWindow : Window
         {
             if (this.updatePackage == null || this.updatePackageVersion != version)
             {
-                this.UpdateText.Text = "Downloading Todomark " + version + "...";
+                this.UpdateText.Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Update_Downloading, version);
                 Progress<double> progress = new(done =>
                 {
                     if (this.updateWork == work && !work.IsCancellationRequested)
                     {
-                        this.UpdateText.Text = "Downloading Todomark " + version + "... " + Math.Floor(done * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+                        this.UpdateText.Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Update_DownloadingPercent, version, Math.Floor(done * 100).ToString("0", CultureInfo.InvariantCulture));
                     }
                 });
                 this.updatePackage = await UpdateInstaller.DownloadAsync(UpdateChecker.InstallKind, url, progress, work.Token);
@@ -491,7 +493,7 @@ public partial class MainWindow : Window
             }
 
             work.Token.ThrowIfCancellationRequested();
-            this.UpdateText.Text = "Installing Todomark " + version + "...";
+            this.UpdateText.Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Update_Installing, version);
             await this.ExitAsync(this.updatePackage);
         }
         catch (OperationCanceledException)
@@ -507,7 +509,7 @@ public partial class MainWindow : Window
 
             this.updateHereFailed = true;
             this.updatePackage = null;
-            failure = "Todomark " + version + " could not be installed from here: " + (ex is UpdateException ? ex.Message : "an unexpected error") + ". Download it instead.";
+            failure = string.Format(CultureInfo.CurrentCulture, WindowStrings.Update_Failed, version, ex is UpdateException ? ex.Message : WindowStrings.Update_Failed_Unexpected);
         }
         finally
         {
@@ -676,7 +678,7 @@ public partial class MainWindow : Window
             {
                 this.ShowFromTray();
                 this.Activate(unsaved);
-                this.notifications?.Show(new Notification("Update not installed", "\"" + unsaved.Title + "\" could not be saved. Save it, then choose Update and restart again.", NotificationType.Warning, TimeSpan.FromSeconds(15)));
+                this.notifications?.Show(new Notification(WindowStrings.Notice_UpdateNotInstalled_Title, string.Format(CultureInfo.CurrentCulture, WindowStrings.Notice_UpdateNotInstalled_Text, unsaved.Title), NotificationType.Warning, TimeSpan.FromSeconds(15)));
                 return false;
             }
 
@@ -802,7 +804,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                this.notifications?.Show(new Notification("Could not open the sheet", ex.Message, NotificationType.Error));
+                this.notifications?.Show(new Notification(WindowStrings.Notice_OpenFailed_Title, ex.Message, NotificationType.Error));
                 return;
             }
 
@@ -984,7 +986,7 @@ public partial class MainWindow : Window
     {
         if (tab.IsPinned)
         {
-            tab.ViewModel.Status = "This sheet is pinned: right-click its tab and choose Unpin to close it";
+            tab.ViewModel.Status = WindowStrings.Tab_Pinned_Status;
             return;
         }
 
@@ -1003,7 +1005,7 @@ public partial class MainWindow : Window
             return !tab.IsDirty;
         }
 
-        string? path = await this.PickSavePath("tasks.todomark", tab.IsNew ? "Save the new sheet" : "Save the sheet as");
+        string? path = await this.PickSavePath("tasks.todomark", tab.IsNew ? WindowStrings.Save_NewTitle : WindowStrings.Save_AsTitle);
         if (path == null)
         {
             return false;
@@ -1048,9 +1050,9 @@ public partial class MainWindow : Window
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
-        Button save = new() { Content = "Save", IsDefault = true };
-        Button discard = new() { Content = "Don't save" };
-        Button cancel = new() { Content = "Cancel", IsCancel = true };
+        Button save = new() { Content = WindowStrings.Common_Save, IsDefault = true };
+        Button discard = new() { Content = WindowStrings.Common_DontSave };
+        Button cancel = new() { Content = WindowStrings.Common_Cancel, IsCancel = true };
         save.Click += (_, _) => { result.TrySetResult("save"); dialog.Close(); };
         discard.Click += (_, _) => { result.TrySetResult("discard"); dialog.Close(); };
         cancel.Click += (_, _) => dialog.Close();
@@ -1064,7 +1066,7 @@ public partial class MainWindow : Window
             Spacing = 16,
             Children =
             {
-                new TextBlock { Text = "Save the changes to '" + title + "'?", TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
+                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Ask_Save_Text, title), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
                 TodoDialogButtons.Row(save, discard, cancel),
             },
         };
@@ -1150,7 +1152,7 @@ public partial class MainWindow : Window
             item.Click += (_, _) => this.OpenSheet(path);
             return item;
         }).ToList();
-        this.RecentMenu.ItemsSource = items.Count > 0 ? items : [new MenuItem { Header = "No recent sheets", IsEnabled = false }];
+        this.RecentMenu.ItemsSource = items.Count > 0 ? items : [new MenuItem { Header = WindowStrings.Recent_None, IsEnabled = false }];
     }
 
     private void CheckReminders()
@@ -1163,7 +1165,7 @@ public partial class MainWindow : Window
 
     private void OnReminderDue(SheetTab tab, TodoTask task)
     {
-        this.notifications?.Show(new Notification("Reminder · " + tab.Title, task.Title, NotificationType.Information, TimeSpan.FromSeconds(30), () => this.Activate(tab)));
+        this.notifications?.Show(new Notification(string.Format(CultureInfo.CurrentCulture, WindowStrings.Notice_Reminder_Title, tab.Title), task.Title, NotificationType.Information, TimeSpan.FromSeconds(30), () => this.Activate(tab)));
         if (!this.IsVisible)
         {
             // Shown, not brought in front: a reminder must not take the keys someone is typing in another app.
@@ -1188,7 +1190,7 @@ public partial class MainWindow : Window
         {
             Avalonia.Media.Color? current = Devolutions.Todomark.Views.TodoAppearance.ColorFor(kind);
             MenuItem sub = new() { Header = name, Icon = Swatch(current) };
-            MenuItem theme = new() { Header = "Theme colour", ToggleType = MenuItemToggleType.Radio, IsChecked = current == null };
+            MenuItem theme = new() { Header = WindowStrings.Color_Theme, ToggleType = MenuItemToggleType.Radio, IsChecked = current == null };
             theme.Click += (_, _) => Devolutions.Todomark.Views.TodoAppearance.SetColor(kind, null);
             sub.Items.Add(theme);
             sub.Items.Add(new Separator());
@@ -1203,7 +1205,7 @@ public partial class MainWindow : Window
             this.BadgeColorsMenu.Items.Add(sub);
         }
 
-        MenuItem reset = new() { Header = "Reset all colours", IsEnabled = Devolutions.Todomark.Views.TodoAppearance.CustomColors.Count > 0 };
+        MenuItem reset = new() { Header = WindowStrings.Color_ResetAll, IsEnabled = Devolutions.Todomark.Views.TodoAppearance.CustomColors.Count > 0 };
         reset.Click += (_, _) => Devolutions.Todomark.Views.TodoAppearance.Load(Devolutions.Todomark.Views.TodoAppearance.FontSize, null);
         this.BadgeColorsMenu.Items.Add(new Separator());
         this.BadgeColorsMenu.Items.Add(reset);
@@ -1233,6 +1235,7 @@ public partial class MainWindow : Window
     // The title bar each system's users expect around our own tabs and search.
     private void ApplyPlatformChrome()
     {
+        this.PaletteHintText.Text = Devolutions.Todomark.Desktop.Resources.WindowStrings.Key_Ctrl + " K";
         if (OperatingSystem.IsMacOS())
         {
             this.PaletteHintText.Text = "⌘K";
@@ -1276,33 +1279,33 @@ public partial class MainWindow : Window
         RoutedEventArgs args = new();
         NativeMenu file = new()
         {
-            Item("New sheet…", () => this.OnNew(null, args), "Meta+Shift+N"),
-            Item("Open sheet…", () => this.OnOpen(null, args), "Meta+O"),
-            Item("Reopen closed sheet", () => this.OnReopenClosed(null, args), "Meta+Shift+T"),
+            Item(WindowStrings.Menu_NewSheet, () => this.OnNew(null, args), "Meta+Shift+N"),
+            Item(WindowStrings.Menu_OpenSheet, () => this.OnOpen(null, args), "Meta+O"),
+            Item(WindowStrings.Menu_ReopenClosed, () => this.OnReopenClosed(null, args), "Meta+Shift+T"),
             new NativeMenuItemSeparator(),
-            Item("Import from another app…", () => this.OnImport(null, args)),
-            Item("Save", () => this.OnSave(null, args), "Meta+S"),
-            Item("Save as…", () => this.OnSaveAs(null, args), "Meta+Shift+S"),
-            Item("Show in Finder", () => this.OnShowInFolder(null, args)),
+            Item(WindowStrings.Menu_Import, () => this.OnImport(null, args)),
+            Item(WindowStrings.Common_Save, () => this.OnSave(null, args), "Meta+S"),
+            Item(WindowStrings.Menu_SaveAs, () => this.OnSaveAs(null, args), "Meta+Shift+S"),
+            Item(WindowStrings.Menu_ShowInFinder, () => this.OnShowInFolder(null, args)),
             new NativeMenuItemSeparator(),
-            Item("Close sheet", () => this.OnCloseActive(null, args), "Meta+W"),
+            Item(WindowStrings.Menu_CloseSheet, () => this.OnCloseActive(null, args), "Meta+W"),
         };
         NativeMenu appearance = new()
         {
-            Item("Match system", () => this.SetTheme("System")),
-            Item("Light", () => this.SetTheme("Light")),
-            Item("Dark", () => this.SetTheme("Dark")),
+            Item(WindowStrings.Menu_MatchSystem, () => this.SetTheme("System")),
+            Item(WindowStrings.Menu_Light, () => this.SetTheme("Light")),
+            Item(WindowStrings.Menu_Dark, () => this.SetTheme("Dark")),
         };
         NativeMenu help = new()
         {
-            Item("Open the sample sheet", () => this.OnSample(null, args)),
-            Item("About Todomark", () => this.OnAbout(null, args)),
+            Item(WindowStrings.Menu_OpenSample, () => this.OnSample(null, args)),
+            Item(WindowStrings.Menu_About, () => this.OnAbout(null, args)),
         };
         return
         [
-            new NativeMenuItem("File") { Menu = file },
-            new NativeMenuItem("Appearance") { Menu = appearance },
-            new NativeMenuItem("Help") { Menu = help },
+            new NativeMenuItem(WindowStrings.Menu_File) { Menu = file },
+            new NativeMenuItem(WindowStrings.Menu_Appearance) { Menu = appearance },
+            new NativeMenuItem(WindowStrings.Menu_Help) { Menu = help },
         ];
     }
 
@@ -1357,7 +1360,7 @@ public partial class MainWindow : Window
         {
             bool maximized = this.WindowState == WindowState.Maximized;
             this.MaximizeButton.Content = maximized ? "" : "";
-            global::Avalonia.Automation.AutomationProperties.SetName(this.MaximizeButton, maximized ? "Restore" : "Maximize");
+            global::Avalonia.Automation.AutomationProperties.SetName(this.MaximizeButton, maximized ? WindowStrings.Window_Restore : WindowStrings.Window_Maximize);
         }
     }
 
@@ -1504,7 +1507,7 @@ public partial class MainWindow : Window
                 this.settings.RecentFiles.Remove(recent.Path);
                 this.settings.Save();
                 this.RefreshRecent();
-                this.notifications?.Show(new Notification("Sheet not found", recent.Path + " was moved or deleted; it is removed from Recent.", NotificationType.Warning));
+                this.notifications?.Show(new Notification(WindowStrings.Notice_NotFound_Title, string.Format(CultureInfo.CurrentCulture, WindowStrings.Notice_NotFound_Text, recent.Path), NotificationType.Warning));
             }
         }
     }
@@ -1542,6 +1545,19 @@ public partial class MainWindow : Window
             }
         }
 
+
+        public string Language
+        {
+            get => window.settings.Language;
+            set
+            {
+                if (value != window.settings.Language)
+                {
+                    window.settings.Language = value;
+                    window.settings.Save();
+                }
+            }
+        }
 
         public string Me
         {
@@ -1625,7 +1641,7 @@ public partial class MainWindow : Window
                 window.settings.Save();
                 if (!window.ApplyQuickAddHotKey())
                 {
-                    window.notifications?.Show(new Notification("Quick add shortcut", text + " is already used by another app, so it does not open quick add. Choose another one in Settings.", NotificationType.Warning, TimeSpan.FromSeconds(12)));
+                    window.notifications?.Show(new Notification(WindowStrings.Notice_QuickAdd_Title, string.Format(CultureInfo.CurrentCulture, WindowStrings.Notice_QuickAdd_Taken, text), NotificationType.Warning, TimeSpan.FromSeconds(12)));
                 }
             }
         }
@@ -1702,7 +1718,7 @@ public partial class MainWindow : Window
         string folder = TodoBackups.FolderFor(path);
         if (!Directory.Exists(folder) || TodoBackups.Of(path).Count == 0)
         {
-            tab.ViewModel.Status = "No backup of this sheet yet: one is kept before a save replaces it, at most every " + (int)TodoBackups.Every.TotalMinutes + " minutes";
+            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Backup_None_Status, (int)TodoBackups.Every.TotalMinutes);
             return;
         }
 
@@ -1717,7 +1733,7 @@ public partial class MainWindow : Window
     {
         IReadOnlyList<IStorageFile> files = await this.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open a sheet",
+            Title = WindowStrings.Open_Title,
             AllowMultiple = true,
             FileTypeFilter = [TodoFiles, FilePickerFileTypes.All],
         });
@@ -1743,7 +1759,7 @@ public partial class MainWindow : Window
         Devolutions.Todomark.Import.TodoImportResult result = choice.Result;
         string name = Path.GetFileName(source);
         string stem = name.EndsWith(".todo.txt", StringComparison.OrdinalIgnoreCase) ? name[..^9] : Path.GetFileNameWithoutExtension(name);
-        string? path = await this.PickSavePath(stem + ".todomark", "Save the imported sheet as");
+        string? path = await this.PickSavePath(stem + ".todomark", WindowStrings.Save_ImportedTitle);
         if (path == null)
         {
             return;
@@ -1755,9 +1771,9 @@ public partial class MainWindow : Window
         int lost = result.Notes.Count(static n => n.Fidelity == Devolutions.Todomark.Import.TodoImportFidelity.Lost);
         if (this.model.ActiveTab is { } tab)
         {
-            tab.ViewModel.Status = "Imported from " + importer.Name
-                + (kept > 0 ? "  ·  " + kept + " kept in another form" : string.Empty)
-                + (lost > 0 ? "  ·  " + lost + " left out" : string.Empty);
+            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Import_Done_Status, importer.Name)
+                + (kept > 0 ? "  ·  " + string.Format(CultureInfo.CurrentCulture, WindowStrings.Import_Kept_Status, kept) : string.Empty)
+                + (lost > 0 ? "  ·  " + string.Format(CultureInfo.CurrentCulture, WindowStrings.Import_Left_Status, lost) : string.Empty);
         }
     }
 
@@ -1787,7 +1803,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        string? path = await this.PickSavePath(tab.FilePath != null ? Path.GetFileName(tab.FilePath) : "tasks.todomark", tab.IsNew ? "Save the new sheet" : "Save the sheet as");
+        string? path = await this.PickSavePath(tab.FilePath != null ? Path.GetFileName(tab.FilePath) : "tasks.todomark", tab.IsNew ? WindowStrings.Save_NewTitle : WindowStrings.Save_AsTitle);
         if (path != null)
         {
             SaveTextTo(path, tab.ViewModel.Text);
@@ -1815,7 +1831,7 @@ public partial class MainWindow : Window
 
     private void ShowMessage(string title, string text)
     {
-        Button ok = new() { Content = "OK", HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right, IsDefault = true };
+        Button ok = new() { Content = WindowStrings.Common_Ok, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right, IsDefault = true };
         Window dialog = new()
         {
             Title = title,
@@ -1837,7 +1853,7 @@ public partial class MainWindow : Window
     private void OnAbout(object? sender, RoutedEventArgs e) => _ = new AboutWindow(
         this.CheckForUpdatesAsync,
         this.UpdateStatus(),
-        () => this.NewerVersion() == null || UpdateChecker.StillWaiting(this.settings.LatestSeen, DateTime.UtcNow) ? null : this.CanUpdateHere ? "Update and restart" : "Download",
+        () => this.NewerVersion() == null || UpdateChecker.StillWaiting(this.settings.LatestSeen, DateTime.UtcNow) ? null : this.CanUpdateHere ? WindowStrings.Update_Restart : WindowStrings.Update_Download,
         () => this.OnUpdateDownload(null, new RoutedEventArgs()),
         this.settings.CheckForUpdates).ShowDialog(this);
 

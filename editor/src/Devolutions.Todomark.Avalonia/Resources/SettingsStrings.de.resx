@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings_Title" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Button_Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Option_Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="Option_MatchSystem" xml:space="preserve"><value>System folgen</value></data>
+  <data name="Sheet_This" xml:space="preserve"><value>dieses Blatt</value></data>
+  <data name="Nav_ThisSheet" xml:space="preserve"><value>Dieses Blatt</value></data>
+  <data name="Nav_ThisApp" xml:space="preserve"><value>Diese App</value></data>
+  <data name="Nav_ThisAppSub" xml:space="preserve"><value>Nur für Sie, auf diesem Computer</value></data>
+  <data name="Page_Adding" xml:space="preserve"><value>Aufgaben hinzufügen</value></data>
+  <data name="Page_Closed" xml:space="preserve"><value>Geschlossene Aufgaben</value></data>
+  <data name="Page_Files" xml:space="preserve"><value>Archiv und Bilder</value></data>
+  <data name="Page_Board" xml:space="preserve"><value>Board und Kalender</value></data>
+  <data name="Page_Statuses" xml:space="preserve"><value>Status</value></data>
+  <data name="Page_Views" xml:space="preserve"><value>Gespeicherte Ansichten</value></data>
+  <data name="Page_Foreign" xml:space="preserve"><value>Aus anderen Tools</value></data>
+  <data name="Page_Appearance" xml:space="preserve"><value>Darstellung</value></data>
+  <data name="Page_Behaviour" xml:space="preserve"><value>Verhalten</value></data>
+  <data name="Page_Raw" xml:space="preserve"><value>Kopfbereich als Text</value></data>
+  <data name="Raw_Back" xml:space="preserve"><value>Zurück zu den Einstellungen</value></data>
+  <data name="Raw_Edit" xml:space="preserve"><value>Kopfbereich als Text bearbeiten…</value></data>
+  <data name="Changes_None" xml:space="preserve"><value>{0}: keine Änderung</value></data>
+  <data name="Changes_One" xml:space="preserve"><value>{0} Zeile ändert sich</value></data>
+  <data name="Changes_Other" xml:space="preserve"><value>{0} Zeilen ändern sich</value></data>
+  <data name="Changes_In" xml:space="preserve"><value>{1}: {0}</value></data>
+  <data name="Scope_Sheet" xml:space="preserve"><value>In diesem Blatt gespeichert</value></data>
+  <data name="Scope_App" xml:space="preserve"><value>Nur dieser Computer</value></data>
+  <data name="Scope_Kept" xml:space="preserve"><value>Unverändert beibehalten</value></data>
+  <data name="Scope_Everyone" xml:space="preserve"><value>Wer {0} öffnet, erhält diese Einstellungen, in jedem Todomark-Tool.</value></data>
+  <data name="Adding_Inbox_Name" xml:space="preserve"><value>Eingangsabschnitt</value></data>
+  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Wohin Schnell hinzufügen, Agenten und andere Apps neue Aufgaben anhängen. Wird am Ende angelegt, falls er fehlt.</value></data>
+  <data name="Adding_Enter_Name" xml:space="preserve"><value>Eingabe bei einer Aufgabe</value></data>
+  <data name="Adding_Enter_Desc" xml:space="preserve"><value>Fügt darunter eine Aufgabe ein oder einen Zeilenumbruch in der Aufgabe.</value></data>
+  <data name="Adding_Enter_NewTask" xml:space="preserve"><value>Neue Aufgabe</value></data>
+  <data name="Adding_Enter_Newline" xml:space="preserve"><value>Zeilenumbruch</value></data>
+  <data name="Adding_Indent_Name" xml:space="preserve"><value>Einzug der Unteraufgaben</value></data>
+  <data name="Adding_Indent_Desc" xml:space="preserve"><value>Wie eine Einzugsebene geschrieben wird. Leser akzeptieren jede Form.</value></data>
+  <data name="Adding_Indent_4" xml:space="preserve"><value>4 Leerzeichen</value></data>
+  <data name="Adding_Indent_2" xml:space="preserve"><value>2 Leerzeichen</value></data>
+  <data name="Adding_Indent_Tab" xml:space="preserve"><value>Tab</value></data>
+  <data name="Adding_Dates_Name" xml:space="preserve"><value>Getippte Datumsangaben</value></data>
+  <data name="Adding_Dates_Desc" xml:space="preserve"><value>Macht aus einer Wendung am Zeilenende wie „friday“ oder „dec 20“ eine Fälligkeit, sobald der Cursor die Zeile verlässt.</value></data>
+  <data name="Closed_Done_Name" xml:space="preserve"><value>Wenn eine Aufgabe geschlossen wird</value></data>
+  <data name="Closed_Done_Desc" xml:space="preserve"><value>Sie bleibt an ihrer Stelle oder wird in einen Abschnitt „Done“ verschoben, mit @done und @from versehen.</value></data>
+  <data name="Closed_InPlace" xml:space="preserve"><value>An Ort und Stelle lassen</value></data>
+  <data name="Closed_Bottom" xml:space="preserve"><value>In den Abschnitt „Done“ verschieben</value></data>
+  <data name="Closed_Section_Name" xml:space="preserve"><value>Abschnitt „Done“</value></data>
+  <data name="Closed_Section_Desc" xml:space="preserve"><value>Der Abschnitt, in den geschlossene Aufgaben verschoben werden.</value></data>
+  <data name="Closed_Hide_Name" xml:space="preserve"><value>Geschlossene Aufgaben ausblenden</value></data>
+  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Geschlossene Aufgaben bleiben in der Datei, werden in Listen aber ausgeblendet.</value></data>
+  <data name="Closed_Note_Name" xml:space="preserve"><value>Erledigt-Notiz hinzufügen</value></data>
+  <data name="Closed_Note_Desc" xml:space="preserve"><value>Schreibt beim Schließen eine datierte Notiz unter die Aufgabe, mit Namen versehen (Diese App › Verhalten).</value></data>
+  <data name="Closed_CleanDay_Name" xml:space="preserve"><value>Alte @day-Tags entfernen</value></data>
+  <data name="Closed_CleanDay_Desc" xml:space="preserve"><value>Entfernt @day-Tags, die älter als heute sind, wenn das Blatt geöffnet wird. Standardmäßig aus: Ein altes @day hält fest, wann eine Aufgabe geplant war.</value></data>
+  <data name="Files_Scope" xml:space="preserve"><value>Pfade sind relativ zum Blatt und funktionieren daher auf jedem Computer.</value></data>
+  <data name="Files_Archive_Name" xml:space="preserve"><value>Archivdatei</value></data>
+  <data name="Files_Archive_Desc" xml:space="preserve"><value>Wo geschlossene Aufgaben archiviert werden. Leer: der Name des Blatts mit .archive vor der Endung.</value></data>
+  <data name="Files_Archive_Placeholder" xml:space="preserve"><value>Blattname + .archive</value></data>
+  <data name="Files_After_Name" xml:space="preserve"><value>Automatisch archivieren</value></data>
+  <data name="Files_After_Desc" xml:space="preserve"><value>Verschiebt geschlossene Aufgaben ins Archiv, sobald sie so lange geschlossen sind.</value></data>
+  <data name="Files_After_7" xml:space="preserve"><value>Nach 7 Tagen</value></data>
+  <data name="Files_After_30" xml:space="preserve"><value>30 Tage</value></data>
+  <data name="Images_Name" xml:space="preserve"><value>Eingefügte Bilder</value></data>
+  <data name="Images_Desc" xml:space="preserve"><value>Wo ein in eine Aufgabe eingefügtes Bild gespeichert wird. Die Aufgabe verweist darauf.</value></data>
+  <data name="Images_Sub" xml:space="preserve"><value>Unterordner namens</value></data>
+  <data name="Images_SubDesc" xml:space="preserve"><value>Gemeinsam genutzt von allen Blättern in diesem Ordner, die denselben Namen verwenden.</value></data>
+  <data name="Images_Beside" xml:space="preserve"><value>Ordner neben dem Blatt (Standard)</value></data>
+  <data name="Images_BesideDesc" xml:space="preserve"><value>{0}, nach dem Blatt benannt.</value></data>
+  <data name="Images_Same" xml:space="preserve"><value>Derselbe Ordner wie das Blatt</value></data>
+  <data name="Images_SameDesc" xml:space="preserve"><value>Die Bilder liegen im selben Ordner wie {0}.</value></data>
+  <data name="Images_SaveFirst" xml:space="preserve"><value>Zuerst das Blatt speichern: Ein eingefügtes Bild wird daneben abgelegt.</value></data>
+  <data name="Images_Next" xml:space="preserve"><value>Nächstes Einfügen: {0}</value></data>
+  <data name="Board_Lanes_Name" xml:space="preserve"><value>Board-Spalten</value></data>
+  <data name="Board_Lanes_Desc" xml:space="preserve"><value>Wie das Board Aufgaben standardmäßig gruppiert. Eine Tag-Spalte wird als tag:name geschrieben.</value></data>
+  <data name="Board_Lanes_State" xml:space="preserve"><value>Zustand</value></data>
+  <data name="Board_Lanes_Section" xml:space="preserve"><value>Abschnitt</value></data>
+  <data name="Board_Lanes_Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Board_Week_Name" xml:space="preserve"><value>Woche beginnt am</value></data>
+  <data name="Board_Week_Desc" xml:space="preserve"><value>Wird von @every=week, getippten Datumsangaben und Wochenfälligkeiten verwendet.</value></data>
+  <data name="Board_Week_Monday" xml:space="preserve"><value>Montag</value></data>
+  <data name="Board_Week_Sunday" xml:space="preserve"><value>Sonntag</value></data>
+  <data name="Statuses_Scope" xml:space="preserve"><value>Das Zeichen im Kästchen einer Aufgabe, sein Name und seine Art.</value></data>
+  <data name="Statuses_Custom" xml:space="preserve"><value>In diesem Blatt hinzugefügt oder umbenannt</value></data>
+  <data name="Statuses_Remove_Tip" xml:space="preserve"><value>Diese Statuszeile entfernen</value></data>
+  <data name="Statuses_Remove_Name" xml:space="preserve"><value>{0} entfernen</value></data>
+  <data name="Statuses_Add" xml:space="preserve"><value>+ Status hinzufügen</value></data>
+  <data name="Statuses_Builtin" xml:space="preserve"><value>Integriert, in jedem Blatt gültig</value></data>
+  <data name="Statuses_Rename_Tip" xml:space="preserve"><value>In diesem Blatt umbenennen</value></data>
+  <data name="Statuses_Note" xml:space="preserve"><value>Auf einen integrierten Status klicken, um ihn in diesem Blatt umzubenennen: Er rückt dann nach oben und schreibt eine eigene Statuszeile. Ein Buchstabe oder eine Ziffer funktioniert erst als Status, wenn er hier deklariert ist.</value></data>
+  <data name="Statuses_Kind_Open" xml:space="preserve"><value>offen</value></data>
+  <data name="Statuses_Kind_Active" xml:space="preserve"><value>aktiv</value></data>
+  <data name="Statuses_Kind_Closed" xml:space="preserve"><value>geschlossen</value></data>
+  <data name="Statuses_Char_Name" xml:space="preserve"><value>Kästchenzeichen</value></data>
+  <data name="Statuses_Name_Name" xml:space="preserve"><value>Statusname</value></data>
+  <data name="Statuses_Name_Placeholder" xml:space="preserve"><value>blockiert</value></data>
+  <data name="Statuses_Kind_Name" xml:space="preserve"><value>Art</value></data>
+  <data name="Statuses_Add_Button" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="Statuses_Rename_Button" xml:space="preserve"><value>Umbenennen</value></data>
+  <data name="Statuses_Error_Char" xml:space="preserve"><value>Ein einzelnes Zeichen wählen, kein Leerzeichen und keine eckige Klammer.</value></data>
+  <data name="Statuses_Error_Name" xml:space="preserve"><value>Dem Status einen Namen geben.</value></data>
+  <data name="Statuses_Form_Add" xml:space="preserve"><value>Kästchenzeichen, Name und Art</value></data>
+  <data name="Statuses_Form_Rename" xml:space="preserve"><value>Neuer Name für [{0}] in diesem Blatt</value></data>
+  <data name="Views_Scope" xml:space="preserve"><value>In der Seitenleiste in dieser Reihenfolge angezeigt. Verwendet die Suchsyntax.</value></data>
+  <data name="Views_None" xml:space="preserve"><value>Noch keine gespeicherten Ansichten. Unten eine hinzufügen oder in einer Aufgabe auf einen Tag klicken und ihn in der Seitenleiste anheften.</value></data>
+  <data name="Views_NewName_Placeholder" xml:space="preserve"><value>Wartend</value></data>
+  <data name="Views_NewName_Name" xml:space="preserve"><value>Name der neuen Ansicht</value></data>
+  <data name="Views_NewQuery_Name" xml:space="preserve"><value>Abfrage der neuen Ansicht</value></data>
+  <data name="Views_Add" xml:space="preserve"><value>+ Ansicht hinzufügen</value></data>
+  <data name="Views_Error_Missing" xml:space="preserve"><value>Der Ansicht einen Namen und eine Abfrage geben.</value></data>
+  <data name="Views_Error_Duplicate" xml:space="preserve"><value>Eine Ansicht hat bereits diesen Namen.</value></data>
+  <data name="Views_Name_Name" xml:space="preserve"><value>Name der Ansicht</value></data>
+  <data name="Views_Query_Name" xml:space="preserve"><value>Abfrage der Ansicht</value></data>
+  <data name="Views_MoveUp" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="Views_MoveDown" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="Views_Remove" xml:space="preserve"><value>Diese Ansicht entfernen</value></data>
+  <data name="Foreign_Scope" xml:space="preserve"><value>Einstellungen, die diese App nicht kennt, geschrieben von einem anderen Editor oder einer neueren Todomark-Version.</value></data>
+  <data name="Foreign_Note" xml:space="preserve"><value>Todomark ändert oder entfernt diese Zeilen nie. Sie bleiben im Kopfbereich an derselben Stelle, für das Tool, das sie verwendet.</value></data>
+  <data name="Foreign_None" xml:space="preserve"><value>Keine in diesem Blatt.</value></data>
+  <data name="Foreign_Prefix" xml:space="preserve"><value>Präfix {0}: ein anderes Tool</value></data>
+  <data name="Foreign_NoPrefix" xml:space="preserve"><value>Kein Präfix: wahrscheinlich ein Entwurf einer neueren Todomark-Version</value></data>
+  <data name="Foreign_KeptOther" xml:space="preserve"><value>Unverändert: Ein anderes Tool verwendet sie.</value></data>
+  <data name="Foreign_KeptNewer" xml:space="preserve"><value>Unverändert: Eine neuere Version verwendet sie möglicherweise.</value></data>
+  <data name="Foreign_Hint" xml:space="preserve"><value>Zum Ändern oder Entfernen unten „Kopfbereich als Text bearbeiten“ verwenden.</value></data>
+  <data name="Raw_Scope" xml:space="preserve"><value>Die Zeilen zwischen den beiden --- am Anfang ({0}). Andere Apps und KI-Agenten lesen sie ebenfalls.</value></data>
+  <data name="Raw_Name" xml:space="preserve"><value>Kopfzeilen</value></data>
+  <data name="Appearance_Scope" xml:space="preserve"><value>In keinem Blatt gespeichert. Andere, die diese Dateien öffnen, behalten ihre eigenen Einstellungen.</value></data>
+  <data name="Appearance_Theme_Name" xml:space="preserve"><value>Farbschema</value></data>
+  <data name="Appearance_Theme_Light" xml:space="preserve"><value>Hell</value></data>
+  <data name="Appearance_Theme_Dark" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="Appearance_Language_Name" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Appearance_Language_Desc" xml:space="preserve"><value>Gilt ab dem nächsten Start von Todomark.</value></data>
+  <data name="Appearance_Wrap_Name" xml:space="preserve"><value>Automatischer Zeilenumbruch</value></data>
+  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Lange Aufgaben in die nächste Zeile umbrechen oder eine Zeile pro Aufgabe beibehalten und seitwärts scrollen (Alt+Z).</value></data>
+  <data name="Appearance_Wrap_On" xml:space="preserve"><value>Umbrechen</value></data>
+  <data name="Appearance_Wrap_Off" xml:space="preserve"><value>Eine Zeile, scrollen</value></data>
+  <data name="Appearance_Font_Name" xml:space="preserve"><value>Editor-Schriftart</value></data>
+  <data name="Appearance_Font_Desc" xml:space="preserve"><value>Eine Festbreitenschrift hält Spalten ausgerichtet; eine Proportionalschrift liest sich eher wie eine Notiz.</value></data>
+  <data name="Appearance_Size_Name" xml:space="preserve"><value>Textgröße</value></data>
+  <data name="Appearance_Size_Desc" xml:space="preserve"><value>Auch Strg+Mausrad im Editor; Strg+0 setzt auf {0} zurück.</value></data>
+  <data name="Appearance_Size_Smaller" xml:space="preserve"><value>Kleinerer Text</value></data>
+  <data name="Appearance_Size_Bigger" xml:space="preserve"><value>Größerer Text</value></data>
+  <data name="Appearance_Badges_Name" xml:space="preserve"><value>Badge-Farben</value></data>
+  <data name="Appearance_Badges_Desc" xml:space="preserve"><value>Die Farbe der Badges für jede Art von Detail in einer Aufgabe.</value></data>
+  <data name="Appearance_Badges_Theme" xml:space="preserve"><value>Farbe des Farbschemas</value></data>
+  <data name="Appearance_Badges_Pick" xml:space="preserve"><value>Farbe: {0}</value></data>
+  <data name="Behaviour_Scope" xml:space="preserve"><value>In keinem Blatt gespeichert.</value></data>
+  <data name="Behaviour_Me_Name" xml:space="preserve"><value>Ihr Name</value></data>
+  <data name="Behaviour_Me_Desc" xml:space="preserve"><value>Was #me in Suchen bedeutet und wer Erledigt-Notizen unterschreibt.</value></data>
+  <data name="Behaviour_Autosave_Name" xml:space="preserve"><value>Automatisch speichern</value></data>
+  <data name="Behaviour_Autosave_Desc" xml:space="preserve"><value>Speichert kurz nach jeder Änderung. Aus: Nur Speichern (Strg+S) schreibt die Datei.</value></data>
+  <data name="Behaviour_Tray_Name" xml:space="preserve"><value>Im Infobereich weiterlaufen</value></data>
+  <data name="Behaviour_Tray_Desc" xml:space="preserve"><value>Beim Schließen des Fensters bleibt Todomark im Infobereich, sodass Schnell hinzufügen verfügbar bleibt.</value></data>
+  <data name="Behaviour_Minimize_Name" xml:space="preserve"><value>In den Infobereich minimieren</value></data>
+  <data name="Behaviour_Minimize_Desc" xml:space="preserve"><value>Beim Minimieren bleibt nur das Symbol im Infobereich, keine Schaltfläche in der Taskleiste. Zweimal auf das Symbol klicken, um das Fenster zurückzuholen.</value></data>
+  <data name="Behaviour_Startup_Name" xml:space="preserve"><value>Mit Windows starten</value></data>
+  <data name="Behaviour_Startup_Desc" xml:space="preserve"><value>Todomark startet bei der Anmeldung im Infobereich, sodass Schnell hinzufügen und Erinnerungen ohne Öffnen verfügbar sind.</value></data>
+  <data name="Behaviour_Startup_WindowsDesc" xml:space="preserve"><value>Todomark in den Autostart-Apps von Windows aktivieren, damit es bei der Anmeldung im Infobereich ist.</value></data>
+  <data name="Behaviour_Startup_Button" xml:space="preserve"><value>Autostart-Apps…</value></data>
+  <data name="Behaviour_Startup_ButtonName" xml:space="preserve"><value>Autostart-Apps von Windows öffnen</value></data>
+  <data name="Behaviour_QuickAdd_Name" xml:space="preserve"><value>Tastenkombination für Schnell hinzufügen</value></data>
+  <data name="Behaviour_QuickAdd_Desc" xml:space="preserve"><value>Öffnet Schnell hinzufügen aus jeder App, zum Beispiel Win+Alt+N oder Ctrl+Alt+T. Leer lassen für keine.</value></data>
+  <data name="Behaviour_QuickAdd_None" xml:space="preserve"><value>Keine</value></data>
+  <data name="Behaviour_QuickAdd_Problem" xml:space="preserve"><value>Keine Tastenkombination. Ctrl, Alt, Shift oder Win schreiben, dann einen Buchstaben, eine Ziffer, Space oder F1 bis F24, mit + dazwischen.</value></data>
+  <data name="Behaviour_Updates_Name" xml:space="preserve"><value>Nach neuen Versionen suchen</value></data>
+  <data name="Behaviour_Updates_Desc" xml:space="preserve"><value>Einmal täglich wird GitHub nach der neuesten Todomark-Version gefragt und ein Hinweis angezeigt, wenn es eine neuere gibt. Es werden keine Daten über Sie gesendet.</value></data>
+  <data name="Row_Default" xml:space="preserve"><value>Standard</value></data>
+  <data name="Row_NotWritten" xml:space="preserve"><value>nicht in die Datei geschrieben</value></data>
+  <data name="Row_Reset" xml:space="preserve"><value>↺ Auf {0} zurücksetzen</value></data>
+  <data name="Row_ResetDefault" xml:space="preserve"><value>↺ Auf Standard zurücksetzen</value></data>
+  <data name="Badge_Tag" xml:space="preserve"><value>Tags</value></data>
+  <data name="Badge_Category" xml:space="preserve"><value>Kategorien</value></data>
+  <data name="Badge_Person" xml:space="preserve"><value>Personen</value></data>
+  <data name="Badge_Priority" xml:space="preserve"><value>Priorität</value></data>
+  <data name="Badge_Due" xml:space="preserve"><value>Fälligkeiten</value></data>
+  <data name="Badge_Link" xml:space="preserve"><value>Links</value></data>
+  <data name="Badge_Group" xml:space="preserve"><value>{Group}-Badges</value></data>
+  <data name="Badge_Other" xml:space="preserve"><value>Schätzungen und der Rest</value></data>
+  <data name="Font_CascadiaDefault" xml:space="preserve"><value>Cascadia Mono (Standard)</value></data>
+  <data name="Colour_Blue" xml:space="preserve"><value>Blau</value></data>
+  <data name="Colour_Teal" xml:space="preserve"><value>Türkis</value></data>
+  <data name="Colour_Green" xml:space="preserve"><value>Grün</value></data>
+  <data name="Colour_Amber" xml:space="preserve"><value>Bernstein</value></data>
+  <data name="Colour_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Colour_Red" xml:space="preserve"><value>Rot</value></data>
+  <data name="Colour_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Colour_Purple" xml:space="preserve"><value>Violett</value></data>
+  <data name="Colour_Slate" xml:space="preserve"><value>Schiefer</value></data>
+  <data name="StatusPart_Save" xml:space="preserve"><value>Speicherstatus</value></data>
+  <data name="StatusPart_Open" xml:space="preserve"><value>Offene Aufgaben und Fortschritt</value></data>
+  <data name="StatusPart_Doing" xml:space="preserve"><value>Aufgaben in Arbeit</value></data>
+  <data name="StatusPart_Overdue" xml:space="preserve"><value>Überfällige Aufgaben</value></data>
+  <data name="StatusPart_Today" xml:space="preserve"><value>Heute geplante Zeit</value></data>
+  <data name="StatusPart_Selection" xml:space="preserve"><value>Ausgewählte Aufgaben</value></data>
+  <data name="StatusPart_Place" xml:space="preserve"><value>Abschnitt und Zeile</value></data>
+  <data name="StatusPart_Wrap" xml:space="preserve"><value>Automatischer Zeilenumbruch</value></data>
+  <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Tastenkombinationen</value></data>
+</root>

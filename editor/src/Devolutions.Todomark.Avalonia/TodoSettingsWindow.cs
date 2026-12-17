@@ -3,7 +3,9 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
 using global::Avalonia;
 using global::Avalonia.Automation;
 using global::Avalonia.Controls;
@@ -18,6 +20,8 @@ public interface ITodoAppSettings
     // System, Light or Dark.
     string Theme { get; set; }
 
+    // The app's language: empty for the system's, or "en", "fr", "de". Applied at the next start.
+    string Language { get; set; }
 
     string Me { get; set; }
 
@@ -78,6 +82,8 @@ public sealed class TodoSettingsWindow : Window
     // App settings chosen in the window, applied on Save.
     private string theme;
 
+    private string language;
+
     private string me;
 
     private bool autosave;
@@ -100,15 +106,17 @@ public sealed class TodoSettingsWindow : Window
 
     private readonly Dictionary<string, string?> colors = TodoAppearance.Kinds.ToDictionary(k => k.Key, k => TodoAppearance.CustomColors.TryGetValue(k.Key, out string? hex) ? hex : null);
 
-    private sealed record Page(string Name, string Icon, Func<Control> Build, Func<int?>? Count = null, bool Raw = false);
+    // Name is the page's identity (StartPage), Title what the navigation and the page show.
+    private sealed record Page(string Name, string Title, string Icon, Func<Control> Build, Func<int?>? Count = null, bool Raw = false);
 
     public TodoSettingsWindow(IReadOnlyList<string> header, string? sheetPath)
     {
         this.original = [.. header];
         this.lines = [.. header];
         this.sheetPath = sheetPath;
-        this.sheetName = sheetPath == null ? "this sheet" : Path.GetFileName(sheetPath);
+        this.sheetName = sheetPath == null ? SettingsStrings.Sheet_This : Path.GetFileName(sheetPath);
         this.theme = App?.Theme ?? "System";
+        this.language = App?.Language ?? string.Empty;
         this.me = App?.Me ?? "me";
         this.autosave = App?.Autosave ?? true;
         this.closeToTray = App?.CloseToTray ?? true;
@@ -117,7 +125,7 @@ public sealed class TodoSettingsWindow : Window
         this.startWithWindows = App?.StartWithWindows ?? false;
         this.checkForUpdates = App?.CheckForUpdates ?? true;
 
-        this.Title = "Settings";
+        this.Title = SettingsStrings.Settings_Title;
         this.Width = 900;
         this.Height = 620;
         this.MinWidth = 700;
@@ -141,9 +149,9 @@ public sealed class TodoSettingsWindow : Window
         Grid.SetColumn(scroll, 1);
         body.Children.Add(scroll);
 
-        Button save = new() { Content = "Save", IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center, Classes = { "accent" } };
+        Button save = new() { Content = SettingsStrings.Button_Save, IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center, Classes = { "accent" } };
         save.Click += (_, _) => this.Save();
-        Button cancel = new() { Content = "Cancel", IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        Button cancel = new() { Content = SettingsStrings.Button_Cancel, IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         cancel.Click += (_, _) => this.Close(null);
         this.rawLink.Click += (_, _) =>
         {
@@ -154,7 +162,7 @@ public sealed class TodoSettingsWindow : Window
             else
             {
                 this.beforeRaw = this.page;
-                this.ShowPage(new Page("Header as text", "raw", this.RawEditor, Raw: true));
+                this.ShowPage(new Page("Header as text", SettingsStrings.Page_Raw, "raw", this.RawEditor, Raw: true));
             }
         };
         Res(this.changes, TextBlock.ForegroundProperty, "text-300");
@@ -202,19 +210,19 @@ public sealed class TodoSettingsWindow : Window
 
     private void BuildNav()
     {
-        this.AddNavHeader("This sheet", this.sheetName, mono: true);
-        this.AddNavPage(new Page("Adding tasks", "plus", this.AddingPage));
-        this.AddNavPage(new Page("Closed tasks", "check", this.ClosedPage));
-        this.AddNavPage(new Page("Archive & images", "open", this.FilesPage));
-        this.AddNavPage(new Page("Board & calendar", "board", this.BoardPage));
-        this.AddNavPage(new Page("Statuses", "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count));
-        this.AddNavPage(new Page("Saved views", "view", this.ViewsPage, () => TodoHeaderLines.Parse(this.lines).Views.Count));
-        this.AddNavPage(new Page("From other tools", "raw", this.ForeignPage, () => TodoHeaderLines.Foreign(this.lines).Count));
+        this.AddNavHeader(SettingsStrings.Nav_ThisSheet, this.sheetName, mono: true);
+        this.AddNavPage(new Page("Adding tasks", SettingsStrings.Page_Adding, "plus", this.AddingPage));
+        this.AddNavPage(new Page("Closed tasks", SettingsStrings.Page_Closed, "check", this.ClosedPage));
+        this.AddNavPage(new Page("Archive & images", SettingsStrings.Page_Files, "open", this.FilesPage));
+        this.AddNavPage(new Page("Board & calendar", SettingsStrings.Page_Board, "board", this.BoardPage));
+        this.AddNavPage(new Page("Statuses", SettingsStrings.Page_Statuses, "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count));
+        this.AddNavPage(new Page("Saved views", SettingsStrings.Page_Views, "view", this.ViewsPage, () => TodoHeaderLines.Parse(this.lines).Views.Count));
+        this.AddNavPage(new Page("From other tools", SettingsStrings.Page_Foreign, "raw", this.ForeignPage, () => TodoHeaderLines.Foreign(this.lines).Count));
         if (App != null)
         {
-            this.AddNavHeader("This app", "Just you, on this computer", mono: false);
-            this.AddNavPage(new Page("Appearance", "theme", this.AppearancePage));
-            this.AddNavPage(new Page("Behaviour", "settings", this.BehaviourPage));
+            this.AddNavHeader(SettingsStrings.Nav_ThisApp, SettingsStrings.Nav_ThisAppSub, mono: false);
+            this.AddNavPage(new Page("Appearance", SettingsStrings.Page_Appearance, "theme", this.AppearancePage));
+            this.AddNavPage(new Page("Behaviour", SettingsStrings.Page_Behaviour, "settings", this.BehaviourPage));
         }
 
         this.nav.SelectionChanged += (_, _) =>
@@ -242,7 +250,7 @@ public sealed class TodoSettingsWindow : Window
     {
         Grid row = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
         row.Children.Add(new TodoIcon { Kind = p.Icon, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
-        TextBlock name = new() { Text = p.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        TextBlock name = new() { Text = p.Title, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         Grid.SetColumn(name, 1);
         row.Children.Add(name);
         if (p.Count != null)
@@ -254,7 +262,7 @@ public sealed class TodoSettingsWindow : Window
             this.refreshers.Add(() => count.Text = p.Count() is > 0 and int n ? n.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty);
         }
 
-        this.nav.Items.Add(new ListBoxItem { Content = row, Tag = p, HorizontalContentAlignment = HorizontalAlignment.Stretch, [AutomationProperties.NameProperty] = p.Name });
+        this.nav.Items.Add(new ListBoxItem { Content = row, Tag = p, HorizontalContentAlignment = HorizontalAlignment.Stretch, [AutomationProperties.NameProperty] = p.Title });
     }
 
     private void ShowPage(Page p)
@@ -270,10 +278,10 @@ public sealed class TodoSettingsWindow : Window
         this.nav.SelectedItem = this.nav.Items.OfType<ListBoxItem>().FirstOrDefault(i => ReferenceEquals(i.Tag, p));
         this.pageRefreshers.Clear();
         StackPanel panel = new() { Margin = new Thickness(28, 20, 28, 24) };
-        panel.Children.Add(new TextBlock { Text = p.Name, FontSize = 20, FontWeight = FontWeight.Bold });
+        panel.Children.Add(new TextBlock { Text = p.Title, FontSize = 20, FontWeight = FontWeight.Bold });
         panel.Children.Add(p.Build());
         this.content.Content = panel;
-        this.rawLink.Content = p.Raw ? "Back to the settings" : "Edit header as text…";
+        this.rawLink.Content = p.Raw ? SettingsStrings.Raw_Back : SettingsStrings.Raw_Edit;
         this.Refresh();
     }
 
@@ -289,7 +297,9 @@ public sealed class TodoSettingsWindow : Window
         }
 
         int n = TodoHeaderLines.Changes(this.original, this.CurrentLines());
-        this.changes.Text = n == 0 ? "No change to " + this.sheetName : n + (n == 1 ? " line changes in " : " lines change in ") + this.sheetName;
+        this.changes.Text = n == 0
+            ? string.Format(CultureInfo.CurrentCulture, SettingsStrings.Changes_None, this.sheetName)
+            : string.Format(CultureInfo.CurrentCulture, SettingsStrings.Changes_In, Plural.Pick(n, SettingsStrings.Changes_One, SettingsStrings.Changes_Other), this.sheetName);
     }
 
     private List<string> CurrentLines() => this.page?.Raw == true && this.rawBox != null ? SplitLines(this.rawBox.Text) : this.lines;
@@ -306,6 +316,7 @@ public sealed class TodoSettingsWindow : Window
         if (App != null)
         {
             App.Theme = this.theme;
+            App.Language = this.language;
             App.Me = string.IsNullOrWhiteSpace(this.me) ? "me" : this.me.Trim();
             App.Autosave = this.autosave;
             App.CloseToTray = this.closeToTray;
@@ -343,39 +354,39 @@ public sealed class TodoSettingsWindow : Window
 
     private Control AddingPage()
     {
-        StackPanel p = NewPage(this.SheetScope("Everyone who opens " + this.sheetName + " gets these, in any Todomark tool."));
-        p.Children.Add(this.TextRow(TodoSettings.Inbox, "Inbox section", "Where quick add, agents and other apps append new tasks. Created at the end when missing."));
-        p.Children.Add(this.ChoiceRow(TodoSettings.Enter, "Enter on a task", "Adds a task below, or a line break inside the task.", ("new-task", "New task"), ("newline", "Line break")));
-        p.Children.Add(this.ChoiceRow(TodoSettings.Indent, "Subtask indent", "What one level of indent is written as. Readers accept any.", ("4", "4 spaces"), ("2", "2 spaces"), ("tab", "Tab")));
-        p.Children.Add(this.SwitchRow(TodoSettings.TypedDates, "Typed dates", "Turn a trailing phrase like “friday” or “dec 20” into a due date when the caret leaves the line."));
+        StackPanel p = NewPage(this.EveryoneScope());
+        p.Children.Add(this.TextRow(TodoSettings.Inbox, SettingsStrings.Adding_Inbox_Name, SettingsStrings.Adding_Inbox_Desc));
+        p.Children.Add(this.ChoiceRow(TodoSettings.Enter, SettingsStrings.Adding_Enter_Name, SettingsStrings.Adding_Enter_Desc, ("new-task", SettingsStrings.Adding_Enter_NewTask), ("newline", SettingsStrings.Adding_Enter_Newline)));
+        p.Children.Add(this.ChoiceRow(TodoSettings.Indent, SettingsStrings.Adding_Indent_Name, SettingsStrings.Adding_Indent_Desc, ("4", SettingsStrings.Adding_Indent_4), ("2", SettingsStrings.Adding_Indent_2), ("tab", SettingsStrings.Adding_Indent_Tab)));
+        p.Children.Add(this.SwitchRow(TodoSettings.TypedDates, SettingsStrings.Adding_Dates_Name, SettingsStrings.Adding_Dates_Desc));
         return p;
     }
 
     private Control ClosedPage()
     {
-        StackPanel p = NewPage(this.SheetScope("Everyone who opens " + this.sheetName + " gets these, in any Todomark tool."));
-        p.Children.Add(this.ChoiceRow(TodoSettings.Done, "When a task is closed", "Leave it where it is, or move it to a Done section, stamped @done and @from.", ("in-place", "Leave in place"), ("bottom", "Move to Done section")));
-        p.Children.Add(this.TextRow(TodoSettings.DoneSection, "Done section", "The section closed tasks move to."));
-        p.Children.Add(this.SwitchRow(TodoSettings.HideDone, "Hide closed tasks", "Closed tasks stay in the file but are hidden in lists."));
-        p.Children.Add(this.SwitchRow(TodoSettings.DoneNote, "Add a done note", "Writes a dated note under a task when it is closed, signed with your name (This app › Behaviour)."));
-        p.Children.Add(this.SwitchRow(TodoSettings.CleanDay, "Clean old @day tags", "Remove @day tags older than today when the sheet opens. Off by default: an old @day records when a task was planned."));
+        StackPanel p = NewPage(this.EveryoneScope());
+        p.Children.Add(this.ChoiceRow(TodoSettings.Done, SettingsStrings.Closed_Done_Name, SettingsStrings.Closed_Done_Desc, ("in-place", SettingsStrings.Closed_InPlace), ("bottom", SettingsStrings.Closed_Bottom)));
+        p.Children.Add(this.TextRow(TodoSettings.DoneSection, SettingsStrings.Closed_Section_Name, SettingsStrings.Closed_Section_Desc));
+        p.Children.Add(this.SwitchRow(TodoSettings.HideDone, SettingsStrings.Closed_Hide_Name, SettingsStrings.Closed_Hide_Desc));
+        p.Children.Add(this.SwitchRow(TodoSettings.DoneNote, SettingsStrings.Closed_Note_Name, SettingsStrings.Closed_Note_Desc));
+        p.Children.Add(this.SwitchRow(TodoSettings.CleanDay, SettingsStrings.Closed_CleanDay_Name, SettingsStrings.Closed_CleanDay_Desc));
         return p;
     }
 
     private Control FilesPage()
     {
-        StackPanel p = NewPage(this.SheetScope("Paths are relative to the sheet, so they work on every computer."));
+        StackPanel p = NewPage(this.SheetScope(SettingsStrings.Files_Scope));
         p.Children.Add(this.ImagesRow());
-        p.Children.Add(this.TextRow(TodoSettings.Archive, "Archive file", "Where closed tasks are archived. Empty: the sheet's name with .archive before the extension.", mono: true, placeholder: "Sheet name + .archive"));
-        p.Children.Add(this.ChoiceRow(TodoSettings.ArchiveAfter, "Archive automatically", "Move closed tasks to the archive once they have been closed that long.", ("off", "Off"), ("7d", "After 7 days"), ("30d", "30 days")));
+        p.Children.Add(this.TextRow(TodoSettings.Archive, SettingsStrings.Files_Archive_Name, SettingsStrings.Files_Archive_Desc, mono: true, placeholder: SettingsStrings.Files_Archive_Placeholder));
+        p.Children.Add(this.ChoiceRow(TodoSettings.ArchiveAfter, SettingsStrings.Files_After_Name, SettingsStrings.Files_After_Desc, ("off", SettingsStrings.Option_Off), ("7d", SettingsStrings.Files_After_7), ("30d", SettingsStrings.Files_After_30)));
         return p;
     }
 
     private Control BoardPage()
     {
-        StackPanel p = NewPage(this.SheetScope("Everyone who opens " + this.sheetName + " gets these, in any Todomark tool."));
-        p.Children.Add(this.ChoiceRow(TodoSettings.Lanes, "Board lanes", "How the Board groups tasks by default. A tag lane is written as tag:name.", ("state", "State"), ("section", "Section"), ("category", "Category")));
-        p.Children.Add(this.ChoiceRow(TodoSettings.WeekStart, "Week starts on", "Used by @every=week, typed dates and week due dates.", ("monday", "Monday"), ("sunday", "Sunday")));
+        StackPanel p = NewPage(this.EveryoneScope());
+        p.Children.Add(this.ChoiceRow(TodoSettings.Lanes, SettingsStrings.Board_Lanes_Name, SettingsStrings.Board_Lanes_Desc, ("state", SettingsStrings.Board_Lanes_State), ("section", SettingsStrings.Board_Lanes_Section), ("category", SettingsStrings.Board_Lanes_Category)));
+        p.Children.Add(this.ChoiceRow(TodoSettings.WeekStart, SettingsStrings.Board_Week_Name, SettingsStrings.Board_Week_Desc, ("monday", SettingsStrings.Board_Week_Monday), ("sunday", SettingsStrings.Board_Week_Sunday)));
         return p;
     }
 
@@ -415,9 +426,9 @@ public sealed class TodoSettingsWindow : Window
             return radio;
         }
 
-        RadioButton custom = Choice("Subfolder named", "Shared by every sheet in that folder that uses the same name.", "*", sub);
-        choices.Children.Add(Choice("Folder beside the sheet (default)", folder + ", named after the sheet.", null));
-        choices.Children.Add(Choice("Same folder as the sheet", "Images sit next to " + this.sheetName + ".", "."));
+        RadioButton custom = Choice(SettingsStrings.Images_Sub, SettingsStrings.Images_SubDesc, "*", sub);
+        choices.Children.Add(Choice(SettingsStrings.Images_Beside, string.Format(CultureInfo.CurrentCulture, SettingsStrings.Images_BesideDesc, folder), null));
+        choices.Children.Add(Choice(SettingsStrings.Images_Same, string.Format(CultureInfo.CurrentCulture, SettingsStrings.Images_SameDesc, this.sheetName), "."));
         choices.Children.Add(custom);
         sub.TextChanged += (_, _) =>
         {
@@ -433,29 +444,29 @@ public sealed class TodoSettingsWindow : Window
         {
             if (this.sheetPath == null)
             {
-                next.Text = "Save the sheet first: a pasted image is saved next to it.";
+                next.Text = SettingsStrings.Images_SaveFirst;
                 return;
             }
 
             TodoDocument doc = TodoParser.Parse(string.Join("\n", ["---", .. this.lines, "---"]));
-            next.Text = "Next paste: " + TodoImages.PastePath(doc, this.sheetPath, DateTime.Now, File.Exists).FullPath;
+            next.Text = string.Format(CultureInfo.CurrentCulture, SettingsStrings.Images_Next, TodoImages.PastePath(doc, this.sheetPath, DateTime.Now, File.Exists).FullPath);
         });
 
         StackPanel extraPanel = new();
         extraPanel.Children.Add(choices);
         extraPanel.Children.Add(next);
-        return this.Row("Pasted images", "Where an image you paste into a task is saved. The task links to it.", null, TodoSettings.Images, extraPanel);
+        return this.Row(SettingsStrings.Images_Name, SettingsStrings.Images_Desc, null, TodoSettings.Images, extraPanel);
     }
 
     private Control StatusesPage()
     {
         TodoHeader header = TodoHeaderLines.Parse(this.lines);
-        StackPanel p = NewPage(this.SheetScope("The character in a task's box, its name, and its kind."));
-        p.Children.Add(Sub("Added or renamed in this sheet"));
+        StackPanel p = NewPage(this.SheetScope(SettingsStrings.Statuses_Scope));
+        p.Children.Add(Sub(SettingsStrings.Statuses_Custom));
         WrapPanel custom = new() { Margin = new Thickness(0, 6, 0, 4) };
         foreach (TodoStatus s in header.Statuses)
         {
-            Button remove = new() { Content = "×", Classes = { "ghost" }, Padding = new Thickness(4, 0), Cursor = new Cursor(StandardCursorType.Hand), [ToolTip.TipProperty] = "Remove this status line", [AutomationProperties.NameProperty] = "Remove " + s.Name };
+            Button remove = new() { Content = "×", Classes = { "ghost" }, Padding = new Thickness(4, 0), Cursor = new Cursor(StandardCursorType.Hand), [ToolTip.TipProperty] = SettingsStrings.Statuses_Remove_Tip, [AutomationProperties.NameProperty] = string.Format(CultureInfo.CurrentCulture, SettingsStrings.Statuses_Remove_Name, s.Name) };
             char c = s.Char;
             remove.Click += (_, _) =>
             {
@@ -465,7 +476,7 @@ public sealed class TodoSettingsWindow : Window
             custom.Children.Add(this.StatusChip(s, remove, builtin: false));
         }
 
-        Button add = new() { Content = "+ Add status", Margin = new Thickness(0, 0, 8, 8), Cursor = new Cursor(StandardCursorType.Hand) };
+        Button add = new() { Content = SettingsStrings.Statuses_Add, Margin = new Thickness(0, 0, 8, 8), Cursor = new Cursor(StandardCursorType.Hand) };
         add.Click += (_, _) => this.ShowStatusEditor(add, null);
         custom.Children.Add(add);
         p.Children.Add(custom);
@@ -475,18 +486,18 @@ public sealed class TodoSettingsWindow : Window
             p.Children.Add(Code("status " + s.Char + " " + s.Name + " " + s.Kind.ToString().ToLowerInvariant(), set: true, margin: new Thickness(0, 2)));
         }
 
-        p.Children.Add(Sub("Built in, valid in every sheet"));
+        p.Children.Add(Sub(SettingsStrings.Statuses_Builtin));
         WrapPanel builtin = new() { Margin = new Thickness(0, 6, 0, 4) };
         foreach (TodoStatus s in TodoParser.BuiltinStatuses.Where(b => header.Statuses.All(h => h.Char != b.Char)))
         {
-            Button chip = new() { Content = this.StatusChip(s, null, builtin: true), Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Margin = new Thickness(0), Cursor = new Cursor(StandardCursorType.Hand), [ToolTip.TipProperty] = "Rename it in this sheet" };
+            Button chip = new() { Content = this.StatusChip(s, null, builtin: true), Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Margin = new Thickness(0), Cursor = new Cursor(StandardCursorType.Hand), [ToolTip.TipProperty] = SettingsStrings.Statuses_Rename_Tip };
             TodoStatus status = s;
             chip.Click += (_, _) => this.ShowStatusEditor(chip, status);
             builtin.Children.Add(chip);
         }
 
         p.Children.Add(builtin);
-        p.Children.Add(Note("Click a built-in status to rename it in this sheet: it then moves up and writes its own status line. A letter or a digit only works as a status once declared here."));
+        p.Children.Add(Note(SettingsStrings.Statuses_Note));
         return p;
     }
 
@@ -503,7 +514,7 @@ public sealed class TodoSettingsWindow : Window
             TodoStatusKind.Active => ("accent-warning-500", "accent-warning-100"),
             _ => ("accent-success-500", "accent-success-100"),
         };
-        TextBlock kindText = new() { Text = s.Kind.ToString().ToLowerInvariant(), FontSize = 11 };
+        TextBlock kindText = new() { Text = KindLabel(s.Kind), FontSize = 11 };
         Res(kindText, TextBlock.ForegroundProperty, fore);
         Border kind = new() { CornerRadius = new CornerRadius(6), Padding = new Thickness(6, 0), VerticalAlignment = VerticalAlignment.Center, Child = kindText };
         Res(kind, Border.BackgroundProperty, back);
@@ -519,15 +530,23 @@ public sealed class TodoSettingsWindow : Window
         return chip;
     }
 
+    private static string KindLabel(TodoStatusKind kind) => kind switch
+    {
+        TodoStatusKind.Open => SettingsStrings.Statuses_Kind_Open,
+        TodoStatusKind.Active => SettingsStrings.Statuses_Kind_Active,
+        _ => SettingsStrings.Statuses_Kind_Closed,
+    };
+
     // A small form under the button: character, name and kind. A built-in status comes pre-filled, to rename it.
     private void ShowStatusEditor(Control anchor, TodoStatus? from)
     {
-        TextBox c = new() { Text = from?.Char.ToString() ?? string.Empty, MaxLength = 1, Width = 44, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center, IsReadOnly = from != null, PlaceholderText = "!", [AutomationProperties.NameProperty] = "Box character" };
-        TextBox name = new() { Text = from?.Name ?? string.Empty, Width = 160, PlaceholderText = "blocked", [AutomationProperties.NameProperty] = "Status name" };
-        ComboBox kind = new() { ItemsSource = new[] { "open", "active", "closed" }, SelectedItem = (from?.Kind ?? TodoStatusKind.Active).ToString().ToLowerInvariant(), Width = 110, [AutomationProperties.NameProperty] = "Kind" };
+        TextBox c = new() { Text = from?.Char.ToString() ?? string.Empty, MaxLength = 1, Width = 44, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center, IsReadOnly = from != null, PlaceholderText = "!", [AutomationProperties.NameProperty] = SettingsStrings.Statuses_Char_Name };
+        TextBox name = new() { Text = from?.Name ?? string.Empty, Width = 160, PlaceholderText = SettingsStrings.Statuses_Name_Placeholder, [AutomationProperties.NameProperty] = SettingsStrings.Statuses_Name_Name };
+        TodoStatusKind[] kinds = [TodoStatusKind.Open, TodoStatusKind.Active, TodoStatusKind.Closed];
+        ComboBox kind = new() { ItemsSource = kinds.Select(KindLabel).ToList(), SelectedIndex = Array.IndexOf(kinds, from?.Kind ?? TodoStatusKind.Active), Width = 110, [AutomationProperties.NameProperty] = SettingsStrings.Statuses_Kind_Name };
         TextBlock error = new() { FontSize = 12, IsVisible = false };
         Res(error, TextBlock.ForegroundProperty, "accent-warning-500");
-        Button ok = new() { Content = from == null ? "Add" : "Rename", Classes = { "accent" }, IsDefault = true };
+        Button ok = new() { Content = from == null ? SettingsStrings.Statuses_Add_Button : SettingsStrings.Statuses_Rename_Button, Classes = { "accent" }, IsDefault = true };
         Flyout flyout = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
         ok.Click += (_, _) =>
         {
@@ -535,13 +554,13 @@ public sealed class TodoSettingsWindow : Window
             string ch = c.Text ?? string.Empty;
             if (ch.Length != 1 || ch is " " or "]" or "[" || n.Length == 0)
             {
-                error.Text = ch.Length != 1 || ch is " " or "]" or "[" ? "Pick one character other than a space or a bracket." : "Give the status a name.";
+                error.Text = ch.Length != 1 || ch is " " or "]" or "[" ? SettingsStrings.Statuses_Error_Char : SettingsStrings.Statuses_Error_Name;
                 error.IsVisible = true;
                 return;
             }
 
             flyout.Hide();
-            this.Change(TodoHeaderLines.SetStatus(this.lines, ch[0], n, Enum.Parse<TodoStatusKind>((string)kind.SelectedItem!, true)));
+            this.Change(TodoHeaderLines.SetStatus(this.lines, ch[0], n, kinds[Math.Max(0, kind.SelectedIndex)]));
             this.Rebuild();
         };
 
@@ -551,7 +570,7 @@ public sealed class TodoSettingsWindow : Window
         fields.Children.Add(kind);
         fields.Children.Add(ok);
         StackPanel form = new() { Spacing = 6 };
-        form.Children.Add(new TextBlock { Text = from == null ? "Box character, name and kind" : "New name for [" + from.Char + "] in this sheet", FontSize = 12 });
+        form.Children.Add(new TextBlock { Text = from == null ? SettingsStrings.Statuses_Form_Add : string.Format(CultureInfo.CurrentCulture, SettingsStrings.Statuses_Form_Rename, from.Char), FontSize = 12 });
         form.Children.Add(fields);
         form.Children.Add(error);
         flyout.Content = form;
@@ -562,7 +581,7 @@ public sealed class TodoSettingsWindow : Window
     private Control ViewsPage()
     {
         TodoHeader header = TodoHeaderLines.Parse(this.lines);
-        StackPanel p = NewPage(this.SheetScope("Shown in the side panel, in this order. Uses the search syntax."));
+        StackPanel p = NewPage(this.SheetScope(SettingsStrings.Views_Scope));
         StackPanel list = new() { Spacing = 0, Margin = new Thickness(0, 6, 0, 0) };
         for (int i = 0; i < header.Views.Count; i++)
         {
@@ -571,14 +590,14 @@ public sealed class TodoSettingsWindow : Window
 
         if (header.Views.Count == 0)
         {
-            list.Children.Add(Note("No saved views yet. Add one below, or click a tag in a task and pin it from the side panel."));
+            list.Children.Add(Note(SettingsStrings.Views_None));
         }
 
         p.Children.Add(list);
 
-        TextBox name = new() { Width = 140, PlaceholderText = "Waiting", [AutomationProperties.NameProperty] = "New view name" };
-        TextBox query = new() { MinWidth = 220, FontFamily = Mono, FontSize = 12, PlaceholderText = "[>] | @waiting", [AutomationProperties.NameProperty] = "New view query" };
-        Button add = new() { Content = "+ Add view" };
+        TextBox name = new() { Width = 140, PlaceholderText = SettingsStrings.Views_NewName_Placeholder, [AutomationProperties.NameProperty] = SettingsStrings.Views_NewName_Name };
+        TextBox query = new() { MinWidth = 220, FontFamily = Mono, FontSize = 12, PlaceholderText = "[>] | @waiting", [AutomationProperties.NameProperty] = SettingsStrings.Views_NewQuery_Name };
+        Button add = new() { Content = SettingsStrings.Views_Add };
         TextBlock error = new() { FontSize = 12, IsVisible = false, VerticalAlignment = VerticalAlignment.Center };
         Res(error, TextBlock.ForegroundProperty, "accent-warning-500");
         add.Click += (_, _) =>
@@ -590,7 +609,7 @@ public sealed class TodoSettingsWindow : Window
             }
             else
             {
-                error.Text = string.IsNullOrWhiteSpace(name.Text) || string.IsNullOrWhiteSpace(query.Text) ? "Give the view a name and a query." : "A view already has that name.";
+                error.Text = string.IsNullOrWhiteSpace(name.Text) || string.IsNullOrWhiteSpace(query.Text) ? SettingsStrings.Views_Error_Missing : SettingsStrings.Views_Error_Duplicate;
                 error.IsVisible = true;
             }
         };
@@ -607,8 +626,8 @@ public sealed class TodoSettingsWindow : Window
     private Control ViewRow(TodoSavedView view, bool first, bool last)
     {
         string current = view.Name;
-        TextBox name = new() { Text = view.Name, Width = 140, FontWeight = FontWeight.Bold, [AutomationProperties.NameProperty] = "View name" };
-        TextBox query = new() { Text = view.Query, FontFamily = Mono, FontSize = 12, [AutomationProperties.NameProperty] = "View query" };
+        TextBox name = new() { Text = view.Name, Width = 140, FontWeight = FontWeight.Bold, [AutomationProperties.NameProperty] = SettingsStrings.Views_Name_Name };
+        TextBox query = new() { Text = view.Query, FontFamily = Mono, FontSize = 12, [AutomationProperties.NameProperty] = SettingsStrings.Views_Query_Name };
         TextBlock code = Code("view " + view.Name + " = " + view.Query, set: true, margin: new Thickness(0, 4, 0, 0));
 
         void Commit()
@@ -624,19 +643,19 @@ public sealed class TodoSettingsWindow : Window
         name.LostFocus += (_, _) => Commit();
         query.LostFocus += (_, _) => Commit();
 
-        Button up = SmallButton("↑", "Move up", !first);
+        Button up = SmallButton("↑", SettingsStrings.Views_MoveUp, !first);
         up.Click += (_, _) =>
         {
             this.Change(TodoHeaderLines.MoveView(this.lines, current, -1));
             this.Rebuild();
         };
-        Button down = SmallButton("↓", "Move down", !last);
+        Button down = SmallButton("↓", SettingsStrings.Views_MoveDown, !last);
         down.Click += (_, _) =>
         {
             this.Change(TodoHeaderLines.MoveView(this.lines, current, 1));
             this.Rebuild();
         };
-        Button remove = SmallButton("×", "Remove this view", true);
+        Button remove = SmallButton("×", SettingsStrings.Views_Remove, true);
         remove.Click += (_, _) =>
         {
             this.Change(TodoHeaderLines.RemoveView(this.lines, current));
@@ -662,12 +681,12 @@ public sealed class TodoSettingsWindow : Window
 
     private Control ForeignPage()
     {
-        StackPanel p = NewPage(Scope("Kept as is", "accent-warning-500", "accent-warning-100", "Settings this app doesn't know, written by another editor or a newer version of Todomark."));
+        StackPanel p = NewPage(Scope(SettingsStrings.Scope_Kept, "accent-warning-500", "accent-warning-100", SettingsStrings.Foreign_Scope));
         List<TodoForeignLine> foreign = TodoHeaderLines.Foreign(this.lines);
-        p.Children.Add(Note("Todomark never changes or removes these lines. They stay in the header, in the same place, for the tool that uses them."));
+        p.Children.Add(Note(SettingsStrings.Foreign_Note));
         if (foreign.Count == 0)
         {
-            TextBlock none = new() { Text = "None in this sheet.", Margin = new Thickness(0, 8, 0, 0) };
+            TextBlock none = new() { Text = SettingsStrings.Foreign_None, Margin = new Thickness(0, 8, 0, 0) };
             Res(none, TextBlock.ForegroundProperty, "text-300");
             p.Children.Add(none);
         }
@@ -675,7 +694,7 @@ public sealed class TodoSettingsWindow : Window
         foreach (TodoForeignLine line in foreign)
         {
             int dot = line.Key.IndexOf('.');
-            string who = dot > 0 ? "Prefix " + line.Key[..(dot + 1)] + ": another tool" : "No prefix: probably a newer Todomark draft";
+            string who = dot > 0 ? string.Format(CultureInfo.CurrentCulture, SettingsStrings.Foreign_Prefix, line.Key[..(dot + 1)]) : SettingsStrings.Foreign_NoPrefix;
             Grid top = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             top.Children.Add(new TextBlock { Text = line.Key, FontFamily = Mono, FontWeight = FontWeight.Bold });
             TextBlock whoText = new() { Text = who, FontSize = 12 };
@@ -685,7 +704,7 @@ public sealed class TodoSettingsWindow : Window
             StackPanel card = new() { Spacing = 6 };
             card.Children.Add(top);
             card.Children.Add(new TextBox { Text = line.Line.Trim(), IsReadOnly = true, FontFamily = Mono, FontSize = 12 });
-            TextBlock kept = new() { Text = dot > 0 ? "Kept as is: another tool uses it." : "Kept as is: a newer version may use it.", FontSize = 12 };
+            TextBlock kept = new() { Text = dot > 0 ? SettingsStrings.Foreign_KeptOther : SettingsStrings.Foreign_KeptNewer, FontSize = 12 };
             Res(kept, TextBlock.ForegroundProperty, "accent-warning-500");
             card.Children.Add(kept);
             Border border = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(12, 10), Margin = new Thickness(0, 8, 0, 0), Child = card };
@@ -694,7 +713,7 @@ public sealed class TodoSettingsWindow : Window
             p.Children.Add(border);
         }
 
-        TextBlock hint = new() { Text = "To change or remove one, use Edit header as text below.", FontSize = 12, Margin = new Thickness(0, 10, 0, 0) };
+        TextBlock hint = new() { Text = SettingsStrings.Foreign_Hint, FontSize = 12, Margin = new Thickness(0, 10, 0, 0) };
         Res(hint, TextBlock.ForegroundProperty, "text-300");
         p.Children.Add(hint);
         return p;
@@ -702,7 +721,7 @@ public sealed class TodoSettingsWindow : Window
 
     private Control RawEditor()
     {
-        StackPanel p = NewPage(this.SheetScope("The lines between the two --- at the top of " + this.sheetName + ". Other apps and AI agents read them too."));
+        StackPanel p = NewPage(this.SheetScope(string.Format(CultureInfo.CurrentCulture, SettingsStrings.Raw_Scope, this.sheetName)));
         this.rawBox = new TextBox
         {
             Text = string.Join("\n", this.lines),
@@ -713,7 +732,7 @@ public sealed class TodoSettingsWindow : Window
             MinHeight = 320,
             VerticalContentAlignment = VerticalAlignment.Top,
             PlaceholderText = "set inbox = Capture\nview Waiting = [>] | @waiting\nstatus ! blocked active",
-            [AutomationProperties.NameProperty] = "Header lines",
+            [AutomationProperties.NameProperty] = SettingsStrings.Raw_Name,
         };
         this.rawBox.TextChanged += (_, _) => this.Refresh();
         p.Children.Add(this.rawBox);
@@ -724,20 +743,21 @@ public sealed class TodoSettingsWindow : Window
 
     private Control AppearancePage()
     {
-        StackPanel p = NewPage(AppScope("Not saved in any sheet. Others who open your files keep their own."));
-        p.Children.Add(this.AppChoice("Theme", null, () => this.theme, v => this.theme = v, ("System", "Match system"), ("Light", "Light"), ("Dark", "Dark")));
+        StackPanel p = NewPage(AppScope(SettingsStrings.Appearance_Scope));
+        p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Theme_Name, null, () => this.theme, v => this.theme = v, ("System", SettingsStrings.Option_MatchSystem), ("Light", SettingsStrings.Appearance_Theme_Light), ("Dark", SettingsStrings.Appearance_Theme_Dark)));
+        p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Language_Name, SettingsStrings.Appearance_Language_Desc, () => this.language, v => this.language = v, (string.Empty, SettingsStrings.Option_MatchSystem), ("en", "English"), ("fr", "Français"), ("de", "Deutsch")));
 
-        p.Children.Add(this.AppChoice("Word wrap", "Wrap long tasks onto the next line, or keep one line per task and scroll sideways (Alt+Z).", () => this.wordWrap ? "on" : "off", v => this.wordWrap = v == "on", ("on", "Wrap"), ("off", "One line, scroll")));
+        p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Wrap_Name, SettingsStrings.Appearance_Wrap_Desc, () => this.wordWrap ? "on" : "off", v => this.wordWrap = v == "on", ("on", SettingsStrings.Appearance_Wrap_On), ("off", SettingsStrings.Appearance_Wrap_Off)));
 
-        ComboBox fontBox = new() { MinWidth = 200, ItemsSource = TodoAppearance.Fonts.Select(static f => f.Name).ToList(), [AutomationProperties.NameProperty] = "Editor font" };
+        ComboBox fontBox = new() { MinWidth = 200, ItemsSource = TodoAppearance.Fonts.Select(static f => f.Name).ToList(), [AutomationProperties.NameProperty] = SettingsStrings.Appearance_Font_Name };
         int fontIndex = Array.FindIndex(TodoAppearance.Fonts, f => f.Family == this.font);
         fontBox.SelectedIndex = Math.Max(0, fontIndex);
         fontBox.SelectionChanged += (_, _) => this.font = TodoAppearance.Fonts[Math.Max(0, fontBox.SelectedIndex)].Family;
-        p.Children.Add(this.Row("Editor font", "Monospace keeps columns lined up; a proportional font reads more like a note.", fontBox, null));
+        p.Children.Add(this.Row(SettingsStrings.Appearance_Font_Name, SettingsStrings.Appearance_Font_Desc, fontBox, null));
 
         TextBlock size = new() { MinWidth = 28, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        Button smaller = new() { Content = "A−", [AutomationProperties.NameProperty] = "Smaller text" };
-        Button bigger = new() { Content = "A+", [AutomationProperties.NameProperty] = "Bigger text" };
+        Button smaller = new() { Content = "A−", [AutomationProperties.NameProperty] = SettingsStrings.Appearance_Size_Smaller };
+        Button bigger = new() { Content = "A+", [AutomationProperties.NameProperty] = SettingsStrings.Appearance_Size_Bigger };
         void ShowSize() => size.Text = this.fontSize.ToString(System.Globalization.CultureInfo.InvariantCulture);
         smaller.Click += (_, _) =>
         {
@@ -754,13 +774,13 @@ public sealed class TodoSettingsWindow : Window
         sizer.Children.Add(smaller);
         sizer.Children.Add(size);
         sizer.Children.Add(bigger);
-        p.Children.Add(this.Row("Text size", "Also Ctrl+wheel in the editor; Ctrl+0 resets to " + TodoAppearance.DefaultFontSize + ".", sizer, null));
+        p.Children.Add(this.Row(SettingsStrings.Appearance_Size_Name, string.Format(CultureInfo.CurrentCulture, SettingsStrings.Appearance_Size_Desc, TodoAppearance.DefaultFontSize), sizer, null));
 
         StackPanel badges = new() { Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
         foreach ((string key, string label) in TodoAppearance.Kinds)
         {
-            List<string> names = ["Theme colour", .. TodoAppearance.Swatches.Select(static s => s.Name)];
-            ComboBox pick = new() { ItemsSource = names, MinWidth = 150, [AutomationProperties.NameProperty] = label + " colour" };
+            List<string> names = [SettingsStrings.Appearance_Badges_Theme, .. TodoAppearance.Swatches.Select(static s => s.Name)];
+            ComboBox pick = new() { ItemsSource = names, MinWidth = 150, [AutomationProperties.NameProperty] = string.Format(CultureInfo.CurrentCulture, SettingsStrings.Appearance_Badges_Pick, label) };
             int at = Array.FindIndex(TodoAppearance.Swatches, s => string.Equals(s.Hex, this.colors[key], StringComparison.OrdinalIgnoreCase));
             pick.SelectedIndex = at + 1;
             string kind = key;
@@ -772,47 +792,47 @@ public sealed class TodoSettingsWindow : Window
             badges.Children.Add(line);
         }
 
-        p.Children.Add(this.Row("Badge colours", "The colour of the badges for each kind of detail in a task.", null, null, badges));
+        p.Children.Add(this.Row(SettingsStrings.Appearance_Badges_Name, SettingsStrings.Appearance_Badges_Desc, null, null, badges));
         return p;
     }
 
     private Control BehaviourPage()
     {
-        StackPanel p = NewPage(AppScope("Not saved in any sheet."));
-        TextBox name = new() { Text = this.me, Width = 200, [AutomationProperties.NameProperty] = "Your name" };
+        StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
+        TextBox name = new() { Text = this.me, Width = 200, [AutomationProperties.NameProperty] = SettingsStrings.Behaviour_Me_Name };
         name.TextChanged += (_, _) => this.me = name.Text ?? string.Empty;
-        p.Children.Add(this.Row("Your name", "What #me means in searches, and who signs done notes.", name, null));
-        p.Children.Add(this.AppSwitch("Autosave", "Save a moment after each change. Off, only Save (Ctrl+S) writes the file.", () => this.autosave, v => this.autosave = v));
-        p.Children.Add(this.AppSwitch("Keep running in the tray", "Closing the window keeps Todomark in the notification area, so quick add stays available.", () => this.closeToTray, v => this.closeToTray = v));
+        p.Children.Add(this.Row(SettingsStrings.Behaviour_Me_Name, SettingsStrings.Behaviour_Me_Desc, name, null));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
 
         // The taskbar is Windows': on a Mac a minimized window belongs in the Dock, and Linux trays are not always shown.
         if (OperatingSystem.IsWindows())
         {
-            p.Children.Add(this.AppSwitch("Minimize to the tray", "Minimizing the window leaves only the tray icon, not a taskbar button. Click the icon twice to bring it back.", () => this.minimizeToTray, v => this.minimizeToTray = v));
+            p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Minimize_Name, SettingsStrings.Behaviour_Minimize_Desc, () => this.minimizeToTray, v => this.minimizeToTray = v));
 
             if (App?.StartupMode == "app")
             {
-                p.Children.Add(this.AppSwitch("Start with Windows", "Todomark starts in the tray when you sign in, so quick add and reminders are there without opening it.", () => this.startWithWindows, v => this.startWithWindows = v));
+                p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Startup_Name, SettingsStrings.Behaviour_Startup_Desc, () => this.startWithWindows, v => this.startWithWindows = v));
             }
             else if (App?.StartupMode == "windows")
             {
                 // This package cannot switch it itself: Windows lists Todomark with the other startup apps.
-                Button open = new() { Content = "Startup apps…", [AutomationProperties.NameProperty] = "Open Windows startup apps" };
+                Button open = new() { Content = SettingsStrings.Behaviour_Startup_Button, [AutomationProperties.NameProperty] = SettingsStrings.Behaviour_Startup_ButtonName };
                 open.Click += async (_, _) => await this.Launcher.LaunchUriAsync(new Uri("ms-settings:startupapps"));
-                p.Children.Add(this.Row("Start with Windows", "Turn Todomark on in Windows' startup apps to have it in the tray when you sign in.", open, null));
+                p.Children.Add(this.Row(SettingsStrings.Behaviour_Startup_Name, SettingsStrings.Behaviour_Startup_WindowsDesc, open, null));
             }
 
             // Typed, not captured: pressing a shortcut that Windows or another app owns would run it instead.
-            TextBox keys = new() { Text = this.quickAddHotKey, Width = 200, PlaceholderText = "None", [AutomationProperties.NameProperty] = "Quick add shortcut" };
-            TextBlock problem = new() { Classes = { "caption" }, Text = "Not a shortcut. Write Ctrl, Alt, Shift or Win, then a letter, a digit, Space or F1 to F24, with + between them.", TextWrapping = TextWrapping.Wrap, IsVisible = false };
+            TextBox keys = new() { Text = this.quickAddHotKey, Width = 200, PlaceholderText = SettingsStrings.Behaviour_QuickAdd_None, [AutomationProperties.NameProperty] = SettingsStrings.Behaviour_QuickAdd_Name };
+            TextBlock problem = new() { Classes = { "caption" }, Text = SettingsStrings.Behaviour_QuickAdd_Problem, TextWrapping = TextWrapping.Wrap, IsVisible = false };
             keys.TextChanged += (_, _) =>
             {
                 this.quickAddHotKey = keys.Text ?? string.Empty;
                 problem.IsVisible = !string.IsNullOrWhiteSpace(this.quickAddHotKey) && !TodoHotKey.TryParse(this.quickAddHotKey, out _);
             };
-            p.Children.Add(this.Row("Quick add shortcut", "Opens quick add from any app, for example Win+Alt+N or Ctrl+Alt+T. Leave it empty for none.", keys, null, problem));
+            p.Children.Add(this.Row(SettingsStrings.Behaviour_QuickAdd_Name, SettingsStrings.Behaviour_QuickAdd_Desc, keys, null, problem));
         }
-        p.Children.Add(this.AppSwitch("Check for new versions", "Once a day, asks GitHub for the latest Todomark release and shows a notice when there is a newer one. Nothing about you is sent.", () => this.checkForUpdates, v => this.checkForUpdates = v));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Updates_Name, SettingsStrings.Behaviour_Updates_Desc, () => this.checkForUpdates, v => this.checkForUpdates = v));
         return p;
     }
 
@@ -921,7 +941,7 @@ public sealed class TodoSettingsWindow : Window
                 meta.Children.Add(Code("set " + setting + " = " + (isSet ? value : info.Default.Length > 0 ? info.Default : "…"), isSet, default));
                 if (isSet)
                 {
-                    Button resetLink = LinkButton("↺ Reset to " + (info.Default.Length > 0 ? info.Default : "default"), 12);
+                    Button resetLink = LinkButton(info.Default.Length > 0 ? string.Format(CultureInfo.CurrentCulture, SettingsStrings.Row_Reset, info.Default) : SettingsStrings.Row_ResetDefault, 12);
                     resetLink.Click += (_, _) =>
                     {
                         this.Change(TodoHeaderLines.Set(this.lines, setting, null));
@@ -938,10 +958,10 @@ public sealed class TodoSettingsWindow : Window
                 }
                 else
                 {
-                    Border badge = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(6, 0), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = "Default", FontSize = 11 } };
+                    Border badge = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(6, 0), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = SettingsStrings.Row_Default, FontSize = 11 } };
                     Res(badge, Border.BorderBrushProperty, "border-200");
                     meta.Children.Add(badge);
-                    TextBlock not = new() { Text = "not written to the file", FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+                    TextBlock not = new() { Text = SettingsStrings.Row_NotWritten, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
                     Res(not, TextBlock.ForegroundProperty, "text-200");
                     meta.Children.Add(not);
                 }
@@ -965,9 +985,11 @@ public sealed class TodoSettingsWindow : Window
         return p;
     }
 
-    private Control SheetScope(string text) => Scope("Saved in this sheet", "text-brand", "accent-brand-100", text);
+    private Control SheetScope(string text) => Scope(SettingsStrings.Scope_Sheet, "text-brand", "accent-brand-100", text);
 
-    private static Control AppScope(string text) => Scope("This computer only", "text-300", "fill-200", text);
+    private Control EveryoneScope() => this.SheetScope(string.Format(CultureInfo.CurrentCulture, SettingsStrings.Scope_Everyone, this.sheetName));
+
+    private static Control AppScope(string text) => Scope(SettingsStrings.Scope_App, "text-300", "fill-200", text);
 
     private static Control Scope(string pill, string fore, string back, string text)
     {

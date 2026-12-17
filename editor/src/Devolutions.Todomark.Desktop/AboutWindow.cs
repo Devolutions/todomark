@@ -1,6 +1,7 @@
 namespace Devolutions.Todomark.Desktop;
 
 using System;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -13,6 +14,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Devolutions.Todomark.Desktop.Resources;
 
 public sealed class AboutWindow : Window
 {
@@ -30,7 +32,7 @@ public sealed class AboutWindow : Window
     // CheckOnOpen follows the "Check for new versions" setting.
     public AboutWindow(Func<Task<string>>? check, string? status, Func<string?>? updateLabel, Action? update, bool checkOnOpen)
     {
-        this.Title = "About Todomark";
+        this.Title = DialogStrings.About_Title;
         this.Width = 440;
         this.SizeToContent = SizeToContent.Height;
         this.CanResize = false;
@@ -51,9 +53,9 @@ public sealed class AboutWindow : Window
         // Header: the logo, the name and the version on a soft band.
         TextBlock name = new() { Text = "Todomark", FontSize = 22, FontWeight = FontWeight.Bold };
         Res(name, TextBlock.ForegroundProperty, "text-400");
-        TextBlock tagline = new() { Text = "Plain-text to-dos that every tool can read", FontSize = 13, TextWrapping = TextWrapping.Wrap };
+        TextBlock tagline = new() { Text = DialogStrings.About_Tagline, FontSize = 13, TextWrapping = TextWrapping.Wrap };
         Res(tagline, TextBlock.ForegroundProperty, "text-200");
-        SelectableTextBlock versionText = new() { Text = "Version " + version, FontSize = 12, FontWeight = FontWeight.SemiBold, [AutomationProperties.NameProperty] = "Version" };
+        SelectableTextBlock versionText = new() { Text = string.Format(CultureInfo.CurrentCulture, DialogStrings.About_Version, version), FontSize = 12, FontWeight = FontWeight.SemiBold, [AutomationProperties.NameProperty] = DialogStrings.About_Version_Name };
         Res(versionText, SelectableTextBlock.ForegroundProperty, "text-brand");
         Border versionPill = new()
         {
@@ -81,9 +83,9 @@ public sealed class AboutWindow : Window
 
         // Facts: label and value rows in a quiet card, values selectable for bug reports.
         Grid facts = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto"), Margin = new Thickness(14, 10) };
-        AddFact(facts, 0, "Format", "Todomark spec " + SpecVersion);
-        AddFact(facts, 1, "Runtime", runtime);
-        AddFact(facts, 2, "System", RuntimeInformation.OSDescription);
+        AddFact(facts, 0, DialogStrings.About_Fact_Format, "Todomark spec " + SpecVersion);
+        AddFact(facts, 1, DialogStrings.About_Fact_Runtime, runtime);
+        AddFact(facts, 2, DialogStrings.About_Fact_System, RuntimeInformation.OSDescription);
         Border card = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Margin = new Thickness(24, 0), Child = facts };
         Res(card, Border.BackgroundProperty, "fill-200");
         Res(card, Border.BorderBrushProperty, "border-200");
@@ -97,7 +99,7 @@ public sealed class AboutWindow : Window
             MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Left,
             Cursor = new Cursor(StandardCursorType.Hand),
-            [ToolTip.TipProperty] = "Source, issues and the format specification",
+            [ToolTip.TipProperty] = DialogStrings.About_Project_Tip,
         };
         Res(project, Button.ForegroundProperty, "text-brand");
         project.Click += async (_, _) => await this.Launcher.LaunchUriAsync(new Uri(ProjectUrl));
@@ -111,7 +113,7 @@ public sealed class AboutWindow : Window
         if (check != null)
         {
             TextBlock line = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-            Button checkNow = new() { Content = "Check for updates", FontSize = 12, Padding = new Thickness(10, 4) };
+            Button checkNow = new() { Content = DialogStrings.About_CheckForUpdates, FontSize = 12, Padding = new Thickness(10, 4) };
             Button updateNow = new() { FontSize = 12, Padding = new Thickness(10, 4), Classes = { "accent" }, IsVisible = false };
             Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             Border band = new() { CornerRadius = new CornerRadius(8), Margin = new Thickness(24, 12, 24, 0), Child = row };
@@ -145,7 +147,7 @@ public sealed class AboutWindow : Window
                 checkNow.IsEnabled = false;
                 if (!updateNow.IsVisible)
                 {
-                    line.Text = "Checking…";
+                    line.Text = DialogStrings.About_Checking;
                 }
 
                 Show(await check());
@@ -172,17 +174,17 @@ public sealed class AboutWindow : Window
         }
 
         // Footer: the actions on the window's chrome colour, like the settings window.
-        Button copy = new() { Content = "Copy details", [ToolTip.TipProperty] = "Version, runtime and system, for a bug report" };
+        Button copy = new() { Content = DialogStrings.About_Copy, [ToolTip.TipProperty] = DialogStrings.About_Copy_Tip };
         copy.Click += async (_, _) =>
         {
             if (this.Clipboard is { } clipboard)
             {
                 await clipboard.SetTextAsync(details);
-                copy.Content = "Copied";
+                copy.Content = DialogStrings.About_Copied;
             }
         };
 
-        Button close = new() { Content = "Close", IsDefault = true, IsCancel = true, MinWidth = 88, HorizontalContentAlignment = HorizontalAlignment.Center, Classes = { "accent" } };
+        Button close = new() { Content = DialogStrings.About_Close, IsDefault = true, IsCancel = true, MinWidth = 88, HorizontalContentAlignment = HorizontalAlignment.Center, Classes = { "accent" } };
         close.Click += (_, _) => this.Close();
 
         Border footer = new()
@@ -213,7 +215,7 @@ public sealed class AboutWindow : Window
         };
     }
 
-    public static string Version => typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+    public static string Version => typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? DialogStrings.About_Unknown;
 
     // The version without +build metadata, for people.
     public static string ShortVersion => Version.Split('+')[0];

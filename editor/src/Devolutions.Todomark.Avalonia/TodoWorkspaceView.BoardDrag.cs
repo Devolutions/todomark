@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
@@ -157,7 +159,7 @@ public partial class TodoWorkspaceView
             List<int> lines = [.. this.boardSelection];
             if (this.ApplyBulk(TodoBulkAction.Status, target.Status.ToString(), lines))
             {
-                this.viewModel.Status = "Moved " + lines.Count + " tasks to " + target.StatusName + "  ·  Ctrl+Z undoes it";
+                this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(ViewStrings.Status_Moved_Tasks_To, Plural.Pick(lines.Count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other), target.StatusName));
             }
 
             this.ClearBoardSelection();
@@ -165,7 +167,7 @@ public partial class TodoWorkspaceView
         else if (target.Status != press.Row.Task.Char)
         {
             this.viewModel.SetTaskStatus(press.Row.Task, target.Status);
-            this.viewModel.Status = "Moved to " + target.StatusName + "  ·  Ctrl+Z undoes it";
+            this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(ViewStrings.Status_Moved_To, target.StatusName));
         }
     }
 

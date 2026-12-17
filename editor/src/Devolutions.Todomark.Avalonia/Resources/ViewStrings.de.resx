@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tasks_One" xml:space="preserve"><value>{0} Aufgabe</value></data>
+  <data name="Tasks_Other" xml:space="preserve"><value>{0} Aufgaben</value></data>
+  <data name="Tasks_Completed_One" xml:space="preserve"><value>{0} erledigte Aufgabe</value></data>
+  <data name="Tasks_Completed_Other" xml:space="preserve"><value>{0} erledigte Aufgaben</value></data>
+  <data name="Tasks_SelectedCompleted_One" xml:space="preserve"><value>{0} ausgewählte erledigte Aufgabe</value></data>
+  <data name="Tasks_SelectedCompleted_Other" xml:space="preserve"><value>{0} ausgewählte erledigte Aufgaben</value></data>
+  <data name="Lines_One" xml:space="preserve"><value>{0} Zeile</value></data>
+  <data name="Lines_Other" xml:space="preserve"><value>{0} Zeilen</value></data>
+  <data name="Selected_One" xml:space="preserve"><value>{0} ausgewählt</value></data>
+  <data name="Selected_Other" xml:space="preserve"><value>{0} ausgewählt</value></data>
+  <data name="Status_UndoHint" xml:space="preserve"><value>Strg+Z macht es rückgängig</value></data>
+  <data name="Chip_Overdue_Tip" xml:space="preserve"><value>Überfällig: fällig {0}</value></data>
+  <data name="Due_Set" xml:space="preserve"><value>Fällig {0}</value></data>
+  <data name="Chip_DueToday_Tip" xml:space="preserve"><value>Heute fällig</value></data>
+  <data name="Chip_Subtasks_Tip" xml:space="preserve"><value>{0} von {1} Unteraufgaben geschlossen</value></data>
+  <data name="Chip_Estimate_Tip" xml:space="preserve"><value>Schätzung</value></data>
+  <data name="Chip_Priority_Tip" xml:space="preserve"><value>Priorität {0}</value></data>
+  <data name="Chip_Category_Tip" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Chip_Notes_Tip" xml:space="preserve"><value>Notizen und Beschreibung unter der Aufgabe</value></data>
+  <data name="Chip_Blocked_Tip" xml:space="preserve"><value>Blockiert, bis diese Aufgabe geschlossen ist</value></data>
+  <data name="Chip_Sheet_Tip" xml:space="preserve"><value>Aus diesem Blatt</value></data>
+  <data name="Chip_Section_Tip" xml:space="preserve"><value>Abschnitt</value></data>
+  <data name="Waits_For" xml:space="preserve"><value>wartet auf {0}</value></data>
+  <data name="Details_InSection" xml:space="preserve"><value>in {0}</value></data>
+  <data name="Board_ShowMore" xml:space="preserve"><value>{0} weitere anzeigen</value></data>
+  <data name="Group_Planned" xml:space="preserve"><value>{0} geplant</value></data>
+  <data name="Group_SuggestionHint" xml:space="preserve"><value>Vorschläge: Mit + einen zu Heute hinzufügen</value></data>
+  <data name="Empty_Default" xml:space="preserve"><value>Noch nichts hier.</value></data>
+  <data name="Empty_SoonDue" xml:space="preserve"><value>Nichts bald fällig.</value></data>
+  <data name="Empty_Today" xml:space="preserve"><value>Noch nichts für heute. In der Liste legt Strg+T bei einer Aufgabe sie hier ab.</value></data>
+  <data name="Empty_Planned" xml:space="preserve"><value>Noch keine Termine. Nach einer Aufgabe ein Datum eingeben, z. B. -&gt; friday.</value></data>
+  <data name="Empty_Important" xml:space="preserve"><value>Noch keine Prioritäten. Strg+Umschalt+1…3 bei einer Aufgabe, oder sie mit !, !! oder !!! beenden.</value></data>
+  <data name="Empty_Search" xml:space="preserve"><value>Keine Aufgabe passt.</value></data>
+  <data name="Sheet_Unsaved" xml:space="preserve"><value>Nicht gespeichertes Blatt</value></data>
+  <data name="Status_NoSheetNamed" xml:space="preserve"><value>Kein Blatt namens {0} neben diesem</value></data>
+  <data name="Status_LinkNotFound" xml:space="preserve"><value>Linkziel nicht gefunden: {0}</value></data>
+  <data name="Settings_Tip" xml:space="preserve"><value>Status, Board-Bahnen, gespeicherte Ansichten und Editor-Einstellungen. Aktuell: {0}</value></data>
+  <data name="Summary_Prefix" xml:space="preserve"><value>Listeneinstellungen: {0}</value></data>
+  <data name="Summary_Statuses_One" xml:space="preserve"><value>{0} Status</value></data>
+  <data name="Summary_Statuses_Other" xml:space="preserve"><value>{0} Status</value></data>
+  <data name="Summary_Lanes" xml:space="preserve"><value>Board-Bahnen nach {0}</value></data>
+  <data name="Summary_Views_One" xml:space="preserve"><value>{0} gespeicherte Ansicht</value></data>
+  <data name="Summary_Views_Other" xml:space="preserve"><value>{0} gespeicherte Ansichten</value></data>
+  <data name="Lane_Section" xml:space="preserve"><value>Abschnitt</value></data>
+  <data name="Lane_Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Lane_Person" xml:space="preserve"><value>Person</value></data>
+  <data name="View_List_Desc" xml:space="preserve"><value>Die ganze Datei. Aufgaben als Zeilen eingeben, die mit [ ] beginnen.</value></data>
+  <data name="View_Board_Desc" xml:space="preserve"><value>Eine Spalte pro Status. Klick auf das Kästchen erledigt die Aufgabe, Rechtsklick wählt einen Status; Strg+← → verschiebt eine Karte, 1…6 färben sie.</value></data>
+  <data name="View_Today_Desc" xml:space="preserve"><value>Für heute markierte Aufgaben (Strg+T) und bald fällige Vorschläge.</value></data>
+  <data name="View_Planned_Desc" xml:space="preserve"><value>Offene Aufgaben mit Fälligkeit (-&gt; date), nach Fälligkeit geordnet.</value></data>
+  <data name="View_Important_Desc" xml:space="preserve"><value>Offene Aufgaben mit Priorität (!, !! oder !!!).</value></data>
+  <data name="View_Search_Desc" xml:space="preserve"><value>Wörter oder die Syntax gespeicherter Ansichten: @tag @@category #person [x] open closed in:Section -word.</value></data>
+  <data name="View_Saved_Desc" xml:space="preserve"><value>Gespeicherte Ansicht: {0}</value></data>
+  <data name="View_NotApplied" xml:space="preserve"><value>Hier nicht angewendet: {0}</value></data>
+  <data name="View_Search_Title" xml:space="preserve"><value>Suche</value></data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Aufgabe zu {0} hinzufügen ({1}), z. B. Provider anrufen friday @@ops ~30m</value></data>
+  <data name="Guide_Kind_Closed" xml:space="preserve"><value>geschlossen</value></data>
+  <data name="Guide_Kind_Active" xml:space="preserve"><value>in Arbeit</value></data>
+  <data name="Guide_Kind_Open" xml:space="preserve"><value>offen</value></data>
+  <data name="Guide_StatusKey" xml:space="preserve"><value>Strg+{0}</value></data>
+  <data name="Guide_OneLane" xml:space="preserve"><value>Das Board hat eine Bahn („lanes section“ in den Kopf einfügen, um es zu teilen)</value></data>
+  <data name="Guide_Lanes" xml:space="preserve"><value>Board-Bahnen nach {0}</value></data>
+  <data name="Guide_Default" xml:space="preserve"><value>{0} (Standard)</value></data>
+  <data name="Guide_NotApplied" xml:space="preserve"><value>{0} = {1} · von diesem Editor nicht angewendet</value></data>
+  <data name="Status_TypeSearchFirst" xml:space="preserve"><value>Zuerst eine Suche eingeben</value></data>
+  <data name="Status_AlreadyPinned" xml:space="preserve"><value>„{0}“ ist bereits in der Seitenleiste</value></data>
+  <data name="Status_Pinned" xml:space="preserve"><value>„{0}“ zur Seitenleiste hinzugefügt</value></data>
+  <data name="Status_Unpinned" xml:space="preserve"><value>„{0}“ aus der Seitenleiste entfernt</value></data>
+  <data name="Status_ReceivedFromSheet" xml:space="preserve"><value>Aus einem anderen Blatt hierher verschoben, nach {0}</value></data>
+  <data name="Status_SheetChanged" xml:space="preserve"><value>Das Blatt hat sich während der Bearbeitung geändert, daher wurde die Änderung nicht gespeichert: Aufgabe erneut bearbeiten</value></data>
+  <data name="Status_AddedTo" xml:space="preserve"><value>Zu {0} hinzugefügt</value></data>
+  <data name="Search_NoMatch" xml:space="preserve"><value>Keine Aufgabe passt</value></data>
+  <data name="Search_InSheets" xml:space="preserve"><value>{0} in {1} Blättern</value></data>
+  <data name="Save_Saved" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="Save_NotSaved" xml:space="preserve"><value>Nicht gespeichert</value></data>
+  <data name="Save_Failed" xml:space="preserve"><value>Speichern fehlgeschlagen</value></data>
+  <data name="Progress_Open" xml:space="preserve"><value>{0} offen</value></data>
+  <data name="Progress_Doing" xml:space="preserve"><value>{0} in Arbeit</value></data>
+  <data name="Progress_Overdue" xml:space="preserve"><value>{0} überfällig</value></data>
+  <data name="Today_Load" xml:space="preserve"><value>Heute {0}</value></data>
+  <data name="Today_Tasks_One" xml:space="preserve"><value>Heute {0} Aufgabe</value></data>
+  <data name="Today_Tasks_Other" xml:space="preserve"><value>Heute {0} Aufgaben</value></data>
+  <data name="Wrap_On" xml:space="preserve"><value>Zeilenumbruch an</value></data>
+  <data name="Wrap_Off" xml:space="preserve"><value>Zeilenumbruch aus</value></data>
+  <data name="StatusBar_ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="Place_Line" xml:space="preserve"><value>Zeile {0}</value></data>
+  <data name="Bar_F6Tip" xml:space="preserve"><value>F6: mit der Tastatur bedienen, dann die Nummer einer Aktion drücken</value></data>
+  <data name="Bar_F6BarTip" xml:space="preserve"><value>F6 bedient sie mit der Tastatur: ← → zum Wählen, Eingabe zum Anwenden, Esc zurück zum Text</value></data>
+  <data name="Bar_F6Hint" xml:space="preserve"><value>F6, dann die Nummer einer Aktion · oder ← → und Eingabe · Esc zurück zum Text</value></data>
+  <data name="Sel_Category" xml:space="preserve"><value>@@ Kategorie</value></data>
+  <data name="Sel_Category_Tip" xml:space="preserve"><value>Die Wörter zur Kategorie dieser Aufgabe machen</value></data>
+  <data name="Sel_Tag" xml:space="preserve"><value>@ Tag</value></data>
+  <data name="Sel_Tag_Tip" xml:space="preserve"><value>Die Wörter an Ort und Stelle in ein Tag umwandeln</value></data>
+  <data name="Sel_Person" xml:space="preserve"><value># Person</value></data>
+  <data name="Sel_Person_Tip" xml:space="preserve"><value>Dieser Person zuweisen</value></data>
+  <data name="Sel_Due" xml:space="preserve"><value>→ Fälligkeit</value></data>
+  <data name="Sel_Due_Tip" xml:space="preserve"><value>Die Wörter als Fälligkeit verwenden</value></data>
+  <data name="Sel_Subtask" xml:space="preserve"><value>↳ Unteraufgabe</value></data>
+  <data name="Sel_Subtask_Tip" xml:space="preserve"><value>Die Wörter in eine neue Unteraufgabe verschieben</value></data>
+  <data name="Sel_Link" xml:space="preserve"><value>[[ ]] Link</value></data>
+  <data name="Sel_Link_Tip" xml:space="preserve"><value>Auf die Überschrift oder das Blatt mit diesem Namen verlinken</value></data>
+  <data name="Sel_Literal" xml:space="preserve"><value>` Code</value></data>
+  <data name="Sel_Literal_Tip" xml:space="preserve"><value>Die Wörter unverändert lassen: nie als Markierungen gelesen</value></data>
+  <data name="Sel_Tasks" xml:space="preserve"><value>In Aufgaben umwandeln</value></data>
+  <data name="Sel_Tasks_Tip" xml:space="preserve"><value>Aufzählungspunkte werden zu Aufgaben, einfache Zeilen dazwischen zu Abschnitten</value></data>
+  <data name="Sel_Heading" xml:space="preserve"><value># Überschrift</value></data>
+  <data name="Sel_Heading_Tip" xml:space="preserve"><value>Die einfachen Zeilen zu Abschnittsüberschriften machen</value></data>
+  <data name="Sel_ConvertOne" xml:space="preserve"><value>In eine Aufgabe umwandeln</value></data>
+  <data name="Sel_ConvertMany" xml:space="preserve"><value>{0} Zeilen in Aufgaben umwandeln</value></data>
+  <data name="Suggest_Calendar" xml:space="preserve"><value>Kalender…</value></data>
+  <data name="Suggest_PickDay" xml:space="preserve"><value>Tag wählen</value></data>
+  <data name="Due_Clear" xml:space="preserve"><value>Fälligkeit entfernen</value></data>
+  <data name="Due_Removed" xml:space="preserve"><value>Fälligkeit entfernt</value></data>
+  <data name="Status_Sel_Category" xml:space="preserve"><value>Als Kategorie festgelegt</value></data>
+  <data name="Status_Sel_Tag" xml:space="preserve"><value>Wörter in ein Tag umgewandelt</value></data>
+  <data name="Status_Sel_Person" xml:space="preserve"><value>Zugewiesen</value></data>
+  <data name="Status_Sel_Due" xml:space="preserve"><value>Fälligkeit festgelegt</value></data>
+  <data name="Status_Sel_Subtask" xml:space="preserve"><value>Wörter in eine Unteraufgabe verschoben</value></data>
+  <data name="Status_Sel_Literal" xml:space="preserve"><value>Wörter unverändert gelassen</value></data>
+  <data name="Status_Sel_Heading" xml:space="preserve"><value>Zeilen zu Überschriften gemacht</value></data>
+  <data name="Status_Sel_Tasks" xml:space="preserve"><value>Zeilen in Aufgaben umgewandelt</value></data>
+  <data name="Status_Moved" xml:space="preserve"><value>Verschoben</value></data>
+  <data name="Status_DropToMove" xml:space="preserve"><value>Loslassen, um nach {0} zu verschieben</value></data>
+  <data name="Status_MovedLinesToSheet" xml:space="preserve"><value>{0} nach {1} verschoben  ·  Strg+Z hier macht es rückgängig, Strg+Z dort entfernt sie wieder</value></data>
+  <data name="Status_TextSize" xml:space="preserve"><value>Textgröße {0}</value></data>
+  <data name="Status_TextSizeReset" xml:space="preserve"><value>Textgröße {0}  ·  Strg+0 setzt sie zurück</value></data>
+  <data name="Bulk_Tag" xml:space="preserve"><value>@ Tag</value></data>
+  <data name="Bulk_Tag_Prompt" xml:space="preserve"><value>Tag</value></data>
+  <data name="Bulk_Tag_Tip" xml:space="preserve"><value>Tag für alle</value></data>
+  <data name="Bulk_Category" xml:space="preserve"><value>@@ Kategorie</value></data>
+  <data name="Bulk_Category_Prompt" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Bulk_Category_Tip" xml:space="preserve"><value>Kategorie für alle</value></data>
+  <data name="Bulk_Person" xml:space="preserve"><value># Person</value></data>
+  <data name="Bulk_Person_Prompt" xml:space="preserve"><value>Person</value></data>
+  <data name="Bulk_Person_Tip" xml:space="preserve"><value>Person für alle</value></data>
+  <data name="Bulk_Due" xml:space="preserve"><value>→ Fällig</value></data>
+  <data name="Bulk_Due_Prompt" xml:space="preserve"><value>Fälligkeit, z. B. friday</value></data>
+  <data name="Bulk_Due_Tip" xml:space="preserve"><value>Fälligkeit für alle</value></data>
+  <data name="Bulk_Status" xml:space="preserve"><value>Status ▾</value></data>
+  <data name="Bulk_Status_Tip" xml:space="preserve"><value>Allen denselben Status geben</value></data>
+  <data name="Bulk_Convert" xml:space="preserve"><value>Umwandeln ▾</value></data>
+  <data name="Bulk_Convert_Tip" xml:space="preserve"><value>Badges, Tags oder Kategorien in eine andere Art umwandeln</value></data>
+  <data name="Bulk_Close_Tip" xml:space="preserve"><value>Auswahl aufheben (Esc)</value></data>
+  <data name="Bulk_Hint" xml:space="preserve"><value>Eingabe wendet an · Esc</value></data>
+  <data name="Bulk_BadDate" xml:space="preserve"><value>Dieses Datum kann nicht gelesen werden</value></data>
+  <data name="Bulk_TypeName" xml:space="preserve"><value>Namen eingeben</value></data>
+  <data name="Status_Bulk_Tag" xml:space="preserve"><value>Tag hinzugefügt: {0}</value></data>
+  <data name="Status_Bulk_Category" xml:space="preserve"><value>Kategorie festgelegt für {0}</value></data>
+  <data name="Status_Bulk_Person" xml:space="preserve"><value>Zugewiesen: {0}</value></data>
+  <data name="Status_Bulk_Due" xml:space="preserve"><value>Fälligkeit festgelegt für {0}</value></data>
+  <data name="Status_Bulk_PriorityRemoved" xml:space="preserve"><value>Priorität entfernt für {0}</value></data>
+  <data name="Status_Bulk_Priority" xml:space="preserve"><value>Priorität festgelegt für {0}</value></data>
+  <data name="Status_Bulk_Color" xml:space="preserve"><value>Farbe geändert für {0}</value></data>
+  <data name="Status_Bulk_Progress" xml:space="preserve"><value>Fortschritt festgelegt für {0}</value></data>
+  <data name="Status_Bulk_Status" xml:space="preserve"><value>Status geändert für {0}</value></data>
+  <data name="Find_Find" xml:space="preserve"><value>Suchen</value></data>
+  <data name="Find_ReplaceWith" xml:space="preserve"><value>Ersetzen durch</value></data>
+  <data name="Find_MatchCase" xml:space="preserve"><value>Groß-/Kleinschreibung beachten</value></data>
+  <data name="Find_Previous" xml:space="preserve"><value>Vorheriger Treffer (Umschalt+Eingabe)</value></data>
+  <data name="Find_Next" xml:space="preserve"><value>Nächster Treffer (Eingabe)</value></data>
+  <data name="Find_Replace" xml:space="preserve"><value>Ersetzen</value></data>
+  <data name="Find_Replace_Tip" xml:space="preserve"><value>Diesen Treffer ersetzen und zum nächsten springen (Eingabe im Ersetzungsfeld)</value></data>
+  <data name="Find_ReplaceAll" xml:space="preserve"><value>Alle ersetzen</value></data>
+  <data name="Find_ReplaceAll_Tip" xml:space="preserve"><value>Alle Treffer ersetzen: Ein Strg+Z macht es rückgängig (Strg+Alt+Eingabe)</value></data>
+  <data name="Find_Close" xml:space="preserve"><value>Schließen (Esc)</value></data>
+  <data name="Find_NoResults" xml:space="preserve"><value>Keine Ergebnisse</value></data>
+  <data name="Find_Position" xml:space="preserve"><value>{0} von {1}</value></data>
+  <data name="Find_Matches_One" xml:space="preserve"><value>{0} Treffer</value></data>
+  <data name="Find_Matches_Other" xml:space="preserve"><value>{0} Treffer</value></data>
+  <data name="Status_Replaced_One" xml:space="preserve"><value>{0} Treffer ersetzt  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Status_Replaced_Other" xml:space="preserve"><value>{0} Treffer ersetzt  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Status_ConvertOtherSheet" xml:space="preserve"><value>Um {0} umzuwandeln, die Aufgabe in {1} öffnen (Pfeil am Ende der Zeile)</value></data>
+  <data name="Label_Turn" xml:space="preserve"><value>{0} in {1} umwandeln</value></data>
+  <data name="Label_Turn_BecomesTag" xml:space="preserve"><value>{0} in {1} umwandeln  ({2} wird zum Tag)</value></data>
+  <data name="Label_Turned" xml:space="preserve"><value>{0} in {1} umgewandelt</value></data>
+  <data name="Label_Turn_All" xml:space="preserve"><value>In allen {2} Aufgaben {0} in {1} umwandeln</value></data>
+  <data name="Label_Turned_All" xml:space="preserve"><value>In {2} Aufgaben {0} in {1} umgewandelt</value></data>
+  <data name="Label_Move_Badges_Tags" xml:space="preserve"><value>Badges in Tags</value></data>
+  <data name="Label_Move_Badges_Categories" xml:space="preserve"><value>Badges in Kategorien</value></data>
+  <data name="Label_Move_Tags_Categories" xml:space="preserve"><value>Tags in Kategorien</value></data>
+  <data name="Label_Move_Tags_Badges" xml:space="preserve"><value>Tags in Badges</value></data>
+  <data name="Label_Move_Categories_Tags" xml:space="preserve"><value>Kategorien in Tags</value></data>
+  <data name="Label_Move_Categories_Badges" xml:space="preserve"><value>Kategorien in Badges</value></data>
+  <data name="Label_Turned_Badges_Tags" xml:space="preserve"><value>In {0} Badges in Tags umgewandelt</value></data>
+  <data name="Label_Turned_Badges_Categories" xml:space="preserve"><value>In {0} Badges in Kategorien umgewandelt</value></data>
+  <data name="Label_Turned_Tags_Categories" xml:space="preserve"><value>In {0} Tags in Kategorien umgewandelt</value></data>
+  <data name="Label_Turned_Tags_Badges" xml:space="preserve"><value>In {0} Tags in Badges umgewandelt</value></data>
+  <data name="Label_Turned_Categories_Tags" xml:space="preserve"><value>In {0} Kategorien in Tags umgewandelt</value></data>
+  <data name="Label_Turned_Categories_Badges" xml:space="preserve"><value>In {0} Kategorien in Badges umgewandelt</value></data>
+  <data name="Closed_Move" xml:space="preserve"><value>{0} nach {1} verschieben</value></data>
+  <data name="Status_NoCompletedOutside" xml:space="preserve"><value>Keine erledigte Aufgabe außerhalb von {0}</value></data>
+  <data name="Status_Moved_To" xml:space="preserve"><value>Nach {0} verschoben</value></data>
+  <data name="Status_Moved_Tasks_To" xml:space="preserve"><value>{0} nach {1} verschoben</value></data>
+  <data name="Menu_MoveSection" xml:space="preserve"><value>Abschnitt {0} in ein neues Blatt verschieben</value></data>
+  <data name="Status_CaretInSection" xml:space="preserve"><value>Den Cursor zuerst in einen Abschnitt setzen: Er steht über der ersten Überschrift</value></data>
+  <data name="Status_SectionMovedOut" xml:space="preserve"><value>{0} in ein neues Blatt verschoben  ·  Strg+Z hier macht es rückgängig</value></data>
+  <data name="Move_ToSection" xml:space="preserve"><value>In Abschnitt verschieben</value></data>
+  <data name="Move_TasksToSection" xml:space="preserve"><value>{0} in Abschnitt verschieben</value></data>
+  <data name="Move_Here" xml:space="preserve"><value>hier</value></data>
+  <data name="Move_NewSection" xml:space="preserve"><value>Neuer Abschnitt…</value></data>
+  <data name="Move_SectionPlaceholder" xml:space="preserve"><value>Abschnittsname, z. B. Done</value></data>
+  <data name="Move_NewSectionHint" xml:space="preserve"><value>Eingabe fügt ihn am Ende hinzu · Esc</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Grün</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>Gelb</value></data>
+  <data name="Color_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>Rot</value></data>
+  <data name="Color_Purple" xml:space="preserve"><value>Violett</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Blau</value></data>
+  <data name="Color_None" xml:space="preserve"><value>Keine Farbe</value></data>
+  <data name="Progress_None" xml:space="preserve"><value>Kein Fortschritt (Unteraufgaben verwenden)</value></data>
+  <data name="Status_Person_Removed" xml:space="preserve"><value>#{0} entfernt</value></data>
+  <data name="Status_Person_Assigned" xml:space="preserve"><value>#{0} zugewiesen</value></data>
+  <data name="Status_Person_RemovedOn" xml:space="preserve"><value>#{0} bei {1} entfernt</value></data>
+  <data name="Status_Person_AssignedOn" xml:space="preserve"><value>#{0} bei {1} zugewiesen</value></data>
+  <data name="Status_SaveSheetFirst" xml:space="preserve"><value>Zuerst das Blatt speichern: Ein eingefügtes Bild wird in einem Ordner daneben gespeichert</value></data>
+  <data name="Status_ImageNotSaved" xml:space="preserve"><value>Das Bild konnte nicht gespeichert werden: {0}</value></data>
+  <data name="Status_ImageSaved" xml:space="preserve"><value>Bild gespeichert als {0}  ·  Strg+Z entfernt den Link, nicht die Datei</value></data>
+  <data name="Image_OpenDefault" xml:space="preserve"><value>In der Standard-App öffnen</value></data>
+  <data name="Image_Unreadable" xml:space="preserve"><value>Dieses Bild kann nicht gelesen werden.</value></data>
+  <data name="Status_Unfolded" xml:space="preserve"><value>Inhalt unter {0} wird angezeigt</value></data>
+  <data name="Status_NothingToFold" xml:space="preserve"><value>Unter {0} gibt es nichts zum Einklappen</value></data>
+  <data name="Status_Folded" xml:space="preserve"><value>{0} eingeklappt: Erneut auf das # klicken, um {1} anzuzeigen</value></data>
+  <data name="Status_SectionMoved_End" xml:space="preserve"><value>Abschnitt {0} ans Ende verschoben</value></data>
+  <data name="Status_SectionMoved_Before" xml:space="preserve"><value>Abschnitt {0} vor {1} verschoben</value></data>
+  <data name="Box_Tip" xml:space="preserve"><value>{0} · Klick: erledigt · Rechtsklick: Status wählen</value></data>
+  <data name="Priority_High" xml:space="preserve"><value>Hohe Priorität</value></data>
+  <data name="Priority_Medium" xml:space="preserve"><value>Mittlere Priorität</value></data>
+  <data name="Priority_Low" xml:space="preserve"><value>Niedrige Priorität</value></data>
+  <data name="Priority_High_Inline" xml:space="preserve"><value>hohe Priorität</value></data>
+  <data name="Priority_Medium_Inline" xml:space="preserve"><value>mittlere Priorität</value></data>
+  <data name="Priority_Low_Inline" xml:space="preserve"><value>niedrige Priorität</value></data>
+  <data name="Stamp_Done" xml:space="preserve"><value>erledigt {0}</value></data>
+  <data name="Stamp_From" xml:space="preserve"><value>aus {0}</value></data>
+  <data name="Pill_NotFound" xml:space="preserve"><value>{0} · nicht gefunden</value></data>
+  <data name="Pill_OpenHint" xml:space="preserve"><value>{0} · Strg+Klick oder Rechtsklick zum Öffnen</value></data>
+  <data name="Pill_DuplicateId" xml:space="preserve"><value>{0} steht auch in Zeile {1}; Links führen zur ersten</value></data>
+  <data name="Pill_FilterTip" xml:space="preserve"><value>{0} · Klicken, um nur diese Aufgaben anzuzeigen</value></data>
+  <data name="Badge_FilterTip" xml:space="preserve"><value>{0} · Klicken, um nur diese Aufgaben anzuzeigen · Rechtsklick zum Umwandeln</value></data>
+  <data name="Pill_ImageOpen" xml:space="preserve"><value>{0} · Strg+Klick zum Öffnen</value></data>
+  <data name="Pill_Starts" xml:space="preserve"><value>beginnt {0}</value></data>
+  <data name="Date_Today" xml:space="preserve"><value>heute</value></data>
+  <data name="Date_Tomorrow" xml:space="preserve"><value>morgen</value></data>
+  <data name="Date_Yesterday" xml:space="preserve"><value>gestern</value></data>
+  <data name="Date_Short" xml:space="preserve"><value>d. MMM</value></data>
+  <data name="Date_ShortYear" xml:space="preserve"><value>d. MMM yyyy</value></data>
+</root>

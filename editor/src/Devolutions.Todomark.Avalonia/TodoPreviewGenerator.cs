@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Layout;
@@ -228,7 +230,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             // Priority shows on the box itself: its colour on the border over a faint wash of it.
             accent = brush(PriorityColor(task.Priority));
             fill = accent is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, 0.14) : Brushes.Transparent;
-            tip += " · " + PriorityName(task.Priority).ToLowerInvariant();
+            tip += " · " + PriorityNameInline(task.Priority);
         }
 
         // Done fills the box; dropped and other closed statuses only outline it, in a paler grey, with their own mark.
@@ -261,7 +263,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },
-            [ToolTip.TipProperty] = tip + " · click: done · right-click: choose a status",
+            [ToolTip.TipProperty] = Fmt(ViewStrings.Box_Tip, tip),
 
             // Shown left of the box, so it never covers the next line of the sheet.
             [ToolTip.PlacementProperty] = PlacementMode.Left,
@@ -282,9 +284,17 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
 
     private static string PriorityName(int level) => level switch
     {
-        >= 3 => "High priority",
-        2 => "Medium priority",
-        _ => "Low priority",
+        >= 3 => ViewStrings.Priority_High,
+        2 => ViewStrings.Priority_Medium,
+        _ => ViewStrings.Priority_Low,
+    };
+
+    // For the middle of a tooltip: written lower case in the tables, since German capitalises nouns.
+    private static string PriorityNameInline(int level) => level switch
+    {
+        >= 3 => ViewStrings.Priority_High_Inline,
+        2 => ViewStrings.Priority_Medium_Inline,
+        _ => ViewStrings.Priority_Low_Inline,
     };
 
     // The flag stands for the !, !! or !!! typed in the line; its colour matches the box.
@@ -383,7 +393,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         if (IsDoneStamp(marker))
         {
             string value = marker.Value ?? string.Empty;
-            string text = marker.Name == "done" ? "done " + FriendlyDate(value.Length >= 10 ? value[..10] : value, today) : "from " + value.Replace('_', ' ');
+            string text = marker.Name == "done" ? Fmt(ViewStrings.Stamp_Done, FriendlyDate(value.Length >= 10 ? value[..10] : value, today)) : Fmt(ViewStrings.Stamp_From, value.Replace('_', ' '));
             return new TextBlock { Text = text, FontSize = fontSize() * 0.86, Foreground = brush("text-300"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, [ToolTip.TipProperty] = marker.Raw };
         }
 
@@ -393,7 +403,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             TodoSheetLink link = TodoLinks.Parse(marker.Value!);
             bool broken = this.IsBroken?.Invoke(link) == true;
             (fore, back) = broken ? ("accent-danger-500", "accent-danger-100") : (fore, back);
-            tip = marker.Raw + (broken ? " · not found" : " · Ctrl+click or right-click to open");
+            tip = Fmt(broken ? ViewStrings.Pill_NotFound : ViewStrings.Pill_OpenHint, marker.Raw);
             if (!broken && TodoImages.ImageTarget(link) != null && this.ImagePath?.Invoke(link) is { } image)
             {
                 tip = ImageTip(image, marker.Raw);
@@ -401,18 +411,18 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         }
         else if (marker.Type == TodoMarkerType.Link)
         {
-            tip = marker.Value + " · Ctrl+click or right-click to open";
+            tip = Fmt(ViewStrings.Pill_OpenHint, marker.Value ?? string.Empty);
         }
         else if (marker.Type == TodoMarkerType.Id && this.DuplicateLines(marker) is { } lines)
         {
             (fore, back) = ("accent-danger-500", "accent-danger-100");
-            tip = marker.Raw + " is also on line " + string.Join(", ", lines.Select(static l => l + 1)) + "; links go to the first";
+            tip = Fmt(ViewStrings.Pill_DuplicateId, marker.Raw, string.Join(", ", lines.Select(static l => l + 1)));
         }
 
         bool filters = this.FilterBy != null && drawn is TodoMarkerType.Tag or TodoMarkerType.Category or TodoMarkerType.Person;
         if (filters)
         {
-            tip = marker.Raw + " · click to show only these tasks";
+            tip = Fmt(ViewStrings.Pill_FilterTip, marker.Raw);
         }
 
         bool late = drawn == TodoMarkerType.Due && marker.Value != null && TodoPlanning.ParseIso(marker.Value) != null && string.CompareOrdinal(marker.Value, today) < 0;
@@ -440,7 +450,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         }
 
         bool filters = this.FilterBy != null;
-        Border badge = this.PillShape(name, fore, back, "{" + name + "}" + (filters ? " · click to show only these tasks · right-click to convert" : string.Empty), 4);
+        Border badge = this.PillShape(name, fore, back, filters ? Fmt(ViewStrings.Badge_FilterTip, "{" + name + "}") : "{" + name + "}", 4);
         if (filters)
         {
             // Quoted, so a name with a space is one search term.
@@ -487,7 +497,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     private static Control ImageTip(string path, string raw)
     {
         StackPanel panel = new() { Spacing = 4 };
-        panel.Children.Add(new TextBlock { Text = raw + " · Ctrl+click to open", FontSize = 11 });
+        panel.Children.Add(new TextBlock { Text = Fmt(ViewStrings.Pill_ImageOpen, raw), FontSize = 11 });
         panel.AttachedToVisualTree += (_, _) =>
         {
             if (panel.Children.Count == 1 && TodoWorkspaceView.ImageControl(path, 360, 260) is { } image)
@@ -506,9 +516,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             return drawn switch
             {
                 TodoMarkerType.Due => "→ " + FriendlyDate(value, today),
-                TodoMarkerType.Start => "starts " + FriendlyDate(value, today),
+                TodoMarkerType.Start => Fmt(ViewStrings.Pill_Starts, FriendlyDate(value, today)),
                 TodoMarkerType.Priority => new string('!', value[0] - '0'),
-                TodoMarkerType.After => "waits for ^" + value,
+                TodoMarkerType.After => Fmt(ViewStrings.Waits_For, "^" + value),
                 TodoMarkerType.Estimate => "~" + value,
                 _ => value,
             };
@@ -517,7 +527,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return marker.Type switch
         {
             TodoMarkerType.Due => "→ " + FriendlyDate(marker.Value, today),
-            TodoMarkerType.Start => "starts " + FriendlyDate(marker.Value, today),
+            TodoMarkerType.Start => Fmt(ViewStrings.Pill_Starts, FriendlyDate(marker.Value, today)),
             TodoMarkerType.Category => marker.Name ?? marker.Raw.TrimStart('@'),
             TodoMarkerType.Person => marker.Name ?? marker.Raw.TrimStart('#'),
             TodoMarkerType.Tag => marker.Value is { Length: > 0 } v ? (marker.Name ?? string.Empty) + " " + (marker.Name == "day" ? FriendlyDate(v, today) : v) : marker.Name ?? marker.Raw,
@@ -526,7 +536,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 => "🖼 " + System.IO.Path.GetFileName(target),
             TodoMarkerType.SheetLink => "↗ " + TodoLinks.Parse(marker.Value!).DisplayLabel,
             TodoMarkerType.Link => "↗ " + TodoUrls.ShortLabel(marker.Value ?? marker.Raw),
-            TodoMarkerType.After => "waits for " + marker.Raw.Replace("<<", string.Empty, StringComparison.Ordinal).Trim(),
+            TodoMarkerType.After => Fmt(ViewStrings.Waits_For, marker.Raw.Replace("<<", string.Empty, StringComparison.Ordinal).Trim()),
             _ => marker.Raw,
         };
     }
@@ -542,11 +552,11 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         int days = (date - now).Days;
         return days switch
         {
-            0 => "today",
-            1 => "tomorrow",
-            -1 => "yesterday",
-            > 1 and < 7 => date.ToString("dddd", CultureInfo.InvariantCulture),
-            _ => date.ToString(date.Year == now.Year ? "MMM d" : "MMM d, yyyy", CultureInfo.InvariantCulture),
+            0 => ViewStrings.Date_Today,
+            1 => ViewStrings.Date_Tomorrow,
+            -1 => ViewStrings.Date_Yesterday,
+            > 1 and < 7 => date.ToString("dddd", CultureInfo.CurrentUICulture),
+            _ => date.ToString(date.Year == now.Year ? ViewStrings.Date_Short : ViewStrings.Date_ShortYear, CultureInfo.CurrentUICulture),
         };
     }
 }

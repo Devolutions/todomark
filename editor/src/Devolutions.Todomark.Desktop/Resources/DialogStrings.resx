@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Import_Title" xml:space="preserve"><value>Import tasks</value></data>
+  <data name="Import_Subtitle" xml:space="preserve"><value>Bring a list from another app into a new sheet. Your original file is never changed.</value></data>
+  <data name="Import_Format_Eyebrow" xml:space="preserve"><value>FORMAT</value></data>
+  <data name="Import_Format_Name" xml:space="preserve"><value>Format</value></data>
+  <data name="Import_File_Eyebrow" xml:space="preserve"><value>FILE</value></data>
+  <data name="Import_Drop" xml:space="preserve"><value>Drop a file here</value></data>
+  <data name="Import_Drop_Formats" xml:space="preserve"><value>todo.txt, TaskPaper, Markdown, Logseq, [x]it!, Org-mode, Todoist, TickTick, Asana, Google Tasks, Trello, iCalendar or a plain list</value></data>
+  <data name="Import_Choose" xml:space="preserve"><value>Choose a file…</value></data>
+  <data name="Import_ChooseAnother" xml:space="preserve"><value>Choose another file</value></data>
+  <data name="Import_Footer_Note" xml:space="preserve"><value>Anything Todomark has no word for is kept as a tag such as @todotxt.h=1, never dropped silently.</value></data>
+  <data name="Import_Button" xml:space="preserve"><value>Import as a new sheet…</value></data>
+  <data name="Import_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Import_Format_Auto" xml:space="preserve"><value>Detect automatically</value></data>
+  <data name="Import_Format_Auto_Hint" xml:space="preserve"><value>From the file name and content</value></data>
+  <data name="Import_Format_Logseq_Hint" xml:space="preserve"><value>Journal and page files</value></data>
+  <data name="Import_Format_CsvExport_Hint" xml:space="preserve"><value>CSV export</value></data>
+  <data name="Import_Format_CsvBackup_Hint" xml:space="preserve"><value>CSV backup</value></data>
+  <data name="Import_Format_Trello_Hint" xml:space="preserve"><value>Board JSON export</value></data>
+  <data name="Import_Format_ICal" xml:space="preserve"><value>iCalendar tasks</value></data>
+  <data name="Import_Format_Plain" xml:space="preserve"><value>Plain list</value></data>
+  <data name="Import_Format_Plain_Hint" xml:space="preserve"><value>Copied from Microsoft To Do, Apple Reminders, Things...</value></data>
+  <data name="Import_Picker_Title" xml:space="preserve"><value>Choose a file to import</value></data>
+  <data name="Import_Picker_Filter" xml:space="preserve"><value>Tasks from another app</value></data>
+  <data name="Import_ReadError" xml:space="preserve"><value>Couldn't read that file: {0}</value></data>
+  <data name="Import_NotRecognised" xml:space="preserve"><value>Format not recognised: pick one on the left</value></data>
+  <data name="Import_Detected" xml:space="preserve"><value>Detected: {0}</value></data>
+  <data name="Import_Tasks_One" xml:space="preserve"><value>{0} task</value></data>
+  <data name="Import_Tasks_Other" xml:space="preserve"><value>{0} tasks</value></data>
+  <data name="Import_Exact_One" xml:space="preserve"><value>{0} kind maps exactly</value></data>
+  <data name="Import_Exact_Other" xml:space="preserve"><value>{0} kinds map exactly</value></data>
+  <data name="Import_Kept" xml:space="preserve"><value>{0} kept in another form</value></data>
+  <data name="Import_Lost" xml:space="preserve"><value>{0} left out</value></data>
+  <data name="About_Title" xml:space="preserve"><value>About Todomark</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Plain-text to-dos that every tool can read</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="About_Version_Name" xml:space="preserve"><value>Version</value></data>
+  <data name="About_Unknown" xml:space="preserve"><value>unknown</value></data>
+  <data name="About_Fact_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="About_Fact_Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="About_Fact_System" xml:space="preserve"><value>System</value></data>
+  <data name="About_Project_Tip" xml:space="preserve"><value>Source, issues and the format specification</value></data>
+  <data name="About_CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="About_Copy" xml:space="preserve"><value>Copy details</value></data>
+  <data name="About_Copy_Tip" xml:space="preserve"><value>Version, runtime and system, for a bug report</value></data>
+  <data name="About_Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="About_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="QuickAdd_Title" xml:space="preserve"><value>Quick add</value></data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Add a task, e.g. Call the ISP friday !! @@ops ~30m</value></data>
+  <data name="QuickAdd_Section_Name" xml:space="preserve"><value>Section</value></data>
+  <data name="QuickAdd_Section_Tip" xml:space="preserve"><value>Section the task goes to (Alt+Down)</value></data>
+  <data name="QuickAdd_TopOfSheet" xml:space="preserve"><value>Top of the sheet</value></data>
+  <data name="QuickAdd_Inbox" xml:space="preserve"><value>{0}  (inbox)</value></data>
+  <data name="QuickAdd_NewSection" xml:space="preserve"><value>{0}  (new section)</value></data>
+  <data name="QuickAdd_Keys" xml:space="preserve"><value>Enter add  ·  Shift+Enter another  ·  Esc close</value></data>
+  <data name="QuickAdd_Target" xml:space="preserve"><value>in {0}</value></data>
+  <data name="QuickAdd_Added" xml:space="preserve"><value>Added  ·  in {0}</value></data>
+  <data name="Tray_Tip" xml:space="preserve"><value>Todomark: click to add a task, double-click to open</value></data>
+  <data name="Update_Error_CannotUpdateItself" xml:space="preserve"><value>this copy cannot update itself</value></data>
+  <data name="Update_Error_NoChecksum" xml:space="preserve"><value>the release lists no checksum for {0}</value></data>
+  <data name="Update_Error_ChecksumMismatch" xml:space="preserve"><value>the download does not match the release's checksum</value></data>
+  <data name="Update_Error_NoExe" xml:space="preserve"><value>the archive holds no Todomark.exe</value></data>
+  <data name="Update_Error_DownloadFailed" xml:space="preserve"><value>the download failed ({0})</value></data>
+  <data name="Update_Error_InstallerNotStarted" xml:space="preserve"><value>the installer could not start ({0})</value></data>
+  <data name="Update_Error_ReplaceFailed" xml:space="preserve"><value>the files in {0} could not be replaced ({1})</value></data>
+  <data name="Update_Error_NotSigned" xml:space="preserve"><value>{0} is not signed by {1}</value></data>
+  <data name="Update_Error_TooLarge" xml:space="preserve"><value>the download is larger than expected</value></data>
+</root>

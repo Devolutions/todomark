@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Avalonia.Controls;
@@ -10,8 +11,10 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Devolutions.Todomark.Desktop.Resources;
 using Devolutions.Todomark.Import;
 using Devolutions.Todomark.Views;
+using Devolutions.Todomark.Views.Resources;
 
 public sealed record ImportFormatItem(string? Id, string Name, string Hint);
 
@@ -21,20 +24,20 @@ public sealed partial class ImportDialog : Window
 {
     private static readonly ImportFormatItem[] Formats =
     [
-        new(null, "Detect automatically", "From the file name and content"),
+        new(null, DialogStrings.Import_Format_Auto, DialogStrings.Import_Format_Auto_Hint),
         new("todotxt", "todo.txt", "todo.txt, done.txt"),
         new("taskpaper", "TaskPaper", ".taskpaper"),
         new("markdown", "Markdown", "GitHub, Obsidian Tasks, Dataview"),
-        new("logseq", "Logseq", "Journal and page files"),
+        new("logseq", "Logseq", DialogStrings.Import_Format_Logseq_Hint),
         new("xit", "[x]it!", ".xit"),
         new("org", "Org-mode", ".org"),
-        new("todoist-csv", "Todoist", "CSV export"),
-        new("ticktick-csv", "TickTick", "CSV backup"),
-        new("asana-csv", "Asana", "CSV export"),
+        new("todoist-csv", "Todoist", DialogStrings.Import_Format_CsvExport_Hint),
+        new("ticktick-csv", "TickTick", DialogStrings.Import_Format_CsvBackup_Hint),
+        new("asana-csv", "Asana", DialogStrings.Import_Format_CsvExport_Hint),
         new("google-tasks", "Google Tasks", "Takeout Tasks.json"),
-        new("trello", "Trello", "Board JSON export"),
-        new("ical", "iCalendar tasks", ".ics: Apple Reminders, Thunderbird, Nextcloud, Outlook"),
-        new("plain", "Plain list", "Copied from Microsoft To Do, Apple Reminders, Things..."),
+        new("trello", "Trello", DialogStrings.Import_Format_Trello_Hint),
+        new("ical", DialogStrings.Import_Format_ICal, ".ics: Apple Reminders, Thunderbird, Nextcloud, Outlook"),
+        new("plain", DialogStrings.Import_Format_Plain, DialogStrings.Import_Format_Plain_Hint),
     ];
 
     private string? path;
@@ -68,10 +71,10 @@ public sealed partial class ImportDialog : Window
     {
         IReadOnlyList<IStorageFile> files = await this.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Choose a file to import",
+            Title = DialogStrings.Import_Picker_Title,
             FileTypeFilter =
             [
-                new FilePickerFileType("Tasks from another app") { Patterns = ["*.txt", "*.taskpaper", "*.md", "*.markdown", "*.xit", "*.org", "*.csv", "*.json", "*.ics"] },
+                new FilePickerFileType(DialogStrings.Import_Picker_Filter) { Patterns = ["*.txt", "*.taskpaper", "*.md", "*.markdown", "*.xit", "*.org", "*.csv", "*.json", "*.ics"] },
                 FilePickerFileTypes.All,
             ],
         });
@@ -90,7 +93,7 @@ public sealed partial class ImportDialog : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            this.FooterNote.Text = "Couldn't read that file: " + ex.Message;
+            this.FooterNote.Text = string.Format(CultureInfo.CurrentCulture, DialogStrings.Import_ReadError, ex.Message);
             return;
         }
 
@@ -119,7 +122,7 @@ public sealed partial class ImportDialog : Window
         {
             this.current = null;
             this.Preview.Text = string.Empty;
-            this.Summary.Children.Add(Chip("Format not recognised: pick one on the left", "accent-warning-100", "text-400"));
+            this.Summary.Children.Add(Chip(DialogStrings.Import_NotRecognised, "accent-warning-100", "text-400"));
             this.ImportButton.IsEnabled = false;
             return;
         }
@@ -131,17 +134,17 @@ public sealed partial class ImportDialog : Window
         int exact = result.Notes.Count(static n => n.Fidelity == TodoImportFidelity.Exact);
         int kept = result.Notes.Count(static n => n.Fidelity is TodoImportFidelity.Approximated or TodoImportFidelity.KeptAsText);
         int lost = result.Notes.Count(static n => n.Fidelity == TodoImportFidelity.Lost);
-        this.Summary.Children.Add(Chip((id == null ? "Detected: " : string.Empty) + importer.Name, "accent-brand-100", "text-brand"));
-        this.Summary.Children.Add(Chip(tasks + (tasks == 1 ? " task" : " tasks"), "fill-200", "text-400"));
-        this.Summary.Children.Add(Chip(exact + " kinds map exactly", "accent-success-100", "accent-success-500"));
+        this.Summary.Children.Add(Chip(id == null ? string.Format(CultureInfo.CurrentCulture, DialogStrings.Import_Detected, importer.Name) : importer.Name, "accent-brand-100", "text-brand"));
+        this.Summary.Children.Add(Chip(Plural.Pick(tasks, DialogStrings.Import_Tasks_One, DialogStrings.Import_Tasks_Other), "fill-200", "text-400"));
+        this.Summary.Children.Add(Chip(Plural.Pick(exact, DialogStrings.Import_Exact_One, DialogStrings.Import_Exact_Other), "accent-success-100", "accent-success-500"));
         if (kept > 0)
         {
-            this.Summary.Children.Add(Chip(kept + " kept in another form", "accent-warning-100", "text-400"));
+            this.Summary.Children.Add(Chip(string.Format(CultureInfo.CurrentCulture, DialogStrings.Import_Kept, kept), "accent-warning-100", "text-400"));
         }
 
         if (lost > 0)
         {
-            this.Summary.Children.Add(Chip(lost + " left out", "accent-danger-100", "accent-danger-500"));
+            this.Summary.Children.Add(Chip(string.Format(CultureInfo.CurrentCulture, DialogStrings.Import_Lost, lost), "accent-danger-100", "accent-danger-500"));
         }
 
         this.ImportButton.IsEnabled = true;

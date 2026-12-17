@@ -2,6 +2,8 @@ namespace Devolutions.Todomark.Views;
 
 using System.Collections.Generic;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
 using global::Avalonia.Input;
@@ -22,15 +24,14 @@ public partial class TodoWorkspaceView
             return null;
         }
 
-        string what = picked.Count == 1 ? "this task" : picked.Count + " tasks";
-        MenuItem move = new() { Header = picked.Count == 1 ? "Move to section" : "Move " + what + " to section" };
+        MenuItem move = new() { Header = picked.Count == 1 ? ViewStrings.Move_ToSection : Fmt(ViewStrings.Move_TasksToSection, Plural.Pick(picked.Count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other)) };
         List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
         TodoOutlineEntry? current = outline.LastOrDefault(e => e.Line < picked[0].Line);
         int top = outline.Count == 0 ? 1 : outline.Min(static e => e.Level);
         foreach (TodoOutlineEntry entry in outline)
         {
             string name = entry.Name.Trim();
-            MenuItem item = new() { Header = new string(' ', (entry.Level - top) * 3) + name + (entry == current ? "  ·  here" : string.Empty) };
+            MenuItem item = new() { Header = new string(' ', (entry.Level - top) * 3) + name + (entry == current ? "  ·  " + ViewStrings.Move_Here : string.Empty) };
             int line = entry.Line;
             item.Click += (_, _) => this.ApplyMoveToSection(from, to, line, null, name);
             move.Items.Add(item);
@@ -41,7 +42,7 @@ public partial class TodoWorkspaceView
             move.Items.Add(new Separator());
         }
 
-        MenuItem add = new() { Header = "New section…" };
+        MenuItem add = new() { Header = ViewStrings.Move_NewSection };
         add.Click += (_, _) => this.ShowNewSectionPrompt(from, to);
         move.Items.Add(add);
         return move;
@@ -95,13 +96,13 @@ public partial class TodoWorkspaceView
 
         this.ApplyLines(lines, line, 4);
         this.Editor.TextArea.Focus();
-        this.viewModel.Status = (count == 1 ? "Moved to " : "Moved " + count + " tasks to ") + name + "  ·  Ctrl+Z undoes it";
+        this.viewModel.Status = TodoWorkspaceViewModel.Undoable(count == 1 ? Fmt(ViewStrings.Status_Moved_To, name) : Fmt(ViewStrings.Status_Moved_Tasks_To, Plural.Pick(count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other), name));
     }
 
     private void ShowNewSectionPrompt(int from, int to)
     {
-        TextBox box = new() { PlaceholderText = "Section name, e.g. Done", Width = 220 };
-        TextBlock hint = new() { Text = "Enter adds it at the end · Esc", FontSize = 11, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
+        TextBox box = new() { PlaceholderText = ViewStrings.Move_SectionPlaceholder, Width = 220 };
+        TextBlock hint = new() { Text = ViewStrings.Move_NewSectionHint, FontSize = 11, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
         Flyout flyout = new() { Placement = PlacementMode.Pointer, Content = new StackPanel { Spacing = 4, Children = { box, hint } } };
         box.KeyDown += (_, e) =>
         {
@@ -117,7 +118,7 @@ public partial class TodoWorkspaceView
                 string name = (box.Text ?? string.Empty).Trim().TrimStart('#').Trim();
                 if (name.Length == 0)
                 {
-                    hint.Text = "Type a name";
+                    hint.Text = ViewStrings.Bulk_TypeName;
                     return;
                 }
 

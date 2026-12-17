@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
@@ -31,15 +33,15 @@ public partial class TodoWorkspaceView
 
     private static readonly (TodoSelectionAction Action, string Label, string Tip)[] SelectionButtons =
     [
-        (TodoSelectionAction.Category, "@@ Category", "Make the words this task's category"),
-        (TodoSelectionAction.Tag, "@ Tag", "Turn the words into a tag, in place"),
-        (TodoSelectionAction.Person, "# Person", "Assign it to that person"),
-        (TodoSelectionAction.Due, "→ Due date", "Use the words as the due date"),
-        (TodoSelectionAction.Subtask, "↳ Subtask", "Move the words into a new subtask"),
-        (TodoSelectionAction.Link, "[[ ]] Link", "Link to the heading or sheet with that name"),
-        (TodoSelectionAction.Literal, "` Code", "Keep the words as typed: never read as markers"),
-        (TodoSelectionAction.Tasks, "Convert to tasks", "Bullets become tasks, plain lines between them become sections"),
-        (TodoSelectionAction.Heading, "# Heading", "Make the plain lines section headings"),
+        (TodoSelectionAction.Category, ViewStrings.Sel_Category, ViewStrings.Sel_Category_Tip),
+        (TodoSelectionAction.Tag, ViewStrings.Sel_Tag, ViewStrings.Sel_Tag_Tip),
+        (TodoSelectionAction.Person, ViewStrings.Sel_Person, ViewStrings.Sel_Person_Tip),
+        (TodoSelectionAction.Due, ViewStrings.Sel_Due, ViewStrings.Sel_Due_Tip),
+        (TodoSelectionAction.Subtask, ViewStrings.Sel_Subtask, ViewStrings.Sel_Subtask_Tip),
+        (TodoSelectionAction.Link, ViewStrings.Sel_Link, ViewStrings.Sel_Link_Tip),
+        (TodoSelectionAction.Literal, ViewStrings.Sel_Literal, ViewStrings.Sel_Literal_Tip),
+        (TodoSelectionAction.Tasks, ViewStrings.Sel_Tasks, ViewStrings.Sel_Tasks_Tip),
+        (TodoSelectionAction.Heading, ViewStrings.Sel_Heading, ViewStrings.Sel_Heading_Tip),
     ];
 
     private void InitializeAssist()
@@ -135,7 +137,7 @@ public partial class TodoWorkspaceView
         if (dates)
         {
             int lineIndex = line.LineNumber - 1;
-            window.CompletionList.CompletionData.Add(new Suggestion(new TodoSuggestion(string.Empty, "calendar…", "pick a day"), () => this.ShowDuePicker(lineIndex)));
+            window.CompletionList.CompletionData.Add(new Suggestion(new TodoSuggestion(string.Empty, ViewStrings.Suggest_Calendar, ViewStrings.Suggest_PickDay), () => this.ShowDuePicker(lineIndex)));
         }
 
         window.Closed += (_, _) => this.completion = null;
@@ -197,7 +199,7 @@ public partial class TodoWorkspaceView
 
         DateTime? current = task.Due != null && DateTime.TryParseExact(task.Due, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime d) ? d : null;
         Calendar calendar = new() { SelectionMode = CalendarSelectionMode.SingleDate, DisplayDate = current ?? this.viewModel.Now.Date, SelectedDate = current, IsTodayHighlighted = true };
-        Button clear = new() { Content = "Clear the due date", IsEnabled = task.Due != null, HorizontalAlignment = HorizontalAlignment.Stretch };
+        Button clear = new() { Content = ViewStrings.Due_Clear, IsEnabled = task.Due != null, HorizontalAlignment = HorizontalAlignment.Stretch };
         Flyout flyout = new() { Placement = PlacementMode.Pointer, Content = new StackPanel { Spacing = 6, Children = { calendar, clear } } };
 
         void Write(string? due)
@@ -209,7 +211,7 @@ public partial class TodoWorkspaceView
                 : TodoEdits.SetDue(task.Text.TrimEnd(), due);
             this.ApplyLines(TodoEdits.SetText(doc.Lines, task.Line, text), task.Line);
             this.Editor.TextArea.Focus();
-            this.viewModel.Status = (due == null ? "Removed the due date" : "Due " + due) + "  ·  Ctrl+Z undoes it";
+            this.viewModel.Status = TodoWorkspaceViewModel.Undoable(due == null ? ViewStrings.Due_Removed : Fmt(ViewStrings.Due_Set, due));
         }
 
         calendar.SelectedDatesChanged += (_, _) =>
@@ -412,7 +414,7 @@ public partial class TodoWorkspaceView
                 ((ISetLogicalParent)this.selectionBar).SetParent(this);
             }
 
-            SetBarChild(this.selectionBar, this.BulkPanel(this.selectionBar, bulkTasks == 1 ? "1 task" : bulkTasks + " tasks", this.SelectedTaskLines, () =>
+            SetBarChild(this.selectionBar, this.BulkPanel(this.selectionBar, Plural.Pick(bulkTasks, ViewStrings.Tasks_One, ViewStrings.Tasks_Other), this.SelectedTaskLines, () =>
             {
                 this.HideSelectionBar();
                 this.Editor.SelectionLength = 0;
@@ -455,7 +457,7 @@ public partial class TodoWorkspaceView
                         Children =
                         {
                             new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1.5), BorderBrush = Brushes.White, VerticalAlignment = VerticalAlignment.Center },
-                            new TextBlock { Text = convertible == 1 ? "Convert to a task" : "Convert " + convertible + " lines to tasks", Foreground = Brushes.White, FontWeight = FontWeight.Bold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center },
+                            new TextBlock { Text = convertible == 1 ? ViewStrings.Sel_ConvertOne : Fmt(ViewStrings.Sel_ConvertMany, convertible), Foreground = Brushes.White, FontWeight = FontWeight.Bold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center },
                         },
                     },
                 };
@@ -500,7 +502,7 @@ public partial class TodoWorkspaceView
             row.Children.Add(button);
         }
 
-        row.Children.Add(this.KeyChip("F6", "F6: use these with the keys, then press an action's number"));
+        row.Children.Add(this.KeyChip("F6", ViewStrings.Bar_F6Tip));
 
         this.selectionBar ??= new Popup
         {
@@ -521,7 +523,7 @@ public partial class TodoWorkspaceView
             Padding = new Thickness(3),
             BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 2, Blur = 8, Color = Color.FromArgb(0x33, 0, 0, 0) }),
             Child = row,
-            [ToolTip.TipProperty] = "F6 uses these with the keys: ← → to choose, Enter to apply, Esc back to the text",
+            [ToolTip.TipProperty] = ViewStrings.Bar_F6BarTip,
         };
         if (this.selectionBar.Parent == null)
         {
@@ -531,7 +533,7 @@ public partial class TodoWorkspaceView
         this.selectionBar.IsOpen = true;
 
         // Said where the eyes go next, since a bar that appears under the selection looks mouse-only.
-        this.viewModel.ContextHint = "F6, then an action's number · or ← → and Enter · Esc back to the text";
+        this.viewModel.ContextHint = ViewStrings.Bar_F6Hint;
     }
 
     // A keycap like the ones menus show beside their items: says which key reaches a bar, or applies one of its actions.
@@ -572,15 +574,15 @@ public partial class TodoWorkspaceView
         this.Editor.TextArea.Focus();
         this.viewModel.Status = action switch
         {
-            TodoSelectionAction.Category => "Made it the category",
-            TodoSelectionAction.Tag => "Turned the words into a tag",
-            TodoSelectionAction.Person => "Assigned",
-            TodoSelectionAction.Due => "Set the due date",
-            TodoSelectionAction.Subtask => "Moved the words into a subtask",
-            TodoSelectionAction.Literal => "Kept the words as typed",
-            TodoSelectionAction.Heading => "Made the lines headings",
-            _ => "Turned the lines into tasks",
-        } + "  ·  Ctrl+Z undoes it";
+            TodoSelectionAction.Category => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Category),
+            TodoSelectionAction.Tag => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Tag),
+            TodoSelectionAction.Person => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Person),
+            TodoSelectionAction.Due => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Due),
+            TodoSelectionAction.Subtask => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Subtask),
+            TodoSelectionAction.Literal => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Literal),
+            TodoSelectionAction.Heading => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Heading),
+            _ => TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Sel_Tasks),
+        };
     }
 
     private IBrush? FindBrush(string key) =>
@@ -692,7 +694,7 @@ public partial class TodoWorkspaceView
             view.InvalidateLayer(KnownLayer.Selection);
             if (this.viewModel != null)
             {
-                this.viewModel.Status = "Drop to move to " + sheet.SheetName;
+                this.viewModel.Status = Fmt(ViewStrings.Status_DropToMove, sheet.SheetName);
                 this.showingDropHint = true;
             }
 
@@ -767,7 +769,7 @@ public partial class TodoWorkspaceView
         if (line != pressed.From || !lines.SequenceEqual(doc.Lines))
         {
             this.ApplyLines(lines, line, int.MaxValue);
-            this.viewModel.Status = "Moved  ·  Ctrl+Z undoes it";
+            this.viewModel.Status = TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Moved);
         }
 
         this.Editor.TextArea.Focus();
@@ -803,8 +805,7 @@ public partial class TodoWorkspaceView
 
         target.ReceiveLines(block);
         this.ApplyLines(TodoEdits.RemoveBlock(doc.Lines, from, to), Math.Max(0, Math.Min(from, doc.Lines.Count - (to - from) - 1)), int.MaxValue);
-        string what = block.Count == 1 ? "1 line" : block.Count + " lines";
-        this.viewModel.Status = "Moved " + what + " to " + target.SheetName + "  ·  Ctrl+Z here puts them back, Ctrl+Z there takes them out";
+        this.viewModel.Status = Fmt(ViewStrings.Status_MovedLinesToSheet, Plural.Pick(block.Count, ViewStrings.Lines_One, ViewStrings.Lines_Other), target.SheetName);
         this.Editor.TextArea.Focus();
     }
 
@@ -871,7 +872,7 @@ public partial class TodoWorkspaceView
         this.Editor.TextArea.TextView.Redraw();
         if (this.viewModel != null && resized)
         {
-            this.viewModel.Status = TodoAppearance.FontSize == TodoAppearance.DefaultFontSize ? "Text size " + TodoAppearance.FontSize : "Text size " + TodoAppearance.FontSize + "  ·  Ctrl+0 resets it";
+            this.viewModel.Status = Fmt(TodoAppearance.FontSize == TodoAppearance.DefaultFontSize ? ViewStrings.Status_TextSize : ViewStrings.Status_TextSizeReset, TodoAppearance.FontSize);
         }
     }
 }

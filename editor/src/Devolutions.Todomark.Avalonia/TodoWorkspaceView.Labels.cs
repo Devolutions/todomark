@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
 using global::Avalonia.Interactivity;
@@ -56,7 +58,7 @@ public partial class TodoWorkspaceView
         // A row of another open sheet: its line number means nothing in this sheet, and the conversions edit this editor.
         if (row.Owner != null)
         {
-            vm.Status = "To convert " + name + ", open the task in " + row.SheetName + " (the arrow at the end of the row)";
+            vm.Status = Fmt(ViewStrings.Status_ConvertOtherSheet, name, row.SheetName ?? string.Empty);
             return;
         }
 
@@ -105,14 +107,14 @@ public partial class TodoWorkspaceView
             if (after != line)
             {
                 // One category per task: the one it had stays on the task as a tag.
-                string header = "Turn " + shown + " into " + target;
+                string header = Fmt(ViewStrings.Label_Turn, shown, target);
                 if (to == TodoLabelKind.Category && TodoLabels.CategoryOf(line) is { } old && !TodoLabels.SameName(old.Name, name))
                 {
-                    header += "  (" + TodoLabels.Display(old.Kind, old.Name) + " becomes a tag)";
+                    header = Fmt(ViewStrings.Label_Turn_BecomesTag, shown, target, TodoLabels.Display(old.Kind, old.Name));
                 }
 
                 MenuItem one = new() { Header = header };
-                one.Click += (_, _) => this.ApplyLabelEdits(doc, new Dictionary<int, string> { [index] = after }, "Turned " + shown + " into " + target);
+                one.Click += (_, _) => this.ApplyLabelEdits(doc, new Dictionary<int, string> { [index] = after }, Fmt(ViewStrings.Label_Turned, shown, target));
                 here.Add(one);
             }
 
@@ -121,8 +123,8 @@ public partial class TodoWorkspaceView
                 Dictionary<int, string> edits = Edits(doc, holders, l => TodoLabels.ConvertNamed(l, label.Kind, label.Name, to));
                 if (edits.Count > 1)
                 {
-                    MenuItem all = new() { Header = "Turn " + shown + " into " + target + " in all " + edits.Count + " tasks" };
-                    all.Click += (_, _) => this.ApplyLabelEdits(doc, edits, "Turned " + shown + " into " + target + " in " + edits.Count + " tasks");
+                    MenuItem all = new() { Header = Fmt(ViewStrings.Label_Turn_All, shown, target, edits.Count) };
+                    all.Click += (_, _) => this.ApplyLabelEdits(doc, edits, Fmt(ViewStrings.Label_Turned_All, shown, target, edits.Count));
                     everywhere.Add(all);
                 }
             }
@@ -149,11 +151,12 @@ public partial class TodoWorkspaceView
                 continue;
             }
 
-            string what = Capitalized(TodoLabels.KindName(from, plural: true)) + " into " + TodoLabels.KindName(to, plural: true);
-            MenuItem item = new() { Header = what + "  ·  " + edits.Count + (edits.Count == 1 ? " task" : " tasks") };
+            (string what, string turned) = LabelMoveTexts(from, to);
+            string tasks = Plural.Pick(edits.Count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other);
+            MenuItem item = new() { Header = what + "  ·  " + tasks };
             item.Click += (_, _) =>
             {
-                this.ApplyLabelEdits(doc, edits, "Turned " + what.ToLowerInvariant() + " in " + edits.Count + (edits.Count == 1 ? " task" : " tasks"));
+                this.ApplyLabelEdits(doc, edits, Fmt(turned, tasks));
                 done?.Invoke();
             };
             items.Add(item);
@@ -195,7 +198,7 @@ public partial class TodoWorkspaceView
         }
 
         this.ApplyLines(lines, this.Editor.TextArea.Caret.Line - 1, this.Editor.TextArea.Caret.Column - 1);
-        this.viewModel.Status = done + "  ·  Ctrl+Z undoes it";
+        this.viewModel.Status = TodoWorkspaceViewModel.Undoable(done);
     }
 
     // Read from the parse the menu opened on, so a right-click on a large sheet reads no line again: only the lines that
@@ -226,8 +229,10 @@ public partial class TodoWorkspaceView
         }
 
         string doneName = TodoActions.DoneSectionName(doc);
-        string kind = selected == null ? " completed task" : " selected completed task";
-        MenuItem item = new() { Header = "Move " + count + kind + (count == 1 ? string.Empty : "s") + " to " + doneName };
+        string completed = selected == null
+            ? Plural.Pick(count, ViewStrings.Tasks_Completed_One, ViewStrings.Tasks_Completed_Other)
+            : Plural.Pick(count, ViewStrings.Tasks_SelectedCompleted_One, ViewStrings.Tasks_SelectedCompleted_Other);
+        MenuItem item = new() { Header = Fmt(ViewStrings.Closed_Move, completed, doneName) };
         item.Click += (_, _) =>
         {
             // The lines the menu counted must still be the sheet's.
@@ -239,7 +244,7 @@ public partial class TodoWorkspaceView
             (List<string> lines, int moved) = TodoActions.MoveClosedToDone(current, this.viewModel.Now, selected);
             int caret = Math.Min(this.Editor.TextArea.Caret.Line - 1, lines.Count - 1);
             this.ApplyLines(lines, caret, 0);
-            this.viewModel.Status = "Moved " + (moved == 1 ? "1 completed task" : moved + " completed tasks") + " to " + doneName + "  ·  Ctrl+Z undoes it";
+            this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(ViewStrings.Status_Moved_Tasks_To, Plural.Pick(moved, ViewStrings.Tasks_Completed_One, ViewStrings.Tasks_Completed_Other), doneName));
         };
 
         return item;
@@ -262,5 +267,14 @@ public partial class TodoWorkspaceView
         return edits;
     }
 
-    private static string Capitalized(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+    // The menu item's words, and the status message's (a format for the number of tasks), for one move of labels.
+    private static (string Menu, string Turned) LabelMoveTexts(TodoLabelKind from, TodoLabelKind to) => (from, to) switch
+    {
+        (TodoLabelKind.Badge, TodoLabelKind.Tag) => (ViewStrings.Label_Move_Badges_Tags, ViewStrings.Label_Turned_Badges_Tags),
+        (TodoLabelKind.Badge, TodoLabelKind.Category) => (ViewStrings.Label_Move_Badges_Categories, ViewStrings.Label_Turned_Badges_Categories),
+        (TodoLabelKind.Tag, TodoLabelKind.Category) => (ViewStrings.Label_Move_Tags_Categories, ViewStrings.Label_Turned_Tags_Categories),
+        (TodoLabelKind.Tag, TodoLabelKind.Badge) => (ViewStrings.Label_Move_Tags_Badges, ViewStrings.Label_Turned_Tags_Badges),
+        (TodoLabelKind.Category, TodoLabelKind.Tag) => (ViewStrings.Label_Move_Categories_Tags, ViewStrings.Label_Turned_Categories_Tags),
+        _ => (ViewStrings.Label_Move_Categories_Badges, ViewStrings.Label_Turned_Categories_Badges),
+    };
 }

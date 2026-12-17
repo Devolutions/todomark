@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:Devolutions.Todomark.Desktop"
         xmlns:v="using:Devolutions.Todomark.Views"
+        xmlns:res="using:Devolutions.Todomark.Desktop.Resources"
         x:Class="Devolutions.Todomark.Desktop.MainWindow"
         x:DataType="local:MainWindowViewModel"
         Title="Todomark" Width="1180" Height="780" MinWidth="680" MinHeight="420"
@@ -86,7 +87,7 @@
                 <Border Grid.Column="1" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
 
                 <Button x:Name="AppMenuButton" Classes="ghost appmenu" Margin="8,0,4,0" Padding="8,6" VerticalAlignment="Center"
-                        ToolTip.Tip="Sheets, import and appearance" AutomationProperties.Name="Todomark menu">
+                        ToolTip.Tip="{x:Static res:MainStrings.Menu_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Menu_Automation}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Image Source="/Assets/logo-64.png" Width="20" Height="20" />
                         <TextBlock Text="Todomark" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource text-400}" VerticalAlignment="Center" />
@@ -94,47 +95,47 @@
                     </StackPanel>
                     <Button.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                            <MenuItem Header="Command palette…" InputGesture="Ctrl+K" Click="OnPalette"><MenuItem.Icon><v:TodoIcon Kind="search" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_CommandPalette}" InputGesture="Ctrl+K" Click="OnPalette"><MenuItem.Icon><v:TodoIcon Kind="search" /></MenuItem.Icon></MenuItem>
                             <Separator />
-                            <MenuItem Header="New sheet…" InputGesture="Ctrl+Shift+N" Click="OnNew"><MenuItem.Icon><v:TodoIcon Kind="new" /></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="Open sheet…" InputGesture="Ctrl+O" Click="OnOpen"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
-                            <MenuItem x:Name="RecentMenu" Header="Open recent"><MenuItem.Icon><v:TodoIcon Kind="recent" /></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="Reopen closed sheet" InputGesture="Ctrl+Shift+T" Click="OnReopenClosed"><MenuItem.Icon><v:TodoIcon Kind="reopen" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_NewSheet}" InputGesture="Ctrl+Shift+N" Click="OnNew"><MenuItem.Icon><v:TodoIcon Kind="new" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_OpenSheet}" InputGesture="Ctrl+O" Click="OnOpen"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="RecentMenu" Header="{x:Static res:MainStrings.Menu_OpenRecent}"><MenuItem.Icon><v:TodoIcon Kind="recent" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_ReopenClosed}" InputGesture="Ctrl+Shift+T" Click="OnReopenClosed"><MenuItem.Icon><v:TodoIcon Kind="reopen" /></MenuItem.Icon></MenuItem>
                             <Separator />
-                            <MenuItem Header="Import from another app…" Click="OnImport"><MenuItem.Icon><v:TodoIcon Kind="import" /></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="Save" InputGesture="Ctrl+S" Click="OnSave" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="save" /></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="Save as…" InputGesture="Ctrl+Shift+S" Click="OnSaveAs" IsEnabled="{Binding HasTabs}" />
-                        <MenuItem x:Name="AutosaveItem" Header="Autosave" ToggleType="CheckBox" Click="OnAutosave" />
-                            <MenuItem Header="Show in folder" Click="OnShowInFolder" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="Show backups of this sheet" Click="OnShowBackups" IsEnabled="{Binding HasTabs}" />
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Import}" Click="OnImport"><MenuItem.Icon><v:TodoIcon Kind="import" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Save}" InputGesture="Ctrl+S" Click="OnSave" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="save" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{x:Static res:MainStrings.Menu_SaveAs}" InputGesture="Ctrl+Shift+S" Click="OnSaveAs" IsEnabled="{Binding HasTabs}" />
+                        <MenuItem x:Name="AutosaveItem" Header="{x:Static res:MainStrings.Menu_Autosave}" ToggleType="CheckBox" Click="OnAutosave" />
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_ShowInFolder}" Click="OnShowInFolder" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_ShowBackups}" Click="OnShowBackups" IsEnabled="{Binding HasTabs}" />
                             <Separator />
-                            <MenuItem Header="View" IsEnabled="{Binding HasTabs}">
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_View}" IsEnabled="{Binding HasTabs}">
                                 <MenuItem.Icon><v:TodoIcon Kind="sidebar" /></MenuItem.Icon>
-                                <MenuItem Header="List" InputGesture="Ctrl+L" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="list"><MenuItem.Icon><v:TodoIcon Kind="list" /></MenuItem.Icon></MenuItem>
-                                <MenuItem Header="Board" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="board"><MenuItem.Icon><v:TodoIcon Kind="board" /></MenuItem.Icon></MenuItem>
-                                <MenuItem Header="Today" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="Today"><MenuItem.Icon><v:TodoIcon Kind="today" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_List}" InputGesture="Ctrl+L" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="list"><MenuItem.Icon><v:TodoIcon Kind="list" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Board}" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="board"><MenuItem.Icon><v:TodoIcon Kind="board" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Today}" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="Today"><MenuItem.Icon><v:TodoIcon Kind="today" /></MenuItem.Icon></MenuItem>
                                 <Separator />
-                                <MenuItem Header="Views panel" InputGesture="Ctrl+B" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowSidePanel, Mode=TwoWay, FallbackValue=False}" />
-                                <MenuItem Header="Raw text" InputGesture="Ctrl+R" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowRaw, Mode=TwoWay, FallbackValue=False}" />
-                                <MenuItem x:Name="WordWrapItem" Header="Word wrap" InputGesture="Alt+Z" ToggleType="CheckBox" Click="OnWordWrap" />
-                                <MenuItem Header="Guide" InputGesture="F1" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowGuide, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Panel}" InputGesture="Ctrl+B" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowSidePanel, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Raw}" InputGesture="Ctrl+R" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowRaw, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem x:Name="WordWrapItem" Header="{x:Static res:MainStrings.Menu_View_WordWrap}" InputGesture="Alt+Z" ToggleType="CheckBox" Click="OnWordWrap" />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Guide}" InputGesture="F1" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowGuide, Mode=TwoWay, FallbackValue=False}" />
                             </MenuItem>
-                            <MenuItem Header="Appearance">
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Appearance}">
                                 <MenuItem.Icon><v:TodoIcon Kind="theme" /></MenuItem.Icon>
-                                <MenuItem x:Name="ThemeSystem" Header="Match system" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="System" />
-                                <MenuItem x:Name="ThemeLight" Header="Light" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Light" />
-                                <MenuItem x:Name="ThemeDark" Header="Dark" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Dark" />
+                                <MenuItem x:Name="ThemeSystem" Header="{x:Static res:MainStrings.Menu_Theme_System}" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="System" />
+                                <MenuItem x:Name="ThemeLight" Header="{x:Static res:MainStrings.Menu_Theme_Light}" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Light" />
+                                <MenuItem x:Name="ThemeDark" Header="{x:Static res:MainStrings.Menu_Theme_Dark}" ToggleType="Radio" GroupName="theme" Click="OnTheme" Tag="Dark" />
                                 <Separator />
-                                <MenuItem x:Name="EditorFontMenu" Header="Font" />
-                                <MenuItem x:Name="BadgeColorsMenu" Header="Badge colours" />
-                                <MenuItem Header="Text size: Ctrl+wheel, Ctrl+0 resets" IsEnabled="False" />
+                                <MenuItem x:Name="EditorFontMenu" Header="{x:Static res:MainStrings.Menu_Font}" />
+                                <MenuItem x:Name="BadgeColorsMenu" Header="{x:Static res:MainStrings.Menu_BadgeColours}" />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_TextSize}" IsEnabled="False" />
                             </MenuItem>
-                            <MenuItem Header="Open the sample sheet" Click="OnSample"><MenuItem.Icon><v:TodoIcon Kind="sample" /></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="Open the walkthrough" Click="OnWalkthrough" ToolTip.Tip="A sheet that explains the format with examples you can try" />
-                            <MenuItem Header="About Todomark" Click="OnAbout" />
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Sample}" Click="OnSample"><MenuItem.Icon><v:TodoIcon Kind="sample" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Walkthrough}" Click="OnWalkthrough" ToolTip.Tip="{x:Static res:MainStrings.Menu_Walkthrough_Tip}" />
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_About}" Click="OnAbout" />
                             <Separator />
-                            <MenuItem Header="Close sheet" InputGesture="Ctrl+W" Click="OnCloseActive" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="close" /></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="Exit" Click="OnExit"><MenuItem.Icon><v:TodoIcon Kind="exit" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_CloseSheet}" InputGesture="Ctrl+W" Click="OnCloseActive" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="close" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Exit}" Click="OnExit"><MenuItem.Icon><v:TodoIcon Kind="exit" /></MenuItem.Icon></MenuItem>
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
@@ -155,12 +156,12 @@
                                         <v:TodoIcon Kind="warning" Width="13" Height="13" Foreground="{DynamicResource accent-warning-500}" IsVisible="{Binding HasConflict}" VerticalAlignment="Center" />
                                         <v:TodoIcon Kind="file" Width="14" Height="14" IsVisible="{Binding !HasConflict}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
-                                        <Ellipse Grid.Column="2" Width="7" Height="7" Margin="0,0,8,0" Fill="{DynamicResource accent-brand-500}" VerticalAlignment="Center" IsVisible="{Binding IsDirty}" ToolTip.Tip="Not saved (Ctrl+S)" />
-                                        <Button Grid.Column="3" Classes="tabclose" Click="OnTabClose" ToolTip.Tip="Close (Ctrl+W)" AutomationProperties.Name="Close sheet" IsVisible="{Binding !IsPinned}">
+                                        <Ellipse Grid.Column="2" Width="7" Height="7" Margin="0,0,8,0" Fill="{DynamicResource accent-brand-500}" VerticalAlignment="Center" IsVisible="{Binding IsDirty}" ToolTip.Tip="{x:Static res:MainStrings.Tab_Unsaved_Tip}" />
+                                        <Button Grid.Column="3" Classes="tabclose" Click="OnTabClose" ToolTip.Tip="{x:Static res:MainStrings.Tab_Close_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Menu_CloseSheet}" IsVisible="{Binding !IsPinned}">
                                             <v:TodoIcon Kind="close" Width="11" Height="11" Thickness="2" />
                                         </Button>
                                         <v:TodoIcon Grid.Column="3" Kind="pin" Width="12" Height="12" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding IsPinned}"
-                                                    ToolTip.Tip="Pinned: right-click the tab to unpin it" />
+                                                    ToolTip.Tip="{x:Static res:MainStrings.Tab_Pinned_Tip}" />
                                     </Grid>
                                 </Button>
                             </DataTemplate>
@@ -168,15 +169,15 @@
                     </ItemsControl>
                     <!-- Shown when some tabs do not fit: lists every open sheet, as a browser's tab list does. -->
                     <Button x:Name="AllSheetsButton" Grid.Column="1" Classes="ghost" MinHeight="28" Padding="8,4" Margin="2,0,0,0" VerticalAlignment="Center"
-                            IsVisible="False" Click="OnAllSheets" ToolTip.Tip="All open sheets" AutomationProperties.Name="All open sheets" />
+                            IsVisible="False" Click="OnAllSheets" ToolTip.Tip="{x:Static res:MainStrings.Tabs_AllSheets}" AutomationProperties.Name="{x:Static res:MainStrings.Tabs_AllSheets}" />
                     <Button Grid.Column="2" Classes="ghost" MinWidth="28" MinHeight="28" Padding="6" VerticalAlignment="Center"
-                            ToolTip.Tip="New or open a sheet" AutomationProperties.Name="Add a sheet">
+                            ToolTip.Tip="{x:Static res:MainStrings.Tabs_Add_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Tabs_Add_Name}">
                         <v:TodoIcon Kind="plus" Width="15" Height="15" />
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                <MenuItem Header="New sheet…" Click="OnNew"><MenuItem.Icon><v:TodoIcon Kind="new" /></MenuItem.Icon></MenuItem>
-                                <MenuItem Header="Open sheet…" Click="OnOpen"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
-                                <MenuItem Header="Import from another app…" Click="OnImport"><MenuItem.Icon><v:TodoIcon Kind="import" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_NewSheet}" Click="OnNew"><MenuItem.Icon><v:TodoIcon Kind="new" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_OpenSheet}" Click="OnOpen"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_Import}" Click="OnImport"><MenuItem.Icon><v:TodoIcon Kind="import" /></MenuItem.Icon></MenuItem>
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
@@ -187,21 +188,21 @@
                 <Border x:Name="SearchBar" Grid.Column="3" Width="300" MinHeight="32" VerticalAlignment="Center" Margin="8,0" Cursor="Hand"
                         Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="6"
                         IsVisible="{Binding HasTabs}" PointerReleased="OnSearchBarClick"
-                        ToolTip.Tip="Search this sheet, jump to a sheet, section or task, or run a command"
-                        AutomationProperties.Name="Search or jump to">
+                        ToolTip.Tip="{x:Static res:MainStrings.Search_Tip}"
+                        AutomationProperties.Name="{x:Static res:MainStrings.Search_Name}">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                         <v:TodoIcon Kind="search" Width="14" Height="14" Margin="10,0,8,0" Foreground="{DynamicResource text-200}" />
-                        <TextBlock Grid.Column="1" Text="Search or jump to…" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource text-200}"
+                        <TextBlock Grid.Column="1" Text="{x:Static res:MainStrings.Search_Placeholder}" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource text-200}"
                                    IsVisible="{Binding !ActiveSheet.SearchText.Length, FallbackValue=True}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Grid.Column="1" Text="{Binding ActiveSheet.SearchText, FallbackValue=''}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
                                    Foreground="{DynamicResource text-brand}" IsVisible="{Binding ActiveSheet.SearchText.Length, FallbackValue=0}" TextTrimming="CharacterEllipsis" />
-                        <Button Grid.Column="2" Classes="ghost" Content="Pin" Padding="8,2" Margin="4,0,0,0" Click="OnPinSearch"
+                        <Button Grid.Column="2" Classes="ghost" Content="{x:Static res:MainStrings.Search_Pin}" Padding="8,2" Margin="4,0,0,0" Click="OnPinSearch"
                                 IsVisible="{Binding ActiveSheet.SearchText.Length, FallbackValue=0}"
-                                ToolTip.Tip="Add this search to the side panel. Right-click it there to remove it."
-                                AutomationProperties.Name="Pin search to side panel" />
+                                ToolTip.Tip="{x:Static res:MainStrings.Search_Pin_Tip}"
+                                AutomationProperties.Name="{x:Static res:MainStrings.Search_Pin_Name}" />
                         <Button Grid.Column="3" Classes="ghost" Content="✕" Padding="7,2" Margin="0,0,4,0" Click="OnClearSearch"
                                 IsVisible="{Binding ActiveSheet.SearchText.Length, FallbackValue=0}"
-                                ToolTip.Tip="Clear the filter" AutomationProperties.Name="Clear the filter" />
+                                ToolTip.Tip="{x:Static res:MainStrings.Search_Clear}" AutomationProperties.Name="{x:Static res:MainStrings.Search_Clear}" />
                         <Border Grid.Column="4" Padding="6,1" Margin="0,0,7,0" VerticalAlignment="Center" CornerRadius="4"
                                 Background="{DynamicResource fill-200}" BorderBrush="{DynamicResource border-200}" BorderThickness="1,1,1,2"
                                 IsVisible="{Binding !ActiveSheet.SearchText.Length, FallbackValue=True}">
@@ -211,9 +212,9 @@
                 </Border>
                 <!-- Windows draws these three; macOS keeps its own traffic lights and Linux shows close only (ApplyPlatformChrome). -->
                 <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
-                    <Button x:Name="MinimizeButton" Classes="caption" Content="&#xE921;" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton" AutomationProperties.Name="Minimize" />
-                    <Button x:Name="MaximizeButton" Classes="caption" Content="&#xE922;" Click="OnMaximize" WindowDecorationProperties.ElementRole="MaximizeButton" AutomationProperties.Name="Maximize" />
-                    <Button x:Name="CloseButton" Classes="caption close" Content="&#xE8BB;" Click="OnCloseWindow" WindowDecorationProperties.ElementRole="CloseButton" AutomationProperties.Name="Close" />
+                    <Button x:Name="MinimizeButton" Classes="caption" Content="&#xE921;" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton" AutomationProperties.Name="{x:Static res:MainStrings.Caption_Minimize}" />
+                    <Button x:Name="MaximizeButton" Classes="caption" Content="&#xE922;" Click="OnMaximize" WindowDecorationProperties.ElementRole="MaximizeButton" AutomationProperties.Name="{x:Static res:MainStrings.Caption_Maximize}" />
+                    <Button x:Name="CloseButton" Classes="caption close" Content="&#xE8BB;" Click="OnCloseWindow" WindowDecorationProperties.ElementRole="CloseButton" AutomationProperties.Name="{x:Static res:MainStrings.Caption_Close}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -225,10 +226,10 @@
                 <v:TodoIcon Kind="import" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource text-brand}" />
                 <TextBlock x:Name="UpdateText" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
-                    <Button x:Name="UpdateDownload" Classes="accent" Content="Download" Click="OnUpdateDownload" />
-                    <Button Content="What's new" Click="OnUpdateNotes" />
-                    <Button Content="Skip this version" Click="OnUpdateSkip" />
-                    <Button Classes="ghost" Click="OnUpdateDismiss" ToolTip.Tip="Remind me next time Todomark starts" AutomationProperties.Name="Close the update notice">
+                    <Button x:Name="UpdateDownload" Classes="accent" Content="{x:Static res:MainStrings.Update_Download}" Click="OnUpdateDownload" />
+                    <Button Content="{x:Static res:MainStrings.Update_WhatsNew}" Click="OnUpdateNotes" />
+                    <Button Content="{x:Static res:MainStrings.Update_Skip}" Click="OnUpdateSkip" />
+                    <Button Classes="ghost" Click="OnUpdateDismiss" ToolTip.Tip="{x:Static res:MainStrings.Update_Dismiss_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Update_Dismiss_Name}">
                         <v:TodoIcon Kind="close" Width="12" Height="12" />
                     </Button>
                 </StackPanel>
@@ -242,8 +243,8 @@
                 <TextBlock Text="{Binding ActiveTab.Damage, FallbackValue=''}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
                     <Button Content="{Binding ActiveTab.RestoreLabel, FallbackValue=''}" IsVisible="{Binding ActiveTab.CanRestore, FallbackValue=False}" Click="OnRestoreBackup" />
-                    <Button Content="Show backups" Click="OnShowBackups" />
-                    <Button Classes="ghost" Click="OnDismissDamage" ToolTip.Tip="Keep the sheet as it is" AutomationProperties.Name="Close the damage notice">
+                    <Button Content="{x:Static res:MainStrings.Damage_ShowBackups}" Click="OnShowBackups" />
+                    <Button Classes="ghost" Click="OnDismissDamage" ToolTip.Tip="{x:Static res:MainStrings.Damage_Dismiss_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Damage_Dismiss_Name}">
                         <v:TodoIcon Kind="close" Width="12" Height="12" />
                     </Button>
                 </StackPanel>
@@ -256,9 +257,9 @@
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="{Binding ActiveTab.ArchiveOffer, FallbackValue=''}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
-                    <Button Classes="accent" Content="Archive them" Click="OnArchiveOffer" />
-                    <Button Content="Not for this sheet" Click="OnArchiveOfferNever" ToolTip.Tip="Don't offer again for this sheet" />
-                    <Button Classes="ghost" Click="OnArchiveOfferLater" ToolTip.Tip="Ask again next time the sheet opens" AutomationProperties.Name="Close the archive notice">
+                    <Button Classes="accent" Content="{x:Static res:MainStrings.Archive_Now}" Click="OnArchiveOffer" />
+                    <Button Content="{x:Static res:MainStrings.Archive_Never}" Click="OnArchiveOfferNever" ToolTip.Tip="{x:Static res:MainStrings.Archive_Never_Tip}" />
+                    <Button Classes="ghost" Click="OnArchiveOfferLater" ToolTip.Tip="{x:Static res:MainStrings.Archive_Later_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Archive_Dismiss_Name}">
                         <v:TodoIcon Kind="close" Width="12" Height="12" />
                     </Button>
                 </StackPanel>
@@ -271,8 +272,8 @@
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="{Binding ActiveTab.Conflict, FallbackValue=''}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
-                    <Button Content="Use the disk version" Click="OnUseDisk" />
-                    <Button Content="Keep mine" Click="OnKeepMine" />
+                    <Button Content="{x:Static res:MainStrings.Conflict_UseDisk}" Click="OnUseDisk" />
+                    <Button Content="{x:Static res:MainStrings.Conflict_KeepMine}" Click="OnKeepMine" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -291,13 +292,13 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Todomark" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource text-brand}" />
-                                <TextBlock Text="Plain-text to-do sheets" Classes="caption" />
+                                <TextBlock Text="{x:Static res:MainStrings.Empty_Tagline}" Classes="caption" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Your lists, in a file you own." FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" TextWrapping="Wrap" />
+                            <TextBlock Text="{x:Static res:MainStrings.Empty_Headline}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" TextWrapping="Wrap" />
                             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource text-300}" FontSize="14" LineHeight="22" MaxWidth="500" HorizontalAlignment="Left"
-                                       Text="A sheet is a plain text file. Keep it in a synced folder and it follows you; it still opens in Notepad, and an AI agent can read it too." />
+                                       Text="{x:Static res:MainStrings.Empty_Body}" />
                         </StackPanel>
 
                         <!-- Actions as cards -->
@@ -326,46 +327,46 @@
                                     <Setter Property="VerticalAlignment" Value="Top" />
                                 </Style>
                             </UniformGrid.Styles>
-                            <Button Classes="card" Click="OnNew" AutomationProperties.Name="Create a sheet">
+                            <Button Classes="card" Click="OnNew" AutomationProperties.Name="{x:Static res:MainStrings.Empty_Create_Title}">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <Border Classes="cardicon"><v:TodoIcon Kind="new" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock Text="Create a sheet" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
-                                        <TextBlock Text="Start from a short example" Classes="caption" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Create_Title}" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Create_Caption}" Classes="caption" />
                                     </StackPanel>
                                 </Grid>
                             </Button>
-                            <Button Classes="card" Click="OnOpen" AutomationProperties.Name="Open a sheet">
+                            <Button Classes="card" Click="OnOpen" AutomationProperties.Name="{x:Static res:MainStrings.Empty_Open_Title}">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <Border Classes="cardicon"><v:TodoIcon Kind="open" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock Text="Open a sheet" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
-                                        <TextBlock Text=".todomark, .txt or .md" Classes="caption" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Open_Title}" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Open_Caption}" Classes="caption" />
                                     </StackPanel>
                                 </Grid>
                             </Button>
-                            <Button Classes="card" Click="OnImport" AutomationProperties.Name="Import from another app">
+                            <Button Classes="card" Click="OnImport" AutomationProperties.Name="{x:Static res:MainStrings.Empty_Import_Title}">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <Border Classes="cardicon"><v:TodoIcon Kind="import" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock Text="Import from another app" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
-                                        <TextBlock Text="todo.txt, Markdown, Org, Todoist…" Classes="caption" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Import_Title}" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Import_Caption}" Classes="caption" />
                                     </StackPanel>
                                 </Grid>
                             </Button>
-                            <Button Classes="card" Click="OnSample" AutomationProperties.Name="Try the sample">
+                            <Button Classes="card" Click="OnSample" AutomationProperties.Name="{x:Static res:MainStrings.Empty_Sample_Title}">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <Border Classes="cardicon"><v:TodoIcon Kind="sample" Width="17" Height="17" Foreground="{DynamicResource text-brand}" /></Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock Text="Try the sample" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
-                                        <TextBlock Text="A tour of what a sheet can do" Classes="caption" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Sample_Title}" FontWeight="SemiBold" Foreground="{DynamicResource text-400}" />
+                                        <TextBlock Text="{x:Static res:MainStrings.Empty_Sample_Caption}" Classes="caption" />
                                     </StackPanel>
                                 </Grid>
                             </Button>
                         </UniformGrid>
 
                         <StackPanel IsVisible="{Binding HasRecent}" Spacing="6">
-                            <TextBlock Text="RECENT" Classes="eyebrow" Margin="2,0,0,2" />
+                            <TextBlock Text="{x:Static res:MainStrings.Empty_Recent}" Classes="eyebrow" Margin="2,0,0,2" />
                             <Border Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,10,0">
                                 <ItemsControl ItemsSource="{Binding Recent}">
                                     <ItemsControl.ItemTemplate>
@@ -390,13 +391,13 @@
 
                     <!-- What a sheet looks like -->
                     <StackPanel Grid.Column="2" Spacing="10" Margin="0,70,0,0">
-                        <TextBlock Text="WHAT A SHEET LOOKS LIKE" Classes="eyebrow" Margin="2,0,0,0" />
+                        <TextBlock Text="{x:Static res:MainStrings.Empty_Preview_Header}" Classes="eyebrow" Margin="2,0,0,0" />
                         <Border Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="12" Padding="18,16" BoxShadow="0 2 8 0 #0F000000">
                             <TextBlock FontFamily="{StaticResource SheetFont}" FontSize="12.5" LineHeight="22" Foreground="{DynamicResource text-300}"
                                        Text="# This week&#10;[ ] Renew the cert !! @@ops&#10;[ ] Ask #ana for the keys&#10;[-] Review the backup ~30m&#10;[x] Call the ISP&#10;&#10;# Later&#10;[ ] Plan the offsite @work" />
                         </Border>
                         <TextBlock Classes="caption" TextWrapping="Wrap" LineHeight="18"
-                                   Text="Boxes are statuses, -> is a due date, !! a priority, @@ a category, # a person and ~ an estimate. Everything else is yours." />
+                                   Text="{x:Static res:MainStrings.Empty_Preview_Caption}" />
                     </StackPanel>
                 </Grid>
             </ScrollViewer>

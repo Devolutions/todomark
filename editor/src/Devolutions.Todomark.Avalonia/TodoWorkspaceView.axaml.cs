@@ -3,6 +3,7 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using global::Avalonia.VisualTree;
 using global::Avalonia;
@@ -15,6 +16,7 @@ using global::Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Devolutions.Todomark.Views.Resources;
 
 public partial class TodoWorkspaceView : UserControl
 {
@@ -79,61 +81,61 @@ public partial class TodoWorkspaceView : UserControl
 
     private static readonly (string Keys, string Action)[] Shortcuts =
     [
-        ("Ctrl+K", "Search, go to a sheet, section or task, or run a command"),
-        ("Enter", "New task below"),
-        ("Shift+Enter", "Split the line"),
-        ("Ctrl+Enter", "Done / reopen"),
-        ("Ctrl+1…9", "Set a status"),
-        ("Ctrl+Shift+1…3", "Set the priority; again removes it"),
-        ("Shift+↑ ↓, then a key", "Change every selected task"),
-        ("F6", "Go to the selection's bar (← → Esc)"),
-        ("Ctrl+Shift+O", "Go to a section"),
-        ("Ctrl+Shift+[", "Fold or unfold the section (or click its #)"),
-        ("Ctrl+H", "Find and replace in the sheet"),
-        ("Alt+Z", "Word wrap on / off"),
-        ("Click [ ], right-click", "Done / choose a status"),
-        ("Shift+F10", "Choose a status"),
-        ("Ctrl+T", "Add to / remove from Today"),
-        ("Tab, Shift+Tab", "Make subtask / undo"),
-        ("Alt+↑ ↓", "Move the task"),
-        ("Ctrl+Z", "Undo anything"),
-        ("Ctrl+N", "Quick add"),
-        ("Ctrl+F", "Search this sheet: the same box as Ctrl+K"),
-        ("Alt+1…9", "Open a view: List, Board, Today…"),
-        ("Ctrl+L", "Back to the list"),
-        ("Esc", "Close a view"),
-        ("↑ ↓ ← →", "Move between cards and rows"),
-        ("Ctrl+← →", "Board: move the card to the next column (also < and >)"),
-        ("1…6, 0", "Board: colour the card green, yellow, orange, red, purple, blue; 0 removes it (L lists them)"),
-        ("D, P", "Board: due date, progress"),
-        ("C, Space", "Board: done or not done, assign to me"),
-        ("N, T", "Board: new card below, edit the card"),
-        ("Ctrl+Space", "Board: select several cards"),
-        ("F2", "Today, Planned…: edit the task"),
-        ("Ctrl+B", "Views panel"),
-        ("Ctrl+,", "List settings"),
-        ("Ctrl+R", "Raw text"),
-        ("Ctrl+Tab", "Next sheet"),
-        ("F1", "Guide"),
-        ("Shift+F1, Ctrl+/", "This list"),
+        (WorkspaceStrings.Shortcut_Search_Keys, WorkspaceStrings.Shortcut_Search),
+        (WorkspaceStrings.Shortcut_NewTask_Keys, WorkspaceStrings.Shortcut_NewTask),
+        (WorkspaceStrings.Shortcut_SplitLine_Keys, WorkspaceStrings.Shortcut_SplitLine),
+        (WorkspaceStrings.Shortcut_ToggleDone_Keys, WorkspaceStrings.Shortcut_ToggleDone),
+        (WorkspaceStrings.Shortcut_SetStatus_Keys, WorkspaceStrings.Shortcut_SetStatus),
+        (WorkspaceStrings.Shortcut_SetPriority_Keys, WorkspaceStrings.Shortcut_SetPriority),
+        (WorkspaceStrings.Shortcut_SelectMany_Keys, WorkspaceStrings.Shortcut_SelectMany),
+        ("F6", WorkspaceStrings.Shortcut_SelectionBar),
+        (WorkspaceStrings.Shortcut_GoSection_Keys, WorkspaceStrings.Shortcut_GoSection),
+        (WorkspaceStrings.Shortcut_Fold_Keys, WorkspaceStrings.Shortcut_Fold),
+        (WorkspaceStrings.Shortcut_Replace_Keys, WorkspaceStrings.Shortcut_Replace),
+        ("Alt+Z", WorkspaceStrings.Shortcut_WordWrap),
+        (WorkspaceStrings.Shortcut_ClickBox_Keys, WorkspaceStrings.Shortcut_ClickBox),
+        (WorkspaceStrings.Shortcut_StatusMenu_Keys, WorkspaceStrings.Shortcut_StatusMenu),
+        (WorkspaceStrings.Shortcut_Today_Keys, WorkspaceStrings.Shortcut_Today),
+        (WorkspaceStrings.Shortcut_Indent_Keys, WorkspaceStrings.Shortcut_Indent),
+        ("Alt+↑ ↓", WorkspaceStrings.Shortcut_MoveTask),
+        (WorkspaceStrings.Shortcut_Undo_Keys, WorkspaceStrings.Shortcut_Undo),
+        (WorkspaceStrings.Shortcut_QuickAdd_Keys, WorkspaceStrings.Shortcut_QuickAdd),
+        (WorkspaceStrings.Shortcut_SearchSheet_Keys, WorkspaceStrings.Shortcut_SearchSheet),
+        ("Alt+1…9", WorkspaceStrings.Shortcut_OpenView),
+        (WorkspaceStrings.Shortcut_BackToList_Keys, WorkspaceStrings.Shortcut_BackToList),
+        (WorkspaceStrings.Shortcut_CloseView_Keys, WorkspaceStrings.Shortcut_CloseView),
+        ("↑ ↓ ← →", WorkspaceStrings.Shortcut_Arrows),
+        (WorkspaceStrings.Shortcut_BoardMove_Keys, WorkspaceStrings.Shortcut_BoardMove),
+        ("1…6, 0", WorkspaceStrings.Shortcut_BoardColor),
+        ("D, P", WorkspaceStrings.Shortcut_BoardDates),
+        (WorkspaceStrings.Shortcut_BoardDone_Keys, WorkspaceStrings.Shortcut_BoardDone),
+        ("N, T", WorkspaceStrings.Shortcut_BoardNew),
+        (WorkspaceStrings.Shortcut_BoardSelect_Keys, WorkspaceStrings.Shortcut_BoardSelect),
+        ("F2", WorkspaceStrings.Shortcut_EditRow),
+        (WorkspaceStrings.Shortcut_ViewsPanel_Keys, WorkspaceStrings.Shortcut_ViewsPanel),
+        (WorkspaceStrings.Shortcut_ListSettings_Keys, WorkspaceStrings.Shortcut_ListSettings),
+        (WorkspaceStrings.Shortcut_RawText_Keys, WorkspaceStrings.Shortcut_RawText),
+        (WorkspaceStrings.Shortcut_NextSheet_Keys, WorkspaceStrings.Shortcut_NextSheet),
+        ("F1", WorkspaceStrings.Shortcut_Guide),
+        (WorkspaceStrings.Shortcut_ThisList_Keys, WorkspaceStrings.Shortcut_ThisList),
     ];
 
     private static readonly TodoGuideLine[] SyntaxGuide =
     [
-        new("[ ] [x]", "Open, done; other boxes are the statuses above"),
-        new("-> friday", "Due date"),
-        new("<- mon", "Don't start before"),
-        new("!  !!  !!!", "Priority"),
-        new("~30m  ~2h", "Estimate"),
-        new("@@ops", "Category"),
-        new("#ana", "Person"),
-        new("@tag  @tag=v", "Tag, with an optional value"),
-        new("@every=monday", "Repeats; closing it reopens the next one"),
-        new("@remind=9:00", "Reminder"),
-        new("^id  << ^id", "Name a task; wait for another one"),
-        new("[[work#Heading]]", "Link to a sheet, heading or ^id; right-click a line to copy one"),
-        new("key:: value", "Property line under a task"),
-        new("# Heading", "Section"),
+        new("[ ] [x]", WorkspaceStrings.Syntax_Boxes),
+        new("-> friday", WorkspaceStrings.Syntax_Due),
+        new("<- mon", WorkspaceStrings.Syntax_Start),
+        new("!  !!  !!!", WorkspaceStrings.Syntax_Priority),
+        new("~30m  ~2h", WorkspaceStrings.Syntax_Estimate),
+        new("@@ops", WorkspaceStrings.Syntax_Category),
+        new("#ana", WorkspaceStrings.Syntax_Person),
+        new("@tag  @tag=v", WorkspaceStrings.Syntax_Tag),
+        new("@every=monday", WorkspaceStrings.Syntax_Every),
+        new("@remind=9:00", WorkspaceStrings.Syntax_Remind),
+        new("^id  << ^id", WorkspaceStrings.Syntax_Id),
+        new("[[work#Heading]]", WorkspaceStrings.Syntax_Link),
+        new("key:: value", WorkspaceStrings.Syntax_Property),
+        new("# Heading", WorkspaceStrings.Syntax_Section),
     ];
 
     private static Control BuildShortcutSheet()
@@ -341,7 +343,7 @@ public partial class TodoWorkspaceView : UserControl
 
         List<string> lines = settings.Count == 0 ? body : ["---", .. settings, "---", .. body];
         this.ApplyLines(lines, Math.Min(lines.Count - 1, settings.Count == 0 ? 0 : settings.Count + 2), 0);
-        this.viewModel.Status = "Settings saved";
+        this.viewModel.Status = WorkspaceStrings.Message_SettingsSaved;
     }
 
     private void ShowGuideIfHidden()
@@ -361,7 +363,7 @@ public partial class TodoWorkspaceView : UserControl
 
         if (!this.viewModel.IsListView)
         {
-            this.viewModel.ContextHint = "Click a box for done · right-click it to choose a status · click a task to edit it here · Esc closes the view";
+            this.viewModel.ContextHint = WorkspaceStrings.Hint_NotList;
             this.viewModel.CaretPlace = string.Empty;
             this.viewModel.SelectionText = string.Empty;
             return;
@@ -371,13 +373,13 @@ public partial class TodoWorkspaceView : UserControl
         this.UpdateCaretPlace(index);
         TodoHeader header = this.viewModel.Document.Header;
         this.viewModel.ContextHint = index >= header.Start && index < header.End && header.Start >= 0
-            ? "List settings: statuses, board lanes and saved views. F1 explains them."
+            ? WorkspaceStrings.Hint_Header
             : info.Kind switch
             {
-                TodoLineKind.Task => "Task · Ctrl+Enter done · Ctrl+T today · Tab subtask · Alt+↑↓ move · Enter new task",
-                TodoLineKind.Heading or TodoLineKind.Title => "Section · Enter adds a task under it",
-                TodoLineKind.Blank => "Empty line · - and a space start a task, # a section",
-                _ => "Note under the task above · Enter adds a line",
+                TodoLineKind.Task => WorkspaceStrings.Hint_Task,
+                TodoLineKind.Heading or TodoLineKind.Title => WorkspaceStrings.Hint_Section,
+                TodoLineKind.Blank => WorkspaceStrings.Hint_Blank,
+                _ => WorkspaceStrings.Hint_Note,
             };
     }
 
@@ -698,7 +700,7 @@ public partial class TodoWorkspaceView : UserControl
             TodoAppearance.SetWordWrap(!TodoAppearance.WordWrap);
             if (this.viewModel != null)
             {
-                this.viewModel.Status = TodoAppearance.WordWrap ? "Word wrap on  ·  Alt+Z" : "Word wrap off: long lines scroll sideways  ·  Alt+Z";
+                this.viewModel.Status = TodoAppearance.WordWrap ? WorkspaceStrings.Message_WrapOn : WorkspaceStrings.Message_WrapOff;
             }
 
             e.Handled = true;
@@ -741,7 +743,7 @@ public partial class TodoWorkspaceView : UserControl
         }
 
         this.viewModel.SetText(text);
-        this.viewModel.Status = "The sheet was still updating, so nothing was changed: try again";
+        this.viewModel.Status = WorkspaceStrings.Message_StillUpdating;
         return false;
     }
 
@@ -1389,7 +1391,7 @@ public partial class TodoWorkspaceView : UserControl
                 }
                 else if (this.viewModel != null)
                 {
-                    this.viewModel.Status = "Image not found: " + link.File;
+                    this.viewModel.Status = string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_ImageNotFound, link.File);
                 }
 
                 return;
@@ -1414,8 +1416,8 @@ public partial class TodoWorkspaceView : UserControl
     private void ConfirmOpen(Uri uri)
     {
         Flyout flyout = new() { Placement = PlacementMode.Pointer };
-        Button open = new() { Content = "Open", Margin = new Thickness(0, 0, 8, 0) };
-        Button cancel = new() { Content = "Cancel" };
+        Button open = new() { Content = WorkspaceStrings.Link_Open, Margin = new Thickness(0, 0, 8, 0) };
+        Button cancel = new() { Content = WorkspaceStrings.Link_Cancel };
         open.Click += (_, _) =>
         {
             flyout.Hide();
@@ -1428,7 +1430,7 @@ public partial class TodoWorkspaceView : UserControl
             MaxWidth = 360,
             Children =
             {
-                new TextBlock { Text = "Open this " + uri.Scheme + ": link? It may start another app.", TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Link_ConfirmOpen, uri.Scheme + ":"), TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = uri.OriginalString, TextWrapping = TextWrapping.Wrap, Opacity = 0.7 },
                 new StackPanel { Orientation = global::Avalonia.Layout.Orientation.Horizontal, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right, Children = { open, cancel } },
             },
@@ -1445,7 +1447,7 @@ public partial class TodoWorkspaceView : UserControl
         foreach ((int start, int end, TodoMarker? marker) in links.OrderBy(l => column >= l.Start && column <= l.End ? 0 : 1))
         {
             string label = marker!.Type == TodoMarkerType.SheetLink ? TodoLinks.Parse(marker.Value!).DisplayLabel : TodoUrls.ShortLabel(marker.Value!);
-            MenuItem open = new() { Header = "Open " + (label.Length > 48 ? label[..47] + "…" : label) };
+            MenuItem open = new() { Header = string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_OpenLink, label.Length > 48 ? label[..47] + "…" : label) };
             open.Click += (_, _) => this.Follow(marker);
             menu.Items.Add(open);
         }
@@ -1464,17 +1466,17 @@ public partial class TodoWorkspaceView : UserControl
 
         if (doc.LineInfo[index].Kind is not (TodoLineKind.Header or TodoLineKind.Blank))
         {
-            MenuItem copyLine = new() { Header = "Copy link to this line" };
+            MenuItem copyLine = new() { Header = WorkspaceStrings.Menu_CopyLineLink };
             copyLine.Click += (_, _) => this.CopyLinkTo(index);
             menu.Items.Add(copyLine);
         }
 
-        MenuItem copySheet = new() { Header = "Copy link to this sheet", IsEnabled = this.viewModel?.FilePath != null };
+        MenuItem copySheet = new() { Header = WorkspaceStrings.Menu_CopySheetLink, IsEnabled = this.viewModel?.FilePath != null };
         copySheet.Click += (_, _) => this.CopyText("[[" + this.SheetReference() + "]]");
         menu.Items.Add(copySheet);
         if (doc.LineInfo[index] is { Kind: TodoLineKind.Task })
         {
-            MenuItem due = new() { Header = "Due date…" };
+            MenuItem due = new() { Header = WorkspaceStrings.Menu_DueDate };
             due.Click += (_, _) => this.ShowDuePicker(index);
             menu.Items.Add(due);
         }
@@ -1491,8 +1493,15 @@ public partial class TodoWorkspaceView : UserControl
 
         if (TodoSort.RunAt(doc, index) is { } run)
         {
-            MenuItem sort = new() { Header = "Sort these " + run.Count + " tasks" };
-            foreach ((string label, TodoSortKey key) in new[] { ("By status: doing, to do, done", TodoSortKey.Status), ("By priority", TodoSortKey.Priority), ("By due date", TodoSortKey.Due), ("By category", TodoSortKey.Category), ("By name", TodoSortKey.Title) })
+            MenuItem sort = new() { Header = string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_Sort, run.Count) };
+            foreach ((string label, TodoSortKey key, string sorted) in new[]
+            {
+                (WorkspaceStrings.Menu_SortByStatus, TodoSortKey.Status, WorkspaceStrings.Message_SortedByStatus),
+                (WorkspaceStrings.Menu_SortByPriority, TodoSortKey.Priority, WorkspaceStrings.Message_SortedByPriority),
+                (WorkspaceStrings.Menu_SortByDue, TodoSortKey.Due, WorkspaceStrings.Message_SortedByDue),
+                (WorkspaceStrings.Menu_SortByCategory, TodoSortKey.Category, WorkspaceStrings.Message_SortedByCategory),
+                (WorkspaceStrings.Menu_SortByName, TodoSortKey.Title, WorkspaceStrings.Message_SortedByName),
+            })
             {
                 MenuItem item = new() { Header = label };
                 item.Click += (_, _) =>
@@ -1500,7 +1509,7 @@ public partial class TodoWorkspaceView : UserControl
                     this.ApplyLines(TodoSort.Sort(doc, index, key), run.Start, 0);
                     if (this.viewModel != null)
                     {
-                        this.viewModel.Status = "Sorted " + run.Count + " tasks " + label.ToLowerInvariant().Split(':')[0] + "  ·  Ctrl+Z undoes it";
+                        this.viewModel.Status = string.Format(CultureInfo.CurrentCulture, sorted, run.Count);
                     }
                 };
                 sort.Items.Add(item);
@@ -1512,8 +1521,8 @@ public partial class TodoWorkspaceView : UserControl
         // Several tasks selected: their labels; otherwise the sheet's badges and categories.
         List<int> selected = this.SelectionSpan() is { } span && span.EndLine > span.Line ? this.SelectedTaskLines() : [];
         MenuItem? moves = selected.Count > 1
-            ? this.LabelMovesMenu(doc, selected, wholeSheet: false, "Convert labels in the " + selected.Count + " selected tasks")
-            : this.LabelMovesMenu(doc, [.. TaskLines(doc)], wholeSheet: true, "Convert labels in the whole sheet");
+            ? this.LabelMovesMenu(doc, selected, wholeSheet: false, string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_ConvertSelected, selected.Count))
+            : this.LabelMovesMenu(doc, [.. TaskLines(doc)], wholeSheet: true, WorkspaceStrings.Menu_ConvertSheet);
         if (moves != null)
         {
             menu.Items.Add(moves);
@@ -1525,16 +1534,16 @@ public partial class TodoWorkspaceView : UserControl
         }
 
         menu.Items.Add(new Separator());
-        MenuItem cut = new() { Header = "Cut", InputGesture = new KeyGesture(Key.X, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
+        MenuItem cut = new() { Header = WorkspaceStrings.Menu_Cut, InputGesture = new KeyGesture(Key.X, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
         cut.Click += (_, _) => this.Editor.Cut();
         menu.Items.Add(cut);
-        MenuItem copy = new() { Header = "Copy", InputGesture = new KeyGesture(Key.C, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
+        MenuItem copy = new() { Header = WorkspaceStrings.Menu_Copy, InputGesture = new KeyGesture(Key.C, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
         copy.Click += (_, _) => this.Editor.Copy();
         menu.Items.Add(copy);
-        MenuItem paste = new() { Header = "Paste", InputGesture = new KeyGesture(Key.V, TodoKeys.Command) };
+        MenuItem paste = new() { Header = WorkspaceStrings.Menu_Paste, InputGesture = new KeyGesture(Key.V, TodoKeys.Command) };
         paste.Click += (_, _) => this.PasteConverted();
         menu.Items.Add(paste);
-        MenuItem pasteRaw = new() { Header = "Paste as plain text", InputGesture = new KeyGesture(Key.V, TodoKeys.Command | KeyModifiers.Shift) };
+        MenuItem pasteRaw = new() { Header = WorkspaceStrings.Menu_PasteAsText, InputGesture = new KeyGesture(Key.V, TodoKeys.Command | KeyModifiers.Shift) };
         pasteRaw.Click += (_, _) => this.Editor.Paste();
         menu.Items.Add(pasteRaw);
         menu.ShowAt(this.Editor);
@@ -1577,9 +1586,9 @@ public partial class TodoWorkspaceView : UserControl
 
         this.Editor.Document.Replace(this.Editor.SelectionStart, this.Editor.SelectionLength, insert);
         this.Editor.TextArea.Caret.BringCaretToView();
-        this.viewModel.Status = "Pasted as Todomark from " + converted.Source
-            + (converted.NotExact > 0 ? " (" + converted.NotExact + " kept as tags or text)" : string.Empty)
-            + "  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is";
+        this.viewModel.Status = converted.NotExact > 0
+            ? string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_PastedNotExact, converted.Source, converted.NotExact)
+            : string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_Pasted, converted.Source);
     }
 
     // Links are copied by file name: the usual paste target is a sheet in the same folder.
@@ -1613,7 +1622,7 @@ public partial class TodoWorkspaceView : UserControl
         }
 
         this.CopyText(link);
-        this.viewModel.Status = "Copied " + link;
+        this.viewModel.Status = string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_Copied, link);
     }
 
     private void CopyText(string text)

@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Automation;
@@ -10,7 +11,9 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Devolutions.Todomark.Desktop.Resources;
 using Devolutions.Todomark.Views;
+using Devolutions.Todomark.Views.Resources;
 
 // Ctrl+K: one box over the window that jumps to a sheet, a section, a task or a view, or runs a command. It covers the
 // window with a dim layer; a click on that layer, Escape or Ctrl+K again closes it.
@@ -63,13 +66,13 @@ public sealed class CommandPalette : Panel
         this.box = new TextBox
         {
             Classes = { "field" },
-            PlaceholderText = "Search this sheet, or jump to a sheet, section, task or command",
+            PlaceholderText = WindowStrings.Palette_Placeholder,
             FontSize = 15,
             BorderThickness = new Thickness(0),
             Background = Brushes.Transparent,
             Padding = new Thickness(4, 12),
             InnerLeftContent = new TodoIcon { Kind = "search", Width = 16, Height = 16, Margin = new Thickness(14, 0, 4, 0), Foreground = brush("text-300") },
-            [AutomationProperties.NameProperty] = "Command palette",
+            [AutomationProperties.NameProperty] = WindowStrings.Palette_Name,
         };
         this.box.TextChanged += (_, _) => this.Refresh();
         this.box.AddHandler(KeyDownEvent, this.OnBoxKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -132,10 +135,10 @@ public sealed class CommandPalette : Panel
             // Opened with nothing typed: recent places, the open sheets, then the commands.
             Dictionary<string, TodoPaletteItem> byKey = this.all.GroupBy(static i => i.Key).ToDictionary(static g => g.Key, static g => g.First());
             List<TodoPaletteItem> recentItems = [.. this.recent.Select(k => byKey.GetValueOrDefault(k)).OfType<TodoPaletteItem>().Take(5)];
-            shown.AddRange(recentItems.Select(static i => ((string?)"Recent", new TodoPaletteMatch(i, 0, []))));
-            shown.AddRange(this.all.Where(i => i.Kind == TodoPaletteKind.Sheet && !recentItems.Contains(i)).Select(static i => ((string?)"Open sheets", new TodoPaletteMatch(i, 0, []))));
-            shown.AddRange(this.all.Where(i => i.Kind == TodoPaletteKind.Command && !recentItems.Contains(i)).Select(static i => ((string?)"Commands", new TodoPaletteMatch(i, 0, []))));
-            this.footer.Text = ">  commands only     #  sections     @  tags          ↑ ↓  move     Enter  open     Esc  close";
+            shown.AddRange(recentItems.Select(static i => ((string?)WindowStrings.Palette_Group_Recent, new TodoPaletteMatch(i, 0, []))));
+            shown.AddRange(this.all.Where(i => i.Kind == TodoPaletteKind.Sheet && !recentItems.Contains(i)).Select(static i => ((string?)WindowStrings.Palette_Group_OpenSheets, new TodoPaletteMatch(i, 0, []))));
+            shown.AddRange(this.all.Where(i => i.Kind == TodoPaletteKind.Command && !recentItems.Contains(i)).Select(static i => ((string?)WindowStrings.Palette_Group_Commands, new TodoPaletteMatch(i, 0, []))));
+            this.footer.Text = WindowStrings.Palette_Footer_Idle;
         }
         else
         {
@@ -145,18 +148,18 @@ public sealed class CommandPalette : Panel
             // With "#" or "@" the jumps come first and the filter row after them: those are valid filters as well.
             string words = query.Trim();
             bool jumpFirst = words.StartsWith('#') || words.StartsWith('@');
-            TodoPaletteItem filterRow = new(TodoPaletteKind.Command, "Filter this sheet: " + words, "stays on, Pin keeps it") { Tag = (Action)(() => this.filter(words)) };
+            TodoPaletteItem filterRow = new(TodoPaletteKind.Command, string.Format(CultureInfo.CurrentCulture, WindowStrings.Palette_FilterRow, words), WindowStrings.Palette_FilterRow_Detail) { Tag = (Action)(() => this.filter(words)) };
             if (!words.StartsWith('>') && !jumpFirst)
             {
-                shown.Add(("Search", new TodoPaletteMatch(filterRow, 0, [])));
+                shown.Add((WindowStrings.Palette_Group_Search, new TodoPaletteMatch(filterRow, 0, [])));
             }
 
             shown.AddRange(matches.Select(static m => ((string?)GroupName(m.Item.Kind), m)));
             if (jumpFirst)
             {
-                shown.Add(("Search", new TodoPaletteMatch(filterRow, 0, [])));
+                shown.Add((WindowStrings.Palette_Group_Search, new TodoPaletteMatch(filterRow, 0, [])));
             }
-            this.footer.Text = (matches.Count == 0 ? "No sheet, section, task or command matches" : matches.Count == 1 ? "1 result" : matches.Count + " results") + "          ↑ ↓  move     Enter  open     Esc  close";
+            this.footer.Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Palette_Footer_Results, matches.Count == 0 ? WindowStrings.Palette_NoMatch : Plural.Pick(matches.Count, WindowStrings.Palette_Result_One, WindowStrings.Palette_Result_Other));
         }
 
         this.list.Children.Clear();
@@ -318,12 +321,12 @@ public sealed class CommandPalette : Panel
 
     private static string GroupName(TodoPaletteKind kind) => kind switch
     {
-        TodoPaletteKind.View => "Views",
-        TodoPaletteKind.Sheet => "Open sheets",
-        TodoPaletteKind.Section => "Sections",
-        TodoPaletteKind.Task => "Tasks",
-        TodoPaletteKind.Tag => "Tags",
-        _ => "Commands",
+        TodoPaletteKind.View => WindowStrings.Palette_Group_Views,
+        TodoPaletteKind.Sheet => WindowStrings.Palette_Group_OpenSheets,
+        TodoPaletteKind.Section => WindowStrings.Palette_Group_Sections,
+        TodoPaletteKind.Task => WindowStrings.Palette_Group_Tasks,
+        TodoPaletteKind.Tag => WindowStrings.Palette_Group_Tags,
+        _ => WindowStrings.Palette_Group_Commands,
     };
 
     private static string Glyph(TodoPaletteKind kind) => kind switch
