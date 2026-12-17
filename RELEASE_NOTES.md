@@ -5,6 +5,12 @@ comment) once the release is out.
 -->
 ## Highlights
 
+- **Todomark in French and German:** the whole app follows your system's language, or pick one in Settings > Appearance > Language.
+- **Task panel:** every field of the selected task beside the list or the board (status, priority, colour, progress, due date, estimate, category, people, tags), with the exact line it writes. Select several tasks to change them all at once. Off by default: Ctrl+I or the toolbar button shows it; drag its edge to resize it, and it keeps its width.
+- **App settings on their own:** Settings… (Ctrl+,) in the Todomark menu, the palette and the tray opens the app's settings, even with no sheet open. The gear now shows only the sheet's settings, and its shortcut is Ctrl+Shift+,.
+- Colours and progress show in the list as a coloured dot and a small bar, and can be set from the right-click menu or the selection bar.
+- Saving a new sheet suggests its first heading as the file name.
+- Settings from a newer version are kept when you go back to an older one, and a settings file that can't be read is kept beside as settings.json.unreadable instead of being overwritten.
 - **Board cards, redrawn:** a colour band, the due date in a chip that turns amber today and red when late, subtasks done, estimate, priority, category, people as initials and a progress bar.
 - **Colours and progress in the format:** `@color=green` (green, yellow, orange, red, purple, blue) and `@progress=40%` are now part of the spec. A card with subtasks and no `@progress` shows how many are closed.
 - A saved view can now filter on the todo box: `view Todo = [ ]`.
