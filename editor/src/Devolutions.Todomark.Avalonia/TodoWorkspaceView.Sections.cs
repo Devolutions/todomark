@@ -167,6 +167,13 @@ public partial class TodoWorkspaceView
         if (!ReferenceEquals(this.SectionList.SelectedItem, current))
         {
             this.markingSection = true;
+
+            // Laid out first: scrolling to a row with no container yet moved the list down a pixel each time.
+            if (current != null && this.SectionList.ContainerFromItem(current) == null)
+            {
+                this.SectionList.UpdateLayout();
+            }
+
             this.SectionList.SelectedItem = current;
             if (current != null)
             {
