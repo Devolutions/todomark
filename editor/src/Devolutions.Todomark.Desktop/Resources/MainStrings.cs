@@ -174,6 +174,10 @@ public static class MainStrings
 
     public static string Menu_Settings => Get("Menu_Settings");
 
+    public static string Tabs_More_Tip => Get("Tabs_More_Tip");
+
+    public static string Tabs_More_Name => Get("Tabs_More_Name");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

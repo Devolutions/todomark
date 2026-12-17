@@ -2,6 +2,7 @@ namespace Devolutions.Todomark;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -180,7 +181,7 @@ public static partial class TodoViews
         if (t.StartsWith('"'))
         {
             string phrase = Unquote(t);
-            return task => task.Text.Contains(phrase, StringComparison.OrdinalIgnoreCase);
+            return task => Has(task.Text, phrase);
         }
 
         if (FilterShapeRegex().Match(t) is { Success: true } shape)
@@ -207,8 +208,12 @@ public static partial class TodoViews
             return word == "due" && op != ":" ? DueFilter(op, value, now, weekStartsSunday) : null;
         }
 
-        return task => task.Text.Contains(t, StringComparison.OrdinalIgnoreCase);
+        return task => Has(task.Text, t);
     }
+
+    // Case and accents do not count: "resume" finds "résumé".
+    private static bool Has(string text, string word) =>
+        CultureInfo.InvariantCulture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
     // A due value compares by its last day (a week, a month or a year is not due before it ends); a yyyy-mm reference
     // is that month's last day.

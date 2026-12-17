@@ -42,8 +42,8 @@
   <data name="Tab_Close_Tip" xml:space="preserve"><value>Close (Ctrl+W)</value></data>
   <data name="Tab_Pinned_Tip" xml:space="preserve"><value>Pinned: right-click the tab to unpin it</value></data>
   <data name="Tabs_AllSheets" xml:space="preserve"><value>All open sheets</value></data>
-  <data name="Tabs_Add_Tip" xml:space="preserve"><value>New or open a sheet</value></data>
-  <data name="Tabs_Add_Name" xml:space="preserve"><value>Add a sheet</value></data>
+  <data name="Tabs_Add_Tip" xml:space="preserve"><value>New sheet</value></data>
+  <data name="Tabs_Add_Name" xml:space="preserve"><value>New sheet</value></data>
   <data name="Search_Tip" xml:space="preserve"><value>Search this sheet, jump to a sheet, section or task, or run a command</value></data>
   <data name="Search_Name" xml:space="preserve"><value>Search or jump to</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Search or jump to…</value></data>
@@ -87,4 +87,6 @@
   <data name="Tray_Add" xml:space="preserve"><value>Add a task…</value></data>
   <data name="Tray_Show" xml:space="preserve"><value>Show Todomark</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="Tabs_More_Tip" xml:space="preserve"><value>Open a sheet or import one</value></data>
+  <data name="Tabs_More_Name" xml:space="preserve"><value>Open or import</value></data>
 </root>

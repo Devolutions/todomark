@@ -202,4 +202,8 @@
   <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="Settings_SheetTitle" xml:space="preserve"><value>Sheet settings — {0}</value></data>
   <data name="Link_AppSettings" xml:space="preserve"><value>App settings…</value></data>
+  <data name="Behaviour_Board_Name" xml:space="preserve"><value>Show the board view</value></data>
+  <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Turn it off to keep Board out of the side panel.</value></data>
+  <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Show the sections list</value></data>
+  <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>The headings of the sheet, under the views in the side panel.</value></data>
 </root>

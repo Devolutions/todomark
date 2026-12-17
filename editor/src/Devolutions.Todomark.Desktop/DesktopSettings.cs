@@ -34,6 +34,10 @@ public sealed class DesktopSettings
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Unknown { get; set; }
 
+    public bool HideBoard { get; set; }
+
+    public bool HideSections { get; set; }
+
     public bool CloseToTray { get; set; } = true;
 
     // Windows only: a minimized window goes to the tray instead of keeping a taskbar button beside the tray icon.

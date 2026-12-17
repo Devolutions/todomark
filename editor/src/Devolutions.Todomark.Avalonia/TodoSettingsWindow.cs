@@ -42,6 +42,10 @@ public interface ITodoAppSettings
     string QuickAddHotKey { get; set; }
 
     bool CheckForUpdates { get; set; }
+
+    bool HideBoard { get; set; }
+
+    bool HideSections { get; set; }
 }
 
 // The settings window, in one of two kinds that never mix. A sheet's settings are saved in its header (everyone who opens
@@ -93,6 +97,8 @@ public sealed class TodoSettingsWindow : Window
     private bool autosave;
 
     private bool closeToTray;
+    private bool hideBoard;
+    private bool hideSections;
 
     private bool minimizeToTray;
 
@@ -130,6 +136,8 @@ public sealed class TodoSettingsWindow : Window
         this.me = App?.Me ?? "me";
         this.autosave = App?.Autosave ?? true;
         this.closeToTray = App?.CloseToTray ?? true;
+        this.hideBoard = App?.HideBoard ?? false;
+        this.hideSections = App?.HideSections ?? false;
         this.minimizeToTray = App?.MinimizeToTray ?? true;
         this.quickAddHotKey = App?.QuickAddHotKey ?? TodoHotKey.Default;
         this.startWithWindows = App?.StartWithWindows ?? false;
@@ -388,6 +396,9 @@ public sealed class TodoSettingsWindow : Window
             App.Me = string.IsNullOrWhiteSpace(this.me) ? "me" : this.me.Trim();
             App.Autosave = this.autosave;
             App.CloseToTray = this.closeToTray;
+            App.HideBoard = this.hideBoard;
+            App.HideSections = this.hideSections;
+            TodoAppearance.LoadHiddenViews(this.hideBoard, this.hideSections);
             App.MinimizeToTray = this.minimizeToTray;
 
             if (App.StartupMode == "app")
@@ -871,6 +882,8 @@ public sealed class TodoSettingsWindow : Window
         name.TextChanged += (_, _) => this.me = name.Text ?? string.Empty;
         p.Children.Add(this.Row(SettingsStrings.Behaviour_Me_Name, SettingsStrings.Behaviour_Me_Desc, name, null));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Board_Name, SettingsStrings.Behaviour_Board_Desc, () => !this.hideBoard, v => this.hideBoard = !v));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Sections_Name, SettingsStrings.Behaviour_Sections_Desc, () => !this.hideSections, v => this.hideSections = !v));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
 
         // The taskbar is Windows': on a Mac a minimized window belongs in the Dock, and Linux trays are not always shown.

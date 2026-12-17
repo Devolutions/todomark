@@ -72,6 +72,7 @@ public partial class MainWindow : Window
         this.ApplyTheme(this.settings.Theme);
         Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont, this.settings.WordWrap);
         Devolutions.Todomark.Views.TodoAppearance.LoadHiddenStatusParts(this.settings.HiddenStatusParts);
+        Devolutions.Todomark.Views.TodoAppearance.LoadHiddenViews(this.settings.HideBoard, this.settings.HideSections);
         Devolutions.Todomark.Views.TodoAppearance.LoadTaskPanel(this.settings.TaskPanel, this.settings.TaskPanelWidth);
         Devolutions.Todomark.Views.TodoAppearance.TaskPanelChanged += (_, _) =>
         {
@@ -1628,6 +1629,26 @@ public partial class MainWindow : Window
                     window.settings.Save();
                     window.SaveAll();
                 }
+            }
+        }
+
+        public bool HideBoard
+        {
+            get => window.settings.HideBoard;
+            set
+            {
+                window.settings.HideBoard = value;
+                window.settings.Save();
+            }
+        }
+
+        public bool HideSections
+        {
+            get => window.settings.HideSections;
+            set
+            {
+                window.settings.HideSections = value;
+                window.settings.Save();
             }
         }
 

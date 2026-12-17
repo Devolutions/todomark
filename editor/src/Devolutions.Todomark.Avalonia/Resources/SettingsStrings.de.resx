@@ -202,4 +202,8 @@
   <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Tastenkombinationen</value></data>
   <data name="Settings_SheetTitle" xml:space="preserve"><value>Blatteinstellungen — {0}</value></data>
   <data name="Link_AppSettings" xml:space="preserve"><value>App-Einstellungen…</value></data>
+  <data name="Behaviour_Board_Name" xml:space="preserve"><value>Board-Ansicht anzeigen</value></data>
+  <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Ausschalten, um Board aus der Seitenleiste zu entfernen.</value></data>
+  <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Abschnittsliste anzeigen</value></data>
+  <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Die Überschriften des Blatts, unter den Ansichten in der Seitenleiste.</value></data>
 </root>

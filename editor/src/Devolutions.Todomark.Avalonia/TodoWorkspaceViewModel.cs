@@ -1095,7 +1095,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private void RefreshNav()
     {
-        List<(string Key, string Name)> wanted = [(ListKey, Resources.Strings.Nav_List), (BoardKey, Resources.Strings.Nav_Board), (string.Empty, string.Empty), (TodoViews.Today, Resources.Strings.Nav_Today), (TodoViews.Planned, Resources.Strings.Nav_Planned), (TodoViews.Important, Resources.Strings.Nav_Important)];
+        List<(string Key, string Name)> wanted = [(ListKey, Resources.Strings.Nav_List), .. TodoAppearance.HideBoard ? [] : new[] { (BoardKey, Resources.Strings.Nav_Board) }, (string.Empty, string.Empty), (TodoViews.Today, Resources.Strings.Nav_Today), (TodoViews.Planned, Resources.Strings.Nav_Planned), (TodoViews.Important, Resources.Strings.Nav_Important)];
         List<TodoSavedView> saved = TodoViews.SavedViews(this.document.Header).ToList();
         if (saved.Count > 0)
         {
@@ -1158,9 +1158,22 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public string SectionsChevron => this.sectionsExpanded ? "▾" : "▸";
 
-    public bool HasSections => this.Sections.Count > 0;
+    public bool HasSections => !TodoAppearance.HideSections && this.Sections.Count > 0;
 
-    public bool ShowSectionList => this.sectionsExpanded && this.Sections.Count > 0;
+    public bool ShowSectionList => this.sectionsExpanded && this.HasSections;
+
+    // The user turned the board or the sections list off or on in the app settings.
+    public void RefreshHiddenViews()
+    {
+        if (TodoAppearance.HideBoard && this.currentView == BoardKey)
+        {
+            this.CurrentView = ListKey;
+        }
+
+        this.RefreshNav();
+        this.OnPropertyChanged(nameof(this.HasSections));
+        this.OnPropertyChanged(nameof(this.ShowSectionList));
+    }
 
     // Replaced only when an entry changed, so typing inside a section keeps the list, its scroll and its selection still.
     private void RefreshSections()

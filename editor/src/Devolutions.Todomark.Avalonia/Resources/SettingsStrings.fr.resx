@@ -202,4 +202,8 @@
   <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
   <data name="Settings_SheetTitle" xml:space="preserve"><value>Paramètres de la feuille — {0}</value></data>
   <data name="Link_AppSettings" xml:space="preserve"><value>Paramètres de l'application…</value></data>
+  <data name="Behaviour_Board_Name" xml:space="preserve"><value>Afficher la vue Tableau</value></data>
+  <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Désactivez-la pour retirer Tableau du panneau latéral.</value></data>
+  <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Afficher la liste des sections</value></data>
+  <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Les titres de la feuille, sous les vues dans le panneau latéral.</value></data>
 </root>

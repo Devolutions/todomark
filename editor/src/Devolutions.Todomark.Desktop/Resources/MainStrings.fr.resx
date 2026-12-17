@@ -42,8 +42,8 @@
   <data name="Tab_Close_Tip" xml:space="preserve"><value>Fermer (Ctrl+W)</value></data>
   <data name="Tab_Pinned_Tip" xml:space="preserve"><value>Épinglée : clic droit sur l'onglet pour la détacher</value></data>
   <data name="Tabs_AllSheets" xml:space="preserve"><value>Toutes les feuilles ouvertes</value></data>
-  <data name="Tabs_Add_Tip" xml:space="preserve"><value>Créer ou ouvrir une feuille</value></data>
-  <data name="Tabs_Add_Name" xml:space="preserve"><value>Ajouter une feuille</value></data>
+  <data name="Tabs_Add_Tip" xml:space="preserve"><value>Nouvelle feuille</value></data>
+  <data name="Tabs_Add_Name" xml:space="preserve"><value>Nouvelle feuille</value></data>
   <data name="Search_Tip" xml:space="preserve"><value>Rechercher dans cette feuille, aller à une feuille, une section ou une tâche, ou lancer une commande</value></data>
   <data name="Search_Name" xml:space="preserve"><value>Rechercher ou aller à</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Rechercher ou aller à…</value></data>
@@ -87,4 +87,6 @@
   <data name="Tray_Add" xml:space="preserve"><value>Ajouter une tâche…</value></data>
   <data name="Tray_Show" xml:space="preserve"><value>Afficher Todomark</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Paramètres…</value></data>
+  <data name="Tabs_More_Tip" xml:space="preserve"><value>Ouvrir une feuille ou en importer une</value></data>
+  <data name="Tabs_More_Name" xml:space="preserve"><value>Ouvrir ou importer</value></data>
 </root>
