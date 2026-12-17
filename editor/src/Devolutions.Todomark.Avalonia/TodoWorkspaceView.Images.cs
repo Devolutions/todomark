@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
@@ -31,7 +33,7 @@ public partial class TodoWorkspaceView
 
         if (this.viewModel.FilePath is not { } sheet)
         {
-            this.viewModel.Status = "Save the sheet first: a pasted image is saved in a folder beside it";
+            this.viewModel.Status = ViewStrings.Status_SaveSheetFirst;
             return;
         }
 
@@ -47,7 +49,7 @@ public partial class TodoWorkspaceView
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            this.viewModel.Status = "The image could not be saved: " + ex.Message;
+            this.viewModel.Status = Fmt(ViewStrings.Status_ImageNotSaved, ex.Message);
             return;
         }
 
@@ -57,7 +59,7 @@ public partial class TodoWorkspaceView
         string insert = (before.Length > 0 && !char.IsWhiteSpace(before[0]) ? " " : string.Empty) + link;
         this.Editor.Document.Replace(at, this.Editor.SelectionLength, insert);
         this.Editor.TextArea.Caret.BringCaretToView();
-        this.viewModel.Status = "Image saved as " + Path.GetFileName(path) + "  ·  Ctrl+Z removes the link, not the file";
+        this.viewModel.Status = Fmt(ViewStrings.Status_ImageSaved, Path.GetFileName(path));
     }
 
     // The full path of the image a link points to, when it is an image that exists.
@@ -106,7 +108,7 @@ public partial class TodoWorkspaceView
     {
         // Within the flyout's own maximum width, which would otherwise crop a wide picture.
         Control? image = ImageControl(path, 420, 360);
-        Button open = new() { Content = "Open in the default app" };
+        Button open = new() { Content = ViewStrings.Image_OpenDefault };
         TextBlock name = new() { Text = Path.GetFileName(path), FontSize = 12, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
         Flyout flyout = new()
         {
@@ -116,7 +118,7 @@ public partial class TodoWorkspaceView
                 Spacing = 8,
                 Children =
                 {
-                    image ?? new TextBlock { Text = "This image can't be read." },
+                    image ?? new TextBlock { Text = ViewStrings.Image_Unreadable },
                     new DockPanel { Children = { name, open } },
                 },
             },

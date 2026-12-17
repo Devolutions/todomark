@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_Views" xml:space="preserve"><value>Views</value></data>
+  <data name="Nav_Unpin" xml:space="preserve"><value>Remove from side panel</value></data>
+  <data name="Nav_PinSearch_Tip" xml:space="preserve"><value>Pin this search to the side panel</value></data>
+  <data name="Nav_PinSearch_Name" xml:space="preserve"><value>Pin this search</value></data>
+  <data name="Sections_Name" xml:space="preserve"><value>Sections</value></data>
+  <data name="View_Close_Tip" xml:space="preserve"><value>Close this view and go back to the whole list (Esc)</value></data>
+  <data name="View_Close_Name" xml:space="preserve"><value>Close the view</value></data>
+  <data name="QuickAdd_Name" xml:space="preserve"><value>Add a task</value></data>
+  <data name="Toolbar_Views_Tip" xml:space="preserve"><value>Views panel (Ctrl+B)</value></data>
+  <data name="Toolbar_Views_Name" xml:space="preserve"><value>Views panel</value></data>
+  <data name="Toolbar_Settings_Name" xml:space="preserve"><value>List settings</value></data>
+  <data name="Toolbar_Raw_Tip" xml:space="preserve"><value>Raw text: the file exactly as saved (Ctrl+R)</value></data>
+  <data name="Toolbar_Raw_Name" xml:space="preserve"><value>Raw text</value></data>
+  <data name="Toolbar_Guide_Tip" xml:space="preserve"><value>How this list works (F1)</value></data>
+  <data name="Toolbar_Guide_Name" xml:space="preserve"><value>Guide</value></data>
+  <data name="AllSheets_Label" xml:space="preserve"><value>All open sheets</value></data>
+  <data name="AllSheets_Tip" xml:space="preserve"><value>Show the tasks of every open sheet here, each with its sheet's name</value></data>
+  <data name="Editor_Watermark" xml:space="preserve"><value>- and a space start a task, Enter adds the next one, Enter on an empty one ends the list · # starts a section · plain text stays a note · F1: how it works</value></data>
+  <data name="Row_Box_Tip" xml:space="preserve"><value>Click: done · right-click: choose a status</value></data>
+  <data name="Row_Box_Name" xml:space="preserve"><value>Change status</value></data>
+  <data name="Row_Edit_Name" xml:space="preserve"><value>Edit the task here</value></data>
+  <data name="Row_EditBox_Name" xml:space="preserve"><value>Edit the task</value></data>
+  <data name="Row_ShowInList" xml:space="preserve"><value>Show in the list</value></data>
+  <data name="Row_AddToday_Label" xml:space="preserve"><value>+ Today</value></data>
+  <data name="Row_AddToday_Name" xml:space="preserve"><value>Add to today</value></data>
+  <data name="Badge_Help" xml:space="preserve"><value>Badge: shows only the tasks that have it; the context menu converts it</value></data>
+  <data name="Badge_Tip" xml:space="preserve"><value>Click to show only these tasks · right-click to convert</value></data>
+  <data name="Card_Tip" xml:space="preserve"><value>Drag to another column to change the status · Ctrl+click selects several</value></data>
+  <data name="Card_Edit_Tip" xml:space="preserve"><value>Click to edit · F2</value></data>
+  <data name="Card_Progress_Tip" xml:space="preserve"><value>Progress: @progress on the task, or its closed subtasks</value></data>
+  <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Show every card of this column</value></data>
+  <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Show the open tasks</value></data>
+  <data name="StatusBar_Progress_Tip" xml:space="preserve"><value>Done out of all tasks</value></data>
+  <data name="StatusBar_Doing_Tip" xml:space="preserve"><value>Show the tasks in progress</value></data>
+  <data name="StatusBar_Overdue_Tip" xml:space="preserve"><value>Show the open tasks past their due date</value></data>
+  <data name="StatusBar_TodayLoad_Tip" xml:space="preserve"><value>Estimates planned for today · open Today</value></data>
+  <data name="StatusBar_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="StatusBar_Selection_Tip" xml:space="preserve"><value>Set a status for all of them</value></data>
+  <data name="StatusBar_Wrap_Tip" xml:space="preserve"><value>Word wrap (Alt+Z)</value></data>
+  <data name="StatusBar_Wrap_Off" xml:space="preserve"><value>Wrap off</value></data>
+  <data name="StatusBar_Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="StatusBar_Shortcuts_Tip" xml:space="preserve"><value>Keyboard shortcuts (Ctrl+/)</value></data>
+  <data name="StatusBar_Shortcuts_Name" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Guide_Title" xml:space="preserve"><value>How this list works</value></data>
+  <data name="Guide_Close_Name" xml:space="preserve"><value>Close the guide</value></data>
+  <data name="Guide_Close_Tip" xml:space="preserve"><value>Close (F1)</value></data>
+  <data name="Guide_Intro" xml:space="preserve"><value>It's a plain text file. Each task is a line that starts with a status box; everything else is yours to write.</value></data>
+  <data name="Guide_Writing" xml:space="preserve"><value>WRITING A TASK</value></data>
+  <data name="Guide_Example" xml:space="preserve"><value>EXAMPLE</value></data>
+  <data name="Guide_Dates" xml:space="preserve"><value>Dates like friday, tomorrow or dec 20 become a real date when you leave the line.</value></data>
+  <data name="Guide_Settings_Title" xml:space="preserve"><value>THIS LIST'S SETTINGS</value></data>
+  <data name="Guide_Settings_Text" xml:space="preserve"><value>The lines between --- at the top of the file: statuses, board lanes, saved views and editor settings (set name = value). Use Settings or Raw to change them.</value></data>
+  <data name="Syntax_Boxes" xml:space="preserve"><value>Open, done; other boxes are the statuses above</value></data>
+  <data name="Syntax_Due" xml:space="preserve"><value>Due date</value></data>
+  <data name="Syntax_Start" xml:space="preserve"><value>Don't start before</value></data>
+  <data name="Syntax_Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Syntax_Estimate" xml:space="preserve"><value>Estimate</value></data>
+  <data name="Syntax_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Syntax_Person" xml:space="preserve"><value>Person</value></data>
+  <data name="Syntax_Tag" xml:space="preserve"><value>Tag, with an optional value</value></data>
+  <data name="Syntax_Every" xml:space="preserve"><value>Repeats; closing it reopens the next one</value></data>
+  <data name="Syntax_Remind" xml:space="preserve"><value>Reminder</value></data>
+  <data name="Syntax_Id" xml:space="preserve"><value>Name a task; wait for another one</value></data>
+  <data name="Syntax_Link" xml:space="preserve"><value>Link to a sheet, heading or ^id; right-click a line to copy one</value></data>
+  <data name="Syntax_Property" xml:space="preserve"><value>Property line under a task</value></data>
+  <data name="Syntax_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Shortcut_Search_Keys" xml:space="preserve"><value>Ctrl+K</value></data>
+  <data name="Shortcut_Search" xml:space="preserve"><value>Search, go to a sheet, section or task, or run a command</value></data>
+  <data name="Shortcut_NewTask_Keys" xml:space="preserve"><value>Enter</value></data>
+  <data name="Shortcut_NewTask" xml:space="preserve"><value>New task below</value></data>
+  <data name="Shortcut_SplitLine_Keys" xml:space="preserve"><value>Shift+Enter</value></data>
+  <data name="Shortcut_SplitLine" xml:space="preserve"><value>Split the line</value></data>
+  <data name="Shortcut_ToggleDone_Keys" xml:space="preserve"><value>Ctrl+Enter</value></data>
+  <data name="Shortcut_ToggleDone" xml:space="preserve"><value>Done / reopen</value></data>
+  <data name="Shortcut_SetStatus_Keys" xml:space="preserve"><value>Ctrl+1…9</value></data>
+  <data name="Shortcut_SetStatus" xml:space="preserve"><value>Set a status</value></data>
+  <data name="Shortcut_SetPriority_Keys" xml:space="preserve"><value>Ctrl+Shift+1…3</value></data>
+  <data name="Shortcut_SetPriority" xml:space="preserve"><value>Set the priority; again removes it</value></data>
+  <data name="Shortcut_SelectMany_Keys" xml:space="preserve"><value>Shift+↑ ↓, then a key</value></data>
+  <data name="Shortcut_SelectMany" xml:space="preserve"><value>Change every selected task</value></data>
+  <data name="Shortcut_SelectionBar" xml:space="preserve"><value>Go to the selection's bar (← → Esc)</value></data>
+  <data name="Shortcut_GoSection_Keys" xml:space="preserve"><value>Ctrl+Shift+O</value></data>
+  <data name="Shortcut_GoSection" xml:space="preserve"><value>Go to a section</value></data>
+  <data name="Shortcut_Fold_Keys" xml:space="preserve"><value>Ctrl+Shift+[</value></data>
+  <data name="Shortcut_Fold" xml:space="preserve"><value>Fold or unfold the section (or click its #)</value></data>
+  <data name="Shortcut_Replace_Keys" xml:space="preserve"><value>Ctrl+H</value></data>
+  <data name="Shortcut_Replace" xml:space="preserve"><value>Find and replace in the sheet</value></data>
+  <data name="Shortcut_WordWrap" xml:space="preserve"><value>Word wrap on / off</value></data>
+  <data name="Shortcut_ClickBox_Keys" xml:space="preserve"><value>Click [ ], right-click</value></data>
+  <data name="Shortcut_ClickBox" xml:space="preserve"><value>Done / choose a status</value></data>
+  <data name="Shortcut_StatusMenu_Keys" xml:space="preserve"><value>Shift+F10</value></data>
+  <data name="Shortcut_StatusMenu" xml:space="preserve"><value>Choose a status</value></data>
+  <data name="Shortcut_Today_Keys" xml:space="preserve"><value>Ctrl+T</value></data>
+  <data name="Shortcut_Today" xml:space="preserve"><value>Add to / remove from Today</value></data>
+  <data name="Shortcut_Indent_Keys" xml:space="preserve"><value>Tab, Shift+Tab</value></data>
+  <data name="Shortcut_Indent" xml:space="preserve"><value>Make subtask / undo</value></data>
+  <data name="Shortcut_MoveTask" xml:space="preserve"><value>Move the task</value></data>
+  <data name="Shortcut_Undo_Keys" xml:space="preserve"><value>Ctrl+Z</value></data>
+  <data name="Shortcut_Undo" xml:space="preserve"><value>Undo anything</value></data>
+  <data name="Shortcut_QuickAdd_Keys" xml:space="preserve"><value>Ctrl+N</value></data>
+  <data name="Shortcut_QuickAdd" xml:space="preserve"><value>Quick add</value></data>
+  <data name="Shortcut_SearchSheet_Keys" xml:space="preserve"><value>Ctrl+F</value></data>
+  <data name="Shortcut_SearchSheet" xml:space="preserve"><value>Search this sheet: the same box as Ctrl+K</value></data>
+  <data name="Shortcut_OpenView" xml:space="preserve"><value>Open a view: List, Board, Today…</value></data>
+  <data name="Shortcut_BackToList_Keys" xml:space="preserve"><value>Ctrl+L</value></data>
+  <data name="Shortcut_BackToList" xml:space="preserve"><value>Back to the list</value></data>
+  <data name="Shortcut_CloseView_Keys" xml:space="preserve"><value>Esc</value></data>
+  <data name="Shortcut_CloseView" xml:space="preserve"><value>Close a view</value></data>
+  <data name="Shortcut_Arrows" xml:space="preserve"><value>Move between cards and rows</value></data>
+  <data name="Shortcut_BoardMove_Keys" xml:space="preserve"><value>Ctrl+← →</value></data>
+  <data name="Shortcut_BoardMove" xml:space="preserve"><value>Board: move the card to the next column (also &lt; and &gt;)</value></data>
+  <data name="Shortcut_BoardColor" xml:space="preserve"><value>Board: colour the card green, yellow, orange, red, purple, blue; 0 removes it (L lists them)</value></data>
+  <data name="Shortcut_BoardDates" xml:space="preserve"><value>Board: due date, progress</value></data>
+  <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Space</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: done or not done, assign to me</value></data>
+  <data name="Shortcut_BoardNew" xml:space="preserve"><value>Board: new card below, edit the card</value></data>
+  <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Ctrl+Space</value></data>
+  <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Board: select several cards</value></data>
+  <data name="Shortcut_EditRow" xml:space="preserve"><value>Today, Planned…: edit the task</value></data>
+  <data name="Shortcut_ViewsPanel_Keys" xml:space="preserve"><value>Ctrl+B</value></data>
+  <data name="Shortcut_ViewsPanel" xml:space="preserve"><value>Views panel</value></data>
+  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Ctrl+,</value></data>
+  <data name="Shortcut_ListSettings" xml:space="preserve"><value>List settings</value></data>
+  <data name="Shortcut_RawText_Keys" xml:space="preserve"><value>Ctrl+R</value></data>
+  <data name="Shortcut_RawText" xml:space="preserve"><value>Raw text</value></data>
+  <data name="Shortcut_NextSheet_Keys" xml:space="preserve"><value>Ctrl+Tab</value></data>
+  <data name="Shortcut_NextSheet" xml:space="preserve"><value>Next sheet</value></data>
+  <data name="Shortcut_Guide" xml:space="preserve"><value>Guide</value></data>
+  <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Shift+F1, Ctrl+/</value></data>
+  <data name="Shortcut_ThisList" xml:space="preserve"><value>This list</value></data>
+  <data name="Hint_NotList" xml:space="preserve"><value>Click a box for done · right-click it to choose a status · click a task to edit it here · Esc closes the view</value></data>
+  <data name="Hint_Header" xml:space="preserve"><value>List settings: statuses, board lanes and saved views. F1 explains them.</value></data>
+  <data name="Hint_Task" xml:space="preserve"><value>Task · Ctrl+Enter done · Ctrl+T today · Tab subtask · Alt+↑↓ move · Enter new task</value></data>
+  <data name="Hint_Section" xml:space="preserve"><value>Section · Enter adds a task under it</value></data>
+  <data name="Hint_Blank" xml:space="preserve"><value>Empty line · - and a space start a task, # a section</value></data>
+  <data name="Hint_Note" xml:space="preserve"><value>Note under the task above · Enter adds a line</value></data>
+  <data name="Message_SettingsSaved" xml:space="preserve"><value>Settings saved</value></data>
+  <data name="Message_StillUpdating" xml:space="preserve"><value>The sheet was still updating, so nothing was changed: try again</value></data>
+  <data name="Message_WrapOn" xml:space="preserve"><value>Word wrap on  ·  Alt+Z</value></data>
+  <data name="Message_WrapOff" xml:space="preserve"><value>Word wrap off: long lines scroll sideways  ·  Alt+Z</value></data>
+  <data name="Message_ImageNotFound" xml:space="preserve"><value>Image not found: {0}</value></data>
+  <data name="Message_Pasted" xml:space="preserve"><value>Pasted as Todomark from {0}  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is</value></data>
+  <data name="Message_PastedNotExact" xml:space="preserve"><value>Pasted as Todomark from {0} ({1} kept as tags or text)  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is</value></data>
+  <data name="Message_Copied" xml:space="preserve"><value>Copied {0}</value></data>
+  <data name="Message_SortedByStatus" xml:space="preserve"><value>Sorted {0} tasks by status  ·  Ctrl+Z undoes it</value></data>
+  <data name="Message_SortedByPriority" xml:space="preserve"><value>Sorted {0} tasks by priority  ·  Ctrl+Z undoes it</value></data>
+  <data name="Message_SortedByDue" xml:space="preserve"><value>Sorted {0} tasks by due date  ·  Ctrl+Z undoes it</value></data>
+  <data name="Message_SortedByCategory" xml:space="preserve"><value>Sorted {0} tasks by category  ·  Ctrl+Z undoes it</value></data>
+  <data name="Message_SortedByName" xml:space="preserve"><value>Sorted {0} tasks by name  ·  Ctrl+Z undoes it</value></data>
+  <data name="Link_ConfirmOpen" xml:space="preserve"><value>Open this {0} link? It may start another app.</value></data>
+  <data name="Link_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Link_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Menu_OpenLink" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Menu_CopyLineLink" xml:space="preserve"><value>Copy link to this line</value></data>
+  <data name="Menu_CopySheetLink" xml:space="preserve"><value>Copy link to this sheet</value></data>
+  <data name="Menu_DueDate" xml:space="preserve"><value>Due date…</value></data>
+  <data name="Menu_Sort" xml:space="preserve"><value>Sort these {0} tasks</value></data>
+  <data name="Menu_SortByStatus" xml:space="preserve"><value>By status: doing, to do, done</value></data>
+  <data name="Menu_SortByPriority" xml:space="preserve"><value>By priority</value></data>
+  <data name="Menu_SortByDue" xml:space="preserve"><value>By due date</value></data>
+  <data name="Menu_SortByCategory" xml:space="preserve"><value>By category</value></data>
+  <data name="Menu_SortByName" xml:space="preserve"><value>By name</value></data>
+  <data name="Menu_ConvertSelected" xml:space="preserve"><value>Convert labels in the {0} selected tasks</value></data>
+  <data name="Menu_ConvertSheet" xml:space="preserve"><value>Convert labels in the whole sheet</value></data>
+  <data name="Menu_Cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="Menu_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Menu_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Menu_PasteAsText" xml:space="preserve"><value>Paste as plain text</value></data>
+</root>

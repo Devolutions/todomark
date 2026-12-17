@@ -57,6 +57,7 @@ internal static class Program
             args = openArgs;
         }
 
+        args = ApplyLanguage(args);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
         if (!MultiInstance && !SingleInstance.TryStart(args, waitForPreviousCopy: StartedAfterRenderError))
         {
@@ -87,6 +88,38 @@ internal static class Program
 
     // Set on the copy started after a drawing error: it says so once, and does not restart again if it fails right away.
     public const string RestartedVariable = "TODOMARK_RESTARTED_AFTER_RENDER_ERROR";
+
+    public const string LanguageArgument = "--lang";
+
+    // The language setting, or "--lang fr" for this start only (to try a translation). The argument is taken out, so
+    // a running copy that receives these arguments never sees it.
+    private static string[] ApplyLanguage(string[] args)
+    {
+        // Null when settings.json says "Language": null; this runs before errors are logged, so it must not throw.
+        string? language = DesktopSettings.Load().Language;
+        int at = Array.IndexOf(args, LanguageArgument);
+        if (at >= 0 && at + 1 < args.Length)
+        {
+            language = args[at + 1];
+            args = [.. args[..at], .. args[(at + 2)..]];
+        }
+
+        if (!string.IsNullOrEmpty(language))
+        {
+            try
+            {
+                System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.GetCultureInfo(language);
+                System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+                System.Globalization.CultureInfo.CurrentUICulture = culture;
+            }
+            catch (System.Globalization.CultureNotFoundException)
+            {
+                // An unknown name keeps the system's language.
+            }
+        }
+
+        return args;
+    }
 
     public static bool StartedAfterRenderError => Environment.GetEnvironmentVariable(RestartedVariable) == "1";
 

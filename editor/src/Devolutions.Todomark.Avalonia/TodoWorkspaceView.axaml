@@ -5,6 +5,7 @@
              x:Class="Devolutions.Todomark.Views.TodoWorkspaceView"
              xmlns:v="using:Devolutions.Todomark.Views"
              xmlns:sys="using:System"
+             xmlns:res="using:Devolutions.Todomark.Views.Resources"
              x:DataType="vm:TodoWorkspaceViewModel">
     <UserControl.Styles>
         <!-- A leading "{Group}" of a task, as the editor draws it: squarer than a tag pill -->
@@ -147,13 +148,13 @@
           <Grid RowDefinitions="Auto,Auto,*">
             <ListBox x:Name="NavList" Classes="nav" Background="Transparent" Margin="10,12,10,4"
                      ItemsSource="{Binding NavItems}" SelectionChanged="OnNavSelectionChanged"
-                     AutomationProperties.Name="Views">
+                     AutomationProperties.Name="{x:Static res:WorkspaceStrings.Nav_Views}">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:TodoNavItem">
                         <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
                             <Grid.ContextMenu>
                                 <ContextMenu IsVisible="{Binding IsSaved}">
-                                    <MenuItem Header="Remove from side panel" Click="OnUnpinView" />
+                                    <MenuItem Header="{x:Static res:WorkspaceStrings.Nav_Unpin}" Click="OnUnpinView" />
                                 </ContextMenu>
                             </Grid.ContextMenu>
                             <Border Grid.ColumnSpan="3" IsVisible="{Binding IsSeparator}" Height="1" Margin="4,6" Background="{DynamicResource border-200}" />
@@ -164,7 +165,7 @@
                                     <TextBlock Text="{Binding CountText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource text-300}" />
                                 </Border>
                                 <Button IsVisible="{Binding IsSearch}" Classes="ghost" Padding="3" Cursor="Hand" Click="OnPinSearch"
-                                        ToolTip.Tip="Pin this search to the side panel" AutomationProperties.Name="Pin this search">
+                                        ToolTip.Tip="{x:Static res:WorkspaceStrings.Nav_PinSearch_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Nav_PinSearch_Name}">
                                     <v:TodoIcon Kind="plus" Width="16" Height="16" />
                                 </Button>
                             </StackPanel>
@@ -177,10 +178,10 @@
             <Border Grid.Row="1" IsVisible="{Binding HasSections}" Margin="10,4,10,0" Padding="0,8,0,0"
                     BorderBrush="{DynamicResource border-200}" BorderThickness="0,1,0,0">
                 <Button Classes="link" Click="OnToggleSections" Padding="10,4" Cursor="Hand"
-                        ToolTip.Tip="Show or hide the sections of this sheet (Ctrl+Shift+O jumps to one)"
-                        AutomationProperties.Name="Sections">
+                        ToolTip.Tip="{x:Static res:Strings.Sections_Tip}"
+                        AutomationProperties.Name="{x:Static res:WorkspaceStrings.Sections_Name}">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="SECTIONS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static res:Strings.Sections_Header}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Text="{Binding SectionsChevron}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
@@ -188,7 +189,7 @@
             <ListBox x:Name="SectionList" Grid.Row="2" Classes="sections" Background="Transparent" Margin="10,2,10,12"
                      ItemsSource="{Binding Sections}" IsVisible="{Binding ShowSectionList}"
                      Tapped="OnSectionTapped" TextInput="OnSectionTextInput"
-                     AutomationProperties.Name="Sections">
+                     AutomationProperties.Name="{x:Static res:WorkspaceStrings.Sections_Name}">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:TodoSectionItem">
                         <Grid ColumnDefinitions="*,Auto" Margin="{Binding Indent}" Background="Transparent" ToolTip.Tip="{Binding Name}">
@@ -211,13 +212,13 @@
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,18,0" MinWidth="90" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ViewTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
                         <Button Classes="ghost" IsVisible="{Binding IsTaskView}" Click="OnCloseFilter" VerticalAlignment="Center"
-                                ToolTip.Tip="Close this view and go back to the whole list (Esc)" AutomationProperties.Name="Close the view">
+                                ToolTip.Tip="{x:Static res:WorkspaceStrings.View_Close_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.View_Close_Name}">
                             <v:TodoIcon Kind="close" Width="14" Height="14" />
                         </Button>
                     </StackPanel>
                     <TextBox x:Name="QuickAddBox" Grid.Column="1" Classes="field" Text="{Binding QuickAddText}" MaxWidth="640" HorizontalAlignment="Stretch"
                              PlaceholderText="{Binding QuickAddPlaceholder}"
-                             AutomationProperties.Name="Add a task">
+                             AutomationProperties.Name="{x:Static res:WorkspaceStrings.QuickAdd_Name}">
                         <TextBox.InnerLeftContent>
                             <v:TodoIcon Kind="plus" Width="15" Height="15" Margin="10,0,0,0" Foreground="{DynamicResource text-brand}" />
                         </TextBox.InnerLeftContent>
@@ -227,18 +228,18 @@
                     </TextBox>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowSidePanel}"
-                                      ToolTip.Tip="Views panel (Ctrl+B)" AutomationProperties.Name="Views panel"><v:TodoIcon Kind="sidebar" /></ToggleButton>
-                        <Button Classes="ghost" Click="OnEditHeader" ToolTip.Tip="{Binding SettingsTip}" AutomationProperties.Name="List settings"><v:TodoIcon Kind="settings" /></Button>
+                                      ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Views_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Views_Name}"><v:TodoIcon Kind="sidebar" /></ToggleButton>
+                        <Button Classes="ghost" Click="OnEditHeader" ToolTip.Tip="{Binding SettingsTip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Settings_Name}"><v:TodoIcon Kind="settings" /></Button>
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowRaw}"
-                                      ToolTip.Tip="Raw text: the file exactly as saved (Ctrl+R)" AutomationProperties.Name="Raw text"><v:TodoIcon Kind="raw" /></ToggleButton>
+                                      ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Raw_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Raw_Name}"><v:TodoIcon Kind="raw" /></ToggleButton>
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowGuide}"
-                                      ToolTip.Tip="How this list works (F1)" AutomationProperties.Name="Guide"><v:TodoIcon Kind="help" /></ToggleButton>
+                                      ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Guide_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Guide_Name}"><v:TodoIcon Kind="help" /></ToggleButton>
                     </StackPanel>
                     <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding ViewDescription}" Foreground="{DynamicResource text-200}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" />
                     <!-- Today, Planned, Important and search over every open sheet; each row names its sheet -->
-                    <CheckBox Grid.Row="1" Grid.Column="2" IsVisible="{Binding CanShowAllSheets}" IsChecked="{Binding AllSheets}" Content="All open sheets"
+                    <CheckBox Grid.Row="1" Grid.Column="2" IsVisible="{Binding CanShowAllSheets}" IsChecked="{Binding AllSheets}" Content="{x:Static res:WorkspaceStrings.AllSheets_Label}"
                               FontSize="12" Margin="12,4,0,0" HorizontalAlignment="Right" MinHeight="0" Padding="4,0,0,0"
-                              ToolTip.Tip="Show the tasks of every open sheet here, each with its sheet's name" />
+                              ToolTip.Tip="{x:Static res:WorkspaceStrings.AllSheets_Tip}" />
 
                 </Grid>
             </Border>
@@ -248,7 +249,7 @@
                            FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="14"
                            Padding="20,10,20,10" ShowLineNumbers="False" WordWrap="False"
                            HorizontalScrollBarVisibility="Disabled" Background="{DynamicResource fill-100}" Foreground="{DynamicResource text-400}"
-                           Watermark="- and a space start a task, Enter adds the next one, Enter on an empty one ends the list · # starts a section · plain text stays a note · F1: how it works" />
+                           Watermark="{x:Static res:WorkspaceStrings.Editor_Watermark}" />
 
             <!-- Today, Planned, Important and saved views -->
             <ScrollViewer x:Name="TaskViewScroller" Grid.Row="2" Focusable="True" IsVisible="{Binding IsTaskView}" Background="{DynamicResource fill-100}">
@@ -267,12 +268,12 @@
                                         <DataTemplate x:DataType="vm:TodoRowViewModel">
                                             <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,3" Opacity="{Binding RowOpacity}">
                                                 <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}" Classes.dropped="{Binding IsDropped}"
-                                                        Content="{Binding Box}" ToolTip.Tip="Click: done · right-click: choose a status"
-                                                        AutomationProperties.Name="Change status"
+                                                        Content="{Binding Box}" ToolTip.Tip="{x:Static res:WorkspaceStrings.Row_Box_Tip}"
+                                                        AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_Box_Name}"
                                                         Click="OnBoxClick" PointerReleased="OnBoxPointerReleased" />
                                                 <!-- While editing, the text stays in place but unseen: it keeps the row's height, so nothing below jumps.
                                                      Same padding and border width as the edit box, so the words don't move when it opens. -->
-                                                <Button Grid.Column="1" Classes="link" AutomationProperties.Name="Edit the task here"
+                                                <Button Grid.Column="1" Classes="link" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_Edit_Name}"
                                                         Click="OnRowEdit" Padding="10,7" BorderThickness="1" BorderBrush="Transparent" MinHeight="38"
                                                         VerticalContentAlignment="Center"
                                                         Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">
@@ -284,7 +285,7 @@
                                                                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate x:DataType="sys:String"><Button Classes="badge" Content="{Binding}" Click="OnRowBadgeClick" ContextRequested="OnRowBadgeContext" AutomationProperties.Name="{Binding}" AutomationProperties.HelpText="Badge: shows only the tasks that have it; the context menu converts it" ToolTip.Tip="Click to show only these tasks · right-click to convert" /></DataTemplate>
+                                                                    <DataTemplate x:DataType="sys:String"><Button Classes="badge" Content="{Binding}" Click="OnRowBadgeClick" ContextRequested="OnRowBadgeContext" AutomationProperties.Name="{Binding}" AutomationProperties.HelpText="{x:Static res:WorkspaceStrings.Badge_Help}" ToolTip.Tip="{x:Static res:WorkspaceStrings.Badge_Tip}" /></DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
                                                             </ItemsControl>
                                                             <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" />
@@ -296,13 +297,13 @@
                                                 </Button>
                                                 <TextBox Grid.Column="1" Classes="field" IsVisible="{Binding IsEditing}" Text="{Binding EditText}"
                                                          Padding="10,7" MinHeight="38" VerticalAlignment="Stretch" VerticalContentAlignment="Top" TextWrapping="Wrap"
-                                                         KeyDown="OnRowEditKeyDown" LostFocus="OnRowEditLostFocus" AttachedToVisualTree="OnRowEditShown" AutomationProperties.Name="Edit the task" />
+                                                         KeyDown="OnRowEditKeyDown" LostFocus="OnRowEditLostFocus" AttachedToVisualTree="OnRowEditShown" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_EditBox_Name}" />
                                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                <Button Classes="ghost" ToolTip.Tip="Show in the list" AutomationProperties.Name="Show in the list"
+                                                <Button Classes="ghost" ToolTip.Tip="{x:Static res:WorkspaceStrings.Row_ShowInList}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_ShowInList}"
                                                         Command="{Binding $parent[UserControl].((vm:TodoWorkspaceViewModel)DataContext).OpenInListCommand}"
                                                         CommandParameter="{Binding}"><v:TodoIcon Kind="arrow" Width="14" Height="14" Opacity="0.6" /></Button>
-                                                <Button Content="+ Today" IsVisible="{Binding HasWhy}" VerticalAlignment="Center"
-                                                        AutomationProperties.Name="Add to today"
+                                                <Button Content="{x:Static res:WorkspaceStrings.Row_AddToday_Label}" IsVisible="{Binding HasWhy}" VerticalAlignment="Center"
+                                                        AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_AddToday_Name}"
                                                         Command="{Binding $parent[UserControl].((vm:TodoWorkspaceViewModel)DataContext).AddToTodayCommand}"
                                                         CommandParameter="{Binding}" />
                                                 </StackPanel>
@@ -343,7 +344,7 @@
                                                     <ItemsControl ItemsSource="{Binding Rows}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:TodoRowViewModel">
-                                                                <Border Classes="card" CornerRadius="8" ToolTip.Tip="Drag to another column to change the status · Ctrl+click selects several"
+                                                                <Border Classes="card" CornerRadius="8" ToolTip.Tip="{x:Static res:WorkspaceStrings.Card_Tip}"
                                                                         Padding="0" Margin="0,0,0,8" BoxShadow="0 1 3 0 #14000000" Opacity="{Binding RowOpacity}" ClipToBounds="True">
                                                                     <DockPanel>
                                                                     <!-- The task's @color: a band across the top of the card -->
@@ -351,10 +352,10 @@
                                                                     <!-- Like the rows of Today and Planned: a click edits the card in place, the arrow shows it in the list. -->
                                                                     <Grid ColumnDefinitions="Auto,*" Margin="10,8">
                                                                         <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}" Classes.dropped="{Binding IsDropped}"
-                                                                                Content="{Binding Box}" ToolTip.Tip="Click: done · right-click: choose a status" VerticalAlignment="Top"
-                                                                                AutomationProperties.Name="Change status"
+                                                                                Content="{Binding Box}" ToolTip.Tip="{x:Static res:WorkspaceStrings.Row_Box_Tip}" VerticalAlignment="Top"
+                                                                                AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_Box_Name}"
                                                                                 Click="OnBoxClick" PointerReleased="OnBoxPointerReleased" />
-                                                                        <Button Grid.Column="1" Classes="link" ToolTip.Tip="Click to edit · F2" AutomationProperties.Name="Edit the task here"
+                                                                        <Button Grid.Column="1" Classes="link" ToolTip.Tip="{x:Static res:WorkspaceStrings.Card_Edit_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_Edit_Name}"
                                                                                 Click="OnRowEdit" Padding="6,4" BorderThickness="1" BorderBrush="Transparent" FocusAdorner="{x:Null}"
                                                                                 Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">
                                                                             <StackPanel>
@@ -364,7 +365,7 @@
                                                                                         <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="3" /></ItemsPanelTemplate>
                                                                                     </ItemsControl.ItemsPanel>
                                                                                     <ItemsControl.ItemTemplate>
-                                                                                        <DataTemplate x:DataType="sys:String"><Button Classes="badge" Content="{Binding}" Click="OnRowBadgeClick" ContextRequested="OnRowBadgeContext" AutomationProperties.Name="{Binding}" AutomationProperties.HelpText="Badge: shows only the tasks that have it; the context menu converts it" ToolTip.Tip="Click to show only these tasks · right-click to convert" /></DataTemplate>
+                                                                                        <DataTemplate x:DataType="sys:String"><Button Classes="badge" Content="{Binding}" Click="OnRowBadgeClick" ContextRequested="OnRowBadgeContext" AutomationProperties.Name="{Binding}" AutomationProperties.HelpText="{x:Static res:WorkspaceStrings.Badge_Help}" ToolTip.Tip="{x:Static res:WorkspaceStrings.Badge_Tip}" /></DataTemplate>
                                                                                     </ItemsControl.ItemTemplate>
                                                                                 </ItemsControl>
                                                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="Medium" LineHeight="19" />
@@ -385,7 +386,7 @@
                                                                                 </ItemsControl>
                                                                                 <!-- Progress on the left, the people on the right -->
                                                                                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasFooter}" Margin="0,8,0,0">
-                                                                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasProgress}" VerticalAlignment="Center" ToolTip.Tip="Progress: @progress on the task, or its closed subtasks">
+                                                                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasProgress}" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:WorkspaceStrings.Card_Progress_Tip}">
                                                                                         <ProgressBar Value="{Binding Progress}" Maximum="100" Height="4" MinHeight="4" MinWidth="40" CornerRadius="2" VerticalAlignment="Center" />
                                                                                         <TextBlock Grid.Column="1" Text="{Binding ProgressText}" FontSize="11" Foreground="{DynamicResource text-200}" Margin="6,0,0,0" VerticalAlignment="Center" />
                                                                                     </Grid>
@@ -414,8 +415,8 @@
                                                                         </Button>
                                                                         <TextBox Grid.Column="1" Classes="field" IsVisible="{Binding IsEditing}" Text="{Binding EditText}"
                                                                                  Padding="6,4" MinHeight="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Top" TextWrapping="Wrap"
-                                                                                 KeyDown="OnRowEditKeyDown" LostFocus="OnRowEditLostFocus" AttachedToVisualTree="OnRowEditShown" AutomationProperties.Name="Edit the task" />
-                                                                        <Button Grid.Column="1" Classes="ghost open" ToolTip.Tip="Show in the list" AutomationProperties.Name="Show in the list"
+                                                                                 KeyDown="OnRowEditKeyDown" LostFocus="OnRowEditLostFocus" AttachedToVisualTree="OnRowEditShown" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_EditBox_Name}" />
+                                                                        <Button Grid.Column="1" Classes="ghost open" ToolTip.Tip="{x:Static res:WorkspaceStrings.Row_ShowInList}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_ShowInList}"
                                                                                 VerticalAlignment="Top" HorizontalAlignment="Right" Padding="4" MinWidth="24" MinHeight="24" Margin="0,-2,-4,0"
                                                                                 Command="{Binding $parent[UserControl].((vm:TodoWorkspaceViewModel)DataContext).OpenInListCommand}"
                                                                                 CommandParameter="{Binding}"><v:TodoIcon Kind="arrow" Width="14" Height="14" Opacity="0.6" /></Button>
@@ -428,7 +429,7 @@
                                                     <!-- A closed column shows its first cards; the rest wait for a click, so a big sheet's board stays quick -->
                                                     <Button Classes="ghost" IsVisible="{Binding HasMore}" Content="{Binding MoreText}" Command="{Binding ShowMoreCommand}"
                                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="12"
-                                                            ToolTip.Tip="Show every card of this column" AutomationProperties.Name="{Binding MoreText}" />
+                                                            ToolTip.Tip="{x:Static res:WorkspaceStrings.Column_ShowAll_Tip}" AutomationProperties.Name="{Binding MoreText}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -485,26 +486,26 @@
                         </Button>
                         </Panel>
                         <Panel x:Name="PartOpen">
-                        <Button Classes="sb" Click="OnProgressOpenClick" IsVisible="{Binding ProgressOpen.Length}" ToolTip.Tip="Show the open tasks">
+                        <Button Classes="sb" Click="OnProgressOpenClick" IsVisible="{Binding ProgressOpen.Length}" ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_Open_Tip}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="{Binding ProgressOpen}" Foreground="{DynamicResource text-300}" />
                                 <ProgressBar Width="48" Height="4" MinHeight="4" MinWidth="0" Minimum="0" Maximum="100" Value="{Binding ProgressDone}" VerticalAlignment="Center"
-                                             CornerRadius="2" Background="{DynamicResource fill-300}" Foreground="{DynamicResource text-brand}" ToolTip.Tip="Done out of all tasks" />
+                                             CornerRadius="2" Background="{DynamicResource fill-300}" Foreground="{DynamicResource text-brand}" ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_Progress_Tip}" />
                             </StackPanel>
                         </Button>
                         </Panel>
                         <Panel x:Name="PartDoing">
-                        <Button Classes="sb" Click="OnProgressDoingClick" IsVisible="{Binding ProgressDoing.Length}" ToolTip.Tip="Show the tasks in progress">
+                        <Button Classes="sb" Click="OnProgressDoingClick" IsVisible="{Binding ProgressDoing.Length}" ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_Doing_Tip}">
                             <TextBlock Text="{Binding ProgressDoing}" />
                         </Button>
                         </Panel>
                         <Panel x:Name="PartOverdue">
-                        <Button Classes="sb" Click="OnProgressOverdueClick" IsVisible="{Binding ProgressOverdue.Length}" ToolTip.Tip="Show the open tasks past their due date">
+                        <Button Classes="sb" Click="OnProgressOverdueClick" IsVisible="{Binding ProgressOverdue.Length}" ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_Overdue_Tip}">
                             <TextBlock Text="{Binding ProgressOverdue}" Foreground="{DynamicResource accent-danger-500}" FontWeight="SemiBold" />
                         </Button>
                         </Panel>
                         <Panel x:Name="PartToday">
-                        <Button Classes="sb" Click="OnTodayLoadClick" IsVisible="{Binding TodayLoad.Length}" ToolTip.Tip="Estimates planned for today · open Today">
+                        <Button Classes="sb" Click="OnTodayLoadClick" IsVisible="{Binding TodayLoad.Length}" ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_TodayLoad_Tip}">
                             <TextBlock Text="{Binding TodayLoad}" />
                         </Button>
                         </Panel>
@@ -512,13 +513,13 @@
                     <Border x:Name="ToastBar" IsVisible="False" Background="{DynamicResource accent-brand-100}" CornerRadius="5" Height="22" Padding="10,0,3,0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock x:Name="ToastText" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" MaxWidth="560" TextTrimming="CharacterEllipsis" />
-                            <Button x:Name="ToastUndo" Classes="sb" Content="Undo" Foreground="{DynamicResource text-brand}" FontWeight="SemiBold" Click="OnToastUndo" IsVisible="False" />
+                            <Button x:Name="ToastUndo" Classes="sb" Content="{x:Static res:WorkspaceStrings.StatusBar_Undo}" Foreground="{DynamicResource text-brand}" FontWeight="SemiBold" Click="OnToastUndo" IsVisible="False" />
                         </StackPanel>
                     </Border>
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Panel x:Name="PartSelection">
                         <Button x:Name="SelectionPart" Classes="sb" Click="OnSelectionPartClick" IsVisible="{Binding SelectionText.Length}" Background="{DynamicResource accent-brand-100}"
-                                ToolTip.Tip="Set a status for all of them">
+                                ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_Selection_Tip}">
                             <TextBlock Text="{Binding SelectionText}" Foreground="{DynamicResource text-brand}" FontWeight="SemiBold" />
                         </Button>
                         </Panel>
@@ -528,13 +529,13 @@
                         </Button>
                         </Panel>
                         <Panel x:Name="PartWrap">
-                        <Button x:Name="WrapPart" Classes="sb" Click="OnWrapPartClick" ToolTip.Tip="Word wrap (Alt+Z)">
-                            <TextBlock x:Name="WrapPartText" Text="Wrap off" />
+                        <Button x:Name="WrapPart" Classes="sb" Click="OnWrapPartClick" ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_Wrap_Tip}">
+                            <TextBlock x:Name="WrapPartText" Text="{x:Static res:WorkspaceStrings.StatusBar_Wrap_Off}" />
                         </Button>
                         </Panel>
                         <Panel x:Name="PartShortcuts">
-                        <Button Classes="hyper" Content="Shortcuts" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
-                                ToolTip.Tip="Keyboard shortcuts (Ctrl+/)" AutomationProperties.Name="Keyboard shortcuts" x:Name="ShortcutsButton" />
+                        <Button Classes="hyper" Content="{x:Static res:WorkspaceStrings.StatusBar_Shortcuts}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
+                                ToolTip.Tip="{x:Static res:WorkspaceStrings.StatusBar_Shortcuts_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.StatusBar_Shortcuts_Name}" x:Name="ShortcutsButton" />
                         </Panel>
                     </StackPanel>
                 </Grid>
@@ -549,16 +550,16 @@
                     <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource accent-brand-100}" Margin="0,0,10,0">
                         <v:TodoIcon Kind="help" Width="16" Height="16" Foreground="{DynamicResource text-brand}" />
                     </Border>
-                    <TextBlock Grid.Column="1" Text="How this list works" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
-                    <Button Grid.Column="2" Classes="ghost" Click="OnCloseGuide" AutomationProperties.Name="Close the guide" ToolTip.Tip="Close (F1)"><v:TodoIcon Kind="close" Width="14" Height="14" /></Button>
+                    <TextBlock Grid.Column="1" Text="{x:Static res:WorkspaceStrings.Guide_Title}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
+                    <Button Grid.Column="2" Classes="ghost" Click="OnCloseGuide" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Guide_Close_Name}" ToolTip.Tip="{x:Static res:WorkspaceStrings.Guide_Close_Tip}"><v:TodoIcon Kind="close" Width="14" Height="14" /></Button>
                 </Grid>
                 <ScrollViewer Grid.Row="1">
                     <StackPanel Margin="18,0,18,20" Spacing="16">
-                        <TextBlock Text="It's a plain text file. Each task is a line that starts with a status box; everything else is yours to write."
+                        <TextBlock Text="{x:Static res:WorkspaceStrings.Guide_Intro}"
                                    TextWrapping="Wrap" Foreground="{DynamicResource text-300}" LineHeight="20" />
 
                         <StackPanel Spacing="8">
-                            <TextBlock Text="WRITING A TASK" Classes="eyebrow" />
+                            <TextBlock Text="{x:Static res:WorkspaceStrings.Guide_Writing}" Classes="eyebrow" />
                             <Border Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="10" Padding="4,6">
                                 <ItemsControl x:Name="SyntaxList" Grid.IsSharedSizeScope="True">
                                     <ItemsControl.ItemTemplate>
@@ -577,17 +578,17 @@
                         </StackPanel>
 
                         <StackPanel Spacing="8">
-                            <TextBlock Text="EXAMPLE" Classes="eyebrow" />
+                            <TextBlock Text="{x:Static res:WorkspaceStrings.Guide_Example}" Classes="eyebrow" />
                             <Border Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="10" Padding="12,10">
                                 <TextBlock Classes="code" TextWrapping="Wrap" Text="[ ] Renew the cert -> friday !! @@ops #ana ~1h" />
                             </Border>
-                            <TextBlock Text="Dates like friday, tomorrow or dec 20 become a real date when you leave the line."
+                            <TextBlock Text="{x:Static res:WorkspaceStrings.Guide_Dates}"
                                        TextWrapping="Wrap" Classes="caption" LineHeight="18" />
                         </StackPanel>
 
                         <StackPanel Spacing="8">
-                            <TextBlock Text="THIS LIST'S SETTINGS" Classes="eyebrow" />
-                            <TextBlock Text="The lines between --- at the top of the file: statuses, board lanes, saved views and editor settings (set name = value). Use Settings or Raw to change them."
+                            <TextBlock Text="{x:Static res:WorkspaceStrings.Guide_Settings_Title}" Classes="eyebrow" />
+                            <TextBlock Text="{x:Static res:WorkspaceStrings.Guide_Settings_Text}"
                                        TextWrapping="Wrap" Classes="caption" LineHeight="18" />
                             <Border Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="10" Padding="4,6">
                                 <ItemsControl ItemsSource="{Binding HeaderGuide}">

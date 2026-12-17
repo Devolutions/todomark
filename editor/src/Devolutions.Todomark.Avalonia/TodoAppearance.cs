@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Views;
 
 using System;
 using System.Collections.Generic;
+using Devolutions.Todomark.Views.Resources;
 using global::Avalonia.Media;
 
 // Personal display preferences shared by every open sheet: the editor's text size and the badge colours. They belong to
@@ -17,14 +18,14 @@ public static class TodoAppearance
     // The badge kinds a person can recolour, with the name the menu shows.
     public static readonly (string Key, string Name)[] Kinds =
     [
-        ("Tag", "Tags"),
-        ("Category", "Categories"),
-        ("Person", "People"),
-        ("Priority", "Priority"),
-        ("Due", "Due dates"),
-        ("Link", "Links"),
-        ("Badge", "{Group} badges"),
-        ("Other", "Estimates and the rest"),
+        ("Tag", SettingsStrings.Badge_Tag),
+        ("Category", SettingsStrings.Badge_Category),
+        ("Person", SettingsStrings.Badge_Person),
+        ("Priority", SettingsStrings.Badge_Priority),
+        ("Due", SettingsStrings.Badge_Due),
+        ("Link", SettingsStrings.Badge_Link),
+        ("Badge", SettingsStrings.Badge_Group),
+        ("Other", SettingsStrings.Badge_Other),
     ];
 
     public const string DefaultFont = "Cascadia Mono,Consolas,Menlo,monospace";
@@ -32,7 +33,7 @@ public static class TodoAppearance
     // Monospace first: the file is plain text and columns line up. Proportional fonts read more like a note.
     public static readonly (string Name, string Family)[] Fonts =
     [
-        ("Cascadia Mono (default)", DefaultFont),
+        (SettingsStrings.Font_CascadiaDefault, DefaultFont),
         ("Consolas", "Consolas,Menlo,monospace"),
         ("JetBrains Mono", "JetBrains Mono,Cascadia Mono,Consolas,monospace"),
         ("Fira Code", "Fira Code,Cascadia Mono,Consolas,monospace"),
@@ -64,15 +65,15 @@ public static class TodoAppearance
 
     public static readonly (string Name, string Hex)[] Swatches =
     [
-        ("Blue", "#2563EB"),
-        ("Teal", "#0D9488"),
-        ("Green", "#16A34A"),
-        ("Amber", "#D97706"),
-        ("Orange", "#EA580C"),
-        ("Red", "#DC2626"),
-        ("Pink", "#DB2777"),
-        ("Purple", "#7C3AED"),
-        ("Slate", "#475569"),
+        (SettingsStrings.Colour_Blue, "#2563EB"),
+        (SettingsStrings.Colour_Teal, "#0D9488"),
+        (SettingsStrings.Colour_Green, "#16A34A"),
+        (SettingsStrings.Colour_Amber, "#D97706"),
+        (SettingsStrings.Colour_Orange, "#EA580C"),
+        (SettingsStrings.Colour_Red, "#DC2626"),
+        (SettingsStrings.Colour_Pink, "#DB2777"),
+        (SettingsStrings.Colour_Purple, "#7C3AED"),
+        (SettingsStrings.Colour_Slate, "#475569"),
     ];
 
     private static readonly Dictionary<string, string> Colors = new(StringComparer.OrdinalIgnoreCase);
@@ -130,15 +131,15 @@ public static class TodoAppearance
     // The status bar's parts a person can hide, by key, with the name its right-click menu shows. The last action stays.
     public static readonly (string Key, string Name)[] StatusParts =
     [
-        ("save", "Save state"),
-        ("open", "Open tasks and progress"),
-        ("doing", "Tasks in progress"),
-        ("overdue", "Overdue tasks"),
-        ("today", "Today's planned time"),
-        ("selection", "Selected tasks"),
-        ("place", "Section and line"),
-        ("wrap", "Word wrap"),
-        ("shortcuts", "Keyboard shortcuts"),
+        ("save", SettingsStrings.StatusPart_Save),
+        ("open", SettingsStrings.StatusPart_Open),
+        ("doing", SettingsStrings.StatusPart_Doing),
+        ("overdue", SettingsStrings.StatusPart_Overdue),
+        ("today", SettingsStrings.StatusPart_Today),
+        ("selection", SettingsStrings.StatusPart_Selection),
+        ("place", SettingsStrings.StatusPart_Place),
+        ("wrap", SettingsStrings.StatusPart_Wrap),
+        ("shortcuts", SettingsStrings.StatusPart_Shortcuts),
     ];
 
     private static readonly HashSet<string> HiddenParts = new(StringComparer.OrdinalIgnoreCase);

@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Devolutions.Todomark.Desktop.Resources;
 
 public partial class App : Application
 {
@@ -13,12 +14,13 @@ public partial class App : Application
     public override void Initialize()
     {
         Devolutions.Todomark.Views.TodoKeys.UsePlatformGestures();
+        Devolutions.Todomark.Views.TodoKeys.UseKeyNames(WindowStrings.Key_Ctrl, WindowStrings.Key_Shift);
         AvaloniaXamlLoader.Load(this);
 
         // The Win+Alt+N quick-add shortcut is registered on Windows only.
         if (!OperatingSystem.IsWindows() && TrayIcon.GetIcons(this) is { Count: > 0 } icons)
         {
-            icons[0].ToolTipText = "Todomark: click to add a task, double-click to open";
+            icons[0].ToolTipText = DialogStrings.Tray_Tip;
         }
     }
 

@@ -5,6 +5,10 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
+
+
 
 public sealed class TodoNavItem(string key, string name) : ObservableObject
 {
@@ -122,53 +126,53 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
                 DateOnly? end = TodoPlanning.DueEnd(due, this.WeekStartsSunday);
                 bool open = !this.Task.IsClosed;
                 string shown = DateOnly.TryParseExact(due, "yyyy-MM-dd", out DateOnly day)
-                    ? day.ToString(day.Year == today.Year ? "MMM d" : "MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)
+                    ? day.ToString(day.Year == today.Year ? ViewStrings.Date_Short : ViewStrings.Date_ShortYear, DateCulture)
                     : due;
                 bool overdue = open && end < today;
                 bool isToday = open && end == today;
-                chips.Add(new TodoCardChip(shown, overdue ? "Overdue: due " + due : isToday ? "Due today" : "Due " + due, "planned", overdue, isToday));
+                chips.Add(new TodoCardChip(shown, overdue ? Fmt(ViewStrings.Chip_Overdue_Tip, due) : isToday ? ViewStrings.Chip_DueToday_Tip : Fmt(ViewStrings.Due_Set, due), "planned", overdue, isToday));
             }
 
             if (this.Task.Children.Count > 0)
             {
                 int closed = this.Task.Children.Count(static c => c.IsClosed);
-                chips.Add(new TodoCardChip(closed + "/" + this.Task.Children.Count, closed + " of " + this.Task.Children.Count + " subtasks closed", "check"));
+                chips.Add(new TodoCardChip(closed + "/" + this.Task.Children.Count, Fmt(ViewStrings.Chip_Subtasks_Tip, closed, this.Task.Children.Count), "check"));
             }
 
             if (this.Task.Estimate > 0)
             {
-                chips.Add(new TodoCardChip("~" + TodoPlanning.FormatMinutes(this.Task.Estimate), "Estimate"));
+                chips.Add(new TodoCardChip("~" + TodoPlanning.FormatMinutes(this.Task.Estimate), ViewStrings.Chip_Estimate_Tip));
             }
 
             if (this.Task.Priority > 0)
             {
-                chips.Add(new TodoCardChip(new string('!', this.Task.Priority), "Priority " + this.Task.Priority, IsToday: this.Task.Priority == 2, IsOverdue: this.Task.Priority == 3));
+                chips.Add(new TodoCardChip(new string('!', this.Task.Priority), Fmt(ViewStrings.Chip_Priority_Tip, this.Task.Priority), IsToday: this.Task.Priority == 2, IsOverdue: this.Task.Priority == 3));
             }
 
             if (this.Task.Category != null)
             {
-                chips.Add(new TodoCardChip("@@" + this.Task.Category, "Category"));
+                chips.Add(new TodoCardChip("@@" + this.Task.Category, ViewStrings.Chip_Category_Tip));
             }
 
             int notes = this.Task.Notes.Count + (this.Task.Description.Count > 0 ? 1 : 0);
             if (notes > 0)
             {
-                chips.Add(new TodoCardChip("≡ " + notes, "Notes and description under the task"));
+                chips.Add(new TodoCardChip("≡ " + notes, ViewStrings.Chip_Notes_Tip));
             }
 
             if (blockedBy != null)
             {
-                chips.Add(new TodoCardChip("waits for ^" + blockedBy, "Blocked until that task is closed", "warning"));
+                chips.Add(new TodoCardChip(Fmt(ViewStrings.Waits_For, "^" + blockedBy), ViewStrings.Chip_Blocked_Tip, "warning"));
             }
 
             if (this.SheetName != null)
             {
-                chips.Add(new TodoCardChip(this.SheetName, "From this sheet", "file"));
+                chips.Add(new TodoCardChip(this.SheetName, ViewStrings.Chip_Sheet_Tip, "file"));
             }
 
             if (this.Task.Section != null && showSection)
             {
-                chips.Add(new TodoCardChip(this.Task.Section.Name, "Section"));
+                chips.Add(new TodoCardChip(this.Task.Section.Name, ViewStrings.Chip_Section_Tip));
             }
 
             return chips;
@@ -314,12 +318,12 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
             if (blockedBy != null)
             {
-                parts.Add("⛔ waits for ^" + blockedBy);
+                parts.Add("⛔ " + Fmt(ViewStrings.Waits_For, "^" + blockedBy));
             }
 
             if (this.Task.Section != null && showSection)
             {
-                parts.Add("in " + this.Task.Section.Name);
+                parts.Add(Fmt(ViewStrings.Details_InSection, this.Task.Section.Name));
             }
 
             return string.Join("   ", parts);
@@ -362,7 +366,7 @@ public sealed class TodoBoardColumnViewModel
 
     public bool HasMore => this.Total > this.Rows.Count;
 
-    public string MoreText => "Show " + (this.Total - this.Rows.Count).ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " more";
+    public string MoreText => Fmt(ViewStrings.Board_ShowMore, (this.Total - this.Rows.Count).ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
 
     public System.Windows.Input.ICommand ShowMoreCommand { get; }
 }
@@ -383,18 +387,18 @@ public sealed class TodoGroupViewModel(TodoViewGroup group, IEnumerable<TodoRowV
 {
     public string Name { get; } = group.Name;
 
-    public string Total { get; } = group.Total > 0 ? TodoPlanning.FormatMinutes(group.Total) + " planned" : string.Empty;
+    public string Total { get; } = group.Total > 0 ? Fmt(ViewStrings.Group_Planned, TodoPlanning.FormatMinutes(group.Total)) : string.Empty;
 
     public bool IsSuggestion { get; } = group.IsSuggestion;
 
-    public string Hint => this.IsSuggestion ? "Suggestions: press + to add one to today" : string.Empty;
+    public string Hint => this.IsSuggestion ? ViewStrings.Group_SuggestionHint : string.Empty;
 
     public List<TodoRowViewModel> Rows { get; } = rows.ToList();
 
     public bool IsEmpty => this.Rows.Count == 0;
 
     // What fills an empty group in, said where the user is looking.
-    public string EmptyText { get; init; } = "Nothing here yet.";
+    public string EmptyText { get; init; } = ViewStrings.Empty_Default;
 }
 
 // The state behind the workspace: the file text, the current view, and edits as whole new line lists. The editor applies
@@ -462,7 +466,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     public Func<IReadOnlyList<TodoWorkspaceViewModel>>? OtherSheets { get; set; }
 
     // The name a row of this sheet carries in another sheet's "All open sheets" view.
-    public string SheetName => this.FilePath is { } path ? System.IO.Path.GetFileNameWithoutExtension(path) : "Unsaved sheet";
+    public string SheetName => this.FilePath is { } path ? System.IO.Path.GetFileNameWithoutExtension(path) : ViewStrings.Sheet_Unsaved;
 
     private bool allSheets;
 
@@ -556,7 +560,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         string? path = TodoLinks.ResolveFile(link.File, this.FilePath);
         if (path == null)
         {
-            this.Status = "No sheet named " + link.File + " next to this one";
+            this.Status = Fmt(ViewStrings.Status_NoSheetNamed, link.File);
             return;
         }
 
@@ -568,7 +572,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         int line = TodoLinks.FindLine(this.Document, link);
         if (line < 0)
         {
-            this.Status = "Link target not found: " + (link.Heading ?? "^" + link.Id);
+            this.Status = Fmt(ViewStrings.Status_LinkNotFound, link.Heading ?? "^" + link.Id);
             return;
         }
 
@@ -620,26 +624,34 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public bool HasHeader => this.document.Header.Start >= 0;
 
-    public string SettingsTip => "Statuses, board lanes, saved views and editor settings. Now: " + this.HeaderSummary;
+    public string SettingsTip => Fmt(ViewStrings.Settings_Tip, this.HeaderSummary);
+
+    private static string LaneName(string kind) => kind switch
+    {
+        "section" => ViewStrings.Lane_Section,
+        "category" => ViewStrings.Lane_Category,
+        "person" => ViewStrings.Lane_Person,
+        _ => kind,
+    };
 
     public string HeaderSummary
     {
         get
         {
             TodoHeader header = this.document.Header;
-            List<string> parts = [this.document.Statuses.Count + " statuses"];
+            List<string> parts = [Plural.Pick(this.document.Statuses.Count, ViewStrings.Summary_Statuses_One, ViewStrings.Summary_Statuses_Other)];
             if (TodoBoard.LaneKind(header) != "none")
             {
-                parts.Add("board lanes by " + TodoBoard.LaneKind(header));
+                parts.Add(Fmt(ViewStrings.Summary_Lanes, LaneName(TodoBoard.LaneKind(header))));
             }
 
             int views = TodoViews.SavedViews(header).Count;
             if (views > 0)
             {
-                parts.Add(views + (views == 1 ? " saved view" : " saved views"));
+                parts.Add(Plural.Pick(views, ViewStrings.Summary_Views_One, ViewStrings.Summary_Views_Other));
             }
 
-            return "List settings: " + string.Join(", ", parts);
+            return Fmt(ViewStrings.Summary_Prefix, string.Join(", ", parts));
         }
     }
 
@@ -669,29 +681,29 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public string ViewDescription => this.currentView switch
     {
-        ListKey => "The whole file. Type tasks as lines starting with [ ].",
-        BoardKey => "One column per status. Click a box for done, right-click it to choose a status; Ctrl+← → moves a card, 1…6 colour it.",
-        TodoViews.Today => "Tasks marked for today (Ctrl+T), and suggestions due soon.",
-        TodoViews.Planned => "Open tasks with a due date (-> date), by when they are due.",
-        TodoViews.Important => "Open tasks with a priority (!, !! or !!!).",
-        SearchKey => "Words, or the saved-view syntax: @tag @@category #person [x] open closed in:Section -word.",
-        _ => "Saved view: " + TodoViews.SavedViews(this.document.Header).FirstOrDefault(v => v.Name == this.currentView)?.Query + this.UnsupportedNotice(),
+        ListKey => ViewStrings.View_List_Desc,
+        BoardKey => ViewStrings.View_Board_Desc,
+        TodoViews.Today => ViewStrings.View_Today_Desc,
+        TodoViews.Planned => ViewStrings.View_Planned_Desc,
+        TodoViews.Important => ViewStrings.View_Important_Desc,
+        SearchKey => ViewStrings.View_Search_Desc,
+        _ => Fmt(ViewStrings.View_Saved_Desc, TodoViews.SavedViews(this.document.Header).FirstOrDefault(v => v.Name == this.currentView)?.Query + this.UnsupportedNotice()),
     };
 
     // An empty view says how a task gets into it, not just that there is none.
-    private string EmptyTextFor(TodoViewGroup group) => group.IsSuggestion ? "Nothing due soon." : this.currentView switch
+    private string EmptyTextFor(TodoViewGroup group) => group.IsSuggestion ? ViewStrings.Empty_SoonDue : this.currentView switch
     {
-        TodoViews.Today => "Nothing for today yet. In the list, Ctrl+T on a task puts it here.",
-        TodoViews.Planned => "No dates yet. Type a date after a task, like -> friday.",
-        TodoViews.Important => "No priorities yet. Ctrl+Shift+1…3 on a task, or end it with !, !! or !!!.",
-        SearchKey => "No task matches.",
-        _ => "Nothing here yet.",
+        TodoViews.Today => ViewStrings.Empty_Today,
+        TodoViews.Planned => ViewStrings.Empty_Planned,
+        TodoViews.Important => ViewStrings.Empty_Important,
+        SearchKey => ViewStrings.Empty_Search,
+        _ => ViewStrings.Empty_Default,
     };
 
     private string UnsupportedNotice()
     {
         IReadOnlyList<string> terms = TodoViews.UnsupportedTerms(this.document, this.currentView, this.Now);
-        return terms.Count == 0 ? string.Empty : "  ·  Not applied here: " + string.Join(", ", terms);
+        return terms.Count == 0 ? string.Empty : "  ·  " + Fmt(ViewStrings.View_NotApplied, string.Join(", ", terms));
     }
 
     public string CurrentView
@@ -724,7 +736,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
     }
 
-    public string ViewTitle => this.currentView == SearchKey ? "Search" : this.NavItems.FirstOrDefault(n => n.Key == this.currentView)?.Name ?? "List";
+    public string ViewTitle => this.currentView == SearchKey ? ViewStrings.View_Search_Title : this.NavItems.FirstOrDefault(n => n.Key == this.currentView)?.Name ?? Resources.Strings.Nav_List;
 
     // Typing shows the matching tasks of this sheet; clearing it returns to the view the search started from.
     public string SearchText
@@ -794,7 +806,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private string QuickAddTarget => this.QuickAddSection?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
 
-    public string QuickAddPlaceholder => "Add a task to " + this.QuickAddTarget + " (" + (OperatingSystem.IsMacOS() ? "⌘N" : "Ctrl+N") + "), e.g. Call the ISP friday @@ops ~30m";
+    public string QuickAddPlaceholder => Fmt(ViewStrings.QuickAdd_Placeholder, this.QuickAddTarget, OperatingSystem.IsMacOS() ? "⌘N" : Fmt(ViewStrings.Guide_StatusKey, "N"));
 
     public string Status
     {
@@ -832,17 +844,17 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         {
             string kind = s.Kind switch
             {
-                TodoStatusKind.Closed => "closed",
-                TodoStatusKind.Active => "in progress",
-                _ => "open",
+                TodoStatusKind.Closed => ViewStrings.Guide_Kind_Closed,
+                TodoStatusKind.Active => ViewStrings.Guide_Kind_Active,
+                _ => ViewStrings.Guide_Kind_Open,
             };
-            lines.Add(new TodoGuideLine("[" + s.Char + "]", s.Name + " (" + kind + ")" + (n <= 9 ? "  ·  Ctrl+" + n : string.Empty)));
+            lines.Add(new TodoGuideLine("[" + s.Char + "]", s.Name + " (" + kind + ")" + (n <= 9 ? "  ·  " + Fmt(ViewStrings.Guide_StatusKey, n) : string.Empty)));
             n++;
         }
 
         TodoHeader header = this.document.Header;
         string lane = TodoBoard.LaneKind(header);
-        lines.Add(new TodoGuideLine("lanes", lane == "none" ? "Board has one lane (add “lanes section” to the header to split it)" : "Board lanes by " + lane));
+        lines.Add(new TodoGuideLine("lanes", lane == "none" ? ViewStrings.Guide_OneLane : Fmt(ViewStrings.Guide_Lanes, LaneName(lane))));
         foreach (TodoSavedView view in TodoViews.SavedViews(header))
         {
             lines.Add(new TodoGuideLine("view", view.Name + " = " + view.Query));
@@ -852,13 +864,13 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         Dictionary<string, string> set = TodoSettings.Read(header);
         foreach (TodoSettingInfo info in TodoSettings.Known.Where(static k => Supported.Contains(k.Name)))
         {
-            string value = set.TryGetValue(info.Name, out string? v) ? v : info.Default + " (default)";
+            string value = set.TryGetValue(info.Name, out string? v) ? v : Fmt(ViewStrings.Guide_Default, info.Default);
             lines.Add(new TodoGuideLine("set", info.Name + " = " + value + " · " + info.Meaning));
         }
 
         foreach ((string name, string value) in set.Where(static s => !Supported.Contains(s.Key)))
         {
-            lines.Add(new TodoGuideLine("set", name + " = " + value + " · not applied by this editor"));
+            lines.Add(new TodoGuideLine("set", Fmt(ViewStrings.Guide_NotApplied, name, value)));
         }
 
         if (!lines.Select(static l => l).SequenceEqual(this.HeaderGuide))
@@ -898,13 +910,13 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         string query = this.searchText.Trim();
         if (TodoHeaderEdits.AddView(this.document, query, query) is not { } lines)
         {
-            this.Status = query.Length == 0 ? "Type a search first" : "“" + query + "” is already in the side panel";
+            this.Status = query.Length == 0 ? ViewStrings.Status_TypeSearchFirst : Fmt(ViewStrings.Status_AlreadyPinned, query);
             return;
         }
 
         this.Apply(lines);
         this.CurrentView = query;
-        this.Status = "Added “" + query + "” to the side panel  ·  Ctrl+Z undoes it";
+        this.Status = Undoable(Fmt(ViewStrings.Status_Pinned, query));
     }
 
     public void UnpinView(string name)
@@ -912,7 +924,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         if (TodoHeaderEdits.RemoveView(this.document, name) is { } lines)
         {
             this.Apply(lines);
-            this.Status = "Removed “" + name + "” from the side panel  ·  Ctrl+Z undoes it";
+            this.Status = Undoable(Fmt(ViewStrings.Status_Unpinned, name));
         }
     }
 
@@ -939,7 +951,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
 
         this.Apply(lines);
-        this.Status = "Moved here from another sheet, into " + TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
+        this.Status = Fmt(ViewStrings.Status_ReceivedFromSheet, TodoSettings.Get(this.document, TodoSettings.Inbox).Trim());
     }
 
     // A row may be another open sheet's: the change goes to that sheet's file.
@@ -984,7 +996,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         // overwrite another task, so the edit is dropped and said so.
         if (row.Line >= lines.Count || lines[row.Line] != row.EditOriginal)
         {
-            this.Status = "The sheet changed while you were editing, so the edit was not saved: edit the task again";
+            this.Status = ViewStrings.Status_SheetChanged;
             this.RefreshIfDeferred();
             return;
         }
@@ -1033,7 +1045,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         TodoOutlineEntry? section = sectionIndex is int i && i >= 0 && i < outline.Count ? outline[i] : null;
         string target = section?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
         this.Apply(TodoActions.QuickAdd(this.document, text.Trim(), this.Now, section?.Line));
-        this.Status = "Added to " + target;
+        this.Status = Fmt(ViewStrings.Status_AddedTo, target);
         return target;
     }
 
@@ -1061,12 +1073,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         string target = this.QuickAddTarget;
         this.Apply(TodoActions.QuickAdd(this.document, text, this.Now, this.QuickAddSection?.Line));
         this.QuickAddText = string.Empty;
-        this.Status = "Added to " + target;
+        this.Status = Fmt(ViewStrings.Status_AddedTo, target);
     }
 
     private void RefreshNav()
     {
-        List<(string Key, string Name)> wanted = [(ListKey, "List"), (BoardKey, "Board"), (string.Empty, string.Empty), (TodoViews.Today, "Today"), (TodoViews.Planned, "Planned"), (TodoViews.Important, "Important")];
+        List<(string Key, string Name)> wanted = [(ListKey, Resources.Strings.Nav_List), (BoardKey, Resources.Strings.Nav_Board), (string.Empty, string.Empty), (TodoViews.Today, Resources.Strings.Nav_Today), (TodoViews.Planned, Resources.Strings.Nav_Planned), (TodoViews.Important, Resources.Strings.Nav_Important)];
         List<TodoSavedView> saved = TodoViews.SavedViews(this.document.Header).ToList();
         if (saved.Count > 0)
         {
@@ -1296,9 +1308,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         foreach ((string name, bool suggestion, string? empty, List<TodoRowViewModel> unordered) in merged.OrderBy(g => TodoViews.GroupOrder(this.currentView, g.Name)))
         {
             List<TodoRowViewModel> rows = TodoViews.OrderInGroup(this.currentView, unordered, static r => r.Task, r => (r.Owner ?? this).document, now);
-            string title = this.currentView == SearchKey ? CountName(found) + " in " + sheets.Count + " sheets" : name;
+            string title = this.currentView == SearchKey ? Fmt(ViewStrings.Search_InSheets, CountName(found), sheets.Count) : name;
             TodoViewGroup group = new(title, [.. rows.Select(static r => r.Task)], TodoViews.TotalMinutes(rows.Select(static r => r.Task)), suggestion);
-            this.Groups.Add(new TodoGroupViewModel(group, rows) { EmptyText = empty ?? "Nothing here yet." });
+            this.Groups.Add(new TodoGroupViewModel(group, rows) { EmptyText = empty ?? ViewStrings.Empty_Default });
         }
     }
 
@@ -1308,12 +1320,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         return [.. this.document.AllTasks().Where(match)];
     }
 
-    private static string CountName(int count) => count switch
-    {
-        0 => "No task matches",
-        1 => "1 task",
-        _ => count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " tasks",
-    };
+    private static string CountName(int count) => count == 0 ? ViewStrings.Search_NoMatch : Plural.Pick(count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other);
 
     private List<TodoViewGroup> SearchGroups(DateTime now)
     {

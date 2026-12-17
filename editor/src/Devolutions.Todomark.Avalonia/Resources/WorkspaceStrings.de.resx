@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_Views" xml:space="preserve"><value>Ansichten</value></data>
+  <data name="Nav_Unpin" xml:space="preserve"><value>Aus der Seitenleiste entfernen</value></data>
+  <data name="Nav_PinSearch_Tip" xml:space="preserve"><value>Diese Suche an die Seitenleiste anheften</value></data>
+  <data name="Nav_PinSearch_Name" xml:space="preserve"><value>Diese Suche anheften</value></data>
+  <data name="Sections_Name" xml:space="preserve"><value>Abschnitte</value></data>
+  <data name="View_Close_Tip" xml:space="preserve"><value>Diese Ansicht schließen und zur ganzen Liste zurückkehren (Esc)</value></data>
+  <data name="View_Close_Name" xml:space="preserve"><value>Ansicht schließen</value></data>
+  <data name="QuickAdd_Name" xml:space="preserve"><value>Aufgabe hinzufügen</value></data>
+  <data name="Toolbar_Views_Tip" xml:space="preserve"><value>Ansichtenleiste (Strg+B)</value></data>
+  <data name="Toolbar_Views_Name" xml:space="preserve"><value>Ansichtenleiste</value></data>
+  <data name="Toolbar_Settings_Name" xml:space="preserve"><value>Listeneinstellungen</value></data>
+  <data name="Toolbar_Raw_Tip" xml:space="preserve"><value>Rohtext: die Datei genau so, wie sie gespeichert ist (Strg+R)</value></data>
+  <data name="Toolbar_Raw_Name" xml:space="preserve"><value>Rohtext</value></data>
+  <data name="Toolbar_Guide_Tip" xml:space="preserve"><value>So funktioniert diese Liste (F1)</value></data>
+  <data name="Toolbar_Guide_Name" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="AllSheets_Label" xml:space="preserve"><value>Alle offenen Blätter</value></data>
+  <data name="AllSheets_Tip" xml:space="preserve"><value>Die Aufgaben aller offenen Blätter hier anzeigen, jeweils mit dem Namen ihres Blatts</value></data>
+  <data name="Editor_Watermark" xml:space="preserve"><value>- und ein Leerzeichen beginnen eine Aufgabe, Eingabe fügt die nächste hinzu, Eingabe auf einer leeren beendet die Liste · # beginnt einen Abschnitt · normaler Text bleibt eine Notiz · F1: so funktioniert es</value></data>
+  <data name="Row_Box_Tip" xml:space="preserve"><value>Klick: erledigt · Rechtsklick: Status wählen</value></data>
+  <data name="Row_Box_Name" xml:space="preserve"><value>Status ändern</value></data>
+  <data name="Row_Edit_Name" xml:space="preserve"><value>Aufgabe hier bearbeiten</value></data>
+  <data name="Row_EditBox_Name" xml:space="preserve"><value>Aufgabe bearbeiten</value></data>
+  <data name="Row_ShowInList" xml:space="preserve"><value>In der Liste anzeigen</value></data>
+  <data name="Row_AddToday_Label" xml:space="preserve"><value>+ Heute</value></data>
+  <data name="Row_AddToday_Name" xml:space="preserve"><value>Zu Heute hinzufügen</value></data>
+  <data name="Badge_Help" xml:space="preserve"><value>Badge: zeigt nur die Aufgaben, die es haben; das Kontextmenü wandelt es um</value></data>
+  <data name="Badge_Tip" xml:space="preserve"><value>Klicken, um nur diese Aufgaben zu zeigen · Rechtsklick zum Umwandeln</value></data>
+  <data name="Card_Tip" xml:space="preserve"><value>In eine andere Spalte ziehen, um den Status zu ändern · Strg+Klick wählt mehrere aus</value></data>
+  <data name="Card_Edit_Tip" xml:space="preserve"><value>Klicken zum Bearbeiten · F2</value></data>
+  <data name="Card_Progress_Tip" xml:space="preserve"><value>Fortschritt: @progress der Aufgabe oder ihre geschlossenen Unteraufgaben</value></data>
+  <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Alle Karten dieser Spalte anzeigen</value></data>
+  <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Die offenen Aufgaben anzeigen</value></data>
+  <data name="StatusBar_Progress_Tip" xml:space="preserve"><value>Erledigt von allen Aufgaben</value></data>
+  <data name="StatusBar_Doing_Tip" xml:space="preserve"><value>Die Aufgaben in Arbeit anzeigen</value></data>
+  <data name="StatusBar_Overdue_Tip" xml:space="preserve"><value>Die überfälligen offenen Aufgaben anzeigen</value></data>
+  <data name="StatusBar_TodayLoad_Tip" xml:space="preserve"><value>Für heute geplante Schätzungen · Heute öffnen</value></data>
+  <data name="StatusBar_Undo" xml:space="preserve"><value>Rückgängig</value></data>
+  <data name="StatusBar_Selection_Tip" xml:space="preserve"><value>Einen Status für alle festlegen</value></data>
+  <data name="StatusBar_Wrap_Tip" xml:space="preserve"><value>Zeilenumbruch (Alt+Z)</value></data>
+  <data name="StatusBar_Wrap_Off" xml:space="preserve"><value>Kein Umbruch</value></data>
+  <data name="StatusBar_Shortcuts" xml:space="preserve"><value>Tastenkürzel</value></data>
+  <data name="StatusBar_Shortcuts_Tip" xml:space="preserve"><value>Tastenkürzel (Strg+/)</value></data>
+  <data name="StatusBar_Shortcuts_Name" xml:space="preserve"><value>Tastenkürzel</value></data>
+  <data name="Guide_Title" xml:space="preserve"><value>So funktioniert diese Liste</value></data>
+  <data name="Guide_Close_Name" xml:space="preserve"><value>Anleitung schließen</value></data>
+  <data name="Guide_Close_Tip" xml:space="preserve"><value>Schließen (F1)</value></data>
+  <data name="Guide_Intro" xml:space="preserve"><value>Es ist eine einfache Textdatei. Jede Aufgabe ist eine Zeile, die mit einem Statusfeld beginnt; alles andere schreiben Sie selbst.</value></data>
+  <data name="Guide_Writing" xml:space="preserve"><value>AUFGABE SCHREIBEN</value></data>
+  <data name="Guide_Example" xml:space="preserve"><value>BEISPIEL</value></data>
+  <data name="Guide_Dates" xml:space="preserve"><value>Englische Datumsangaben wie friday, tomorrow oder dec 20 werden zu einem echten Datum, wenn Sie die Zeile verlassen.</value></data>
+  <data name="Guide_Settings_Title" xml:space="preserve"><value>EINSTELLUNGEN DIESER LISTE</value></data>
+  <data name="Guide_Settings_Text" xml:space="preserve"><value>Die Zeilen zwischen --- am Anfang der Datei: Status, Board-Bahnen, gespeicherte Ansichten und Editor-Einstellungen (set Name = Wert). Ändern Sie sie über Einstellungen oder Rohtext.</value></data>
+  <data name="Syntax_Boxes" xml:space="preserve"><value>Offen, erledigt; andere Felder sind die Status oben</value></data>
+  <data name="Syntax_Due" xml:space="preserve"><value>Fälligkeit</value></data>
+  <data name="Syntax_Start" xml:space="preserve"><value>Nicht vorher beginnen</value></data>
+  <data name="Syntax_Priority" xml:space="preserve"><value>Priorität</value></data>
+  <data name="Syntax_Estimate" xml:space="preserve"><value>Schätzung</value></data>
+  <data name="Syntax_Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Syntax_Person" xml:space="preserve"><value>Person</value></data>
+  <data name="Syntax_Tag" xml:space="preserve"><value>Tag, mit optionalem Wert</value></data>
+  <data name="Syntax_Every" xml:space="preserve"><value>Wiederholt sich; Schließen öffnet die nächste</value></data>
+  <data name="Syntax_Remind" xml:space="preserve"><value>Erinnerung</value></data>
+  <data name="Syntax_Id" xml:space="preserve"><value>Eine Aufgabe benennen; auf eine andere warten</value></data>
+  <data name="Syntax_Link" xml:space="preserve"><value>Link zu einem Blatt, einer Überschrift oder einer ^id; Rechtsklick auf eine Zeile kopiert einen</value></data>
+  <data name="Syntax_Property" xml:space="preserve"><value>Eigenschaftszeile unter einer Aufgabe</value></data>
+  <data name="Syntax_Section" xml:space="preserve"><value>Abschnitt</value></data>
+  <data name="Shortcut_Search_Keys" xml:space="preserve"><value>Strg+K</value></data>
+  <data name="Shortcut_Search" xml:space="preserve"><value>Suchen, zu einem Blatt, Abschnitt oder einer Aufgabe gehen oder einen Befehl ausführen</value></data>
+  <data name="Shortcut_NewTask_Keys" xml:space="preserve"><value>Eingabe</value></data>
+  <data name="Shortcut_NewTask" xml:space="preserve"><value>Neue Aufgabe darunter</value></data>
+  <data name="Shortcut_SplitLine_Keys" xml:space="preserve"><value>Umschalt+Eingabe</value></data>
+  <data name="Shortcut_SplitLine" xml:space="preserve"><value>Zeile teilen</value></data>
+  <data name="Shortcut_ToggleDone_Keys" xml:space="preserve"><value>Strg+Eingabe</value></data>
+  <data name="Shortcut_ToggleDone" xml:space="preserve"><value>Erledigt / wieder öffnen</value></data>
+  <data name="Shortcut_SetStatus_Keys" xml:space="preserve"><value>Strg+1…9</value></data>
+  <data name="Shortcut_SetStatus" xml:space="preserve"><value>Status festlegen</value></data>
+  <data name="Shortcut_SetPriority_Keys" xml:space="preserve"><value>Strg+Umschalt+1…3</value></data>
+  <data name="Shortcut_SetPriority" xml:space="preserve"><value>Priorität festlegen; nochmals entfernt sie</value></data>
+  <data name="Shortcut_SelectMany_Keys" xml:space="preserve"><value>Umschalt+↑ ↓, dann eine Taste</value></data>
+  <data name="Shortcut_SelectMany" xml:space="preserve"><value>Jede ausgewählte Aufgabe ändern</value></data>
+  <data name="Shortcut_SelectionBar" xml:space="preserve"><value>Zur Leiste der Auswahl gehen (← → Esc)</value></data>
+  <data name="Shortcut_GoSection_Keys" xml:space="preserve"><value>Strg+Umschalt+O</value></data>
+  <data name="Shortcut_GoSection" xml:space="preserve"><value>Zu einem Abschnitt gehen</value></data>
+  <data name="Shortcut_Fold_Keys" xml:space="preserve"><value>Strg+Umschalt+[</value></data>
+  <data name="Shortcut_Fold" xml:space="preserve"><value>Abschnitt ein- oder ausklappen (oder auf sein # klicken)</value></data>
+  <data name="Shortcut_Replace_Keys" xml:space="preserve"><value>Strg+H</value></data>
+  <data name="Shortcut_Replace" xml:space="preserve"><value>Im Blatt suchen und ersetzen</value></data>
+  <data name="Shortcut_WordWrap" xml:space="preserve"><value>Zeilenumbruch ein / aus</value></data>
+  <data name="Shortcut_ClickBox_Keys" xml:space="preserve"><value>Klick auf [ ], Rechtsklick</value></data>
+  <data name="Shortcut_ClickBox" xml:space="preserve"><value>Erledigt / Status wählen</value></data>
+  <data name="Shortcut_StatusMenu_Keys" xml:space="preserve"><value>Umschalt+F10</value></data>
+  <data name="Shortcut_StatusMenu" xml:space="preserve"><value>Status wählen</value></data>
+  <data name="Shortcut_Today_Keys" xml:space="preserve"><value>Strg+T</value></data>
+  <data name="Shortcut_Today" xml:space="preserve"><value>Zu Heute hinzufügen / aus Heute entfernen</value></data>
+  <data name="Shortcut_Indent_Keys" xml:space="preserve"><value>Tab, Umschalt+Tab</value></data>
+  <data name="Shortcut_Indent" xml:space="preserve"><value>Zur Unteraufgabe machen / rückgängig</value></data>
+  <data name="Shortcut_MoveTask" xml:space="preserve"><value>Aufgabe verschieben</value></data>
+  <data name="Shortcut_Undo_Keys" xml:space="preserve"><value>Strg+Z</value></data>
+  <data name="Shortcut_Undo" xml:space="preserve"><value>Alles rückgängig machen</value></data>
+  <data name="Shortcut_QuickAdd_Keys" xml:space="preserve"><value>Strg+N</value></data>
+  <data name="Shortcut_QuickAdd" xml:space="preserve"><value>Schnell hinzufügen</value></data>
+  <data name="Shortcut_SearchSheet_Keys" xml:space="preserve"><value>Strg+F</value></data>
+  <data name="Shortcut_SearchSheet" xml:space="preserve"><value>In diesem Blatt suchen: dasselbe Feld wie Strg+K</value></data>
+  <data name="Shortcut_OpenView" xml:space="preserve"><value>Eine Ansicht öffnen: Liste, Board, Heute…</value></data>
+  <data name="Shortcut_BackToList_Keys" xml:space="preserve"><value>Strg+L</value></data>
+  <data name="Shortcut_BackToList" xml:space="preserve"><value>Zurück zur Liste</value></data>
+  <data name="Shortcut_CloseView_Keys" xml:space="preserve"><value>Esc</value></data>
+  <data name="Shortcut_CloseView" xml:space="preserve"><value>Eine Ansicht schließen</value></data>
+  <data name="Shortcut_Arrows" xml:space="preserve"><value>Zwischen Karten und Zeilen wechseln</value></data>
+  <data name="Shortcut_BoardMove_Keys" xml:space="preserve"><value>Strg+← →</value></data>
+  <data name="Shortcut_BoardMove" xml:space="preserve"><value>Board: Karte in die nächste Spalte verschieben (auch &lt; und &gt;)</value></data>
+  <data name="Shortcut_BoardColor" xml:space="preserve"><value>Board: Karte grün, gelb, orange, rot, lila, blau färben; 0 entfernt die Farbe (L listet sie auf)</value></data>
+  <data name="Shortcut_BoardDates" xml:space="preserve"><value>Board: Fälligkeit, Fortschritt</value></data>
+  <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Leertaste</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: erledigt oder nicht erledigt, mir zuweisen</value></data>
+  <data name="Shortcut_BoardNew" xml:space="preserve"><value>Board: neue Karte darunter, Karte bearbeiten</value></data>
+  <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Strg+Leertaste</value></data>
+  <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Board: mehrere Karten auswählen</value></data>
+  <data name="Shortcut_EditRow" xml:space="preserve"><value>Heute, Geplant…: Aufgabe bearbeiten</value></data>
+  <data name="Shortcut_ViewsPanel_Keys" xml:space="preserve"><value>Strg+B</value></data>
+  <data name="Shortcut_ViewsPanel" xml:space="preserve"><value>Ansichtenleiste</value></data>
+  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Strg+,</value></data>
+  <data name="Shortcut_ListSettings" xml:space="preserve"><value>Listeneinstellungen</value></data>
+  <data name="Shortcut_RawText_Keys" xml:space="preserve"><value>Strg+R</value></data>
+  <data name="Shortcut_RawText" xml:space="preserve"><value>Rohtext</value></data>
+  <data name="Shortcut_NextSheet_Keys" xml:space="preserve"><value>Strg+Tab</value></data>
+  <data name="Shortcut_NextSheet" xml:space="preserve"><value>Nächstes Blatt</value></data>
+  <data name="Shortcut_Guide" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Umschalt+F1, Strg+/</value></data>
+  <data name="Shortcut_ThisList" xml:space="preserve"><value>Diese Liste</value></data>
+  <data name="Hint_NotList" xml:space="preserve"><value>Klick auf ein Feld: erledigt · Rechtsklick: Status wählen · Klick auf eine Aufgabe: hier bearbeiten · Esc schließt die Ansicht</value></data>
+  <data name="Hint_Header" xml:space="preserve"><value>Listeneinstellungen: Status, Board-Bahnen und gespeicherte Ansichten. F1 erklärt sie.</value></data>
+  <data name="Hint_Task" xml:space="preserve"><value>Aufgabe · Strg+Eingabe erledigt · Strg+T heute · Tab Unteraufgabe · Alt+↑↓ verschieben · Eingabe neue Aufgabe</value></data>
+  <data name="Hint_Section" xml:space="preserve"><value>Abschnitt · Eingabe fügt darunter eine Aufgabe hinzu</value></data>
+  <data name="Hint_Blank" xml:space="preserve"><value>Leere Zeile · - und ein Leerzeichen beginnen eine Aufgabe, # einen Abschnitt</value></data>
+  <data name="Hint_Note" xml:space="preserve"><value>Notiz unter der obigen Aufgabe · Eingabe fügt eine Zeile hinzu</value></data>
+  <data name="Message_SettingsSaved" xml:space="preserve"><value>Einstellungen gespeichert</value></data>
+  <data name="Message_StillUpdating" xml:space="preserve"><value>Das Blatt wurde noch aktualisiert, daher wurde nichts geändert: erneut versuchen</value></data>
+  <data name="Message_WrapOn" xml:space="preserve"><value>Zeilenumbruch ein  ·  Alt+Z</value></data>
+  <data name="Message_WrapOff" xml:space="preserve"><value>Zeilenumbruch aus: lange Zeilen scrollen seitwärts  ·  Alt+Z</value></data>
+  <data name="Message_ImageNotFound" xml:space="preserve"><value>Bild nicht gefunden: {0}</value></data>
+  <data name="Message_Pasted" xml:space="preserve"><value>Als Todomark aus {0} eingefügt  ·  Strg+Z, dann fügt Strg+Umschalt+V unverändert ein</value></data>
+  <data name="Message_PastedNotExact" xml:space="preserve"><value>Als Todomark aus {0} eingefügt ({1} als Tags oder Text beibehalten)  ·  Strg+Z, dann fügt Strg+Umschalt+V unverändert ein</value></data>
+  <data name="Message_Copied" xml:space="preserve"><value>Kopiert: {0}</value></data>
+  <data name="Message_SortedByStatus" xml:space="preserve"><value>{0} Aufgaben nach Status sortiert  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Message_SortedByPriority" xml:space="preserve"><value>{0} Aufgaben nach Priorität sortiert  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Message_SortedByDue" xml:space="preserve"><value>{0} Aufgaben nach Fälligkeit sortiert  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Message_SortedByCategory" xml:space="preserve"><value>{0} Aufgaben nach Kategorie sortiert  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Message_SortedByName" xml:space="preserve"><value>{0} Aufgaben nach Name sortiert  ·  Strg+Z macht es rückgängig</value></data>
+  <data name="Link_ConfirmOpen" xml:space="preserve"><value>Diesen {0}-Link öffnen? Er kann eine andere App starten.</value></data>
+  <data name="Link_Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Link_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Menu_OpenLink" xml:space="preserve"><value>{0} öffnen</value></data>
+  <data name="Menu_CopyLineLink" xml:space="preserve"><value>Link zu dieser Zeile kopieren</value></data>
+  <data name="Menu_CopySheetLink" xml:space="preserve"><value>Link zu diesem Blatt kopieren</value></data>
+  <data name="Menu_DueDate" xml:space="preserve"><value>Fälligkeit…</value></data>
+  <data name="Menu_Sort" xml:space="preserve"><value>Diese {0} Aufgaben sortieren</value></data>
+  <data name="Menu_SortByStatus" xml:space="preserve"><value>Nach Status: in Arbeit, offen, erledigt</value></data>
+  <data name="Menu_SortByPriority" xml:space="preserve"><value>Nach Priorität</value></data>
+  <data name="Menu_SortByDue" xml:space="preserve"><value>Nach Fälligkeit</value></data>
+  <data name="Menu_SortByCategory" xml:space="preserve"><value>Nach Kategorie</value></data>
+  <data name="Menu_SortByName" xml:space="preserve"><value>Nach Name</value></data>
+  <data name="Menu_ConvertSelected" xml:space="preserve"><value>Labels in den {0} ausgewählten Aufgaben umwandeln</value></data>
+  <data name="Menu_ConvertSheet" xml:space="preserve"><value>Labels im ganzen Blatt umwandeln</value></data>
+  <data name="Menu_Cut" xml:space="preserve"><value>Ausschneiden</value></data>
+  <data name="Menu_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Menu_Paste" xml:space="preserve"><value>Einfügen</value></data>
+  <data name="Menu_PasteAsText" xml:space="preserve"><value>Als unformatierten Text einfügen</value></data>
+</root>

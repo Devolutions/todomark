@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -12,6 +13,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Devolutions.Todomark.Desktop.Resources;
 using Devolutions.Todomark.Views;
 
 // Drag a sheet tab sideways to reorder the tabs, as in a browser: the tab moves under the pointer as soon as it passes the
@@ -60,7 +62,7 @@ public partial class MainWindow
     {
         this.AllSheetsButton.IsVisible = count > 0;
         this.AllSheetsButton.Content = "+" + count;
-        AutomationProperties.SetName(this.AllSheetsButton, "All open sheets, " + count + " not shown");
+        AutomationProperties.SetName(this.AllSheetsButton, string.Format(CultureInfo.CurrentCulture, WindowStrings.Tab_AllSheets_Name, count));
     }
 
     private void OnAllSheets(object? sender, RoutedEventArgs e)
@@ -85,31 +87,31 @@ public partial class MainWindow
         List<SheetTab> others = [.. this.model.Tabs.Where(t => !ReferenceEquals(t, tab) && !t.IsPinned)];
         List<SheetTab> right = [.. this.model.Tabs.Skip(index + 1).Where(static t => !t.IsPinned)];
         MenuFlyout menu = new() { Placement = PlacementMode.Pointer };
-        MenuItem close = new() { Header = "Close", InputGesture = new KeyGesture(Key.W, TodoKeys.Command), IsEnabled = !tab.IsPinned };
+        MenuItem close = new() { Header = WindowStrings.Tab_Close, InputGesture = new KeyGesture(Key.W, TodoKeys.Command), IsEnabled = !tab.IsPinned };
         close.Click += (_, _) => _ = this.RequestClose(tab);
         menu.Items.Add(close);
-        MenuItem closeOthers = new() { Header = "Close other sheets", IsEnabled = others.Count > 0 };
+        MenuItem closeOthers = new() { Header = WindowStrings.Tab_CloseOthers, IsEnabled = others.Count > 0 };
         closeOthers.Click += (_, _) => _ = this.CloseSheets(others);
         menu.Items.Add(closeOthers);
-        MenuItem closeRight = new() { Header = "Close sheets to the right", IsEnabled = right.Count > 0 };
+        MenuItem closeRight = new() { Header = WindowStrings.Tab_CloseRight, IsEnabled = right.Count > 0 };
         closeRight.Click += (_, _) => _ = this.CloseSheets(right);
         menu.Items.Add(closeRight);
         menu.Items.Add(new Separator());
-        MenuItem pin = new() { Header = tab.IsPinned ? "Unpin" : "Pin", Icon = new TodoIcon { Kind = "pin" } };
+        MenuItem pin = new() { Header = tab.IsPinned ? WindowStrings.Tab_Unpin : WindowStrings.Tab_Pin, Icon = new TodoIcon { Kind = "pin" } };
         pin.Click += (_, _) => this.SetPinned(tab, !tab.IsPinned);
         menu.Items.Add(pin);
         menu.Items.Add(new Separator());
-        MenuItem copyPath = new() { Header = "Copy path", IsEnabled = tab.FilePath != null };
+        MenuItem copyPath = new() { Header = WindowStrings.Tab_CopyPath, IsEnabled = tab.FilePath != null };
         copyPath.Click += async (_, _) =>
         {
             if (this.Clipboard is { } clipboard && tab.FilePath is { } path)
             {
                 await clipboard.SetTextAsync(path);
-                tab.ViewModel.Status = "Copied " + path;
+                tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Status_Copied, path);
             }
         };
         menu.Items.Add(copyPath);
-        MenuItem showInFolder = new() { Header = OperatingSystem.IsMacOS() ? "Show in Finder" : "Show in folder", IsEnabled = tab.FilePath != null, Icon = new TodoIcon { Kind = "open" } };
+        MenuItem showInFolder = new() { Header = OperatingSystem.IsMacOS() ? WindowStrings.Menu_ShowInFinder : WindowStrings.Menu_ShowInFolder, IsEnabled = tab.FilePath != null, Icon = new TodoIcon { Kind = "open" } };
         showInFolder.Click += (_, _) => this.ShowInFolder(tab.FilePath);
         menu.Items.Add(showInFolder);
         menu.ShowAt(target, showAtPointer: true);

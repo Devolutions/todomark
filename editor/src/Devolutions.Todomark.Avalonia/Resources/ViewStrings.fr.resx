@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tasks_One" xml:space="preserve"><value>{0} tâche</value></data>
+  <data name="Tasks_Other" xml:space="preserve"><value>{0} tâches</value></data>
+  <data name="Tasks_Completed_One" xml:space="preserve"><value>{0} tâche terminée</value></data>
+  <data name="Tasks_Completed_Other" xml:space="preserve"><value>{0} tâches terminées</value></data>
+  <data name="Tasks_SelectedCompleted_One" xml:space="preserve"><value>{0} tâche terminée sélectionnée</value></data>
+  <data name="Tasks_SelectedCompleted_Other" xml:space="preserve"><value>{0} tâches terminées sélectionnées</value></data>
+  <data name="Lines_One" xml:space="preserve"><value>{0} ligne</value></data>
+  <data name="Lines_Other" xml:space="preserve"><value>{0} lignes</value></data>
+  <data name="Selected_One" xml:space="preserve"><value>{0} sélectionnée</value></data>
+  <data name="Selected_Other" xml:space="preserve"><value>{0} sélectionnées</value></data>
+  <data name="Status_UndoHint" xml:space="preserve"><value>Ctrl+Z pour annuler</value></data>
+  <data name="Chip_Overdue_Tip" xml:space="preserve"><value>En retard&#160;: échéance {0}</value></data>
+  <data name="Due_Set" xml:space="preserve"><value>Échéance {0}</value></data>
+  <data name="Chip_DueToday_Tip" xml:space="preserve"><value>Échéance aujourd'hui</value></data>
+  <data name="Chip_Subtasks_Tip" xml:space="preserve"><value>{0} sous-tâches fermées sur {1}</value></data>
+  <data name="Chip_Estimate_Tip" xml:space="preserve"><value>Estimation</value></data>
+  <data name="Chip_Priority_Tip" xml:space="preserve"><value>Priorité {0}</value></data>
+  <data name="Chip_Category_Tip" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Chip_Notes_Tip" xml:space="preserve"><value>Notes et description sous la tâche</value></data>
+  <data name="Chip_Blocked_Tip" xml:space="preserve"><value>Bloquée tant que cette tâche n'est pas fermée</value></data>
+  <data name="Chip_Sheet_Tip" xml:space="preserve"><value>Provient de cette feuille</value></data>
+  <data name="Chip_Section_Tip" xml:space="preserve"><value>Section</value></data>
+  <data name="Waits_For" xml:space="preserve"><value>attend {0}</value></data>
+  <data name="Details_InSection" xml:space="preserve"><value>dans {0}</value></data>
+  <data name="Board_ShowMore" xml:space="preserve"><value>Afficher {0} de plus</value></data>
+  <data name="Group_Planned" xml:space="preserve"><value>{0} planifié</value></data>
+  <data name="Group_SuggestionHint" xml:space="preserve"><value>Suggestions&#160;: appuyez sur + pour en ajouter une à aujourd'hui</value></data>
+  <data name="Empty_Default" xml:space="preserve"><value>Rien ici pour l'instant.</value></data>
+  <data name="Empty_SoonDue" xml:space="preserve"><value>Rien à échéance prochaine.</value></data>
+  <data name="Empty_Today" xml:space="preserve"><value>Rien pour aujourd'hui pour l'instant. Dans la liste, Ctrl+T sur une tâche la place ici.</value></data>
+  <data name="Empty_Planned" xml:space="preserve"><value>Aucune date pour l'instant. Saisissez une date après une tâche, par exemple -&gt; 2027-01-08 ou -&gt; friday (en anglais).</value></data>
+  <data name="Empty_Important" xml:space="preserve"><value>Aucune priorité pour l'instant. Ctrl+Maj+1…3 sur une tâche, ou terminez-la par !, !! ou !!!.</value></data>
+  <data name="Empty_Search" xml:space="preserve"><value>Aucune tâche ne correspond.</value></data>
+  <data name="Sheet_Unsaved" xml:space="preserve"><value>Feuille non enregistrée</value></data>
+  <data name="Status_NoSheetNamed" xml:space="preserve"><value>Aucune feuille nommée {0} à côté de celle-ci</value></data>
+  <data name="Status_LinkNotFound" xml:space="preserve"><value>Cible du lien introuvable&#160;: {0}</value></data>
+  <data name="Settings_Tip" xml:space="preserve"><value>Statuts, couloirs du tableau, vues enregistrées et paramètres de l'éditeur. Actuellement&#160;: {0}</value></data>
+  <data name="Summary_Prefix" xml:space="preserve"><value>Paramètres de la liste&#160;: {0}</value></data>
+  <data name="Summary_Statuses_One" xml:space="preserve"><value>{0} statut</value></data>
+  <data name="Summary_Statuses_Other" xml:space="preserve"><value>{0} statuts</value></data>
+  <data name="Summary_Lanes" xml:space="preserve"><value>couloirs du tableau par {0}</value></data>
+  <data name="Summary_Views_One" xml:space="preserve"><value>{0} vue enregistrée</value></data>
+  <data name="Summary_Views_Other" xml:space="preserve"><value>{0} vues enregistrées</value></data>
+  <data name="Lane_Section" xml:space="preserve"><value>section</value></data>
+  <data name="Lane_Category" xml:space="preserve"><value>catégorie</value></data>
+  <data name="Lane_Person" xml:space="preserve"><value>personne</value></data>
+  <data name="View_List_Desc" xml:space="preserve"><value>Tout le fichier. Saisissez les tâches sur des lignes commençant par [ ].</value></data>
+  <data name="View_Board_Desc" xml:space="preserve"><value>Une colonne par statut. Cliquez sur une case pour terminer, clic droit pour choisir un statut&#160;; Ctrl+← → déplace une carte, 1…6 la colorent.</value></data>
+  <data name="View_Today_Desc" xml:space="preserve"><value>Tâches marquées pour aujourd'hui (Ctrl+T) et suggestions bientôt à échéance.</value></data>
+  <data name="View_Planned_Desc" xml:space="preserve"><value>Tâches ouvertes avec une échéance (-&gt; date), classées par échéance.</value></data>
+  <data name="View_Important_Desc" xml:space="preserve"><value>Tâches ouvertes avec une priorité (!, !! ou !!!).</value></data>
+  <data name="View_Search_Desc" xml:space="preserve"><value>Des mots, ou la syntaxe des vues enregistrées&#160;: @tag @@category #person [x] open closed in:Section -word.</value></data>
+  <data name="View_Saved_Desc" xml:space="preserve"><value>Vue enregistrée&#160;: {0}</value></data>
+  <data name="View_NotApplied" xml:space="preserve"><value>Non appliqué ici&#160;: {0}</value></data>
+  <data name="View_Search_Title" xml:space="preserve"><value>Recherche</value></data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Ajouter une tâche à {0} ({1}), p. ex. Appeler le FAI !! @@ops ~30m</value></data>
+  <data name="Guide_Kind_Closed" xml:space="preserve"><value>fermé</value></data>
+  <data name="Guide_Kind_Active" xml:space="preserve"><value>en cours</value></data>
+  <data name="Guide_Kind_Open" xml:space="preserve"><value>ouvert</value></data>
+  <data name="Guide_StatusKey" xml:space="preserve"><value>Ctrl+{0}</value></data>
+  <data name="Guide_OneLane" xml:space="preserve"><value>Le tableau a un seul couloir (ajoutez «&#160;lanes section&#160;» à l'en-tête pour le diviser)</value></data>
+  <data name="Guide_Lanes" xml:space="preserve"><value>Couloirs du tableau par {0}</value></data>
+  <data name="Guide_Default" xml:space="preserve"><value>{0} (par défaut)</value></data>
+  <data name="Guide_NotApplied" xml:space="preserve"><value>{0} = {1} · non appliqué par cet éditeur</value></data>
+  <data name="Status_TypeSearchFirst" xml:space="preserve"><value>Saisissez d'abord une recherche</value></data>
+  <data name="Status_AlreadyPinned" xml:space="preserve"><value>«&#160;{0}&#160;» est déjà dans le panneau latéral</value></data>
+  <data name="Status_Pinned" xml:space="preserve"><value>«&#160;{0}&#160;» ajouté au panneau latéral</value></data>
+  <data name="Status_Unpinned" xml:space="preserve"><value>«&#160;{0}&#160;» retiré du panneau latéral</value></data>
+  <data name="Status_ReceivedFromSheet" xml:space="preserve"><value>Déplacé ici depuis une autre feuille, dans {0}</value></data>
+  <data name="Status_SheetChanged" xml:space="preserve"><value>La feuille a changé pendant votre modification, qui n'a donc pas été enregistrée&#160;: modifiez à nouveau la tâche</value></data>
+  <data name="Status_AddedTo" xml:space="preserve"><value>Ajouté à {0}</value></data>
+  <data name="Search_NoMatch" xml:space="preserve"><value>Aucune tâche ne correspond</value></data>
+  <data name="Search_InSheets" xml:space="preserve"><value>{0} dans {1} feuilles</value></data>
+  <data name="Save_Saved" xml:space="preserve"><value>Enregistré</value></data>
+  <data name="Save_NotSaved" xml:space="preserve"><value>Non enregistré</value></data>
+  <data name="Save_Failed" xml:space="preserve"><value>Échec de l'enregistrement</value></data>
+  <data name="Progress_Open" xml:space="preserve"><value>{0} ouvertes</value></data>
+  <data name="Progress_Doing" xml:space="preserve"><value>{0} en cours</value></data>
+  <data name="Progress_Overdue" xml:space="preserve"><value>{0} en retard</value></data>
+  <data name="Today_Load" xml:space="preserve"><value>Aujourd'hui {0}</value></data>
+  <data name="Today_Tasks_One" xml:space="preserve"><value>Aujourd'hui {0} tâche</value></data>
+  <data name="Today_Tasks_Other" xml:space="preserve"><value>Aujourd'hui {0} tâches</value></data>
+  <data name="Wrap_On" xml:space="preserve"><value>Retour ligne activé</value></data>
+  <data name="Wrap_Off" xml:space="preserve"><value>Retour ligne désactivé</value></data>
+  <data name="StatusBar_ShowAll" xml:space="preserve"><value>Tout afficher</value></data>
+  <data name="Place_Line" xml:space="preserve"><value>ligne {0}</value></data>
+  <data name="Bar_F6Tip" xml:space="preserve"><value>F6&#160;: les utiliser au clavier, puis appuyer sur le numéro d'une action</value></data>
+  <data name="Bar_F6BarTip" xml:space="preserve"><value>F6 les utilise au clavier&#160;: ← → pour choisir, Entrée pour appliquer, Échap pour revenir au texte</value></data>
+  <data name="Bar_F6Hint" xml:space="preserve"><value>F6, puis le numéro d'une action · ou ← → et Entrée · Échap pour revenir au texte</value></data>
+  <data name="Sel_Category" xml:space="preserve"><value>@@ Catégorie</value></data>
+  <data name="Sel_Category_Tip" xml:space="preserve"><value>Faire des mots la catégorie de cette tâche</value></data>
+  <data name="Sel_Tag" xml:space="preserve"><value>@ Tag</value></data>
+  <data name="Sel_Tag_Tip" xml:space="preserve"><value>Transformer les mots en tag, sur place</value></data>
+  <data name="Sel_Person" xml:space="preserve"><value># Personne</value></data>
+  <data name="Sel_Person_Tip" xml:space="preserve"><value>L'assigner à cette personne</value></data>
+  <data name="Sel_Due" xml:space="preserve"><value>→ Échéance</value></data>
+  <data name="Sel_Due_Tip" xml:space="preserve"><value>Utiliser les mots comme échéance</value></data>
+  <data name="Sel_Subtask" xml:space="preserve"><value>↳ Sous-tâche</value></data>
+  <data name="Sel_Subtask_Tip" xml:space="preserve"><value>Déplacer les mots dans une nouvelle sous-tâche</value></data>
+  <data name="Sel_Link" xml:space="preserve"><value>[[ ]] Lien</value></data>
+  <data name="Sel_Link_Tip" xml:space="preserve"><value>Lier au titre ou à la feuille de ce nom</value></data>
+  <data name="Sel_Literal" xml:space="preserve"><value>` Code</value></data>
+  <data name="Sel_Literal_Tip" xml:space="preserve"><value>Garder les mots tels quels&#160;: jamais lus comme des marqueurs</value></data>
+  <data name="Sel_Tasks" xml:space="preserve"><value>Convertir en tâches</value></data>
+  <data name="Sel_Tasks_Tip" xml:space="preserve"><value>Les puces deviennent des tâches, les lignes simples entre elles deviennent des sections</value></data>
+  <data name="Sel_Heading" xml:space="preserve"><value># Titre</value></data>
+  <data name="Sel_Heading_Tip" xml:space="preserve"><value>Faire des lignes simples des titres de section</value></data>
+  <data name="Sel_ConvertOne" xml:space="preserve"><value>Convertir en tâche</value></data>
+  <data name="Sel_ConvertMany" xml:space="preserve"><value>Convertir {0} lignes en tâches</value></data>
+  <data name="Suggest_Calendar" xml:space="preserve"><value>calendrier…</value></data>
+  <data name="Suggest_PickDay" xml:space="preserve"><value>choisir un jour</value></data>
+  <data name="Due_Clear" xml:space="preserve"><value>Effacer l'échéance</value></data>
+  <data name="Due_Removed" xml:space="preserve"><value>Échéance supprimée</value></data>
+  <data name="Status_Sel_Category" xml:space="preserve"><value>Défini comme catégorie</value></data>
+  <data name="Status_Sel_Tag" xml:space="preserve"><value>Mots transformés en tag</value></data>
+  <data name="Status_Sel_Person" xml:space="preserve"><value>Assigné</value></data>
+  <data name="Status_Sel_Due" xml:space="preserve"><value>Échéance définie</value></data>
+  <data name="Status_Sel_Subtask" xml:space="preserve"><value>Mots déplacés dans une sous-tâche</value></data>
+  <data name="Status_Sel_Literal" xml:space="preserve"><value>Mots gardés tels quels</value></data>
+  <data name="Status_Sel_Heading" xml:space="preserve"><value>Lignes transformées en titres</value></data>
+  <data name="Status_Sel_Tasks" xml:space="preserve"><value>Lignes transformées en tâches</value></data>
+  <data name="Status_Moved" xml:space="preserve"><value>Déplacé</value></data>
+  <data name="Status_DropToMove" xml:space="preserve"><value>Relâchez pour déplacer vers {0}</value></data>
+  <data name="Status_MovedLinesToSheet" xml:space="preserve"><value>Déplacé vers {1}&#160;: {0}  ·  Ctrl+Z ici les remet, Ctrl+Z là-bas les retire</value></data>
+  <data name="Status_TextSize" xml:space="preserve"><value>Taille du texte {0}</value></data>
+  <data name="Status_TextSizeReset" xml:space="preserve"><value>Taille du texte {0}  ·  Ctrl+0 la réinitialise</value></data>
+  <data name="Bulk_Tag" xml:space="preserve"><value>@ Tag</value></data>
+  <data name="Bulk_Tag_Prompt" xml:space="preserve"><value>Tag</value></data>
+  <data name="Bulk_Tag_Tip" xml:space="preserve"><value>Tag pour toutes</value></data>
+  <data name="Bulk_Category" xml:space="preserve"><value>@@ Catégorie</value></data>
+  <data name="Bulk_Category_Prompt" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Bulk_Category_Tip" xml:space="preserve"><value>Catégorie pour toutes</value></data>
+  <data name="Bulk_Person" xml:space="preserve"><value># Personne</value></data>
+  <data name="Bulk_Person_Prompt" xml:space="preserve"><value>Personne</value></data>
+  <data name="Bulk_Person_Tip" xml:space="preserve"><value>Personne pour toutes</value></data>
+  <data name="Bulk_Due" xml:space="preserve"><value>→ Échéance</value></data>
+  <data name="Bulk_Due_Prompt" xml:space="preserve"><value>Échéance, p. ex. 2027-01-08 ou friday (en anglais)</value></data>
+  <data name="Bulk_Due_Tip" xml:space="preserve"><value>Échéance pour toutes</value></data>
+  <data name="Bulk_Status" xml:space="preserve"><value>Statut ▾</value></data>
+  <data name="Bulk_Status_Tip" xml:space="preserve"><value>Donner le même statut à toutes</value></data>
+  <data name="Bulk_Convert" xml:space="preserve"><value>Convertir ▾</value></data>
+  <data name="Bulk_Convert_Tip" xml:space="preserve"><value>Transformer leurs badges, tags ou catégories en un autre type</value></data>
+  <data name="Bulk_Close_Tip" xml:space="preserve"><value>Effacer la sélection (Échap)</value></data>
+  <data name="Bulk_Hint" xml:space="preserve"><value>Entrée pour appliquer · Échap</value></data>
+  <data name="Bulk_BadDate" xml:space="preserve"><value>Cette date n'est pas reconnue</value></data>
+  <data name="Bulk_TypeName" xml:space="preserve"><value>Saisissez un nom</value></data>
+  <data name="Status_Bulk_Tag" xml:space="preserve"><value>Tag ajouté à {0}</value></data>
+  <data name="Status_Bulk_Category" xml:space="preserve"><value>Catégorie définie pour {0}</value></data>
+  <data name="Status_Bulk_Person" xml:space="preserve"><value>Assigné&#160;: {0}</value></data>
+  <data name="Status_Bulk_Due" xml:space="preserve"><value>Échéance définie pour {0}</value></data>
+  <data name="Status_Bulk_PriorityRemoved" xml:space="preserve"><value>Priorité supprimée pour {0}</value></data>
+  <data name="Status_Bulk_Priority" xml:space="preserve"><value>Priorité définie pour {0}</value></data>
+  <data name="Status_Bulk_Color" xml:space="preserve"><value>Couleur modifiée pour {0}</value></data>
+  <data name="Status_Bulk_Progress" xml:space="preserve"><value>Avancement défini pour {0}</value></data>
+  <data name="Status_Bulk_Status" xml:space="preserve"><value>Statut modifié pour {0}</value></data>
+  <data name="Find_Find" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Find_ReplaceWith" xml:space="preserve"><value>Remplacer par</value></data>
+  <data name="Find_MatchCase" xml:space="preserve"><value>Respecter la casse</value></data>
+  <data name="Find_Previous" xml:space="preserve"><value>Résultat précédent (Maj+Entrée)</value></data>
+  <data name="Find_Next" xml:space="preserve"><value>Résultat suivant (Entrée)</value></data>
+  <data name="Find_Replace" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="Find_Replace_Tip" xml:space="preserve"><value>Remplacer ce résultat et passer au suivant (Entrée dans le champ de remplacement)</value></data>
+  <data name="Find_ReplaceAll" xml:space="preserve"><value>Tout remplacer</value></data>
+  <data name="Find_ReplaceAll_Tip" xml:space="preserve"><value>Remplacer tous les résultats&#160;: un seul Ctrl+Z les rétablit (Ctrl+Alt+Entrée)</value></data>
+  <data name="Find_Close" xml:space="preserve"><value>Fermer (Échap)</value></data>
+  <data name="Find_NoResults" xml:space="preserve"><value>Aucun résultat</value></data>
+  <data name="Find_Position" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Find_Matches_One" xml:space="preserve"><value>{0} résultat</value></data>
+  <data name="Find_Matches_Other" xml:space="preserve"><value>{0} résultats</value></data>
+  <data name="Status_Replaced_One" xml:space="preserve"><value>{0} résultat remplacé  ·  Ctrl+Z les rétablit</value></data>
+  <data name="Status_Replaced_Other" xml:space="preserve"><value>{0} résultats remplacés  ·  Ctrl+Z les rétablit</value></data>
+  <data name="Status_ConvertOtherSheet" xml:space="preserve"><value>Pour convertir {0}, ouvrez la tâche dans {1} (la flèche à la fin de la ligne)</value></data>
+  <data name="Label_Turn" xml:space="preserve"><value>Transformer {0} en {1}</value></data>
+  <data name="Label_Turn_BecomesTag" xml:space="preserve"><value>Transformer {0} en {1}  ({2} devient un tag)</value></data>
+  <data name="Label_Turned" xml:space="preserve"><value>{0} transformé en {1}</value></data>
+  <data name="Label_Turn_All" xml:space="preserve"><value>Transformer {0} en {1} dans les {2} tâches</value></data>
+  <data name="Label_Turned_All" xml:space="preserve"><value>{0} transformé en {1} dans {2} tâches</value></data>
+  <data name="Label_Move_Badges_Tags" xml:space="preserve"><value>Badges en tags</value></data>
+  <data name="Label_Move_Badges_Categories" xml:space="preserve"><value>Badges en catégories</value></data>
+  <data name="Label_Move_Tags_Categories" xml:space="preserve"><value>Tags en catégories</value></data>
+  <data name="Label_Move_Tags_Badges" xml:space="preserve"><value>Tags en badges</value></data>
+  <data name="Label_Move_Categories_Tags" xml:space="preserve"><value>Catégories en tags</value></data>
+  <data name="Label_Move_Categories_Badges" xml:space="preserve"><value>Catégories en badges</value></data>
+  <data name="Label_Turned_Badges_Tags" xml:space="preserve"><value>Badges transformés en tags dans {0}</value></data>
+  <data name="Label_Turned_Badges_Categories" xml:space="preserve"><value>Badges transformés en catégories dans {0}</value></data>
+  <data name="Label_Turned_Tags_Categories" xml:space="preserve"><value>Tags transformés en catégories dans {0}</value></data>
+  <data name="Label_Turned_Tags_Badges" xml:space="preserve"><value>Tags transformés en badges dans {0}</value></data>
+  <data name="Label_Turned_Categories_Tags" xml:space="preserve"><value>Catégories transformées en tags dans {0}</value></data>
+  <data name="Label_Turned_Categories_Badges" xml:space="preserve"><value>Catégories transformées en badges dans {0}</value></data>
+  <data name="Closed_Move" xml:space="preserve"><value>Déplacer {0} vers {1}</value></data>
+  <data name="Status_NoCompletedOutside" xml:space="preserve"><value>Aucune tâche terminée en dehors de {0}</value></data>
+  <data name="Status_Moved_To" xml:space="preserve"><value>Déplacé vers {0}</value></data>
+  <data name="Status_Moved_Tasks_To" xml:space="preserve"><value>Déplacé vers {1}&#160;: {0}</value></data>
+  <data name="Menu_MoveSection" xml:space="preserve"><value>Déplacer la section {0} vers une nouvelle feuille</value></data>
+  <data name="Status_CaretInSection" xml:space="preserve"><value>Placez d'abord le curseur dans une section&#160;: il est au-dessus du premier titre</value></data>
+  <data name="Status_SectionMovedOut" xml:space="preserve"><value>Section {0} déplacée vers une nouvelle feuille  ·  Ctrl+Z ici la remet en place</value></data>
+  <data name="Move_ToSection" xml:space="preserve"><value>Déplacer vers une section</value></data>
+  <data name="Move_TasksToSection" xml:space="preserve"><value>Déplacer {0} vers une section</value></data>
+  <data name="Move_Here" xml:space="preserve"><value>ici</value></data>
+  <data name="Move_NewSection" xml:space="preserve"><value>Nouvelle section…</value></data>
+  <data name="Move_SectionPlaceholder" xml:space="preserve"><value>Nom de la section, p. ex. Done</value></data>
+  <data name="Move_NewSectionHint" xml:space="preserve"><value>Entrée l'ajoute à la fin · Échap</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Vert</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>Jaune</value></data>
+  <data name="Color_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>Rouge</value></data>
+  <data name="Color_Purple" xml:space="preserve"><value>Violet</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Bleu</value></data>
+  <data name="Color_None" xml:space="preserve"><value>Aucune couleur</value></data>
+  <data name="Progress_None" xml:space="preserve"><value>Aucun avancement (utiliser les sous-tâches)</value></data>
+  <data name="Status_Person_Removed" xml:space="preserve"><value>#{0} retiré</value></data>
+  <data name="Status_Person_Assigned" xml:space="preserve"><value>Assigné à #{0}</value></data>
+  <data name="Status_Person_RemovedOn" xml:space="preserve"><value>#{0} retiré sur {1}</value></data>
+  <data name="Status_Person_AssignedOn" xml:space="preserve"><value>Assigné à #{0} sur {1}</value></data>
+  <data name="Status_SaveSheetFirst" xml:space="preserve"><value>Enregistrez d'abord la feuille&#160;: une image collée est enregistrée dans un dossier à côté</value></data>
+  <data name="Status_ImageNotSaved" xml:space="preserve"><value>L'image n'a pas pu être enregistrée&#160;: {0}</value></data>
+  <data name="Status_ImageSaved" xml:space="preserve"><value>Image enregistrée sous {0}  ·  Ctrl+Z supprime le lien, pas le fichier</value></data>
+  <data name="Image_OpenDefault" xml:space="preserve"><value>Ouvrir dans l'application par défaut</value></data>
+  <data name="Image_Unreadable" xml:space="preserve"><value>Cette image ne peut pas être lue.</value></data>
+  <data name="Status_Unfolded" xml:space="preserve"><value>Affichage du contenu sous {0}</value></data>
+  <data name="Status_NothingToFold" xml:space="preserve"><value>Rien à replier sous {0}</value></data>
+  <data name="Status_Folded" xml:space="preserve"><value>{0} replié&#160;: cliquez de nouveau sur son # pour afficher {1}</value></data>
+  <data name="Status_SectionMoved_End" xml:space="preserve"><value>Section {0} déplacée à la fin</value></data>
+  <data name="Status_SectionMoved_Before" xml:space="preserve"><value>Section {0} déplacée avant {1}</value></data>
+  <data name="Box_Tip" xml:space="preserve"><value>{0} · clic&#160;: terminé · clic droit&#160;: choisir un statut</value></data>
+  <data name="Priority_High" xml:space="preserve"><value>Priorité haute</value></data>
+  <data name="Priority_Medium" xml:space="preserve"><value>Priorité moyenne</value></data>
+  <data name="Priority_Low" xml:space="preserve"><value>Priorité basse</value></data>
+  <data name="Priority_High_Inline" xml:space="preserve"><value>priorité haute</value></data>
+  <data name="Priority_Medium_Inline" xml:space="preserve"><value>priorité moyenne</value></data>
+  <data name="Priority_Low_Inline" xml:space="preserve"><value>priorité basse</value></data>
+  <data name="Stamp_Done" xml:space="preserve"><value>terminé {0}</value></data>
+  <data name="Stamp_From" xml:space="preserve"><value>depuis {0}</value></data>
+  <data name="Pill_NotFound" xml:space="preserve"><value>{0} · introuvable</value></data>
+  <data name="Pill_OpenHint" xml:space="preserve"><value>{0} · Ctrl+clic ou clic droit pour ouvrir</value></data>
+  <data name="Pill_DuplicateId" xml:space="preserve"><value>{0} figure aussi à la ligne {1}&#160;; les liens vont vers la première</value></data>
+  <data name="Pill_FilterTip" xml:space="preserve"><value>{0} · cliquez pour n'afficher que ces tâches</value></data>
+  <data name="Badge_FilterTip" xml:space="preserve"><value>{0} · cliquez pour n'afficher que ces tâches · clic droit pour convertir</value></data>
+  <data name="Pill_ImageOpen" xml:space="preserve"><value>{0} · Ctrl+clic pour ouvrir</value></data>
+  <data name="Pill_Starts" xml:space="preserve"><value>début {0}</value></data>
+  <data name="Date_Today" xml:space="preserve"><value>aujourd'hui</value></data>
+  <data name="Date_Tomorrow" xml:space="preserve"><value>demain</value></data>
+  <data name="Date_Yesterday" xml:space="preserve"><value>hier</value></data>
+  <data name="Date_Short" xml:space="preserve"><value>d MMM</value></data>
+  <data name="Date_ShortYear" xml:space="preserve"><value>d MMM yyyy</value></data>
+</root>

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Button_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Option_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Option_MatchSystem" xml:space="preserve"><value>Match system</value></data>
+  <data name="Sheet_This" xml:space="preserve"><value>this sheet</value></data>
+  <data name="Nav_ThisSheet" xml:space="preserve"><value>This sheet</value></data>
+  <data name="Nav_ThisApp" xml:space="preserve"><value>This app</value></data>
+  <data name="Nav_ThisAppSub" xml:space="preserve"><value>Just you, on this computer</value></data>
+  <data name="Page_Adding" xml:space="preserve"><value>Adding tasks</value></data>
+  <data name="Page_Closed" xml:space="preserve"><value>Closed tasks</value></data>
+  <data name="Page_Files" xml:space="preserve"><value>Archive &amp; images</value></data>
+  <data name="Page_Board" xml:space="preserve"><value>Board &amp; calendar</value></data>
+  <data name="Page_Statuses" xml:space="preserve"><value>Statuses</value></data>
+  <data name="Page_Views" xml:space="preserve"><value>Saved views</value></data>
+  <data name="Page_Foreign" xml:space="preserve"><value>From other tools</value></data>
+  <data name="Page_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Page_Behaviour" xml:space="preserve"><value>Behaviour</value></data>
+  <data name="Page_Raw" xml:space="preserve"><value>Header as text</value></data>
+  <data name="Raw_Back" xml:space="preserve"><value>Back to the settings</value></data>
+  <data name="Raw_Edit" xml:space="preserve"><value>Edit header as text…</value></data>
+  <data name="Changes_None" xml:space="preserve"><value>No change to {0}</value></data>
+  <data name="Changes_One" xml:space="preserve"><value>{0} line changes</value></data>
+  <data name="Changes_Other" xml:space="preserve"><value>{0} lines change</value></data>
+  <data name="Changes_In" xml:space="preserve"><value>{0} in {1}</value></data>
+  <data name="Scope_Sheet" xml:space="preserve"><value>Saved in this sheet</value></data>
+  <data name="Scope_App" xml:space="preserve"><value>This computer only</value></data>
+  <data name="Scope_Kept" xml:space="preserve"><value>Kept as is</value></data>
+  <data name="Scope_Everyone" xml:space="preserve"><value>Everyone who opens {0} gets these, in any Todomark tool.</value></data>
+  <data name="Adding_Inbox_Name" xml:space="preserve"><value>Inbox section</value></data>
+  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Where quick add, agents and other apps append new tasks. Created at the end when missing.</value></data>
+  <data name="Adding_Enter_Name" xml:space="preserve"><value>Enter on a task</value></data>
+  <data name="Adding_Enter_Desc" xml:space="preserve"><value>Adds a task below, or a line break inside the task.</value></data>
+  <data name="Adding_Enter_NewTask" xml:space="preserve"><value>New task</value></data>
+  <data name="Adding_Enter_Newline" xml:space="preserve"><value>Line break</value></data>
+  <data name="Adding_Indent_Name" xml:space="preserve"><value>Subtask indent</value></data>
+  <data name="Adding_Indent_Desc" xml:space="preserve"><value>What one level of indent is written as. Readers accept any.</value></data>
+  <data name="Adding_Indent_4" xml:space="preserve"><value>4 spaces</value></data>
+  <data name="Adding_Indent_2" xml:space="preserve"><value>2 spaces</value></data>
+  <data name="Adding_Indent_Tab" xml:space="preserve"><value>Tab</value></data>
+  <data name="Adding_Dates_Name" xml:space="preserve"><value>Typed dates</value></data>
+  <data name="Adding_Dates_Desc" xml:space="preserve"><value>Turn a trailing phrase like “friday” or “dec 20” into a due date when the caret leaves the line.</value></data>
+  <data name="Closed_Done_Name" xml:space="preserve"><value>When a task is closed</value></data>
+  <data name="Closed_Done_Desc" xml:space="preserve"><value>Leave it where it is, or move it to a Done section, stamped @done and @from.</value></data>
+  <data name="Closed_InPlace" xml:space="preserve"><value>Leave in place</value></data>
+  <data name="Closed_Bottom" xml:space="preserve"><value>Move to Done section</value></data>
+  <data name="Closed_Section_Name" xml:space="preserve"><value>Done section</value></data>
+  <data name="Closed_Section_Desc" xml:space="preserve"><value>The section closed tasks move to.</value></data>
+  <data name="Closed_Hide_Name" xml:space="preserve"><value>Hide closed tasks</value></data>
+  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Closed tasks stay in the file but are hidden in lists.</value></data>
+  <data name="Closed_Note_Name" xml:space="preserve"><value>Add a done note</value></data>
+  <data name="Closed_Note_Desc" xml:space="preserve"><value>Writes a dated note under a task when it is closed, signed with your name (This app › Behaviour).</value></data>
+  <data name="Closed_CleanDay_Name" xml:space="preserve"><value>Clean old @day tags</value></data>
+  <data name="Closed_CleanDay_Desc" xml:space="preserve"><value>Remove @day tags older than today when the sheet opens. Off by default: an old @day records when a task was planned.</value></data>
+  <data name="Files_Scope" xml:space="preserve"><value>Paths are relative to the sheet, so they work on every computer.</value></data>
+  <data name="Files_Archive_Name" xml:space="preserve"><value>Archive file</value></data>
+  <data name="Files_Archive_Desc" xml:space="preserve"><value>Where closed tasks are archived. Empty: the sheet's name with .archive before the extension.</value></data>
+  <data name="Files_Archive_Placeholder" xml:space="preserve"><value>Sheet name + .archive</value></data>
+  <data name="Files_After_Name" xml:space="preserve"><value>Archive automatically</value></data>
+  <data name="Files_After_Desc" xml:space="preserve"><value>Move closed tasks to the archive once they have been closed that long.</value></data>
+  <data name="Files_After_7" xml:space="preserve"><value>After 7 days</value></data>
+  <data name="Files_After_30" xml:space="preserve"><value>30 days</value></data>
+  <data name="Images_Name" xml:space="preserve"><value>Pasted images</value></data>
+  <data name="Images_Desc" xml:space="preserve"><value>Where an image you paste into a task is saved. The task links to it.</value></data>
+  <data name="Images_Sub" xml:space="preserve"><value>Subfolder named</value></data>
+  <data name="Images_SubDesc" xml:space="preserve"><value>Shared by every sheet in that folder that uses the same name.</value></data>
+  <data name="Images_Beside" xml:space="preserve"><value>Folder beside the sheet (default)</value></data>
+  <data name="Images_BesideDesc" xml:space="preserve"><value>{0}, named after the sheet.</value></data>
+  <data name="Images_Same" xml:space="preserve"><value>Same folder as the sheet</value></data>
+  <data name="Images_SameDesc" xml:space="preserve"><value>Images sit next to {0}.</value></data>
+  <data name="Images_SaveFirst" xml:space="preserve"><value>Save the sheet first: a pasted image is saved next to it.</value></data>
+  <data name="Images_Next" xml:space="preserve"><value>Next paste: {0}</value></data>
+  <data name="Board_Lanes_Name" xml:space="preserve"><value>Board lanes</value></data>
+  <data name="Board_Lanes_Desc" xml:space="preserve"><value>How the Board groups tasks by default. A tag lane is written as tag:name.</value></data>
+  <data name="Board_Lanes_State" xml:space="preserve"><value>State</value></data>
+  <data name="Board_Lanes_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Board_Lanes_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Board_Week_Name" xml:space="preserve"><value>Week starts on</value></data>
+  <data name="Board_Week_Desc" xml:space="preserve"><value>Used by @every=week, typed dates and week due dates.</value></data>
+  <data name="Board_Week_Monday" xml:space="preserve"><value>Monday</value></data>
+  <data name="Board_Week_Sunday" xml:space="preserve"><value>Sunday</value></data>
+  <data name="Statuses_Scope" xml:space="preserve"><value>The character in a task's box, its name, and its kind.</value></data>
+  <data name="Statuses_Custom" xml:space="preserve"><value>Added or renamed in this sheet</value></data>
+  <data name="Statuses_Remove_Tip" xml:space="preserve"><value>Remove this status line</value></data>
+  <data name="Statuses_Remove_Name" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Statuses_Add" xml:space="preserve"><value>+ Add status</value></data>
+  <data name="Statuses_Builtin" xml:space="preserve"><value>Built in, valid in every sheet</value></data>
+  <data name="Statuses_Rename_Tip" xml:space="preserve"><value>Rename it in this sheet</value></data>
+  <data name="Statuses_Note" xml:space="preserve"><value>Click a built-in status to rename it in this sheet: it then moves up and writes its own status line. A letter or a digit only works as a status once declared here.</value></data>
+  <data name="Statuses_Kind_Open" xml:space="preserve"><value>open</value></data>
+  <data name="Statuses_Kind_Active" xml:space="preserve"><value>active</value></data>
+  <data name="Statuses_Kind_Closed" xml:space="preserve"><value>closed</value></data>
+  <data name="Statuses_Char_Name" xml:space="preserve"><value>Box character</value></data>
+  <data name="Statuses_Name_Name" xml:space="preserve"><value>Status name</value></data>
+  <data name="Statuses_Name_Placeholder" xml:space="preserve"><value>blocked</value></data>
+  <data name="Statuses_Kind_Name" xml:space="preserve"><value>Kind</value></data>
+  <data name="Statuses_Add_Button" xml:space="preserve"><value>Add</value></data>
+  <data name="Statuses_Rename_Button" xml:space="preserve"><value>Rename</value></data>
+  <data name="Statuses_Error_Char" xml:space="preserve"><value>Pick one character other than a space or a bracket.</value></data>
+  <data name="Statuses_Error_Name" xml:space="preserve"><value>Give the status a name.</value></data>
+  <data name="Statuses_Form_Add" xml:space="preserve"><value>Box character, name and kind</value></data>
+  <data name="Statuses_Form_Rename" xml:space="preserve"><value>New name for [{0}] in this sheet</value></data>
+  <data name="Views_Scope" xml:space="preserve"><value>Shown in the side panel, in this order. Uses the search syntax.</value></data>
+  <data name="Views_None" xml:space="preserve"><value>No saved views yet. Add one below, or click a tag in a task and pin it from the side panel.</value></data>
+  <data name="Views_NewName_Placeholder" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Views_NewName_Name" xml:space="preserve"><value>New view name</value></data>
+  <data name="Views_NewQuery_Name" xml:space="preserve"><value>New view query</value></data>
+  <data name="Views_Add" xml:space="preserve"><value>+ Add view</value></data>
+  <data name="Views_Error_Missing" xml:space="preserve"><value>Give the view a name and a query.</value></data>
+  <data name="Views_Error_Duplicate" xml:space="preserve"><value>A view already has that name.</value></data>
+  <data name="Views_Name_Name" xml:space="preserve"><value>View name</value></data>
+  <data name="Views_Query_Name" xml:space="preserve"><value>View query</value></data>
+  <data name="Views_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Views_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Views_Remove" xml:space="preserve"><value>Remove this view</value></data>
+  <data name="Foreign_Scope" xml:space="preserve"><value>Settings this app doesn't know, written by another editor or a newer version of Todomark.</value></data>
+  <data name="Foreign_Note" xml:space="preserve"><value>Todomark never changes or removes these lines. They stay in the header, in the same place, for the tool that uses them.</value></data>
+  <data name="Foreign_None" xml:space="preserve"><value>None in this sheet.</value></data>
+  <data name="Foreign_Prefix" xml:space="preserve"><value>Prefix {0}: another tool</value></data>
+  <data name="Foreign_NoPrefix" xml:space="preserve"><value>No prefix: probably a newer Todomark draft</value></data>
+  <data name="Foreign_KeptOther" xml:space="preserve"><value>Kept as is: another tool uses it.</value></data>
+  <data name="Foreign_KeptNewer" xml:space="preserve"><value>Kept as is: a newer version may use it.</value></data>
+  <data name="Foreign_Hint" xml:space="preserve"><value>To change or remove one, use Edit header as text below.</value></data>
+  <data name="Raw_Scope" xml:space="preserve"><value>The lines between the two --- at the top of {0}. Other apps and AI agents read them too.</value></data>
+  <data name="Raw_Name" xml:space="preserve"><value>Header lines</value></data>
+  <data name="Appearance_Scope" xml:space="preserve"><value>Not saved in any sheet. Others who open your files keep their own.</value></data>
+  <data name="Appearance_Theme_Name" xml:space="preserve"><value>Theme</value></data>
+  <data name="Appearance_Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Appearance_Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Appearance_Language_Name" xml:space="preserve"><value>Language</value></data>
+  <data name="Appearance_Language_Desc" xml:space="preserve"><value>Applies the next time Todomark starts.</value></data>
+  <data name="Appearance_Wrap_Name" xml:space="preserve"><value>Word wrap</value></data>
+  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Wrap long tasks onto the next line, or keep one line per task and scroll sideways (Alt+Z).</value></data>
+  <data name="Appearance_Wrap_On" xml:space="preserve"><value>Wrap</value></data>
+  <data name="Appearance_Wrap_Off" xml:space="preserve"><value>One line, scroll</value></data>
+  <data name="Appearance_Font_Name" xml:space="preserve"><value>Editor font</value></data>
+  <data name="Appearance_Font_Desc" xml:space="preserve"><value>Monospace keeps columns lined up; a proportional font reads more like a note.</value></data>
+  <data name="Appearance_Size_Name" xml:space="preserve"><value>Text size</value></data>
+  <data name="Appearance_Size_Desc" xml:space="preserve"><value>Also Ctrl+wheel in the editor; Ctrl+0 resets to {0}.</value></data>
+  <data name="Appearance_Size_Smaller" xml:space="preserve"><value>Smaller text</value></data>
+  <data name="Appearance_Size_Bigger" xml:space="preserve"><value>Bigger text</value></data>
+  <data name="Appearance_Badges_Name" xml:space="preserve"><value>Badge colours</value></data>
+  <data name="Appearance_Badges_Desc" xml:space="preserve"><value>The colour of the badges for each kind of detail in a task.</value></data>
+  <data name="Appearance_Badges_Theme" xml:space="preserve"><value>Theme colour</value></data>
+  <data name="Appearance_Badges_Pick" xml:space="preserve"><value>{0} colour</value></data>
+  <data name="Behaviour_Scope" xml:space="preserve"><value>Not saved in any sheet.</value></data>
+  <data name="Behaviour_Me_Name" xml:space="preserve"><value>Your name</value></data>
+  <data name="Behaviour_Me_Desc" xml:space="preserve"><value>What #me means in searches, and who signs done notes.</value></data>
+  <data name="Behaviour_Autosave_Name" xml:space="preserve"><value>Autosave</value></data>
+  <data name="Behaviour_Autosave_Desc" xml:space="preserve"><value>Save a moment after each change. Off, only Save (Ctrl+S) writes the file.</value></data>
+  <data name="Behaviour_Tray_Name" xml:space="preserve"><value>Keep running in the tray</value></data>
+  <data name="Behaviour_Tray_Desc" xml:space="preserve"><value>Closing the window keeps Todomark in the notification area, so quick add stays available.</value></data>
+  <data name="Behaviour_Minimize_Name" xml:space="preserve"><value>Minimize to the tray</value></data>
+  <data name="Behaviour_Minimize_Desc" xml:space="preserve"><value>Minimizing the window leaves only the tray icon, not a taskbar button. Click the icon twice to bring it back.</value></data>
+  <data name="Behaviour_Startup_Name" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Behaviour_Startup_Desc" xml:space="preserve"><value>Todomark starts in the tray when you sign in, so quick add and reminders are there without opening it.</value></data>
+  <data name="Behaviour_Startup_WindowsDesc" xml:space="preserve"><value>Turn Todomark on in Windows' startup apps to have it in the tray when you sign in.</value></data>
+  <data name="Behaviour_Startup_Button" xml:space="preserve"><value>Startup apps…</value></data>
+  <data name="Behaviour_Startup_ButtonName" xml:space="preserve"><value>Open Windows startup apps</value></data>
+  <data name="Behaviour_QuickAdd_Name" xml:space="preserve"><value>Quick add shortcut</value></data>
+  <data name="Behaviour_QuickAdd_Desc" xml:space="preserve"><value>Opens quick add from any app, for example Win+Alt+N or Ctrl+Alt+T. Leave it empty for none.</value></data>
+  <data name="Behaviour_QuickAdd_None" xml:space="preserve"><value>None</value></data>
+  <data name="Behaviour_QuickAdd_Problem" xml:space="preserve"><value>Not a shortcut. Write Ctrl, Alt, Shift or Win, then a letter, a digit, Space or F1 to F24, with + between them.</value></data>
+  <data name="Behaviour_Updates_Name" xml:space="preserve"><value>Check for new versions</value></data>
+  <data name="Behaviour_Updates_Desc" xml:space="preserve"><value>Once a day, asks GitHub for the latest Todomark release and shows a notice when there is a newer one. Nothing about you is sent.</value></data>
+  <data name="Row_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Row_NotWritten" xml:space="preserve"><value>not written to the file</value></data>
+  <data name="Row_Reset" xml:space="preserve"><value>↺ Reset to {0}</value></data>
+  <data name="Row_ResetDefault" xml:space="preserve"><value>↺ Reset to default</value></data>
+  <data name="Badge_Tag" xml:space="preserve"><value>Tags</value></data>
+  <data name="Badge_Category" xml:space="preserve"><value>Categories</value></data>
+  <data name="Badge_Person" xml:space="preserve"><value>People</value></data>
+  <data name="Badge_Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Badge_Due" xml:space="preserve"><value>Due dates</value></data>
+  <data name="Badge_Link" xml:space="preserve"><value>Links</value></data>
+  <data name="Badge_Group" xml:space="preserve"><value>{Group} badges</value></data>
+  <data name="Badge_Other" xml:space="preserve"><value>Estimates and the rest</value></data>
+  <data name="Font_CascadiaDefault" xml:space="preserve"><value>Cascadia Mono (default)</value></data>
+  <data name="Colour_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Colour_Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Colour_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Colour_Amber" xml:space="preserve"><value>Amber</value></data>
+  <data name="Colour_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Colour_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Colour_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Colour_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Colour_Slate" xml:space="preserve"><value>Slate</value></data>
+  <data name="StatusPart_Save" xml:space="preserve"><value>Save state</value></data>
+  <data name="StatusPart_Open" xml:space="preserve"><value>Open tasks and progress</value></data>
+  <data name="StatusPart_Doing" xml:space="preserve"><value>Tasks in progress</value></data>
+  <data name="StatusPart_Overdue" xml:space="preserve"><value>Overdue tasks</value></data>
+  <data name="StatusPart_Today" xml:space="preserve"><value>Today's planned time</value></data>
+  <data name="StatusPart_Selection" xml:space="preserve"><value>Selected tasks</value></data>
+  <data name="StatusPart_Place" xml:space="preserve"><value>Section and line</value></data>
+  <data name="StatusPart_Wrap" xml:space="preserve"><value>Word wrap</value></data>
+  <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+</root>

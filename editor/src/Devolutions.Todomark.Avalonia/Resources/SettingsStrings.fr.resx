@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings_Title" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Button_Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Option_Off" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="Option_MatchSystem" xml:space="preserve"><value>Suivre le système</value></data>
+  <data name="Sheet_This" xml:space="preserve"><value>cette feuille</value></data>
+  <data name="Nav_ThisSheet" xml:space="preserve"><value>Cette feuille</value></data>
+  <data name="Nav_ThisApp" xml:space="preserve"><value>Cette application</value></data>
+  <data name="Nav_ThisAppSub" xml:space="preserve"><value>Pour vous seul, sur cet ordinateur</value></data>
+  <data name="Page_Adding" xml:space="preserve"><value>Ajout de tâches</value></data>
+  <data name="Page_Closed" xml:space="preserve"><value>Tâches fermées</value></data>
+  <data name="Page_Files" xml:space="preserve"><value>Archive et images</value></data>
+  <data name="Page_Board" xml:space="preserve"><value>Tableau et calendrier</value></data>
+  <data name="Page_Statuses" xml:space="preserve"><value>Statuts</value></data>
+  <data name="Page_Views" xml:space="preserve"><value>Vues enregistrées</value></data>
+  <data name="Page_Foreign" xml:space="preserve"><value>D'autres outils</value></data>
+  <data name="Page_Appearance" xml:space="preserve"><value>Apparence</value></data>
+  <data name="Page_Behaviour" xml:space="preserve"><value>Comportement</value></data>
+  <data name="Page_Raw" xml:space="preserve"><value>En-tête en texte</value></data>
+  <data name="Raw_Back" xml:space="preserve"><value>Retour aux paramètres</value></data>
+  <data name="Raw_Edit" xml:space="preserve"><value>Modifier l'en-tête en texte…</value></data>
+  <data name="Changes_None" xml:space="preserve"><value>Aucun changement dans {0}</value></data>
+  <data name="Changes_One" xml:space="preserve"><value>{0} ligne modifiée</value></data>
+  <data name="Changes_Other" xml:space="preserve"><value>{0} lignes modifiées</value></data>
+  <data name="Changes_In" xml:space="preserve"><value>{0} dans {1}</value></data>
+  <data name="Scope_Sheet" xml:space="preserve"><value>Enregistré dans cette feuille</value></data>
+  <data name="Scope_App" xml:space="preserve"><value>Cet ordinateur uniquement</value></data>
+  <data name="Scope_Kept" xml:space="preserve"><value>Conservé tel quel</value></data>
+  <data name="Scope_Everyone" xml:space="preserve"><value>Tous ceux qui ouvrent {0} les reçoivent, dans n'importe quel outil Todomark.</value></data>
+  <data name="Adding_Inbox_Name" xml:space="preserve"><value>Section de la boîte de réception</value></data>
+  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Où l'ajout rapide, les agents et les autres applications ajoutent les nouvelles tâches. Créée à la fin si elle manque.</value></data>
+  <data name="Adding_Enter_Name" xml:space="preserve"><value>Entrée sur une tâche</value></data>
+  <data name="Adding_Enter_Desc" xml:space="preserve"><value>Ajoute une tâche en dessous, ou un retour à la ligne dans la tâche.</value></data>
+  <data name="Adding_Enter_NewTask" xml:space="preserve"><value>Nouvelle tâche</value></data>
+  <data name="Adding_Enter_Newline" xml:space="preserve"><value>Retour à la ligne</value></data>
+  <data name="Adding_Indent_Name" xml:space="preserve"><value>Retrait des sous-tâches</value></data>
+  <data name="Adding_Indent_Desc" xml:space="preserve"><value>Comment un niveau de retrait est écrit. Les lecteurs les acceptent tous.</value></data>
+  <data name="Adding_Indent_4" xml:space="preserve"><value>4 espaces</value></data>
+  <data name="Adding_Indent_2" xml:space="preserve"><value>2 espaces</value></data>
+  <data name="Adding_Indent_Tab" xml:space="preserve"><value>Tab</value></data>
+  <data name="Adding_Dates_Name" xml:space="preserve"><value>Dates saisies</value></data>
+  <data name="Adding_Dates_Desc" xml:space="preserve"><value>Transforme une expression finale en anglais comme «&#160;friday&#160;» ou «&#160;dec 20&#160;» en échéance quand le curseur quitte la ligne.</value></data>
+  <data name="Closed_Done_Name" xml:space="preserve"><value>Quand une tâche est fermée</value></data>
+  <data name="Closed_Done_Desc" xml:space="preserve"><value>La laisser sur place, ou la déplacer dans une section Done, marquée @done et @from.</value></data>
+  <data name="Closed_InPlace" xml:space="preserve"><value>Laisser sur place</value></data>
+  <data name="Closed_Bottom" xml:space="preserve"><value>Déplacer dans la section Done</value></data>
+  <data name="Closed_Section_Name" xml:space="preserve"><value>Section Done</value></data>
+  <data name="Closed_Section_Desc" xml:space="preserve"><value>La section où vont les tâches fermées.</value></data>
+  <data name="Closed_Hide_Name" xml:space="preserve"><value>Masquer les tâches fermées</value></data>
+  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Les tâches fermées restent dans le fichier mais sont masquées dans les listes.</value></data>
+  <data name="Closed_Note_Name" xml:space="preserve"><value>Ajouter une note de fin</value></data>
+  <data name="Closed_Note_Desc" xml:space="preserve"><value>Écrit une note datée sous une tâche quand elle est fermée, signée de votre nom (Cette application › Comportement).</value></data>
+  <data name="Closed_CleanDay_Name" xml:space="preserve"><value>Nettoyer les anciens tags @day</value></data>
+  <data name="Closed_CleanDay_Desc" xml:space="preserve"><value>Supprime les tags @day antérieurs à aujourd'hui à l'ouverture de la feuille. Désactivé par défaut&#160;: un ancien @day indique quand une tâche était planifiée.</value></data>
+  <data name="Files_Scope" xml:space="preserve"><value>Les chemins sont relatifs à la feuille, ils fonctionnent donc sur tous les ordinateurs.</value></data>
+  <data name="Files_Archive_Name" xml:space="preserve"><value>Fichier d'archive</value></data>
+  <data name="Files_Archive_Desc" xml:space="preserve"><value>Où les tâches fermées sont archivées. Vide&#160;: le nom de la feuille avec .archive avant l'extension.</value></data>
+  <data name="Files_Archive_Placeholder" xml:space="preserve"><value>Nom de la feuille + .archive</value></data>
+  <data name="Files_After_Name" xml:space="preserve"><value>Archiver automatiquement</value></data>
+  <data name="Files_After_Desc" xml:space="preserve"><value>Déplace les tâches fermées dans l'archive une fois qu'elles sont fermées depuis aussi longtemps.</value></data>
+  <data name="Files_After_7" xml:space="preserve"><value>Après 7 jours</value></data>
+  <data name="Files_After_30" xml:space="preserve"><value>30 jours</value></data>
+  <data name="Images_Name" xml:space="preserve"><value>Images collées</value></data>
+  <data name="Images_Desc" xml:space="preserve"><value>Où est enregistrée une image collée dans une tâche. La tâche y renvoie par un lien.</value></data>
+  <data name="Images_Sub" xml:space="preserve"><value>Sous-dossier nommé</value></data>
+  <data name="Images_SubDesc" xml:space="preserve"><value>Partagé par toutes les feuilles de ce dossier qui utilisent le même nom.</value></data>
+  <data name="Images_Beside" xml:space="preserve"><value>Dossier à côté de la feuille (par défaut)</value></data>
+  <data name="Images_BesideDesc" xml:space="preserve"><value>{0}, nommé d'après la feuille.</value></data>
+  <data name="Images_Same" xml:space="preserve"><value>Même dossier que la feuille</value></data>
+  <data name="Images_SameDesc" xml:space="preserve"><value>Les images se trouvent à côté de {0}.</value></data>
+  <data name="Images_SaveFirst" xml:space="preserve"><value>Enregistrez d'abord la feuille&#160;: une image collée est enregistrée à côté.</value></data>
+  <data name="Images_Next" xml:space="preserve"><value>Prochain collage&#160;: {0}</value></data>
+  <data name="Board_Lanes_Name" xml:space="preserve"><value>Colonnes du tableau</value></data>
+  <data name="Board_Lanes_Desc" xml:space="preserve"><value>Comment le tableau regroupe les tâches par défaut. Une colonne de tag s'écrit tag:name.</value></data>
+  <data name="Board_Lanes_State" xml:space="preserve"><value>État</value></data>
+  <data name="Board_Lanes_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Board_Lanes_Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Board_Week_Name" xml:space="preserve"><value>La semaine commence le</value></data>
+  <data name="Board_Week_Desc" xml:space="preserve"><value>Utilisé par @every=week, les dates saisies et les échéances à la semaine.</value></data>
+  <data name="Board_Week_Monday" xml:space="preserve"><value>Lundi</value></data>
+  <data name="Board_Week_Sunday" xml:space="preserve"><value>Dimanche</value></data>
+  <data name="Statuses_Scope" xml:space="preserve"><value>Le caractère dans la case d'une tâche, son nom et son type.</value></data>
+  <data name="Statuses_Custom" xml:space="preserve"><value>Ajoutés ou renommés dans cette feuille</value></data>
+  <data name="Statuses_Remove_Tip" xml:space="preserve"><value>Supprimer cette ligne de statut</value></data>
+  <data name="Statuses_Remove_Name" xml:space="preserve"><value>Supprimer {0}</value></data>
+  <data name="Statuses_Add" xml:space="preserve"><value>+ Ajouter un statut</value></data>
+  <data name="Statuses_Builtin" xml:space="preserve"><value>Intégrés, valables dans toutes les feuilles</value></data>
+  <data name="Statuses_Rename_Tip" xml:space="preserve"><value>Le renommer dans cette feuille</value></data>
+  <data name="Statuses_Note" xml:space="preserve"><value>Cliquez sur un statut intégré pour le renommer dans cette feuille&#160;: il passe alors en haut et écrit sa propre ligne de statut. Une lettre ou un chiffre ne fonctionne comme statut qu'une fois déclaré ici.</value></data>
+  <data name="Statuses_Kind_Open" xml:space="preserve"><value>ouvert</value></data>
+  <data name="Statuses_Kind_Active" xml:space="preserve"><value>actif</value></data>
+  <data name="Statuses_Kind_Closed" xml:space="preserve"><value>fermé</value></data>
+  <data name="Statuses_Char_Name" xml:space="preserve"><value>Caractère de la case</value></data>
+  <data name="Statuses_Name_Name" xml:space="preserve"><value>Nom du statut</value></data>
+  <data name="Statuses_Name_Placeholder" xml:space="preserve"><value>bloqué</value></data>
+  <data name="Statuses_Kind_Name" xml:space="preserve"><value>Type</value></data>
+  <data name="Statuses_Add_Button" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Statuses_Rename_Button" xml:space="preserve"><value>Renommer</value></data>
+  <data name="Statuses_Error_Char" xml:space="preserve"><value>Choisissez un seul caractère, qui ne soit ni une espace ni un crochet.</value></data>
+  <data name="Statuses_Error_Name" xml:space="preserve"><value>Donnez un nom au statut.</value></data>
+  <data name="Statuses_Form_Add" xml:space="preserve"><value>Caractère de la case, nom et type</value></data>
+  <data name="Statuses_Form_Rename" xml:space="preserve"><value>Nouveau nom pour [{0}] dans cette feuille</value></data>
+  <data name="Views_Scope" xml:space="preserve"><value>Affichées dans le panneau latéral, dans cet ordre. Utilisent la syntaxe de recherche.</value></data>
+  <data name="Views_None" xml:space="preserve"><value>Aucune vue enregistrée pour l'instant. Ajoutez-en une ci-dessous, ou cliquez sur un tag dans une tâche et épinglez-le depuis le panneau latéral.</value></data>
+  <data name="Views_NewName_Placeholder" xml:space="preserve"><value>En attente</value></data>
+  <data name="Views_NewName_Name" xml:space="preserve"><value>Nom de la nouvelle vue</value></data>
+  <data name="Views_NewQuery_Name" xml:space="preserve"><value>Requête de la nouvelle vue</value></data>
+  <data name="Views_Add" xml:space="preserve"><value>+ Ajouter une vue</value></data>
+  <data name="Views_Error_Missing" xml:space="preserve"><value>Donnez un nom et une requête à la vue.</value></data>
+  <data name="Views_Error_Duplicate" xml:space="preserve"><value>Une vue porte déjà ce nom.</value></data>
+  <data name="Views_Name_Name" xml:space="preserve"><value>Nom de la vue</value></data>
+  <data name="Views_Query_Name" xml:space="preserve"><value>Requête de la vue</value></data>
+  <data name="Views_MoveUp" xml:space="preserve"><value>Monter</value></data>
+  <data name="Views_MoveDown" xml:space="preserve"><value>Descendre</value></data>
+  <data name="Views_Remove" xml:space="preserve"><value>Supprimer cette vue</value></data>
+  <data name="Foreign_Scope" xml:space="preserve"><value>Des paramètres que cette application ne connaît pas, écrits par un autre éditeur ou une version plus récente de Todomark.</value></data>
+  <data name="Foreign_Note" xml:space="preserve"><value>Todomark ne modifie ni ne supprime jamais ces lignes. Elles restent dans l'en-tête, au même endroit, pour l'outil qui les utilise.</value></data>
+  <data name="Foreign_None" xml:space="preserve"><value>Aucun dans cette feuille.</value></data>
+  <data name="Foreign_Prefix" xml:space="preserve"><value>Préfixe {0}&#160;: un autre outil</value></data>
+  <data name="Foreign_NoPrefix" xml:space="preserve"><value>Aucun préfixe&#160;: probablement un brouillon d'une version plus récente de Todomark</value></data>
+  <data name="Foreign_KeptOther" xml:space="preserve"><value>Conservée telle quelle&#160;: un autre outil l'utilise.</value></data>
+  <data name="Foreign_KeptNewer" xml:space="preserve"><value>Conservée telle quelle&#160;: une version plus récente peut l'utiliser.</value></data>
+  <data name="Foreign_Hint" xml:space="preserve"><value>Pour en modifier ou en supprimer une, utilisez «&#160;Modifier l'en-tête en texte&#160;» ci-dessous.</value></data>
+  <data name="Raw_Scope" xml:space="preserve"><value>Les lignes entre les deux --- en haut de {0}. D'autres applications et agents IA les lisent aussi.</value></data>
+  <data name="Raw_Name" xml:space="preserve"><value>Lignes d'en-tête</value></data>
+  <data name="Appearance_Scope" xml:space="preserve"><value>Non enregistré dans une feuille. Les autres personnes qui ouvrent vos fichiers gardent leurs propres réglages.</value></data>
+  <data name="Appearance_Theme_Name" xml:space="preserve"><value>Thème</value></data>
+  <data name="Appearance_Theme_Light" xml:space="preserve"><value>Clair</value></data>
+  <data name="Appearance_Theme_Dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="Appearance_Language_Name" xml:space="preserve"><value>Langue</value></data>
+  <data name="Appearance_Language_Desc" xml:space="preserve"><value>S'applique au prochain démarrage de Todomark.</value></data>
+  <data name="Appearance_Wrap_Name" xml:space="preserve"><value>Retour automatique à la ligne</value></data>
+  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Renvoie les longues tâches à la ligne suivante, ou garde une ligne par tâche avec défilement horizontal (Alt+Z).</value></data>
+  <data name="Appearance_Wrap_On" xml:space="preserve"><value>Renvoyer</value></data>
+  <data name="Appearance_Wrap_Off" xml:space="preserve"><value>Une ligne, défilement</value></data>
+  <data name="Appearance_Font_Name" xml:space="preserve"><value>Police de l'éditeur</value></data>
+  <data name="Appearance_Font_Desc" xml:space="preserve"><value>Une police à chasse fixe garde les colonnes alignées&#160;; une police proportionnelle se lit plus comme une note.</value></data>
+  <data name="Appearance_Size_Name" xml:space="preserve"><value>Taille du texte</value></data>
+  <data name="Appearance_Size_Desc" xml:space="preserve"><value>Aussi Ctrl+molette dans l'éditeur&#160;; Ctrl+0 rétablit {0}.</value></data>
+  <data name="Appearance_Size_Smaller" xml:space="preserve"><value>Texte plus petit</value></data>
+  <data name="Appearance_Size_Bigger" xml:space="preserve"><value>Texte plus grand</value></data>
+  <data name="Appearance_Badges_Name" xml:space="preserve"><value>Couleurs des badges</value></data>
+  <data name="Appearance_Badges_Desc" xml:space="preserve"><value>La couleur des badges pour chaque type de détail d'une tâche.</value></data>
+  <data name="Appearance_Badges_Theme" xml:space="preserve"><value>Couleur du thème</value></data>
+  <data name="Appearance_Badges_Pick" xml:space="preserve"><value>Couleur&#160;: {0}</value></data>
+  <data name="Behaviour_Scope" xml:space="preserve"><value>Non enregistré dans une feuille.</value></data>
+  <data name="Behaviour_Me_Name" xml:space="preserve"><value>Votre nom</value></data>
+  <data name="Behaviour_Me_Desc" xml:space="preserve"><value>Ce que #me désigne dans les recherches, et qui signe les notes de fin.</value></data>
+  <data name="Behaviour_Autosave_Name" xml:space="preserve"><value>Enregistrement automatique</value></data>
+  <data name="Behaviour_Autosave_Desc" xml:space="preserve"><value>Enregistre un instant après chaque modification. Désactivé, seul Enregistrer (Ctrl+S) écrit le fichier.</value></data>
+  <data name="Behaviour_Tray_Name" xml:space="preserve"><value>Rester actif dans la zone de notification</value></data>
+  <data name="Behaviour_Tray_Desc" xml:space="preserve"><value>Fermer la fenêtre garde Todomark dans la zone de notification, l'ajout rapide reste donc disponible.</value></data>
+  <data name="Behaviour_Minimize_Name" xml:space="preserve"><value>Réduire dans la zone de notification</value></data>
+  <data name="Behaviour_Minimize_Desc" xml:space="preserve"><value>Réduire la fenêtre ne laisse que l'icône de la zone de notification, sans bouton dans la barre des tâches. Cliquez deux fois sur l'icône pour la ramener.</value></data>
+  <data name="Behaviour_Startup_Name" xml:space="preserve"><value>Démarrer avec Windows</value></data>
+  <data name="Behaviour_Startup_Desc" xml:space="preserve"><value>Todomark démarre dans la zone de notification à l'ouverture de session, l'ajout rapide et les rappels sont donc disponibles sans l'ouvrir.</value></data>
+  <data name="Behaviour_Startup_WindowsDesc" xml:space="preserve"><value>Activez Todomark dans les applications de démarrage de Windows pour l'avoir dans la zone de notification à l'ouverture de session.</value></data>
+  <data name="Behaviour_Startup_Button" xml:space="preserve"><value>Applications de démarrage…</value></data>
+  <data name="Behaviour_Startup_ButtonName" xml:space="preserve"><value>Ouvrir les applications de démarrage de Windows</value></data>
+  <data name="Behaviour_QuickAdd_Name" xml:space="preserve"><value>Raccourci d'ajout rapide</value></data>
+  <data name="Behaviour_QuickAdd_Desc" xml:space="preserve"><value>Ouvre l'ajout rapide depuis n'importe quelle application, par exemple Win+Alt+N ou Ctrl+Alt+T. Laissez vide pour aucun raccourci.</value></data>
+  <data name="Behaviour_QuickAdd_None" xml:space="preserve"><value>Aucun</value></data>
+  <data name="Behaviour_QuickAdd_Problem" xml:space="preserve"><value>Ce n'est pas un raccourci. Écrivez Ctrl, Alt, Shift ou Win, puis une lettre, un chiffre, Space ou F1 à F24, avec + entre eux.</value></data>
+  <data name="Behaviour_Updates_Name" xml:space="preserve"><value>Rechercher les nouvelles versions</value></data>
+  <data name="Behaviour_Updates_Desc" xml:space="preserve"><value>Une fois par jour, demande à GitHub la dernière version de Todomark et affiche un avis quand une version plus récente existe. Rien à votre sujet n'est envoyé.</value></data>
+  <data name="Row_Default" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="Row_NotWritten" xml:space="preserve"><value>non écrit dans le fichier</value></data>
+  <data name="Row_Reset" xml:space="preserve"><value>↺ Rétablir {0}</value></data>
+  <data name="Row_ResetDefault" xml:space="preserve"><value>↺ Rétablir la valeur par défaut</value></data>
+  <data name="Badge_Tag" xml:space="preserve"><value>Tags</value></data>
+  <data name="Badge_Category" xml:space="preserve"><value>Catégories</value></data>
+  <data name="Badge_Person" xml:space="preserve"><value>Personnes</value></data>
+  <data name="Badge_Priority" xml:space="preserve"><value>Priorité</value></data>
+  <data name="Badge_Due" xml:space="preserve"><value>Échéances</value></data>
+  <data name="Badge_Link" xml:space="preserve"><value>Liens</value></data>
+  <data name="Badge_Group" xml:space="preserve"><value>Badges {Group}</value></data>
+  <data name="Badge_Other" xml:space="preserve"><value>Estimations et le reste</value></data>
+  <data name="Font_CascadiaDefault" xml:space="preserve"><value>Cascadia Mono (par défaut)</value></data>
+  <data name="Colour_Blue" xml:space="preserve"><value>Bleu</value></data>
+  <data name="Colour_Teal" xml:space="preserve"><value>Sarcelle</value></data>
+  <data name="Colour_Green" xml:space="preserve"><value>Vert</value></data>
+  <data name="Colour_Amber" xml:space="preserve"><value>Ambre</value></data>
+  <data name="Colour_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Colour_Red" xml:space="preserve"><value>Rouge</value></data>
+  <data name="Colour_Pink" xml:space="preserve"><value>Rose</value></data>
+  <data name="Colour_Purple" xml:space="preserve"><value>Violet</value></data>
+  <data name="Colour_Slate" xml:space="preserve"><value>Ardoise</value></data>
+  <data name="StatusPart_Save" xml:space="preserve"><value>État de l'enregistrement</value></data>
+  <data name="StatusPart_Open" xml:space="preserve"><value>Tâches ouvertes et avancement</value></data>
+  <data name="StatusPart_Doing" xml:space="preserve"><value>Tâches en cours</value></data>
+  <data name="StatusPart_Overdue" xml:space="preserve"><value>Tâches en retard</value></data>
+  <data name="StatusPart_Today" xml:space="preserve"><value>Temps planifié aujourd'hui</value></data>
+  <data name="StatusPart_Selection" xml:space="preserve"><value>Tâches sélectionnées</value></data>
+  <data name="StatusPart_Place" xml:space="preserve"><value>Section et ligne</value></data>
+  <data name="StatusPart_Wrap" xml:space="preserve"><value>Retour automatique à la ligne</value></data>
+  <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
+</root>

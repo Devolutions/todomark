@@ -3,6 +3,7 @@ namespace Devolutions.Todomark.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
@@ -10,6 +11,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
+using Devolutions.Todomark.Desktop.Resources;
 
 // A downloaded and checked package, ready to install: the .msi itself, or the folder a .zip was unpacked into.
 public sealed record UpdatePackage(string Kind, string Path);
@@ -46,7 +48,7 @@ public static class UpdateInstaller
     {
         if (!Supports(kind, url) || TodoUpdates.ReleaseFileName(url) is not { } name || TodoUpdates.ChecksumsUrl(url) is not { } sumsUrl)
         {
-            throw new UpdateException("this copy cannot update itself");
+            throw new UpdateException(DialogStrings.Update_Error_CannotUpdateItself);
         }
 
         try
@@ -61,7 +63,7 @@ public static class UpdateInstaller
             string sums = await Http.GetStringAsync(sumsUrl, cancel).ConfigureAwait(false);
             if (TodoUpdates.FindChecksum(sums, name) is not { } expected)
             {
-                throw new UpdateException("the release lists no checksum for " + name);
+                throw new UpdateException(string.Format(CultureInfo.CurrentCulture, DialogStrings.Update_Error_NoChecksum, name));
             }
 
             string file = Path.Combine(folder, name);
@@ -69,7 +71,7 @@ public static class UpdateInstaller
             if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
             {
                 File.Delete(file);
-                throw new UpdateException("the download does not match the release's checksum");
+                throw new UpdateException(DialogStrings.Update_Error_ChecksumMismatch);
             }
 
             if (kind == "msi")
@@ -84,7 +86,7 @@ public static class UpdateInstaller
             string exe = Path.Combine(unpacked, "Todomark.exe");
             if (!File.Exists(exe))
             {
-                throw new UpdateException("the archive holds no Todomark.exe");
+                throw new UpdateException(DialogStrings.Update_Error_NoExe);
             }
 
             RequireSigned(exe);
@@ -99,7 +101,7 @@ public static class UpdateInstaller
         catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or InvalidDataException
             or System.Security.Authentication.AuthenticationException || (ex is OperationCanceledException && !cancel.IsCancellationRequested))
         {
-            throw new UpdateException("the download failed (" + ex.Message + ")");
+            throw new UpdateException(string.Format(CultureInfo.CurrentCulture, DialogStrings.Update_Error_DownloadFailed, ex.Message));
         }
     }
 
@@ -124,7 +126,7 @@ public static class UpdateInstaller
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
         {
-            throw new UpdateException("the installer could not start (" + ex.Message + ")");
+            throw new UpdateException(string.Format(CultureInfo.CurrentCulture, DialogStrings.Update_Error_InstallerNotStarted, ex.Message));
         }
     }
 
@@ -190,7 +192,7 @@ public static class UpdateInstaller
                 }
             }
 
-            throw new UpdateException("the files in " + to + " could not be replaced (" + ex.Message + ")");
+            throw new UpdateException(string.Format(CultureInfo.CurrentCulture, DialogStrings.Update_Error_ReplaceFailed, to, ex.Message));
         }
     }
 
@@ -257,7 +259,7 @@ public static class UpdateInstaller
         if (!Authenticode.IsSignedBy(file, Publisher))
         {
             TryDelete(file);
-            throw new UpdateException(Path.GetFileName(file) + " is not signed by " + Publisher);
+            throw new UpdateException(string.Format(CultureInfo.CurrentCulture, DialogStrings.Update_Error_NotSigned, Path.GetFileName(file), Publisher));
         }
     }
 
@@ -269,7 +271,7 @@ public static class UpdateInstaller
         long? total = response.Content.Headers.ContentLength;
         if (total > MaxPackageBytes)
         {
-            throw new UpdateException("the download is larger than expected");
+            throw new UpdateException(DialogStrings.Update_Error_TooLarge);
         }
 
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -283,7 +285,7 @@ public static class UpdateInstaller
             done += read;
             if (done > MaxPackageBytes)
             {
-                throw new UpdateException("the download is larger than expected");
+                throw new UpdateException(DialogStrings.Update_Error_TooLarge);
             }
 
             hash.AppendData(buffer, 0, read);

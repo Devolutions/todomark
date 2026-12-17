@@ -2,12 +2,14 @@ namespace Devolutions.Todomark.Desktop;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Devolutions.Todomark.Desktop.Resources;
 using Devolutions.Todomark.Views;
 
 // The small box the tray icon and the global hotkey open: one line, Enter adds it to the chosen section of the target
@@ -31,7 +33,7 @@ public sealed class QuickAddWindow : Window
     {
         this.add = add;
         this.sheet = target;
-        this.Title = "Quick add";
+        this.Title = DialogStrings.QuickAdd_Title;
         this.Width = 520;
         this.SizeToContent = SizeToContent.Height;
         this.CanResize = false;
@@ -45,7 +47,7 @@ public sealed class QuickAddWindow : Window
         this.box = new TextBox
         {
             Classes = { "field" },
-            PlaceholderText = "Add a task, e.g. Call the ISP friday !! @@ops ~30m",
+            PlaceholderText = DialogStrings.QuickAdd_Placeholder,
             FontSize = 14,
             InnerLeftContent = new TodoIcon { Kind = "plus", Margin = new Thickness(10, 0, 2, 0), Foreground = this.Brush("text-brand") },
         };
@@ -54,14 +56,14 @@ public sealed class QuickAddWindow : Window
         // The inbox first, then every heading, indented by level; the heading named like the inbox is the inbox itself.
         // A sheet without that heading starts on its first section instead, and offers the inbox last as the new
         // section the task would create; one with no section at all takes the task at its top.
-        this.section = new ComboBox { MinWidth = 150, MaxWidth = 240, FontSize = 12, Padding = new Thickness(8, 2), MinHeight = 26, [AutomationProperties.NameProperty] = "Section", [ToolTip.TipProperty] = "Section the task goes to (Alt+Down)" };
+        this.section = new ComboBox { MinWidth = 150, MaxWidth = 240, FontSize = 12, Padding = new Thickness(8, 2), MinHeight = 26, [AutomationProperties.NameProperty] = DialogStrings.QuickAdd_Section_Name, [ToolTip.TipProperty] = DialogStrings.QuickAdd_Section_Tip };
         bool hasInbox = false;
         foreach ((string name, int _) in sections)
         {
             hasInbox |= string.Equals(name.Trim(), inbox, StringComparison.OrdinalIgnoreCase);
         }
 
-        ComboBoxItem inboxItem = new() { Content = sections.Count == 0 ? "Top of the sheet" : hasInbox ? inbox + "  (inbox)" : inbox + "  (new section)", Tag = (int?)null };
+        ComboBoxItem inboxItem = new() { Content = sections.Count == 0 ? DialogStrings.QuickAdd_TopOfSheet : string.Format(CultureInfo.CurrentCulture, hasInbox ? DialogStrings.QuickAdd_Inbox : DialogStrings.QuickAdd_NewSection, inbox), Tag = (int?)null };
         if (hasInbox || sections.Count == 0)
         {
             this.section.Items.Add(inboxItem);
@@ -108,7 +110,7 @@ public sealed class QuickAddWindow : Window
                     {
                         this.section,
                         this.status,
-                        new TextBlock { [Grid.ColumnProperty] = 2, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, Text = "Enter add  ·  Shift+Enter another  ·  Esc close" },
+                        new TextBlock { [Grid.ColumnProperty] = 2, Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center, Text = DialogStrings.QuickAdd_Keys },
                     },
                 },
             },
@@ -118,7 +120,7 @@ public sealed class QuickAddWindow : Window
         this.Deactivated += (_, _) => this.CloseOnce();
     }
 
-    public void SetTarget(string target) => this.status.Text = "in " + target;
+    public void SetTarget(string target) => this.status.Text = string.Format(CultureInfo.CurrentCulture, DialogStrings.QuickAdd_Target, target);
 
     // The name of the picked section, for the next box to start on; null for the inbox.
     public string? PickedSection => this.section.SelectedItem is ComboBoxItem { Tag: int } item ? (item.Content as string)?.Trim() : null;
@@ -173,7 +175,7 @@ public sealed class QuickAddWindow : Window
                 }
 
                 this.box.Text = string.Empty;
-                this.status.Text = "Added  ·  in " + this.sheet;
+                this.status.Text = string.Format(CultureInfo.CurrentCulture, DialogStrings.QuickAdd_Added, this.sheet);
             }
 
             if (e.KeyModifiers != KeyModifiers.Shift)

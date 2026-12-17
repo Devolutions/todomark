@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia.Controls;
 using global::Avalonia.Interactivity;
 
@@ -59,7 +61,7 @@ public partial class TodoWorkspaceView
         }
 
         string name = heading.Name.Trim();
-        MenuItem item = new() { Header = "Move section " + (name.Length > 40 ? name[..39] + "…" : name) + " to a new sheet" };
+        MenuItem item = new() { Header = Fmt(ViewStrings.Menu_MoveSection, name.Length > 40 ? name[..39] + "…" : name) };
         item.Click += (_, _) => this.MoveSectionToNewSheet(line);
         return item;
     }
@@ -90,7 +92,7 @@ public partial class TodoWorkspaceView
 
         if (SectionOf(doc, line) is not { } heading)
         {
-            this.viewModel.Status = "Put the caret in a section first: it is above the first heading";
+            this.viewModel.Status = ViewStrings.Status_CaretInSection;
             return;
         }
 
@@ -120,7 +122,7 @@ public partial class TodoWorkspaceView
         }
 
         this.ApplyLines(rest, Math.Min(heading.Line, Math.Max(0, rest.Count - 1)), 0);
-        this.viewModel.Status = "Moved " + heading.Name.Trim() + " to a new sheet  ·  Ctrl+Z here puts it back";
+        this.viewModel.Status = Fmt(ViewStrings.Status_SectionMovedOut, heading.Name.Trim());
         this.SectionMovedOut?.Invoke(this, (heading.Name.Trim(), WithStatusLines(doc, taken)));
     }
 
@@ -135,14 +137,14 @@ public partial class TodoWorkspaceView
 
         if (TodoActions.ClosedOutsideDone(doc, null).Count == 0)
         {
-            this.viewModel.Status = "No completed task outside " + TodoActions.DoneSectionName(doc);
+            this.viewModel.Status = Fmt(ViewStrings.Status_NoCompletedOutside, TodoActions.DoneSectionName(doc));
             return false;
         }
 
         (List<string> lines, int moved) = TodoActions.MoveClosedToDone(doc, this.viewModel.Now, null);
         int caret = Math.Min(this.Editor.TextArea.Caret.Line - 1, lines.Count - 1);
         this.ApplyLines(lines, caret, 0);
-        this.viewModel.Status = "Moved " + (moved == 1 ? "1 completed task" : moved + " completed tasks") + " to " + TodoActions.DoneSectionName(doc) + "  ·  Ctrl+Z undoes it";
+        this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(ViewStrings.Status_Moved_Tasks_To, Plural.Pick(moved, ViewStrings.Tasks_Completed_One, ViewStrings.Tasks_Completed_Other), TodoActions.DoneSectionName(doc)));
         return true;
     }
 }

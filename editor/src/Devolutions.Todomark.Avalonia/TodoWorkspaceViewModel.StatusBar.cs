@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 
 public enum TodoSaveState
 {
@@ -59,11 +61,17 @@ public sealed partial class TodoWorkspaceViewModel
 
     public string SaveText => this.saveState switch
     {
-        TodoSaveState.Saved => "Saved",
-        TodoSaveState.Unsaved => "Not saved",
-        TodoSaveState.Failed => "Couldn't save",
+        TodoSaveState.Saved => ViewStrings.Save_Saved,
+        TodoSaveState.Unsaved => ViewStrings.Save_NotSaved,
+        TodoSaveState.Failed => ViewStrings.Save_Failed,
         _ => string.Empty,
     };
+
+    // The status message that stands for a save: the save part shows it, so the toast does not. A host sets Status to this.
+    public static string SavedStatus => ViewStrings.Save_Saved;
+
+    // A status message with the Undo hint after it: the toast turns the hint into its Undo button.
+    public static string Undoable(string message) => message + "  ·  " + ViewStrings.Status_UndoHint;
 
     public bool IsSaveVisible => this.saveState != TodoSaveState.None;
 
@@ -160,12 +168,12 @@ public sealed partial class TodoWorkspaceViewModel
         }
 
         CultureInfo culture = CultureInfo.CurrentCulture;
-        this.ProgressOpen = total == 0 ? string.Empty : open.ToString("N0", culture) + " open";
-        this.ProgressDoing = doing == 0 ? string.Empty : doing.ToString("N0", culture) + " doing";
-        this.ProgressOverdue = overdue == 0 ? string.Empty : overdue.ToString("N0", culture) + " overdue";
+        this.ProgressOpen = total == 0 ? string.Empty : Fmt(ViewStrings.Progress_Open, open.ToString("N0", culture));
+        this.ProgressDoing = doing == 0 ? string.Empty : Fmt(ViewStrings.Progress_Doing, doing.ToString("N0", culture));
+        this.ProgressOverdue = overdue == 0 ? string.Empty : Fmt(ViewStrings.Progress_Overdue, overdue.ToString("N0", culture));
         this.ProgressDone = total == 0 ? 0 : 100.0 * done / total;
-        this.TodayLoad = todayMinutes > 0 ? "Today " + TodoPlanning.FormatMinutes(todayMinutes)
-            : todayTasks > 0 ? "Today " + todayTasks.ToString("N0", culture) + (todayTasks == 1 ? " task" : " tasks")
+        this.TodayLoad = todayMinutes > 0 ? Fmt(ViewStrings.Today_Load, TodoPlanning.FormatMinutes(todayMinutes))
+            : todayTasks > 0 ? Plural.Pick(todayTasks, ViewStrings.Today_Tasks_One, ViewStrings.Today_Tasks_Other)
             : string.Empty;
     }
 

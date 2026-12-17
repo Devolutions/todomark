@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Primitives;
@@ -16,13 +18,13 @@ using global::Avalonia.VisualTree;
 // assign, date or change the status of all of them in one edit that one Ctrl+Z reverts.
 public partial class TodoWorkspaceView
 {
-    private static readonly (TodoBulkAction Action, string Label, string Prompt)[] BulkButtons =
+    private static readonly (TodoBulkAction Action, string Label, string Prompt, string Tip)[] BulkButtons =
     [
-        (TodoBulkAction.Tag, "@ Tag", "Tag"),
-        (TodoBulkAction.Category, "@@ Category", "Category"),
-        (TodoBulkAction.Person, "# Person", "Person"),
-        (TodoBulkAction.Due, "→ Due", "Due date, e.g. friday"),
-        (TodoBulkAction.Status, "Status ▾", string.Empty),
+        (TodoBulkAction.Tag, ViewStrings.Bulk_Tag, ViewStrings.Bulk_Tag_Prompt, ViewStrings.Bulk_Tag_Tip),
+        (TodoBulkAction.Category, ViewStrings.Bulk_Category, ViewStrings.Bulk_Category_Prompt, ViewStrings.Bulk_Category_Tip),
+        (TodoBulkAction.Person, ViewStrings.Bulk_Person, ViewStrings.Bulk_Person_Prompt, ViewStrings.Bulk_Person_Tip),
+        (TodoBulkAction.Due, ViewStrings.Bulk_Due, ViewStrings.Bulk_Due_Prompt, ViewStrings.Bulk_Due_Tip),
+        (TodoBulkAction.Status, ViewStrings.Bulk_Status, string.Empty, ViewStrings.Bulk_Status_Tip),
     ];
 
     // Task lines selected on the board, as line indexes of the parse the board was built from.
@@ -101,7 +103,7 @@ public partial class TodoWorkspaceView
             ((ISetLogicalParent)this.boardBar).SetParent(this);
         }
 
-        SetBarChild(this.boardBar, this.BulkPanel(this.boardBar, count == 1 ? "1 selected" : count + " selected", () => [.. this.boardSelection], this.ClearBoardSelection, closable: true));
+        SetBarChild(this.boardBar, this.BulkPanel(this.boardBar, Plural.Pick(count, ViewStrings.Selected_One, ViewStrings.Selected_Other), () => [.. this.boardSelection], this.ClearBoardSelection, closable: true));
     }
 
     // An open popup does not redraw when its content is swapped, and clicks then reach the old buttons: reopen it.
@@ -124,9 +126,9 @@ public partial class TodoWorkspaceView
         }
 
         Border panel = this.BarChrome(row);
-        foreach ((TodoBulkAction action, string label, string prompt) in BulkButtons)
+        foreach ((TodoBulkAction action, string label, string prompt, string tip) in BulkButtons)
         {
-            Button button = this.BarButton(label, action == TodoBulkAction.Status ? "Give them all one status" : prompt + " for all of them");
+            Button button = this.BarButton(label, tip);
             button.Click += (_, _) =>
             {
                 if (action == TodoBulkAction.Status)
@@ -144,7 +146,7 @@ public partial class TodoWorkspaceView
         // Only when one of their badges, tags or categories can become another kind.
         if (this.viewModel?.Document is { } doc && this.LabelMoveItems(doc, lines(), wholeSheet: false).Count > 0)
         {
-            Button convert = this.BarButton("Convert ▾", "Turn their badges, tags or categories into another kind");
+            Button convert = this.BarButton(ViewStrings.Bulk_Convert, ViewStrings.Bulk_Convert_Tip);
             convert.Click += (_, _) =>
             {
                 List<MenuItem> moves = this.viewModel?.Document is { } now ? this.LabelMoveItems(now, lines(), wholeSheet: false, done) : [];
@@ -164,10 +166,10 @@ public partial class TodoWorkspaceView
             row.Children.Add(convert);
         }
 
-        row.Children.Add(this.KeyChip("F6", "F6: use these with the keys, then press an action's number"));
+        row.Children.Add(this.KeyChip("F6", ViewStrings.Bar_F6Tip));
         if (closable)
         {
-            Button close = this.BarButton("✕", "Clear the selection (Esc)");
+            Button close = this.BarButton("✕", ViewStrings.Bulk_Close_Tip);
             close.Click += (_, _) => done();
             row.Children.Add(close);
         }
@@ -178,7 +180,7 @@ public partial class TodoWorkspaceView
     private Border BulkPrompt(Popup host, Border back, TodoBulkAction action, string prompt, Func<List<int>> lines, Action done)
     {
         TextBox box = new() { PlaceholderText = prompt, Width = 200, FontSize = 12, MinHeight = 26, Padding = new Thickness(6, 3) };
-        TextBlock hint = new() { Text = "Enter applies · Esc", FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), Foreground = this.FindBrush("text-200") };
+        TextBlock hint = new() { Text = ViewStrings.Bulk_Hint, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), Foreground = this.FindBrush("text-200") };
         box.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)
@@ -195,7 +197,7 @@ public partial class TodoWorkspaceView
                 }
                 else
                 {
-                    hint.Text = action == TodoBulkAction.Due ? "That date can't be read" : "Type a name";
+                    hint.Text = action == TodoBulkAction.Due ? ViewStrings.Bulk_BadDate : ViewStrings.Bulk_TypeName;
                 }
             }
         };
@@ -238,17 +240,18 @@ public partial class TodoWorkspaceView
 
         int count = lines.Count;
         this.ApplyLines(edited, lines.Count > 0 ? lines.Min() : 0);
-        this.viewModel.Status = (action switch
+        string what = action switch
         {
-            TodoBulkAction.Tag => "Tagged ",
-            TodoBulkAction.Category => "Set the category of ",
-            TodoBulkAction.Person => "Assigned ",
-            TodoBulkAction.Due => "Set the due date of ",
-            TodoBulkAction.Priority => value == "0" ? "Removed the priority of " : "Set the priority of ",
-            TodoBulkAction.Color => "Changed the colour of ",
-            TodoBulkAction.Progress => "Set the progress of ",
-            _ => "Changed the status of ",
-        }) + count + (count == 1 ? " task" : " tasks") + "  ·  Ctrl+Z undoes it";
+            TodoBulkAction.Tag => ViewStrings.Status_Bulk_Tag,
+            TodoBulkAction.Category => ViewStrings.Status_Bulk_Category,
+            TodoBulkAction.Person => ViewStrings.Status_Bulk_Person,
+            TodoBulkAction.Due => ViewStrings.Status_Bulk_Due,
+            TodoBulkAction.Priority => value == "0" ? ViewStrings.Status_Bulk_PriorityRemoved : ViewStrings.Status_Bulk_Priority,
+            TodoBulkAction.Color => ViewStrings.Status_Bulk_Color,
+            TodoBulkAction.Progress => ViewStrings.Status_Bulk_Progress,
+            _ => ViewStrings.Status_Bulk_Status,
+        };
+        this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(what, Plural.Pick(count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other)));
         return true;
     }
 

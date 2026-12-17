@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu_Tip" xml:space="preserve"><value>Feuilles, import et apparence</value></data>
+  <data name="Menu_Automation" xml:space="preserve"><value>Menu Todomark</value></data>
+  <data name="Menu_CommandPalette" xml:space="preserve"><value>Palette de commandes…</value></data>
+  <data name="Menu_NewSheet" xml:space="preserve"><value>Nouvelle feuille…</value></data>
+  <data name="Menu_OpenSheet" xml:space="preserve"><value>Ouvrir une feuille…</value></data>
+  <data name="Menu_OpenRecent" xml:space="preserve"><value>Feuilles récentes</value></data>
+  <data name="Menu_ReopenClosed" xml:space="preserve"><value>Rouvrir la feuille fermée</value></data>
+  <data name="Menu_Import" xml:space="preserve"><value>Importer depuis une autre application…</value></data>
+  <data name="Menu_Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Menu_SaveAs" xml:space="preserve"><value>Enregistrer sous…</value></data>
+  <data name="Menu_Autosave" xml:space="preserve"><value>Enregistrement automatique</value></data>
+  <data name="Menu_ShowInFolder" xml:space="preserve"><value>Afficher dans le dossier</value></data>
+  <data name="Menu_ShowBackups" xml:space="preserve"><value>Afficher les sauvegardes de cette feuille</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>Vue</value></data>
+  <data name="Menu_View_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="Menu_View_Board" xml:space="preserve"><value>Tableau</value></data>
+  <data name="Menu_View_Today" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="Menu_View_Panel" xml:space="preserve"><value>Panneau des vues</value></data>
+  <data name="Menu_View_Raw" xml:space="preserve"><value>Texte brut</value></data>
+  <data name="Menu_View_WordWrap" xml:space="preserve"><value>Retour à la ligne</value></data>
+  <data name="Menu_View_Guide" xml:space="preserve"><value>Guide</value></data>
+  <data name="Menu_Appearance" xml:space="preserve"><value>Apparence</value></data>
+  <data name="Menu_Theme_System" xml:space="preserve"><value>Suivre le système</value></data>
+  <data name="Menu_Theme_Light" xml:space="preserve"><value>Clair</value></data>
+  <data name="Menu_Theme_Dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="Menu_Font" xml:space="preserve"><value>Police</value></data>
+  <data name="Menu_BadgeColours" xml:space="preserve"><value>Couleurs des badges</value></data>
+  <data name="Menu_TextSize" xml:space="preserve"><value>Taille du texte : Ctrl+molette, Ctrl+0 pour réinitialiser</value></data>
+  <data name="Menu_Sample" xml:space="preserve"><value>Ouvrir la feuille d'exemple</value></data>
+  <data name="Menu_Walkthrough" xml:space="preserve"><value>Ouvrir la visite guidée</value></data>
+  <data name="Menu_Walkthrough_Tip" xml:space="preserve"><value>Une feuille qui explique le format avec des exemples à essayer</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>À propos de Todomark</value></data>
+  <data name="Menu_CloseSheet" xml:space="preserve"><value>Fermer la feuille</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>Quitter</value></data>
+  <data name="Tab_Unsaved_Tip" xml:space="preserve"><value>Non enregistrée (Ctrl+S)</value></data>
+  <data name="Tab_Close_Tip" xml:space="preserve"><value>Fermer (Ctrl+W)</value></data>
+  <data name="Tab_Pinned_Tip" xml:space="preserve"><value>Épinglée : clic droit sur l'onglet pour la détacher</value></data>
+  <data name="Tabs_AllSheets" xml:space="preserve"><value>Toutes les feuilles ouvertes</value></data>
+  <data name="Tabs_Add_Tip" xml:space="preserve"><value>Créer ou ouvrir une feuille</value></data>
+  <data name="Tabs_Add_Name" xml:space="preserve"><value>Ajouter une feuille</value></data>
+  <data name="Search_Tip" xml:space="preserve"><value>Rechercher dans cette feuille, aller à une feuille, une section ou une tâche, ou lancer une commande</value></data>
+  <data name="Search_Name" xml:space="preserve"><value>Rechercher ou aller à</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Rechercher ou aller à…</value></data>
+  <data name="Search_Pin" xml:space="preserve"><value>Épingler</value></data>
+  <data name="Search_Pin_Tip" xml:space="preserve"><value>Ajouter cette recherche au panneau latéral. Clic droit dessus pour la retirer.</value></data>
+  <data name="Search_Pin_Name" xml:space="preserve"><value>Épingler la recherche au panneau latéral</value></data>
+  <data name="Search_Clear" xml:space="preserve"><value>Effacer le filtre</value></data>
+  <data name="Caption_Minimize" xml:space="preserve"><value>Réduire</value></data>
+  <data name="Caption_Maximize" xml:space="preserve"><value>Agrandir</value></data>
+  <data name="Caption_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="Update_WhatsNew" xml:space="preserve"><value>Nouveautés</value></data>
+  <data name="Update_Skip" xml:space="preserve"><value>Ignorer cette version</value></data>
+  <data name="Update_Dismiss_Tip" xml:space="preserve"><value>Me le rappeler au prochain démarrage de Todomark</value></data>
+  <data name="Update_Dismiss_Name" xml:space="preserve"><value>Fermer l'avis de mise à jour</value></data>
+  <data name="Damage_ShowBackups" xml:space="preserve"><value>Afficher les sauvegardes</value></data>
+  <data name="Damage_Dismiss_Tip" xml:space="preserve"><value>Garder la feuille telle quelle</value></data>
+  <data name="Damage_Dismiss_Name" xml:space="preserve"><value>Fermer l'avis de dommage</value></data>
+  <data name="Archive_Now" xml:space="preserve"><value>Les archiver</value></data>
+  <data name="Archive_Never" xml:space="preserve"><value>Pas pour cette feuille</value></data>
+  <data name="Archive_Never_Tip" xml:space="preserve"><value>Ne plus proposer pour cette feuille</value></data>
+  <data name="Archive_Later_Tip" xml:space="preserve"><value>Redemander à la prochaine ouverture de la feuille</value></data>
+  <data name="Archive_Dismiss_Name" xml:space="preserve"><value>Fermer l'avis d'archivage</value></data>
+  <data name="Conflict_UseDisk" xml:space="preserve"><value>Utiliser la version du disque</value></data>
+  <data name="Conflict_KeepMine" xml:space="preserve"><value>Garder la mienne</value></data>
+  <data name="Empty_Tagline" xml:space="preserve"><value>Feuilles de tâches en texte brut</value></data>
+  <data name="Empty_Headline" xml:space="preserve"><value>Vos listes, dans un fichier qui vous appartient.</value></data>
+  <data name="Empty_Body" xml:space="preserve"><value>Une feuille est un fichier texte brut. Rangez-la dans un dossier synchronisé et elle vous suit ; elle s'ouvre toujours dans le Bloc-notes, et un agent IA peut aussi la lire.</value></data>
+  <data name="Empty_Create_Title" xml:space="preserve"><value>Créer une feuille</value></data>
+  <data name="Empty_Create_Caption" xml:space="preserve"><value>Partir d'un court exemple</value></data>
+  <data name="Empty_Open_Title" xml:space="preserve"><value>Ouvrir une feuille</value></data>
+  <data name="Empty_Open_Caption" xml:space="preserve"><value>.todomark, .txt ou .md</value></data>
+  <data name="Empty_Import_Title" xml:space="preserve"><value>Importer depuis une autre application</value></data>
+  <data name="Empty_Import_Caption" xml:space="preserve"><value>todo.txt, Markdown, Org, Todoist…</value></data>
+  <data name="Empty_Sample_Title" xml:space="preserve"><value>Essayer l'exemple</value></data>
+  <data name="Empty_Sample_Caption" xml:space="preserve"><value>Un tour de ce qu'une feuille sait faire</value></data>
+  <data name="Empty_Recent" xml:space="preserve"><value>RÉCENTES</value></data>
+  <data name="Empty_Preview_Header" xml:space="preserve"><value>À QUOI RESSEMBLE UNE FEUILLE</value></data>
+  <data name="Empty_Preview_Caption" xml:space="preserve"><value>Les cases sont des statuts, -&gt; une échéance, !! une priorité, @@ une catégorie, # une personne et ~ une estimation. Tout le reste est à vous.</value></data>
+  <data name="Tray_Tip" xml:space="preserve"><value>Todomark : clic pour ajouter une tâche (Win+Alt+N), double-clic pour ouvrir</value></data>
+  <data name="Tray_Add" xml:space="preserve"><value>Ajouter une tâche…</value></data>
+  <data name="Tray_Show" xml:space="preserve"><value>Afficher Todomark</value></data>
+</root>

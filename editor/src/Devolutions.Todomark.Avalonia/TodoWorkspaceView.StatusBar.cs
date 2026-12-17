@@ -2,6 +2,8 @@ namespace Devolutions.Todomark.Views;
 
 using System;
 using System.ComponentModel;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
 using global::Avalonia.Interactivity;
@@ -12,7 +14,8 @@ using global::AvaloniaEdit.Document;
 // here follows a caret line change or the selection toolbar's 250 ms wait, never every keystroke.
 public partial class TodoWorkspaceView
 {
-    private const string UndoHint = "Ctrl+Z";
+    // The start of the Undo hint in a status message, in each language the hint is written in (French reads Ctrl+Z too).
+    private static readonly string[] UndoHints = ["Ctrl+Z", "Strg+Z"];
 
     private DispatcherTimer? toastTimer;
 
@@ -27,13 +30,18 @@ public partial class TodoWorkspaceView
     // "Saved" is the save part's job, so it does not take the bar; everything else shows for six seconds.
     private void ShowToast(string message)
     {
-        if (string.IsNullOrWhiteSpace(message) || message == "Saved")
+        if (string.IsNullOrWhiteSpace(message) || message == TodoWorkspaceViewModel.SavedStatus)
         {
             return;
         }
 
         // "Moved 3 tasks to Done  ·  Ctrl+Z undoes it": the hint becomes the Undo button.
-        int hint = message.IndexOf(UndoHint, StringComparison.Ordinal);
+        int hint = message.IndexOf(UndoHints[0], StringComparison.Ordinal);
+        if (hint < 0)
+        {
+            hint = message.IndexOf(UndoHints[1], StringComparison.Ordinal);
+        }
+
         bool undoable = hint > 0;
         string text = undoable ? message[..hint].TrimEnd(' ', '·') : message;
         this.ToastText.Text = text;
@@ -107,7 +115,7 @@ public partial class TodoWorkspaceView
 
     private void UpdateWrapPart()
     {
-        this.WrapPartText.Text = TodoAppearance.WordWrap ? "Wrap on" : "Wrap off";
+        this.WrapPartText.Text = TodoAppearance.WordWrap ? ViewStrings.Wrap_On : ViewStrings.Wrap_Off;
         this.UpdateStatusParts();
     }
 
@@ -138,7 +146,7 @@ public partial class TodoWorkspaceView
         }
 
         menu.Items.Add(new Separator());
-        MenuItem all = new() { Header = "Show all", IsEnabled = Array.Exists(TodoAppearance.StatusParts, p => !TodoAppearance.IsStatusPartShown(p.Key)) };
+        MenuItem all = new() { Header = ViewStrings.StatusBar_ShowAll, IsEnabled = Array.Exists(TodoAppearance.StatusParts, p => !TodoAppearance.IsStatusPartShown(p.Key)) };
         all.Click += (_, _) => TodoAppearance.ShowAllStatusParts();
         menu.Items.Add(all);
         menu.Open(this.StatusBarRoot);
@@ -159,7 +167,7 @@ public partial class TodoWorkspaceView
         }
 
         TodoHeading? heading = TodoWorkspaceViewModel.SectionAt(model.Document.Sections, index);
-        string line = "line " + (index + 1).ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+        string line = Fmt(ViewStrings.Place_Line, (index + 1).ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
         model.CaretPlace = heading == null ? line : heading.Name.Trim() + "  ›  " + line;
     }
 
@@ -189,6 +197,6 @@ public partial class TodoWorkspaceView
             }
         }
 
-        model.SelectionText = tasks < 2 ? string.Empty : tasks + " selected" + (doing > 0 ? " · " + doing + " doing" : string.Empty);
+        model.SelectionText = tasks < 2 ? string.Empty : Plural.Pick(tasks, ViewStrings.Selected_One, ViewStrings.Selected_Other) + (doing > 0 ? " · " + Fmt(ViewStrings.Progress_Doing, doing) : string.Empty);
     }
 }

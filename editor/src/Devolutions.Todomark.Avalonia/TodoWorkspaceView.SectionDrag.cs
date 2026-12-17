@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
@@ -98,7 +100,7 @@ public partial class TodoWorkspaceView
 
         // Back to the sheet, so Ctrl+Z undoes the move as the status line says.
         this.Editor.TextArea.Focus();
-        this.viewModel.Status = "Moved the " + moving.Name + " section" + (before == null ? " to the end" : " before " + before.Name) + "  ·  Ctrl+Z undoes it";
+        this.viewModel.Status = TodoWorkspaceViewModel.Undoable(before == null ? Fmt(ViewStrings.Status_SectionMoved_End, moving.Name) : Fmt(ViewStrings.Status_SectionMoved_Before, moving.Name, before.Name));
     }
 
     private void EndSectionDrag()

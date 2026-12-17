@@ -1,6 +1,8 @@
 namespace Devolutions.Todomark.Views;
 
 using System.Linq;
+using Devolutions.Todomark.Views.Resources;
+using static Devolutions.Todomark.Views.ViewText;
 using AvaloniaEdit.Folding;
 
 // Folding a section in the list: a click on a heading's # marks hides the lines under it, up to the next heading of the
@@ -60,7 +62,7 @@ public partial class TodoWorkspaceView
         if (manager.GetFoldingsAt(first.EndOffset).FirstOrDefault(f => f.StartOffset == first.EndOffset) is { } open)
         {
             manager.RemoveFolding(open);
-            this.viewModel.Status = "Showing what is under " + heading.Name;
+            this.viewModel.Status = Fmt(ViewStrings.Status_Unfolded, heading.Name);
             return;
         }
 
@@ -79,7 +81,7 @@ public partial class TodoWorkspaceView
 
         if (last <= headingIndex)
         {
-            this.viewModel.Status = "Nothing under " + heading.Name + " to fold";
+            this.viewModel.Status = Fmt(ViewStrings.Status_NothingToFold, heading.Name);
             return;
         }
 
@@ -94,9 +96,10 @@ public partial class TodoWorkspaceView
         }
 
         FoldingSection section = manager.CreateFolding(first.EndOffset, foldEnd);
-        section.Title = "  ⋯ " + hidden + (hidden == 1 ? " line" : " lines");
+        string hiddenLines = Plural.Pick(hidden, ViewStrings.Lines_One, ViewStrings.Lines_Other);
+        section.Title = "  ⋯ " + hiddenLines;
         section.IsFolded = true;
-        this.viewModel.Status = "Folded " + heading.Name + ": click its # again to show the " + hidden + (hidden == 1 ? " line" : " lines");
+        this.viewModel.Status = Fmt(ViewStrings.Status_Folded, heading.Name, hiddenLines);
     }
 
     // Before the caret or a selection goes to an offset (a find, a link, "show in the list"): the folds hiding it open.
