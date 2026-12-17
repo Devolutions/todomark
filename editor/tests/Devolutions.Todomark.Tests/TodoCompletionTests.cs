@@ -65,6 +65,10 @@ public sealed class TodoSelectionTests
         Assert.Equal("[ ] Fix it @@work", Apply("[ ]Fix it work", "work", TodoSelectionAction.Category));
 
     [Fact]
+    public void LinkOnALineWithoutASpaceKeepsTheTaskATask() =>
+        Assert.Equal("[ ] [[Sent]]", Apply("[ ]Sent", "Sent", TodoSelectionAction.Link));
+
+    [Fact]
     public void TagAndPersonStayInPlace()
     {
         Assert.Equal("[ ] Call @vendor about it", Apply("[ ] Call vendor about it", "vendor", TodoSelectionAction.Tag));

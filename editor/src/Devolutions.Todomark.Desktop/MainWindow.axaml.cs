@@ -92,7 +92,14 @@ public partial class MainWindow : Window
         };
 
         Devolutions.Todomark.Views.TodoSettingsWindow.App = new AppSettings(this);
-        this.Deactivated += (_, _) => this.lastDeactivated = DateTime.UtcNow;
+        // Switching to another program is not a tray click: only a deactivation that lands on the taskbar counts.
+        this.Deactivated += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (ForegroundWindow.IsTaskbarInFront())
+            {
+                this.lastDeactivated = DateTime.UtcNow;
+            }
+        }, DispatcherPriority.Background);
 
         // Rebuilt when opened, never while open: replacing the clicked item kept the menu from closing.
         this.FillBadgeColorsMenu();

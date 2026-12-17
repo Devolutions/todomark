@@ -10,6 +10,23 @@ internal static class ForegroundWindow
 {
     public static bool IsInFront(IntPtr window) => OperatingSystem.IsWindows() && GetForegroundWindow() == window;
 
+    // The taskbar (or the tray's overflow) is the window in front: what a click on a tray icon makes it.
+    public static bool IsTaskbarInFront()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+
+        char[] name = new char[64];
+        int length = GetClassName(GetForegroundWindow(), name, name.Length);
+        string cls = new(name, 0, Math.Max(0, length));
+        return cls is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "NotifyIconOverflowWindow" or "TopLevelWindowForOverflowXamlIsland";
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr window, char[] name, int max);
+
     public static void BringToFront(IntPtr window)
     {
         if (!OperatingSystem.IsWindows() || window == IntPtr.Zero)

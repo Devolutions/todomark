@@ -44,4 +44,18 @@ public class TodoMoveNextToTests
         Assert.Null(Move("[ ] A\n    [ ] A1\n[ ] B", "A1", "B", false));
         Assert.Null(Move("[ ] A\n[ ] B", "A", "A", true));
     }
+
+    [Fact]
+    public void AnIndentedTaskTakesTheIndentOfTheOneItLandsNextTo()
+    {
+        List<string>? lines = Move("[ ] A\n\n    [ ] B\n[ ] C", "C", "B", true);
+
+        Assert.Equal(["[ ] A", "", "    [ ] B", "    [ ] C"], lines);
+    }
+
+    [Fact]
+    public void ATaskIndentedAfterABlankLineStaysATopLevelTaskWhenMoved()
+    {
+        Assert.Equal(["[ ] A", "[ ] B", ""], Move("[ ] A\n\n    [ ] B", "B", "A", true));
+    }
 }

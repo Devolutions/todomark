@@ -188,7 +188,9 @@ public static class TodoSelection
             {
                 // Words naming a heading link to it; anything else becomes a sheet link with that name.
                 TodoHeading? heading = doc.Sections.FirstOrDefault(h => string.Equals(h.Name.Trim(), words.Trim(), StringComparison.OrdinalIgnoreCase));
-                lines[line] = left + "[[" + (heading != null ? "#" + heading.Name.Trim() : words.Trim()) + "]]" + right;
+                // "[ ]" then "[[": a task needs something other than [ after its box, so a space goes in when the box is bare.
+                string gap = left.TrimStart() is ['[', _, ']'] ? " " : string.Empty;
+                lines[line] = left + gap + "[[" + (heading != null ? "#" + heading.Name.Trim() : words.Trim()) + "]]" + right;
                 break;
             }
 

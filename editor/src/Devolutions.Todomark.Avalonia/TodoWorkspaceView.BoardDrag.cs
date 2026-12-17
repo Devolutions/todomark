@@ -175,7 +175,8 @@ public partial class TodoWorkspaceView
         {
             // Same column: dropped on a card, it goes above it or below it, whichever half the pointer is in.
             Point drop = e.GetPosition(this.BoardScroller);
-            if (FindClassed(this.BoardScroller.GetVisualAt(drop), "card") is { DataContext: TodoRowViewModel over } card && over.Owner == null && press.Row.Owner == null
+            // A closed column is sorted by when its cards were closed, so a manual order would not show.
+            if (!press.Row.Task.IsClosed && FindClassed(this.BoardScroller.GetVisualAt(drop), "card") is { DataContext: TodoRowViewModel over } card && over.Owner == null && press.Row.Owner == null
                 && over.Task.Line != press.Row.Task.Line)
             {
                 bool after = e.GetPosition(card).Y > card.Bounds.Height / 2;

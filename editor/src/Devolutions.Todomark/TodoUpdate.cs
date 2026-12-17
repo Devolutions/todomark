@@ -121,7 +121,10 @@ public static class TodoUpdate
             return null;
         }
 
-        List<string> block = [.. lines.Skip(task.Line).Take(task.End - task.Line)];
+        // The block takes the target's indent, so it lands as a sibling whatever it had before.
+        string pad = new(' ', target.Indent);
+        List<string> block = [.. lines.Skip(task.Line).Take(task.End - task.Line)
+            .Select(l => TodoParser.IndentOf(l).Length >= task.Indent ? pad + l[Math.Min(task.Indent, l.Length)..] : l)];
         int point = after ? target.End : target.Line;
         List<string> output = [.. lines];
         output.RemoveRange(task.Line, task.End - task.Line);
@@ -131,7 +134,11 @@ public static class TodoUpdate
         }
 
         output.InsertRange(point, block);
-        return output;
+
+        // A neighbour of an indented block, or a missing blank line, can turn a top-level task into a subtask: then the
+        // move is refused rather than changing the tree.
+        int Top(IReadOnlyList<string> l) => TodoParser.Parse(string.Join("\n", l)).AllTasks().Count(static t => t.Parent == null);
+        return Top(output) == Top(lines) ? output : null;
     }
 
     // Moves the task's block to the end of a section, created at the end of the file when missing. A subtask moved out
