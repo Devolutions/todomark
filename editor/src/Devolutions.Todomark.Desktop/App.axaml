@@ -30,6 +30,7 @@
                     <NativeMenu>
                         <NativeMenuItem Header="{x:Static res:MainStrings.Tray_Add}" Click="OnTrayClicked" />
                         <NativeMenuItem Header="{x:Static res:MainStrings.Tray_Show}" Click="OnTrayShow" />
+                        <NativeMenuItem Header="{x:Static res:MainStrings.Menu_Settings}" Click="OnTraySettings" />
                         <NativeMenuItemSeparator />
                         <NativeMenuItem Header="{x:Static res:MainStrings.Menu_Exit}" Click="OnTrayExit" />
                     </NativeMenu>

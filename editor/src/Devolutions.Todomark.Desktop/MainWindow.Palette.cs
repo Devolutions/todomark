@@ -220,6 +220,7 @@ public partial class MainWindow
         yield return Command(WindowStrings.Palette_ThemeLight, () => this.OnTheme(this.ThemeLight, args));
         yield return Command(WindowStrings.Palette_ThemeDark, () => this.OnTheme(this.ThemeDark, args));
         yield return Command(WindowStrings.Palette_ThemeSystem, () => this.OnTheme(this.ThemeSystem, args));
+        yield return Command(WindowStrings.Palette_AppSettings, this.OpenAppSettings, Devolutions.Todomark.Views.TodoKeys.Command == global::Avalonia.Input.KeyModifiers.Meta ? "Cmd+," : "Ctrl+,");
         yield return Command(WindowStrings.Palette_Walkthrough, () => this.OnWalkthrough(this, args));
         yield return Command(WindowStrings.Menu_OpenSample, () => this.OnSample(this, args));
         yield return Command(WindowStrings.Menu_About, () => this.OnAbout(this, args));

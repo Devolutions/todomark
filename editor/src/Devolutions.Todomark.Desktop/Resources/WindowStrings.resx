@@ -164,4 +164,5 @@
   <data name="Disk_Updated_Other" xml:space="preserve"><value>Updated from disk: {0} lines changed by another program  ·  Ctrl+Z undoes it</value></data>
   <data name="Palette_PanelShow" xml:space="preserve"><value>Show the task panel</value></data>
   <data name="Palette_PanelHide" xml:space="preserve"><value>Hide the task panel</value></data>
+  <data name="Palette_AppSettings" xml:space="preserve"><value>App settings…</value></data>
 </root>

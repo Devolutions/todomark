@@ -136,7 +136,7 @@
   <data name="Appearance_Language_Name" xml:space="preserve"><value>Sprache</value></data>
   <data name="Appearance_Language_Desc" xml:space="preserve"><value>Gilt ab dem nächsten Start von Todomark.</value></data>
   <data name="Appearance_Wrap_Name" xml:space="preserve"><value>Automatischer Zeilenumbruch</value></data>
-  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Lange Aufgaben in die nächste Zeile umbrechen oder eine Zeile pro Aufgabe beibehalten und seitwärts scrollen (Alt+Z).</value></data>
+  <data name="Appearance_Wrap_Desc" xml:space="preserve"><value>Eine Zeile pro Aufgabe beibehalten und seitwärts scrollen oder lange Aufgaben in die nächste Zeile umbrechen (Alt+Z).</value></data>
   <data name="Appearance_Wrap_On" xml:space="preserve"><value>Umbrechen</value></data>
   <data name="Appearance_Wrap_Off" xml:space="preserve"><value>Eine Zeile, scrollen</value></data>
   <data name="Appearance_Font_Name" xml:space="preserve"><value>Editor-Schriftart</value></data>
@@ -200,4 +200,6 @@
   <data name="StatusPart_Place" xml:space="preserve"><value>Abschnitt und Zeile</value></data>
   <data name="StatusPart_Wrap" xml:space="preserve"><value>Automatischer Zeilenumbruch</value></data>
   <data name="StatusPart_Shortcuts" xml:space="preserve"><value>Tastenkombinationen</value></data>
+  <data name="Settings_SheetTitle" xml:space="preserve"><value>Blatteinstellungen — {0}</value></data>
+  <data name="Link_AppSettings" xml:space="preserve"><value>App-Einstellungen…</value></data>
 </root>

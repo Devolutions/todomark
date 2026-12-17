@@ -14,7 +14,7 @@ using global::Avalonia.Input;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
 
-// What the host keeps for itself, never in a sheet: the settings window shows it under "This app", beside the sheet's.
+// What the host keeps for itself, never in a sheet: the app's settings window (TodoSettingsWindow.ForApp) edits it.
 public interface ITodoAppSettings
 {
     // System, Light or Dark.
@@ -43,10 +43,10 @@ public interface ITodoAppSettings
     bool CheckForUpdates { get; set; }
 }
 
-// One window for every setting, split by who it applies to: the top of the navigation is saved in the sheet's header
-// (everyone who opens the file gets it), the bottom is this app on this computer. Each sheet setting shows the header
-// line it writes, so the file format is learned by using the window. Returns the new header lines as text, or null when
-// the sheet's settings did not change; app settings are applied on Save.
+// The settings window, in one of two kinds that never mix. A sheet's settings are saved in its header (everyone who opens
+// the file gets them), and each shows the header line it writes, so the file format is learned by using the window; it
+// returns the new header lines as text, or null when they did not change. The app's settings (ForApp) are this app on
+// this computer, open with no sheet at all, and are applied on Save.
 public sealed class TodoSettingsWindow : Window
 {
     // Set by the host at startup; without it the window shows only the sheet's settings.
@@ -59,6 +59,9 @@ public sealed class TodoSettingsWindow : Window
     private readonly string? sheetPath;
 
     private readonly string sheetName;
+
+    // The app's settings only, with no sheet behind them.
+    private readonly bool appOnly;
 
     private readonly ListBox nav = new() { Classes = { "nav" }, Background = Brushes.Transparent, Margin = new Thickness(8, 12, 8, 12) };
 
@@ -110,7 +113,13 @@ public sealed class TodoSettingsWindow : Window
     private sealed record Page(string Name, string Title, string Icon, Func<Control> Build, Func<int?>? Count = null, bool Raw = false);
 
     public TodoSettingsWindow(IReadOnlyList<string> header, string? sheetPath)
+        : this(header, sheetPath, appOnly: false)
     {
+    }
+
+    private TodoSettingsWindow(IReadOnlyList<string> header, string? sheetPath, bool appOnly)
+    {
+        this.appOnly = appOnly;
         this.original = [.. header];
         this.lines = [.. header];
         this.sheetPath = sheetPath;
@@ -125,7 +134,7 @@ public sealed class TodoSettingsWindow : Window
         this.startWithWindows = App?.StartWithWindows ?? false;
         this.checkForUpdates = App?.CheckForUpdates ?? true;
 
-        this.Title = SettingsStrings.Settings_Title;
+        this.Title = appOnly ? SettingsStrings.Settings_Title : string.Format(CultureInfo.CurrentCulture, SettingsStrings.Settings_SheetTitle, this.sheetName);
         this.Width = 900;
         this.Height = 620;
         this.MinWidth = 700;
@@ -168,8 +177,19 @@ public sealed class TodoSettingsWindow : Window
         Res(this.changes, TextBlock.ForegroundProperty, "text-300");
 
         StackPanel left = new() { Orientation = Orientation.Horizontal, Spacing = 16, VerticalAlignment = VerticalAlignment.Center };
-        left.Children.Add(this.rawLink);
-        left.Children.Add(this.changes);
+        if (!appOnly)
+        {
+            left.Children.Add(this.rawLink);
+            if (App != null)
+            {
+                // The way across: a sheet's settings are not where the theme or the language are.
+                Button appLink = LinkButton(SettingsStrings.Link_AppSettings, 13);
+                appLink.Click += async (_, _) => await ForApp().ShowDialog(this);
+                left.Children.Add(appLink);
+            }
+
+            left.Children.Add(this.changes);
+        }
         Grid footer = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(16, 10) };
         footer.Children.Add(left);
         StackPanel buttons = TodoDialogButtons.Row(save, cancel);
@@ -198,27 +218,40 @@ public sealed class TodoSettingsWindow : Window
     // Opens on a page by name ("Statuses"), the first one by default.
     public string? StartPage { get; init; }
 
+    // The app's own settings, which need no sheet: the window the app menu, the palette and the tray open.
+    public static TodoSettingsWindow ForApp(string? startPage = null) => new([], null, appOnly: true) { StartPage = startPage };
+
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        Page first = this.nav.Items.OfType<ListBoxItem>().Select(i => i.Tag).OfType<Page>().FirstOrDefault(p => p.Name == this.StartPage)
-            ?? this.nav.Items.OfType<ListBoxItem>().Select(i => i.Tag).OfType<Page>().First();
-        this.ShowPage(first);
+        List<Page> pages = [.. this.nav.Items.OfType<ListBoxItem>().Select(i => i.Tag).OfType<Page>()];
+
+        // The app's window with no host behind it has nothing to show.
+        if (pages.Count == 0)
+        {
+            this.Close(null);
+            return;
+        }
+
+        this.ShowPage(pages.FirstOrDefault(p => p.Name == this.StartPage) ?? pages[0]);
     }
 
     // ---------- navigation ----------
 
     private void BuildNav()
     {
-        this.AddNavHeader(SettingsStrings.Nav_ThisSheet, this.sheetName, mono: true);
-        this.AddNavPage(new Page("Adding tasks", SettingsStrings.Page_Adding, "plus", this.AddingPage));
-        this.AddNavPage(new Page("Closed tasks", SettingsStrings.Page_Closed, "check", this.ClosedPage));
-        this.AddNavPage(new Page("Archive & images", SettingsStrings.Page_Files, "open", this.FilesPage));
-        this.AddNavPage(new Page("Board & calendar", SettingsStrings.Page_Board, "board", this.BoardPage));
-        this.AddNavPage(new Page("Statuses", SettingsStrings.Page_Statuses, "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count));
-        this.AddNavPage(new Page("Saved views", SettingsStrings.Page_Views, "view", this.ViewsPage, () => TodoHeaderLines.Parse(this.lines).Views.Count));
-        this.AddNavPage(new Page("From other tools", SettingsStrings.Page_Foreign, "raw", this.ForeignPage, () => TodoHeaderLines.Foreign(this.lines).Count));
-        if (App != null)
+        if (!this.appOnly)
+        {
+            this.AddNavHeader(SettingsStrings.Nav_ThisSheet, this.sheetName, mono: true);
+            this.AddNavPage(new Page("Adding tasks", SettingsStrings.Page_Adding, "plus", this.AddingPage));
+            this.AddNavPage(new Page("Closed tasks", SettingsStrings.Page_Closed, "check", this.ClosedPage));
+            this.AddNavPage(new Page("Archive & images", SettingsStrings.Page_Files, "open", this.FilesPage));
+            this.AddNavPage(new Page("Board & calendar", SettingsStrings.Page_Board, "board", this.BoardPage));
+            this.AddNavPage(new Page("Statuses", SettingsStrings.Page_Statuses, "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count));
+            this.AddNavPage(new Page("Saved views", SettingsStrings.Page_Views, "view", this.ViewsPage, () => TodoHeaderLines.Parse(this.lines).Views.Count));
+            this.AddNavPage(new Page("From other tools", SettingsStrings.Page_Foreign, "raw", this.ForeignPage, () => TodoHeaderLines.Foreign(this.lines).Count));
+        }
+        else if (App != null)
         {
             this.AddNavHeader(SettingsStrings.Nav_ThisApp, SettingsStrings.Nav_ThisAppSub, mono: false);
             this.AddNavPage(new Page("Appearance", SettingsStrings.Page_Appearance, "theme", this.AppearancePage));
@@ -296,6 +329,11 @@ public sealed class TodoSettingsWindow : Window
             refresh();
         }
 
+        if (this.appOnly)
+        {
+            return;
+        }
+
         int n = TodoHeaderLines.Changes(this.original, this.CurrentLines());
         this.changes.Text = n == 0
             ? string.Format(CultureInfo.CurrentCulture, SettingsStrings.Changes_None, this.sheetName)
@@ -312,7 +350,13 @@ public sealed class TodoSettingsWindow : Window
 
     private void Save()
     {
-        List<string> result = this.CurrentLines();
+        if (!this.appOnly)
+        {
+            List<string> result = this.CurrentLines();
+            this.Close(TodoHeaderLines.Changes(this.original, result) == 0 && result.Count == this.original.Count ? null : string.Join("\n", result));
+            return;
+        }
+
         if (App != null)
         {
             App.Theme = this.theme;
@@ -336,7 +380,7 @@ public sealed class TodoSettingsWindow : Window
             TodoAppearance.Load(this.fontSize, this.colors.Where(static c => c.Value != null).ToDictionary(static c => c.Key, static c => c.Value!), this.font, this.wordWrap);
         }
 
-        this.Close(TodoHeaderLines.Changes(this.original, result) == 0 && result.Count == this.original.Count ? null : string.Join("\n", result));
+        this.Close(null);
     }
 
     private static List<string> SplitLines(string? text)
@@ -747,7 +791,7 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Theme_Name, null, () => this.theme, v => this.theme = v, ("System", SettingsStrings.Option_MatchSystem), ("Light", SettingsStrings.Appearance_Theme_Light), ("Dark", SettingsStrings.Appearance_Theme_Dark)));
         p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Language_Name, SettingsStrings.Appearance_Language_Desc, () => this.language, v => this.language = v, (string.Empty, SettingsStrings.Option_MatchSystem), ("en", "English"), ("fr", "Français"), ("de", "Deutsch")));
 
-        p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Wrap_Name, SettingsStrings.Appearance_Wrap_Desc, () => this.wordWrap ? "on" : "off", v => this.wordWrap = v == "on", ("on", SettingsStrings.Appearance_Wrap_On), ("off", SettingsStrings.Appearance_Wrap_Off)));
+        p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Wrap_Name, SettingsStrings.Appearance_Wrap_Desc, () => this.wordWrap ? "on" : "off", v => this.wordWrap = v == "on", ("off", SettingsStrings.Appearance_Wrap_Off), ("on", SettingsStrings.Appearance_Wrap_On)));
 
         ComboBox fontBox = new() { MinWidth = 200, ItemsSource = TodoAppearance.Fonts.Select(static f => f.Name).ToList(), [AutomationProperties.NameProperty] = SettingsStrings.Appearance_Font_Name };
         int fontIndex = Array.FindIndex(TodoAppearance.Fonts, f => f.Family == this.font);

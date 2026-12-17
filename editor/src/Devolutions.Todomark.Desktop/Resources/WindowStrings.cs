@@ -328,6 +328,8 @@ public static class WindowStrings
 
     public static string Palette_PanelHide => Get("Palette_PanelHide");
 
+    public static string Palette_AppSettings => Get("Palette_AppSettings");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

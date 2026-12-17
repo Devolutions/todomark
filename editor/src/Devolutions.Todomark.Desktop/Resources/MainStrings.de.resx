@@ -86,4 +86,5 @@
   <data name="Tray_Tip" xml:space="preserve"><value>Todomark: Klick zum Hinzufügen einer Aufgabe (Win+Alt+N), Doppelklick zum Öffnen</value></data>
   <data name="Tray_Add" xml:space="preserve"><value>Aufgabe hinzufügen…</value></data>
   <data name="Tray_Show" xml:space="preserve"><value>Todomark anzeigen</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
 </root>

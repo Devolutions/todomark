@@ -125,7 +125,7 @@
   <data name="Shortcut_EditRow" xml:space="preserve"><value>Aujourd'hui, Planifié…&#160;: modifier la tâche</value></data>
   <data name="Shortcut_ViewsPanel_Keys" xml:space="preserve"><value>Ctrl+B</value></data>
   <data name="Shortcut_ViewsPanel" xml:space="preserve"><value>Panneau des vues</value></data>
-  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Ctrl+,</value></data>
+  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Ctrl+Shift+,</value></data>
   <data name="Shortcut_ListSettings" xml:space="preserve"><value>Paramètres de la liste</value></data>
   <data name="Shortcut_RawText_Keys" xml:space="preserve"><value>Ctrl+R</value></data>
   <data name="Shortcut_RawText" xml:space="preserve"><value>Texte brut</value></data>
@@ -176,4 +176,6 @@
   <data name="Menu_Progress" xml:space="preserve"><value>Avancement</value></data>
   <data name="Toolbar_Panel_Tip" xml:space="preserve"><value>Panneau de tâche ({0})</value></data>
   <data name="Toolbar_Panel_Name" xml:space="preserve"><value>Panneau de tâche</value></data>
+  <data name="Shortcut_AppSettings" xml:space="preserve"><value>Paramètres de l'application</value></data>
+  <data name="Shortcut_AppSettings_Keys" xml:space="preserve"><value>Ctrl+,</value></data>
 </root>

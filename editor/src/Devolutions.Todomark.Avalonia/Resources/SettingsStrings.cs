@@ -400,6 +400,10 @@ public static class SettingsStrings
 
     public static string StatusPart_Shortcuts => Get("StatusPart_Shortcuts");
 
+    public static string Settings_SheetTitle => Get("Settings_SheetTitle");
+
+    public static string Link_AppSettings => Get("Link_AppSettings");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

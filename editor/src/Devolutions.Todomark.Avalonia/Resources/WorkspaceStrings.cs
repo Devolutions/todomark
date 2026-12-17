@@ -352,6 +352,10 @@ public static class WorkspaceStrings
 
     public static string Toolbar_Panel_Name => Get("Toolbar_Panel_Name");
 
+    public static string Shortcut_AppSettings => Get("Shortcut_AppSettings");
+
+    public static string Shortcut_AppSettings_Keys => Get("Shortcut_AppSettings_Keys");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

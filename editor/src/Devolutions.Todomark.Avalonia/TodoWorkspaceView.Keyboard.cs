@@ -153,7 +153,8 @@ public partial class TodoWorkspaceView
             return true;
         }
 
-        if (mods == TodoKeys.Command && e.Key == Key.OemComma)
+        // Ctrl+, (Cmd+,) is the app's settings, as in most apps; the sheet's take Shift as well.
+        if (mods == (TodoKeys.Command | KeyModifiers.Shift) && e.Key == Key.OemComma)
         {
             this.OnEditHeader(this, new global::Avalonia.Interactivity.RoutedEventArgs());
             return true;

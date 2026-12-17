@@ -164,4 +164,5 @@
   <data name="Disk_Updated_Other" xml:space="preserve"><value>Mise à jour depuis le disque&#160;: {0} lignes modifiées par un autre programme  ·  Ctrl+Z pour annuler</value></data>
   <data name="Palette_PanelShow" xml:space="preserve"><value>Afficher le panneau de tâche</value></data>
   <data name="Palette_PanelHide" xml:space="preserve"><value>Masquer le panneau de tâche</value></data>
+  <data name="Palette_AppSettings" xml:space="preserve"><value>Paramètres de l'application…</value></data>
 </root>
