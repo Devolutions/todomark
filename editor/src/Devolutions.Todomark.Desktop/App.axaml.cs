@@ -14,6 +14,7 @@ public partial class App : Application
     public override void Initialize()
     {
         Devolutions.Todomark.Views.TodoKeys.UsePlatformGestures();
+        Devolutions.Todomark.Views.TodoKeys.UseKeyNames(WindowStrings.Key_Ctrl, WindowStrings.Key_Shift);
         AvaloniaXamlLoader.Load(this);
 
         // The Win+Alt+N quick-add shortcut is registered on Windows only.

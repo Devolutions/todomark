@@ -31,4 +31,14 @@
         <ProjectReference Include="..\Devolutions.Todomark.Avalonia\Devolutions.Todomark.Avalonia.csproj" />
     </ItemGroup>
 
+    <!-- Native AOT compiles the translations (fr\, de\ ...resources.dll) into the executable, but publish still copies this
+         project's own beside it: remove those copies, which would otherwise ship as unused files. -->
+    <Target Name="RemoveCompiledSatellites" AfterTargets="Publish" Condition="'$(PublishAot)' == 'true'">
+        <ItemGroup>
+            <_CompiledSatellite Include="$(PublishDir)*\*.resources.dll" />
+        </ItemGroup>
+        <Delete Files="@(_CompiledSatellite)" />
+        <RemoveDir Directories="@(_CompiledSatellite->'%(RootDir)%(Directory)')" />
+    </Target>
+
 </Project>

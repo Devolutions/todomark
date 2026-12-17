@@ -34,7 +34,7 @@
   <data name="Empty_Default" xml:space="preserve"><value>Rien ici pour l'instant.</value></data>
   <data name="Empty_SoonDue" xml:space="preserve"><value>Rien à échéance prochaine.</value></data>
   <data name="Empty_Today" xml:space="preserve"><value>Rien pour aujourd'hui pour l'instant. Dans la liste, Ctrl+T sur une tâche la place ici.</value></data>
-  <data name="Empty_Planned" xml:space="preserve"><value>Aucune date pour l'instant. Saisissez une date après une tâche, par exemple -&gt; friday.</value></data>
+  <data name="Empty_Planned" xml:space="preserve"><value>Aucune date pour l'instant. Saisissez une date après une tâche, par exemple -&gt; 2027-01-08 ou -&gt; friday (en anglais).</value></data>
   <data name="Empty_Important" xml:space="preserve"><value>Aucune priorité pour l'instant. Ctrl+Maj+1…3 sur une tâche, ou terminez-la par !, !! ou !!!.</value></data>
   <data name="Empty_Search" xml:space="preserve"><value>Aucune tâche ne correspond.</value></data>
   <data name="Sheet_Unsaved" xml:space="preserve"><value>Feuille non enregistrée</value></data>
@@ -59,7 +59,7 @@
   <data name="View_Saved_Desc" xml:space="preserve"><value>Vue enregistrée&#160;: {0}</value></data>
   <data name="View_NotApplied" xml:space="preserve"><value>Non appliqué ici&#160;: {0}</value></data>
   <data name="View_Search_Title" xml:space="preserve"><value>Recherche</value></data>
-  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Ajouter une tâche à {0} ({1}), p. ex. Appeler le FAI friday @@ops ~30m</value></data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Ajouter une tâche à {0} ({1}), p. ex. Appeler le FAI !! @@ops ~30m</value></data>
   <data name="Guide_Kind_Closed" xml:space="preserve"><value>fermé</value></data>
   <data name="Guide_Kind_Active" xml:space="preserve"><value>en cours</value></data>
   <data name="Guide_Kind_Open" xml:space="preserve"><value>ouvert</value></data>
@@ -140,7 +140,7 @@
   <data name="Bulk_Person_Prompt" xml:space="preserve"><value>Personne</value></data>
   <data name="Bulk_Person_Tip" xml:space="preserve"><value>Personne pour toutes</value></data>
   <data name="Bulk_Due" xml:space="preserve"><value>→ Échéance</value></data>
-  <data name="Bulk_Due_Prompt" xml:space="preserve"><value>Échéance, p. ex. friday</value></data>
+  <data name="Bulk_Due_Prompt" xml:space="preserve"><value>Échéance, p. ex. 2027-01-08 ou friday (en anglais)</value></data>
   <data name="Bulk_Due_Tip" xml:space="preserve"><value>Échéance pour toutes</value></data>
   <data name="Bulk_Status" xml:space="preserve"><value>Statut ▾</value></data>
   <data name="Bulk_Status_Tip" xml:space="preserve"><value>Donner le même statut à toutes</value></data>

@@ -53,7 +53,7 @@
   <data name="Guide_Intro" xml:space="preserve"><value>Es ist eine einfache Textdatei. Jede Aufgabe ist eine Zeile, die mit einem Statusfeld beginnt; alles andere schreiben Sie selbst.</value></data>
   <data name="Guide_Writing" xml:space="preserve"><value>AUFGABE SCHREIBEN</value></data>
   <data name="Guide_Example" xml:space="preserve"><value>BEISPIEL</value></data>
-  <data name="Guide_Dates" xml:space="preserve"><value>Datumsangaben wie friday, tomorrow oder dec 20 werden zu einem echten Datum, wenn Sie die Zeile verlassen.</value></data>
+  <data name="Guide_Dates" xml:space="preserve"><value>Englische Datumsangaben wie friday, tomorrow oder dec 20 werden zu einem echten Datum, wenn Sie die Zeile verlassen.</value></data>
   <data name="Guide_Settings_Title" xml:space="preserve"><value>EINSTELLUNGEN DIESER LISTE</value></data>
   <data name="Guide_Settings_Text" xml:space="preserve"><value>Die Zeilen zwischen --- am Anfang der Datei: Status, Board-Bahnen, gespeicherte Ansichten und Editor-Einstellungen (set Name = Wert). Ändern Sie sie über Einstellungen oder Rohtext.</value></data>
   <data name="Syntax_Boxes" xml:space="preserve"><value>Offen, erledigt; andere Felder sind die Status oben</value></data>

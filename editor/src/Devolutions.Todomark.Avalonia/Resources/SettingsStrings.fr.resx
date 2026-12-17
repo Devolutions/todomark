@@ -45,7 +45,7 @@
   <data name="Adding_Indent_2" xml:space="preserve"><value>2 espaces</value></data>
   <data name="Adding_Indent_Tab" xml:space="preserve"><value>Tab</value></data>
   <data name="Adding_Dates_Name" xml:space="preserve"><value>Dates saisies</value></data>
-  <data name="Adding_Dates_Desc" xml:space="preserve"><value>Transforme une expression finale comme «&#160;friday&#160;» ou «&#160;dec 20&#160;» en échéance quand le curseur quitte la ligne.</value></data>
+  <data name="Adding_Dates_Desc" xml:space="preserve"><value>Transforme une expression finale en anglais comme «&#160;friday&#160;» ou «&#160;dec 20&#160;» en échéance quand le curseur quitte la ligne.</value></data>
   <data name="Closed_Done_Name" xml:space="preserve"><value>Quand une tâche est fermée</value></data>
   <data name="Closed_Done_Desc" xml:space="preserve"><value>La laisser sur place, ou la déplacer dans une section Done, marquée @done et @from.</value></data>
   <data name="Closed_InPlace" xml:space="preserve"><value>Laisser sur place</value></data>

@@ -31,8 +31,8 @@
   <data name="Update_AvailableWaiting" xml:space="preserve"><value>Todomark {0} est disponible : il s'installera au prochain démarrage de Todomark.</value></data>
   <data name="Update_UpToDate" xml:space="preserve"><value>Vous êtes à jour (vérifié le {0}).</value></data>
   <data name="Update_NotChecked" xml:space="preserve"><value>Pas encore vérifié.</value></data>
-  <data name="Update_Banner" xml:space="preserve"><value>Todomark {0} est disponible. Vous avez la version {1}.</value></data>
-  <data name="Update_Restart" xml:space="preserve"><value>Mettre à jour et redémarrer</value></data>
+  <data name="Update_Banner" xml:space="preserve"><value>Todomark {0} est disponible (vous avez {1}).</value></data>
+  <data name="Update_Restart" xml:space="preserve"><value>Mettre à jour</value></data>
   <data name="Update_Download" xml:space="preserve"><value>Télécharger</value></data>
   <data name="Update_Restart_Tip" xml:space="preserve"><value>Télécharge et vérifie la nouvelle version, enregistre vos feuilles, puis redémarre Todomark</value></data>
   <data name="Update_Downloading" xml:space="preserve"><value>Téléchargement de Todomark {0}...</value></data>
@@ -89,8 +89,8 @@
   <data name="Palette_Group_Sections" xml:space="preserve"><value>Sections</value></data>
   <data name="Palette_Group_Tasks" xml:space="preserve"><value>Tâches</value></data>
   <data name="Palette_Group_Tags" xml:space="preserve"><value>Tags</value></data>
-  <data name="Palette_Footer_Idle" xml:space="preserve"><value>&gt;  commandes seules     #  sections     @  tags          ↑ ↓  déplacer     Entrée  ouvrir     Échap  fermer</value></data>
-  <data name="Palette_Footer_Results" xml:space="preserve"><value>{0}          ↑ ↓  déplacer     Entrée  ouvrir     Échap  fermer</value></data>
+  <data name="Palette_Footer_Idle" xml:space="preserve"><value>&gt;  commandes     #  sections     @  tags          ↑ ↓  choisir     Entrée  ouvrir     Échap  fermer</value></data>
+  <data name="Palette_Footer_Results" xml:space="preserve"><value>{0}          ↑ ↓  choisir     Entrée  ouvrir     Échap  fermer</value></data>
   <data name="Palette_NoMatch" xml:space="preserve"><value>Aucune feuille, section, tâche ou commande ne correspond</value></data>
   <data name="Palette_Result_One" xml:space="preserve"><value>{0} résultat</value></data>
   <data name="Palette_Result_Other" xml:space="preserve"><value>{0} résultats</value></data>
@@ -136,8 +136,8 @@
   <data name="Sheet_Sample_Status" xml:space="preserve"><value>Feuille d'exemple, non enregistrée&#160;: Fichier &gt; Enregistrer sous la conserve</value></data>
   <data name="Sheet_Opened_Status" xml:space="preserve"><value>{0} ouvert</value></data>
   <data name="Archive_Offer" xml:space="preserve"><value>Cette feuille contient {0:N0} tâches fermées, qui ralentissent son ouverture et sa modification. Les déplacer vers {1}&#160;? Elles gardent leurs dates, et l'archive s'ouvre comme n'importe quelle feuille.</value></data>
-  <data name="Archive_Moved_One" xml:space="preserve"><value>{0:N0} tâche fermée déplacée vers l'archive · Paramètres de la liste &gt; Archiver automatiquement la garde courte</value></data>
-  <data name="Archive_Moved_Other" xml:space="preserve"><value>{0:N0} tâches fermées déplacées vers l'archive · Paramètres de la liste &gt; Archiver automatiquement la garde courte</value></data>
+  <data name="Archive_Moved_One" xml:space="preserve"><value>{0:N0} tâche fermée déplacée vers l'archive · Pour garder la feuille courte, réglez Paramètres &gt; Archive et images &gt; Archiver automatiquement</value></data>
+  <data name="Archive_Moved_Other" xml:space="preserve"><value>{0:N0} tâches fermées déplacées vers l'archive · Pour garder la feuille courte, réglez Paramètres &gt; Archive et images &gt; Archiver automatiquement</value></data>
   <data name="Archive_Failed_Status" xml:space="preserve"><value>Impossible d'archiver&#160;: {0}</value></data>
   <data name="Archive_Done_One" xml:space="preserve"><value>{0} tâche fermée archivée</value></data>
   <data name="Archive_Done_Other" xml:space="preserve"><value>{0} tâches fermées archivées</value></data>

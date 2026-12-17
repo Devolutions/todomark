@@ -31,8 +31,8 @@
   <data name="Update_AvailableWaiting" xml:space="preserve"><value>Todomark {0} ist verfügbar: Es wird beim nächsten Start von Todomark installiert.</value></data>
   <data name="Update_UpToDate" xml:space="preserve"><value>Sie sind auf dem neuesten Stand (geprüft am {0}).</value></data>
   <data name="Update_NotChecked" xml:space="preserve"><value>Noch nicht geprüft.</value></data>
-  <data name="Update_Banner" xml:space="preserve"><value>Todomark {0} ist verfügbar. Sie haben {1}.</value></data>
-  <data name="Update_Restart" xml:space="preserve"><value>Aktualisieren und neu starten</value></data>
+  <data name="Update_Banner" xml:space="preserve"><value>Todomark {0} ist verfügbar (Sie haben {1}).</value></data>
+  <data name="Update_Restart" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Update_Download" xml:space="preserve"><value>Herunterladen</value></data>
   <data name="Update_Restart_Tip" xml:space="preserve"><value>Lädt die neue Version herunter und prüft sie, speichert Ihre Blätter und startet Todomark dann neu</value></data>
   <data name="Update_Downloading" xml:space="preserve"><value>Todomark {0} wird heruntergeladen...</value></data>
@@ -89,8 +89,8 @@
   <data name="Palette_Group_Sections" xml:space="preserve"><value>Abschnitte</value></data>
   <data name="Palette_Group_Tasks" xml:space="preserve"><value>Aufgaben</value></data>
   <data name="Palette_Group_Tags" xml:space="preserve"><value>Tags</value></data>
-  <data name="Palette_Footer_Idle" xml:space="preserve"><value>&gt;  nur Befehle     #  Abschnitte     @  Tags          ↑ ↓  bewegen     Eingabe  öffnen     Esc  schließen</value></data>
-  <data name="Palette_Footer_Results" xml:space="preserve"><value>{0}          ↑ ↓  bewegen     Eingabe  öffnen     Esc  schließen</value></data>
+  <data name="Palette_Footer_Idle" xml:space="preserve"><value>&gt;  Befehle     #  Abschnitte     @  Tags          ↑ ↓  wählen     Eingabe  öffnen     Esc  schließen</value></data>
+  <data name="Palette_Footer_Results" xml:space="preserve"><value>{0}          ↑ ↓  wählen     Eingabe  öffnen     Esc  schließen</value></data>
   <data name="Palette_NoMatch" xml:space="preserve"><value>Kein Blatt, Abschnitt, keine Aufgabe und kein Befehl passt</value></data>
   <data name="Palette_Result_One" xml:space="preserve"><value>{0} Ergebnis</value></data>
   <data name="Palette_Result_Other" xml:space="preserve"><value>{0} Ergebnisse</value></data>
@@ -136,8 +136,8 @@
   <data name="Sheet_Sample_Status" xml:space="preserve"><value>Beispielblatt, nicht gespeichert: Mit Datei &gt; Speichern unter bleibt es erhalten</value></data>
   <data name="Sheet_Opened_Status" xml:space="preserve"><value>{0} geöffnet</value></data>
   <data name="Archive_Offer" xml:space="preserve"><value>Dieses Blatt enthält {0:N0} geschlossene Aufgaben, die das Öffnen und Bearbeiten verlangsamen. Nach {1} verschieben? Sie behalten ihre Daten, und das Archiv lässt sich wie jedes Blatt öffnen.</value></data>
-  <data name="Archive_Moved_One" xml:space="preserve"><value>{0:N0} geschlossene Aufgabe ins Archiv verschoben · Mit Listeneinstellungen &gt; Automatisch archivieren bleibt es kurz</value></data>
-  <data name="Archive_Moved_Other" xml:space="preserve"><value>{0:N0} geschlossene Aufgaben ins Archiv verschoben · Mit Listeneinstellungen &gt; Automatisch archivieren bleibt es kurz</value></data>
+  <data name="Archive_Moved_One" xml:space="preserve"><value>{0:N0} geschlossene Aufgabe ins Archiv verschoben · Damit das Blatt kurz bleibt: Einstellungen &gt; Archiv und Bilder &gt; Automatisch archivieren</value></data>
+  <data name="Archive_Moved_Other" xml:space="preserve"><value>{0:N0} geschlossene Aufgaben ins Archiv verschoben · Damit das Blatt kurz bleibt: Einstellungen &gt; Archiv und Bilder &gt; Automatisch archivieren</value></data>
   <data name="Archive_Failed_Status" xml:space="preserve"><value>Archivieren nicht möglich: {0}</value></data>
   <data name="Archive_Done_One" xml:space="preserve"><value>{0} geschlossene Aufgabe archiviert</value></data>
   <data name="Archive_Done_Other" xml:space="preserve"><value>{0} geschlossene Aufgaben archiviert</value></data>

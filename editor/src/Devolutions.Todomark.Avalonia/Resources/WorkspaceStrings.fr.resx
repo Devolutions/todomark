@@ -53,7 +53,7 @@
   <data name="Guide_Intro" xml:space="preserve"><value>C'est un simple fichier texte. Chaque tâche est une ligne qui commence par une case de statut&#160;; tout le reste, c'est à vous de l'écrire.</value></data>
   <data name="Guide_Writing" xml:space="preserve"><value>ÉCRIRE UNE TÂCHE</value></data>
   <data name="Guide_Example" xml:space="preserve"><value>EXEMPLE</value></data>
-  <data name="Guide_Dates" xml:space="preserve"><value>Des dates comme friday, tomorrow ou dec 20 deviennent une vraie date quand vous quittez la ligne.</value></data>
+  <data name="Guide_Dates" xml:space="preserve"><value>Des dates en anglais comme friday, tomorrow ou dec 20 deviennent une vraie date quand vous quittez la ligne.</value></data>
   <data name="Guide_Settings_Title" xml:space="preserve"><value>PARAMÈTRES DE CETTE LISTE</value></data>
   <data name="Guide_Settings_Text" xml:space="preserve"><value>Les lignes entre --- en haut du fichier&#160;: statuts, couloirs du tableau, vues enregistrées et paramètres de l'éditeur (set nom = valeur). Utilisez Paramètres ou Texte brut pour les modifier.</value></data>
   <data name="Syntax_Boxes" xml:space="preserve"><value>Ouvert, terminé&#160;; les autres cases sont les statuts ci-dessus</value></data>

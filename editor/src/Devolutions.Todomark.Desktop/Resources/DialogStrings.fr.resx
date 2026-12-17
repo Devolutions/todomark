@@ -52,7 +52,7 @@
   <data name="About_Copied" xml:space="preserve"><value>Copié</value></data>
   <data name="About_Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="QuickAdd_Title" xml:space="preserve"><value>Ajout rapide</value></data>
-  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Ajouter une tâche, p. ex. Appeler le FAI friday !! @@ops ~30m</value></data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Ajouter une tâche, p. ex. Appeler le FAI !! @@ops ~30m</value></data>
   <data name="QuickAdd_Section_Name" xml:space="preserve"><value>Section</value></data>
   <data name="QuickAdd_Section_Tip" xml:space="preserve"><value>Section où va la tâche (Alt+Bas)</value></data>
   <data name="QuickAdd_TopOfSheet" xml:space="preserve"><value>Haut de la feuille</value></data>

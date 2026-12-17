@@ -136,8 +136,8 @@
   <data name="Sheet_Sample_Status" xml:space="preserve"><value>Sample sheet, not saved: File &gt; Save as keeps it</value></data>
   <data name="Sheet_Opened_Status" xml:space="preserve"><value>Opened {0}</value></data>
   <data name="Archive_Offer" xml:space="preserve"><value>This sheet holds {0:N0} closed tasks, which make it slower to open and edit. Move them to {1}? They keep their dates, and the archive opens like any sheet.</value></data>
-  <data name="Archive_Moved_One" xml:space="preserve"><value>Moved {0:N0} closed task to the archive · List settings &gt; Archive automatically keeps it short</value></data>
-  <data name="Archive_Moved_Other" xml:space="preserve"><value>Moved {0:N0} closed tasks to the archive · List settings &gt; Archive automatically keeps it short</value></data>
+  <data name="Archive_Moved_One" xml:space="preserve"><value>Moved {0:N0} closed task to the archive · To keep the sheet short, set Settings &gt; Archive &amp; images &gt; Archive automatically</value></data>
+  <data name="Archive_Moved_Other" xml:space="preserve"><value>Moved {0:N0} closed tasks to the archive · To keep the sheet short, set Settings &gt; Archive &amp; images &gt; Archive automatically</value></data>
   <data name="Archive_Failed_Status" xml:space="preserve"><value>Could not archive: {0}</value></data>
   <data name="Archive_Done_One" xml:space="preserve"><value>Archived {0} closed task</value></data>
   <data name="Archive_Done_Other" xml:space="preserve"><value>Archived {0} closed tasks</value></data>

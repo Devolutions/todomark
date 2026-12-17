@@ -34,7 +34,7 @@
   <data name="Empty_Default" xml:space="preserve"><value>Noch nichts hier.</value></data>
   <data name="Empty_SoonDue" xml:space="preserve"><value>Nichts bald fällig.</value></data>
   <data name="Empty_Today" xml:space="preserve"><value>Noch nichts für heute. In der Liste legt Strg+T bei einer Aufgabe sie hier ab.</value></data>
-  <data name="Empty_Planned" xml:space="preserve"><value>Noch keine Termine. Nach einer Aufgabe ein Datum eingeben, z. B. -&gt; friday.</value></data>
+  <data name="Empty_Planned" xml:space="preserve"><value>Noch keine Termine. Nach einer Aufgabe ein Datum eingeben, z. B. -&gt; 2027-01-08 oder -&gt; friday (auf Englisch).</value></data>
   <data name="Empty_Important" xml:space="preserve"><value>Noch keine Prioritäten. Strg+Umschalt+1…3 bei einer Aufgabe, oder sie mit !, !! oder !!! beenden.</value></data>
   <data name="Empty_Search" xml:space="preserve"><value>Keine Aufgabe passt.</value></data>
   <data name="Sheet_Unsaved" xml:space="preserve"><value>Nicht gespeichertes Blatt</value></data>
@@ -59,7 +59,7 @@
   <data name="View_Saved_Desc" xml:space="preserve"><value>Gespeicherte Ansicht: {0}</value></data>
   <data name="View_NotApplied" xml:space="preserve"><value>Hier nicht angewendet: {0}</value></data>
   <data name="View_Search_Title" xml:space="preserve"><value>Suche</value></data>
-  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Aufgabe zu {0} hinzufügen ({1}), z. B. Provider anrufen friday @@ops ~30m</value></data>
+  <data name="QuickAdd_Placeholder" xml:space="preserve"><value>Aufgabe zu {0} hinzufügen ({1}), z. B. Provider anrufen !! @@ops ~30m</value></data>
   <data name="Guide_Kind_Closed" xml:space="preserve"><value>geschlossen</value></data>
   <data name="Guide_Kind_Active" xml:space="preserve"><value>in Arbeit</value></data>
   <data name="Guide_Kind_Open" xml:space="preserve"><value>offen</value></data>
@@ -140,7 +140,7 @@
   <data name="Bulk_Person_Prompt" xml:space="preserve"><value>Person</value></data>
   <data name="Bulk_Person_Tip" xml:space="preserve"><value>Person für alle</value></data>
   <data name="Bulk_Due" xml:space="preserve"><value>→ Fällig</value></data>
-  <data name="Bulk_Due_Prompt" xml:space="preserve"><value>Fälligkeit, z. B. friday</value></data>
+  <data name="Bulk_Due_Prompt" xml:space="preserve"><value>Fälligkeit, z. B. 2027-01-08 oder friday (auf Englisch)</value></data>
   <data name="Bulk_Due_Tip" xml:space="preserve"><value>Fälligkeit für alle</value></data>
   <data name="Bulk_Status" xml:space="preserve"><value>Status ▾</value></data>
   <data name="Bulk_Status_Tip" xml:space="preserve"><value>Allen denselben Status geben</value></data>
