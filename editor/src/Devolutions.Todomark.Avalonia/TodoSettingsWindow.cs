@@ -43,6 +43,9 @@ public interface ITodoAppSettings
 
     bool CheckForUpdates { get; set; }
 
+    // What the app chooses for sheet settings a sheet leaves out, by setting name (see TodoSettings.AppDefaults).
+    Dictionary<string, string> SheetDefaults { get; set; }
+
     bool HideBoard { get; set; }
 
     bool HideSections { get; set; }
@@ -97,6 +100,7 @@ public sealed class TodoSettingsWindow : Window
     private bool autosave;
 
     private bool closeToTray;
+    private Dictionary<string, string> sheetDefaults = [];
     private bool hideBoard;
     private bool hideSections;
 
@@ -136,6 +140,7 @@ public sealed class TodoSettingsWindow : Window
         this.me = App?.Me ?? "me";
         this.autosave = App?.Autosave ?? true;
         this.closeToTray = App?.CloseToTray ?? true;
+        this.sheetDefaults = new(App?.SheetDefaults ?? [], StringComparer.OrdinalIgnoreCase);
         this.hideBoard = App?.HideBoard ?? false;
         this.hideSections = App?.HideSections ?? false;
         this.minimizeToTray = App?.MinimizeToTray ?? true;
@@ -396,6 +401,8 @@ public sealed class TodoSettingsWindow : Window
             App.Me = string.IsNullOrWhiteSpace(this.me) ? "me" : this.me.Trim();
             App.Autosave = this.autosave;
             App.CloseToTray = this.closeToTray;
+            App.SheetDefaults = this.sheetDefaults;
+            TodoSettings.AppDefaults = this.sheetDefaults;
             App.HideBoard = this.hideBoard;
             App.HideSections = this.hideSections;
             TodoAppearance.LoadHiddenViews(this.hideBoard, this.hideSections);
@@ -447,6 +454,7 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.ChoiceRow(TodoSettings.Done, SettingsStrings.Closed_Done_Name, SettingsStrings.Closed_Done_Desc, ("in-place", SettingsStrings.Closed_InPlace), ("bottom", SettingsStrings.Closed_Bottom)));
         p.Children.Add(this.TextRow(TodoSettings.DoneSection, SettingsStrings.Closed_Section_Name, SettingsStrings.Closed_Section_Desc));
         p.Children.Add(this.SwitchRow(TodoSettings.HideDone, SettingsStrings.Closed_Hide_Name, SettingsStrings.Closed_Hide_Desc));
+        p.Children.Add(this.ChoiceRow(TodoSettings.DoneMark, SettingsStrings.Closed_Mark_Name, SettingsStrings.Closed_Mark_Desc, ("default", SettingsStrings.Closed_Mark_Default), ("date", SettingsStrings.Closed_Mark_Date), ("datetime", SettingsStrings.Closed_Mark_DateTime), ("off", SettingsStrings.Option_Off)));
         p.Children.Add(this.SwitchRow(TodoSettings.DoneNote, SettingsStrings.Closed_Note_Name, SettingsStrings.Closed_Note_Desc));
         p.Children.Add(this.SwitchRow(TodoSettings.CleanDay, SettingsStrings.Closed_CleanDay_Name, SettingsStrings.Closed_CleanDay_Desc));
         return p;
@@ -882,6 +890,7 @@ public sealed class TodoSettingsWindow : Window
         name.TextChanged += (_, _) => this.me = name.Text ?? string.Empty;
         p.Children.Add(this.Row(SettingsStrings.Behaviour_Me_Name, SettingsStrings.Behaviour_Me_Desc, name, null));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
+        p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_Mark_Name, SettingsStrings.Behaviour_Mark_Desc, () => this.sheetDefaults.GetValueOrDefault(TodoSettings.DoneMark, "off"), v => this.sheetDefaults[TodoSettings.DoneMark] = v, ("off", SettingsStrings.Option_Off), ("date", SettingsStrings.Closed_Mark_Date), ("datetime", SettingsStrings.Closed_Mark_DateTime)));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Board_Name, SettingsStrings.Behaviour_Board_Desc, () => !this.hideBoard, v => this.hideBoard = !v));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Sections_Name, SettingsStrings.Behaviour_Sections_Desc, () => !this.hideSections, v => this.hideSections = !v));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));

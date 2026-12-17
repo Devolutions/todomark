@@ -206,4 +206,11 @@
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Turn it off to keep Board out of the side panel.</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Show the sections list</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>The headings of the sheet, under the views in the side panel.</value></data>
+  <data name="Closed_Mark_Name" xml:space="preserve"><value>Stamp the date when a task is closed</value></data>
+  <data name="Closed_Mark_Desc" xml:space="preserve"><value>Adds @done to the task, and takes it off if the task is reopened or the tick is undone.</value></data>
+  <data name="Closed_Mark_Default" xml:space="preserve"><value>Same as the app</value></data>
+  <data name="Closed_Mark_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Closed_Mark_DateTime" xml:space="preserve"><value>Date and time</value></data>
+  <data name="Behaviour_Mark_Name" xml:space="preserve"><value>Stamp closed tasks</value></data>
+  <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>What sheets do when they do not choose: add @done with the date, the date and time, or nothing.</value></data>
 </root>

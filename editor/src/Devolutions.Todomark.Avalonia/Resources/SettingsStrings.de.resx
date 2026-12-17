@@ -206,4 +206,11 @@
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Ausschalten, um Board aus der Seitenleiste zu entfernen.</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Abschnittsliste anzeigen</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Die Überschriften des Blatts, unter den Ansichten in der Seitenleiste.</value></data>
+  <data name="Closed_Mark_Name" xml:space="preserve"><value>Erledigte Aufgabe datieren</value></data>
+  <data name="Closed_Mark_Desc" xml:space="preserve"><value>Fügt @done zur Aufgabe hinzu und entfernt es, wenn sie wieder geöffnet oder das Häkchen rückgängig gemacht wird.</value></data>
+  <data name="Closed_Mark_Default" xml:space="preserve"><value>Wie die App</value></data>
+  <data name="Closed_Mark_Date" xml:space="preserve"><value>Datum</value></data>
+  <data name="Closed_Mark_DateTime" xml:space="preserve"><value>Datum und Uhrzeit</value></data>
+  <data name="Behaviour_Mark_Name" xml:space="preserve"><value>Erledigte Aufgaben datieren</value></data>
+  <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>Was Blätter tun, die nichts wählen: @done mit Datum, mit Datum und Uhrzeit oder nichts hinzufügen.</value></data>
 </root>

@@ -34,6 +34,8 @@ public sealed class DesktopSettings
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Unknown { get; set; }
 
+    public Dictionary<string, string> SheetDefaults { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     public bool HideBoard { get; set; }
 
     public bool HideSections { get; set; }

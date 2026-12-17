@@ -440,6 +440,7 @@ When a setting is written twice, the last line wins. Each tool decides which set
 | `indent` | `4`, `2`, `tab` | What one level of indent is written as. Readers accept any. |
 | `hide-done` | `off`, `on` | Hide closed tasks in lists. |
 | `done-note` | `off`, `on` | Add `> yyyy-mm-dd who: done` under a task when it is closed. A recurring task gets its note either way. |
+| `done-mark` | `default`, `date`, `datetime`, `off` | Add `@done=yyyy-mm-dd` (`date`) or `@done=yyyy-mm-ddThh:mm` (`datetime`) to a task when it is closed, and take it off when the task is reopened. `default` leaves the choice to the editor (`off` where it has none); a recurring task is not stamped. `done = bottom` always stamps, as the Done section counts days from it. |
 | `done` | `in-place`, `bottom` | Where a closed task goes. See [Closed tasks](#closed-tasks). |
 | `done-section` | `Done` or any heading name | The section `done = bottom` uses. |
 | `archive` | a file name | Where closed tasks are archived. Default: the same name with `.archive` before the extension. |
@@ -594,7 +595,7 @@ Every name and keyword this spec uses. A name that is not here and has no dot is
 | Kind | Names |
 |---|---|
 | Header keys | `todomark`, `status`, `view`, `set`, and the older `lanes`, `archive`, `weekstart` |
-| Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images` |
+| Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done-mark`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images` |
 | Status kinds | `open`, `active`, `closed` |
 | Built-in statuses | ` ` todo, `-` doing, `x` `X` done, `?` review, `!` blocked, `>` waiting, `~` dropped, `@` doing |
 | Tags with a shorthand | `due`, `start`, `priority`, `estimate`, `after`, `who`, `category` |
