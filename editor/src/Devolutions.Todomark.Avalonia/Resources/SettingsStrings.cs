@@ -412,6 +412,20 @@ public static class SettingsStrings
 
     public static string Behaviour_Sections_Desc => Get("Behaviour_Sections_Desc");
 
+    public static string Closed_Mark_Name => Get("Closed_Mark_Name");
+
+    public static string Closed_Mark_Desc => Get("Closed_Mark_Desc");
+
+    public static string Closed_Mark_Default => Get("Closed_Mark_Default");
+
+    public static string Closed_Mark_Date => Get("Closed_Mark_Date");
+
+    public static string Closed_Mark_DateTime => Get("Closed_Mark_DateTime");
+
+    public static string Behaviour_Mark_Name => Get("Behaviour_Mark_Name");
+
+    public static string Behaviour_Mark_Desc => Get("Behaviour_Mark_Desc");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

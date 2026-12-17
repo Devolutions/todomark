@@ -37,6 +37,14 @@ public static partial class TodoActions
     // The section "set done = bottom" uses ("set done-section", default Done).
     public static string DoneSectionName(TodoDocument doc) => TodoSettings.Get(doc, TodoSettings.DoneSection).Trim();
 
+    // The @done value for a task closed now, or null when the sheet does not stamp.
+    public static string? DoneStamp(TodoDocument doc, DateTime now) => TodoSettings.MarkFor(doc) switch
+    {
+        "date" => now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        "datetime" => now.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture),
+        _ => null,
+    };
+
     public static List<string> SetStatus(TodoDocument doc, TodoTask task, char c, string who, DateTime now)
     {
         // [@] is read as doing for [x]it! files; a tool that changes a status writes [-].
@@ -49,6 +57,17 @@ public static partial class TodoActions
         bool closing = target.Kind == TodoStatusKind.Closed && !task.IsClosed;
         bool reopening = target.Kind != TodoStatusKind.Closed && task.IsClosed;
         List<string> lines = closing ? TodoPlanning.CloseTask(doc.Lines, task, c, who, now) : TodoEdits.SetStatus(doc.Lines, task.Line, c);
+
+        // Closing stamps @done as the sheet or the app asks, and reopening takes it off again, so a tick and its undo leave
+        // the line as it was. A recurring task is not done: it comes back with its next date.
+        if (closing && DoneStamp(doc, now) is { } stamp && TodoPlanning.Tag(task, "every") == null)
+        {
+            lines = TodoEdits.SetText(lines, task.Line, TodoEdits.SetTag(task.Text, "done", stamp));
+        }
+        else if (reopening && TodoPlanning.Tag(task, "done") != null)
+        {
+            lines = TodoEdits.SetText(lines, task.Line, TodoEdits.SetTag(task.Text, "done", null));
+        }
 
         // "set done = bottom": top-level tasks move to the Done section and back. A recurring task is reopened by
         // CloseTask with its next date, so it stays where it is.
@@ -86,7 +105,8 @@ public static partial class TodoActions
             return [.. lines];
         }
 
-        string text = TodoEdits.SetTag(task.Text, "done", now.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture));
+        // The Done section and the archive count days from @done, so it is always written here: the time, unless the sheet wants the date.
+        string text = TodoEdits.SetTag(task.Text, "done", now.ToString(TodoSettings.MarkFor(doc) == "date" ? "yyyy-MM-dd" : "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture));
         if (task.Section != null)
         {
             text = TodoEdits.SetTag(text, "from", task.Section.Name.Trim());

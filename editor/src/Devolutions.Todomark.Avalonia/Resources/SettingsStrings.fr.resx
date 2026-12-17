@@ -206,4 +206,11 @@
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Désactivez-la pour retirer Tableau du panneau latéral.</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Afficher la liste des sections</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Les titres de la feuille, sous les vues dans le panneau latéral.</value></data>
+  <data name="Closed_Mark_Name" xml:space="preserve"><value>Dater une tâche terminée</value></data>
+  <data name="Closed_Mark_Desc" xml:space="preserve"><value>Ajoute @done à la tâche, et le retire si elle est rouverte ou si la coche est annulée.</value></data>
+  <data name="Closed_Mark_Default" xml:space="preserve"><value>Comme l'application</value></data>
+  <data name="Closed_Mark_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Closed_Mark_DateTime" xml:space="preserve"><value>Date et heure</value></data>
+  <data name="Behaviour_Mark_Name" xml:space="preserve"><value>Dater les tâches terminées</value></data>
+  <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : ajouter @done avec la date, la date et l'heure, ou rien.</value></data>
 </root>

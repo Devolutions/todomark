@@ -22,6 +22,8 @@ public static class TodoSettings
 
     public const string DoneNote = "done-note";
 
+    public const string DoneMark = "done-mark";
+
     public const string ArchiveAfter = "archive-after";
 
     public const string Done = "done";
@@ -46,6 +48,7 @@ public static class TodoSettings
         new(Indent, "4", "One subtask level: 4, 2 or tab"),
         new(HideDone, "off", "Hide closed tasks in lists"),
         new(DoneNote, "off", "Add a dated note when a task is closed"),
+        new(DoneMark, "default", "Stamp @done on a closed task: default (what the app chooses), date, datetime or off"),
         new(ArchiveAfter, "off", "Move closed tasks to the archive after a while (7d)"),
         new(Done, "in-place", "Where closed tasks go: in-place, or bottom (a Done section, stamped @done and @from)"),
         new(DoneSection, "Done", "The section closed tasks move to when done is bottom"),
@@ -59,12 +62,24 @@ public static class TodoSettings
     // "set name = value" lines, plus the older bare lanes, archive and weekstart lines under those names.
     public static Dictionary<string, string> Read(TodoHeader header) => new(header.Settings, StringComparer.OrdinalIgnoreCase);
 
+    // What the app chooses for a setting the sheet leaves out (or sets to "default"): the host fills it from the user's own
+    // settings, so every sheet follows it until it says otherwise.
+    public static IReadOnlyDictionary<string, string> AppDefaults { get; set; } = new Dictionary<string, string>();
+
     public static string Get(TodoDocument doc, string name)
     {
-        return Read(doc.Header).TryGetValue(name, out string? value) && value.Length > 0
-            ? value
+        if (Read(doc.Header).TryGetValue(name, out string? value) && value.Length > 0 && !value.Equals("default", StringComparison.OrdinalIgnoreCase))
+        {
+            return value;
+        }
+
+        return AppDefaults.TryGetValue(name, out string? app) && app.Length > 0
+            ? app
             : Known.FirstOrDefault(k => k.Name == name)?.Default ?? string.Empty;
     }
+
+    // How a closed task is stamped: date, datetime or off. Off unless the sheet or the app asks.
+    public static string MarkFor(TodoDocument doc) => Get(doc, DoneMark).ToLowerInvariant() switch { "date" => "date", "datetime" => "datetime", _ => "off" };
 
     public static bool IsOn(TodoDocument doc, string name) => Get(doc, name).Equals("on", StringComparison.OrdinalIgnoreCase);
 

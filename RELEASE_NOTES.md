@@ -10,3 +10,4 @@ comment) once the release is out.
 - **Hide the board and the sections list:** two switches in the app settings, under Behaviour, for those who only use the list.
 - **A new sheet is one click:** the "+" in the tab strip makes a new sheet right away, and Open and Import sit behind the arrow beside it.
 - **The list keeps its scroll position** when you come back from the board or another view.
+- **Stamp closed tasks with @done:** a new "done-mark" setting (date, date and time, or off) in the sheet's settings, with the app's own choice as the default for sheets that do not set it. Reopening a task, or undoing the tick, takes the stamp off again.
