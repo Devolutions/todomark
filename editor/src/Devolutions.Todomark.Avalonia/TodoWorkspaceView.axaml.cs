@@ -518,6 +518,7 @@ public partial class TodoWorkspaceView : UserControl
         {
             this.SyncNavSelection();
             this.UpdateContextHint();
+            this.KeepListScroll();
 
             // The find bar searches the list's text: off the list it would edit what is hidden.
             if (this.viewModel?.IsListView != true)
@@ -534,6 +535,37 @@ public partial class TodoWorkspaceView : UserControl
         {
             this.UpdatePresentation();
         }
+    }
+
+    private bool listWasShown = true;
+    private double listScrollTop;
+
+    // The list is the text editor, hidden while another view shows: its scroll is kept when leaving and put back on return,
+    // so edits made elsewhere (a card, a tick) do not leave it somewhere the user never scrolled to.
+    private void KeepListScroll()
+    {
+        bool shown = this.viewModel?.IsListView == true;
+        if (shown == this.listWasShown)
+        {
+            return;
+        }
+
+        this.listWasShown = shown;
+        ScrollViewer? scroller = this.Editor.TextArea.TextView.FindAncestorOfType<ScrollViewer>();
+        if (scroller == null)
+        {
+            return;
+        }
+
+        if (!shown)
+        {
+            this.listScrollTop = scroller.Offset.Y;
+            return;
+        }
+
+        // Posted before a reveal request, which posts its own scroll afterwards and so wins.
+        double top = this.listScrollTop;
+        Dispatcher.UIThread.Post(() => scroller.Offset = new global::Avalonia.Vector(scroller.Offset.X, top), DispatcherPriority.Background);
     }
 
     private void SyncNavSelection()
