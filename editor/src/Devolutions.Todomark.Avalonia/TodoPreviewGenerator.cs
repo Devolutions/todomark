@@ -555,8 +555,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             0 => ViewStrings.Date_Today,
             1 => ViewStrings.Date_Tomorrow,
             -1 => ViewStrings.Date_Yesterday,
-            > 1 and < 7 => date.ToString("dddd", CultureInfo.CurrentUICulture),
-            _ => date.ToString(date.Year == now.Year ? ViewStrings.Date_Short : ViewStrings.Date_ShortYear, CultureInfo.CurrentUICulture),
+            > 1 and < 7 => date.ToString("dddd", DateCulture),
+            _ => date.ToString(date.Year == now.Year ? ViewStrings.Date_Short : ViewStrings.Date_ShortYear, DateCulture),
         };
     }
 }

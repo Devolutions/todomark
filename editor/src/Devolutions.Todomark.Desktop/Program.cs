@@ -95,7 +95,8 @@ internal static class Program
     // a running copy that receives these arguments never sees it.
     private static string[] ApplyLanguage(string[] args)
     {
-        string language = DesktopSettings.Load().Language;
+        // Null when settings.json says "Language": null; this runs before errors are logged, so it must not throw.
+        string? language = DesktopSettings.Load().Language;
         int at = Array.IndexOf(args, LanguageArgument);
         if (at >= 0 && at + 1 < args.Length)
         {
@@ -103,7 +104,7 @@ internal static class Program
             args = [.. args[..at], .. args[(at + 2)..]];
         }
 
-        if (language.Length > 0)
+        if (!string.IsNullOrEmpty(language))
         {
             try
             {

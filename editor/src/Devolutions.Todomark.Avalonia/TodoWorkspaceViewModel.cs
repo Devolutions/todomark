@@ -8,11 +8,7 @@ using System.Windows.Input;
 using Devolutions.Todomark.Views.Resources;
 using static Devolutions.Todomark.Views.ViewText;
 
-// Fills the {0}, {1}... of a string table entry, in the language the window shows.
-public static class ViewText
-{
-    public static string Fmt(string format, params object?[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args);
-}
+
 
 public sealed class TodoNavItem(string key, string name) : ObservableObject
 {
@@ -130,7 +126,7 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
                 DateOnly? end = TodoPlanning.DueEnd(due, this.WeekStartsSunday);
                 bool open = !this.Task.IsClosed;
                 string shown = DateOnly.TryParseExact(due, "yyyy-MM-dd", out DateOnly day)
-                    ? day.ToString(day.Year == today.Year ? ViewStrings.Date_Short : ViewStrings.Date_ShortYear, System.Globalization.CultureInfo.CurrentUICulture)
+                    ? day.ToString(day.Year == today.Year ? ViewStrings.Date_Short : ViewStrings.Date_ShortYear, DateCulture)
                     : due;
                 bool overdue = open && end < today;
                 bool isToday = open && end == today;
