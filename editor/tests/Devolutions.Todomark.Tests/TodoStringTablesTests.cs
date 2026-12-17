@@ -47,6 +47,8 @@ public sealed partial class TodoStringTablesTests
             foreach ((string key, string text) in en)
             {
                 Assert.False(string.IsNullOrWhiteSpace(translated[key]), language + " " + key + " is empty");
+                // A value cut short (a quote mark taken for the end of a string) ends in a space.
+                Assert.False(translated[key] != translated[key].TrimEnd(), language + " " + key + " ends in a space: " + translated[key]);
                 Assert.Equal(Placeholders(text), Placeholders(translated[key]));
             }
         }

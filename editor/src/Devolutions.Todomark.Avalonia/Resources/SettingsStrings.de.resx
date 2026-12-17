@@ -45,7 +45,7 @@
   <data name="Adding_Indent_2" xml:space="preserve"><value>2 Leerzeichen</value></data>
   <data name="Adding_Indent_Tab" xml:space="preserve"><value>Tab</value></data>
   <data name="Adding_Dates_Name" xml:space="preserve"><value>Getippte Datumsangaben</value></data>
-  <data name="Adding_Dates_Desc" xml:space="preserve"><value>Macht aus einer englischen Wendung am Zeilenende wie </value></data>
+  <data name="Adding_Dates_Desc" xml:space="preserve"><value>Macht aus einer englischen Wendung am Zeilenende wie &#8222;friday&#8220; oder &#8222;dec 20&#8220; eine Fälligkeit, sobald der Cursor die Zeile verlässt.</value></data>
   <data name="Closed_Done_Name" xml:space="preserve"><value>Wenn eine Aufgabe geschlossen wird</value></data>
   <data name="Closed_Done_Desc" xml:space="preserve"><value>Sie bleibt an ihrer Stelle oder wird in einen Abschnitt „Done“ verschoben, mit @done und @from versehen.</value></data>
   <data name="Closed_InPlace" xml:space="preserve"><value>An Ort und Stelle lassen</value></data>
