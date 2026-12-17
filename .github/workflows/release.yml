@@ -354,3 +354,17 @@ jobs:
           }
           gh release create $env:TAG --repo $env:GITHUB_REPOSITORY `
             --verify-tag --generate-notes @notes @assetNames SHA256SUMS.txt
+
+  winget:
+    needs: [preflight, release]
+    runs-on: windows-2025
+    environment: publish-prod
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Submit winget manifests
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: ./packaging/winget.ps1 -Version $env:VERSION -Repository $env:GITHUB_REPOSITORY -Submit
