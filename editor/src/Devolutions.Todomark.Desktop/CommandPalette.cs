@@ -186,14 +186,27 @@ public sealed class CommandPalette : Panel
         TodoPaletteItem item = match.Item;
         TextBlock title = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14 };
         HashSet<int> hits = [.. match.Highlight];
+
+        // A task's leading "{Group}" is drawn as a badge, as in the list; the words after it carry the highlight.
+        IReadOnlyList<TodoLabel> badges = item.Kind == TodoPaletteKind.Task ? TodoLabels.Badges(item.Title) : [];
+        int textStart = 0;
+        if (badges.Count > 0)
+        {
+            textStart = badges[^1].End;
+            while (textStart < item.Title.Length && item.Title[textStart] == ' ')
+            {
+                textStart++;
+            }
+        }
+
         if (hits.Count == 0)
         {
-            title.Text = item.Title;
+            title.Text = item.Title[textStart..];
         }
         else
         {
             // Runs of matched and unmatched characters; the matched ones bold, in the brand colour.
-            for (int i = 0; i < item.Title.Length;)
+            for (int i = textStart; i < item.Title.Length;)
             {
                 bool hit = hits.Contains(i);
                 int j = i;
@@ -216,8 +229,23 @@ public sealed class CommandPalette : Panel
 
         Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("22,*,Auto"), Margin = new Thickness(8, 0) };
         grid.Children.Add(new TextBlock { Text = Glyph(item.Kind), Foreground = this.brush("text-300"), VerticalAlignment = VerticalAlignment.Center, FontSize = 13 });
-        title[Grid.ColumnProperty] = 1;
-        grid.Children.Add(title);
+        Control text = title;
+        if (badges.Count > 0)
+        {
+            DockPanel line = new() { LastChildFill = true };
+            foreach (TodoLabel badge in badges)
+            {
+                Border pill = new() { CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Background = this.brush("fill-400"), Child = new TextBlock { Text = badge.Name, FontSize = 12, Foreground = this.brush("text-400") } };
+                DockPanel.SetDock(pill, Dock.Left);
+                line.Children.Add(pill);
+            }
+
+            line.Children.Add(title);
+            text = line;
+        }
+
+        text[Grid.ColumnProperty] = 1;
+        grid.Children.Add(text);
         if (item.Shortcut != null || item.Detail.Length > 0)
         {
             Control right = item.Shortcut != null

@@ -113,14 +113,16 @@ public sealed class TodoCalendarView : UserControl
         foreach (Button tab in new[] { this.weekTab, this.monthTab })
         {
             tab.Padding = new Thickness(14, 6);
-            tab.CornerRadius = new CornerRadius(0);
             tab.BorderThickness = new Thickness(0);
         }
+
+        this.weekTab.CornerRadius = new CornerRadius(7, 0, 0, 7);
+        this.monthTab.CornerRadius = new CornerRadius(0, 7, 7, 0);
 
         StackPanel tabs = new() { Orientation = Orientation.Horizontal };
         tabs.Children.Add(this.weekTab);
         tabs.Children.Add(this.monthTab);
-        Border tabsFrame = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), ClipToBounds = true, Child = tabs, VerticalAlignment = VerticalAlignment.Center };
+        Border tabsFrame = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Child = tabs, VerticalAlignment = VerticalAlignment.Center };
         Res(tabsFrame, Border.BorderBrushProperty, "border-300");
         Res(this.range, TextBlock.ForegroundProperty, "text-300");
 
@@ -142,7 +144,7 @@ public sealed class TodoCalendarView : UserControl
         main.Children.Add(bar);
         main.Children.Add(this.weekOrMonth);
 
-        Border sideFrame = new() { Width = 280, BorderThickness = new Thickness(1, 0, 0, 0), Child = new ScrollViewer { Content = this.side, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
+        Border sideFrame = new() { IsVisible = TodoAppearance.TaskPanel, Width = 280, BorderThickness = new Thickness(1, 0, 0, 0), Child = new ScrollViewer { Content = this.side, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
         Res(sideFrame, Border.BorderBrushProperty, "border-200");
 
         Grid root = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -196,8 +198,18 @@ public sealed class TodoCalendarView : UserControl
                 }
             }
         };
-        this.DetachedFromVisualTree += (_, _) => this.clock.Stop();
-        this.AttachedToVisualTree += (_, _) => this.clock.IsEnabled = this.IsVisible;
+        void PanelChanged(object? sender, EventArgs e) => sideFrame.IsVisible = TodoAppearance.TaskPanel;
+        this.DetachedFromVisualTree += (_, _) =>
+        {
+            this.clock.Stop();
+            TodoAppearance.TaskPanelChanged -= PanelChanged;
+        };
+        this.AttachedToVisualTree += (_, _) =>
+        {
+            this.clock.IsEnabled = this.IsVisible;
+            sideFrame.IsVisible = TodoAppearance.TaskPanel;
+            TodoAppearance.TaskPanelChanged += PanelChanged;
+        };
     }
 
     private DateOnly Today => DateOnly.FromDateTime(this.viewModel?.Now ?? DateTime.Now);
