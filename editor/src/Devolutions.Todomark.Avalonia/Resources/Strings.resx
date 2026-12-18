@@ -11,4 +11,5 @@
   <data name="Nav_Important" xml:space="preserve"><value>Important</value></data>
   <data name="Sections_Header" xml:space="preserve"><value>SECTIONS</value></data>
   <data name="Sections_Tip" xml:space="preserve"><value>Show or hide the sections of this sheet (Ctrl+Shift+O jumps to one)</value></data>
+  <data name="Nav_Calendar" xml:space="preserve"><value>Calendar</value></data>
 </root>

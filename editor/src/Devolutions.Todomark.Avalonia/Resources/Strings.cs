@@ -22,6 +22,8 @@ public static class Strings
 
     public static string Sections_Tip => Get("Sections_Tip");
 
+    public static string Nav_Calendar => Get("Nav_Calendar");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

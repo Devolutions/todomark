@@ -297,4 +297,34 @@
   <data name="Status_Card_Deleted" xml:space="preserve"><value>Karte gelöscht</value></data>
   <data name="Status_Cards_Deleted" xml:space="preserve"><value>{0} gelöscht</value></data>
   <data name="Stamp_Dropped" xml:space="preserve"><value>verworfen {0}</value></data>
+  <data name="View_Calendar_Desc" xml:space="preserve"><value>Offene Aufgaben an ihrem Tag. Karte auf einen Tag oder eine Stunde ziehen, oder anklicken, um Tag, Uhrzeit und Dauer zu setzen.</value></data>
+  <data name="Cal_Week" xml:space="preserve"><value>Woche</value></data>
+  <data name="Cal_Month" xml:space="preserve"><value>Monat</value></data>
+  <data name="Cal_Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="Cal_Tomorrow" xml:space="preserve"><value>Morgen</value></data>
+  <data name="Cal_NextWeek" xml:space="preserve"><value>Nächste Woche</value></data>
+  <data name="Cal_Previous" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Cal_Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Cal_AnyTime" xml:space="preserve"><value>Ohne Uhrzeit</value></data>
+  <data name="Cal_Planned" xml:space="preserve"><value>{0} geplant</value></data>
+  <data name="Cal_Free" xml:space="preserve"><value>Frei</value></data>
+  <data name="Cal_More" xml:space="preserve"><value>+{0} weitere</value></data>
+  <data name="Cal_NoDate" xml:space="preserve"><value>Kein Datum</value></data>
+  <data name="Cal_Count" xml:space="preserve"><value>{0} von {1}</value></data>
+  <data name="Cal_Search" xml:space="preserve"><value>Aufgaben ohne Datum durchsuchen</value></data>
+  <data name="Cal_NoSection" xml:space="preserve"><value>Ohne Abschnitt</value></data>
+  <data name="Cal_NoneLeft" xml:space="preserve"><value>Jede offene Aufgabe hat ein Datum.</value></data>
+  <data name="Cal_NoMatch" xml:space="preserve"><value>Keine Aufgabe ohne Datum passt.</value></data>
+  <data name="Cal_Hint" xml:space="preserve"><value>Aufgabe auf einen Tag ziehen, um sie zu planen. Karte hier ablegen, um das Datum zu entfernen.</value></data>
+  <data name="Cal_Schedule" xml:space="preserve"><value>Planen</value></data>
+  <data name="Cal_InSection" xml:space="preserve"><value>im Abschnitt {0}</value></data>
+  <data name="Cal_Day" xml:space="preserve"><value>Tag</value></data>
+  <data name="Cal_AnotherDay" xml:space="preserve"><value>Anderer Tag</value></data>
+  <data name="Cal_Time" xml:space="preserve"><value>Uhrzeit</value></data>
+  <data name="Cal_Earlier" xml:space="preserve"><value>30 Minuten früher</value></data>
+  <data name="Cal_Later" xml:space="preserve"><value>30 Minuten später</value></data>
+  <data name="Cal_Duration" xml:space="preserve"><value>Dauer</value></data>
+  <data name="Cal_Written" xml:space="preserve"><value>So steht es im Blatt</value></data>
+  <data name="Cal_OpenInList" xml:space="preserve"><value>In der Liste zeigen</value></data>
+  <data name="Cal_Status_Moved" xml:space="preserve"><value>„{0}“ gesetzt auf {1}</value></data>
 </root>

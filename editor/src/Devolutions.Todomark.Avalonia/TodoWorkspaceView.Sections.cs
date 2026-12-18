@@ -152,7 +152,8 @@ public partial class TodoWorkspaceView
             return;
         }
 
-        int caret = this.Editor.TextArea.Caret.Line - 1;
+        // The calendar and the task views are not about the caret's section: none is marked there.
+        int caret = this.viewModel.IsCalendarView || this.viewModel.IsTaskView ? -1 : this.Editor.TextArea.Caret.Line - 1;
         TodoSectionItem? current = null;
         foreach (TodoSectionItem item in this.viewModel.Sections)
         {

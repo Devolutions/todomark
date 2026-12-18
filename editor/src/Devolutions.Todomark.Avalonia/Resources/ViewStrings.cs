@@ -594,6 +594,66 @@ public static class ViewStrings
 
     public static string Stamp_Dropped => Get("Stamp_Dropped");
 
+    public static string View_Calendar_Desc => Get("View_Calendar_Desc");
+
+    public static string Cal_Week => Get("Cal_Week");
+
+    public static string Cal_Month => Get("Cal_Month");
+
+    public static string Cal_Today => Get("Cal_Today");
+
+    public static string Cal_Tomorrow => Get("Cal_Tomorrow");
+
+    public static string Cal_NextWeek => Get("Cal_NextWeek");
+
+    public static string Cal_Previous => Get("Cal_Previous");
+
+    public static string Cal_Next => Get("Cal_Next");
+
+    public static string Cal_AnyTime => Get("Cal_AnyTime");
+
+    public static string Cal_Planned => Get("Cal_Planned");
+
+    public static string Cal_Free => Get("Cal_Free");
+
+    public static string Cal_More => Get("Cal_More");
+
+    public static string Cal_NoDate => Get("Cal_NoDate");
+
+    public static string Cal_Count => Get("Cal_Count");
+
+    public static string Cal_Search => Get("Cal_Search");
+
+    public static string Cal_NoSection => Get("Cal_NoSection");
+
+    public static string Cal_NoneLeft => Get("Cal_NoneLeft");
+
+    public static string Cal_NoMatch => Get("Cal_NoMatch");
+
+    public static string Cal_Hint => Get("Cal_Hint");
+
+    public static string Cal_Schedule => Get("Cal_Schedule");
+
+    public static string Cal_InSection => Get("Cal_InSection");
+
+    public static string Cal_Day => Get("Cal_Day");
+
+    public static string Cal_AnotherDay => Get("Cal_AnotherDay");
+
+    public static string Cal_Time => Get("Cal_Time");
+
+    public static string Cal_Earlier => Get("Cal_Earlier");
+
+    public static string Cal_Later => Get("Cal_Later");
+
+    public static string Cal_Duration => Get("Cal_Duration");
+
+    public static string Cal_Written => Get("Cal_Written");
+
+    public static string Cal_OpenInList => Get("Cal_OpenInList");
+
+    public static string Cal_Status_Moved => Get("Cal_Status_Moved");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

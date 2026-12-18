@@ -16,3 +16,4 @@ comment) once the release is out.
 - **A window on a screen that is gone comes back** to the main screen, at start and while the app runs.
 - **Calmer done tasks:** a closed task shows only when it was closed; the section it came from moves to the tooltip. A dropped task now says "dropped", not "done".
 - **Settings in six categories, with a search:** General, Appearance, Tasks, Views, Notification area and Advanced. Type in the box above them (or press Ctrl+F) to find a setting by its name or description.
+- **Calendar view:** a week (or a month) of your open tasks, beside the List and the Board. Drag a task to a day or an hour, or click it to pick its day, time and duration; tasks with no date wait in a searchable list grouped by section. Everything it does is written on the task's line: `-> 2026-12-21 @at=14:30 ~2h`.

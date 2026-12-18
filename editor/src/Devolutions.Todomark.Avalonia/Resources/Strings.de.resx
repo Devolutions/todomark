@@ -11,4 +11,5 @@
   <data name="Nav_Important" xml:space="preserve"><value>Wichtig</value></data>
   <data name="Sections_Header" xml:space="preserve"><value>ABSCHNITTE</value></data>
   <data name="Sections_Tip" xml:space="preserve"><value>Abschnitte dieses Blatts ein- oder ausblenden (Strg+Umschalt+O springt zu einem)</value></data>
+  <data name="Nav_Calendar" xml:space="preserve"><value>Kalender</value></data>
 </root>

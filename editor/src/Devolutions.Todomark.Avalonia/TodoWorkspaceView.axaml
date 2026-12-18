@@ -502,6 +502,9 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+            <!-- Calendar: the week or the month, the tasks with no date, and the day and time of the picked task -->
+            <v:TodoCalendarView Grid.Row="2" IsVisible="{Binding IsCalendarView}" />
+
             <!-- Above the board while a card is dragged: the card under the pointer, and the line where it will land -->
             <Canvas x:Name="BoardDragLayer" Grid.Row="2" IsHitTestVisible="False" ClipToBounds="True">
                 <Border x:Name="BoardDropLine" Height="3" CornerRadius="1.5" IsVisible="False" Background="{DynamicResource accent-brand-500}" />

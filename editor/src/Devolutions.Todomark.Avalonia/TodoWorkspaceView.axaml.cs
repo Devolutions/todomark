@@ -519,6 +519,7 @@ public partial class TodoWorkspaceView : UserControl
             this.SyncNavSelection();
             this.UpdateContextHint();
             this.KeepListScroll();
+            this.MarkCurrentSection();
 
             // The find bar searches the list's text: off the list it would edit what is hidden.
             if (this.viewModel?.IsListView != true)

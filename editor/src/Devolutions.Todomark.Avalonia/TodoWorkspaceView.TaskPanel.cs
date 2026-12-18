@@ -194,6 +194,8 @@ public sealed partial class TodoWorkspaceView
         this.Editor.TextArea.SelectionChanged += (_, _) => this.QueueTaskPanel();
         this.BoardScroller.AddHandler(PointerPressedEvent, (_, e) => this.FollowBoardCard(e.Source), RoutingStrategies.Tunnel, handledEventsToo: true);
         this.BoardScroller.AddHandler(GotFocusEvent, (_, e) => this.FollowBoardCard(e.Source), RoutingStrategies.Bubble, handledEventsToo: true);
+        this.TaskViewScroller.AddHandler(PointerPressedEvent, (_, e) => this.FollowBoardCard(e.Source), RoutingStrategies.Tunnel, handledEventsToo: true);
+        this.TaskViewScroller.AddHandler(GotFocusEvent, (_, e) => this.FollowBoardCard(e.Source), RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
     private static string PanelKeyText() => new KeyGesture(Key.I, TodoKeys.Command).ToString("p", CultureInfo.CurrentCulture);
@@ -245,6 +247,12 @@ public sealed partial class TodoWorkspaceView
     {
         if (e.PropertyName is nameof(TodoWorkspaceViewModel.Text) or nameof(TodoWorkspaceViewModel.CurrentView))
         {
+            // The card picked on the board is not a row of the view now shown.
+            if (e.PropertyName == nameof(TodoWorkspaceViewModel.CurrentView))
+            {
+                this.panelBoardLine = -1;
+            }
+
             this.QueueTaskPanel();
         }
         else if (e.PropertyName == nameof(TodoWorkspaceViewModel.ShowGuide) && !this.panelResizing)
@@ -255,7 +263,8 @@ public sealed partial class TodoWorkspaceView
 
     private void FollowBoardCard(object? source)
     {
-        for (Visual? v = source as Visual; v != null && v != this.BoardScroller; v = v.GetVisualParent())
+        // A card on the board, or a row of a task view: a row of another sheet is left out, the panel edits this one.
+        for (Visual? v = source as Visual; v != null && v != this.BoardScroller && v != this.TaskViewScroller; v = v.GetVisualParent())
         {
             if (v is StyledElement { DataContext: TodoRowViewModel { Owner: null } row })
             {
@@ -296,7 +305,7 @@ public sealed partial class TodoWorkspaceView
             return IsTask(caret) ? [caret] : [];
         }
 
-        if (this.boardSelection.Count > 0)
+        if (this.viewModel.IsBoardView && this.boardSelection.Count > 0)
         {
             return [.. this.boardSelection.Where(IsTask).Order()];
         }
@@ -306,7 +315,7 @@ public sealed partial class TodoWorkspaceView
 
     private void RefreshTaskPanel()
     {
-        bool shown = TodoAppearance.TaskPanel && this.viewModel is { IsListView: true } or { IsBoardView: true };
+        bool shown = TodoAppearance.TaskPanel && this.viewModel is { IsListView: true } or { IsBoardView: true } or { IsTaskView: true };
         this.TaskPanelHost.IsVisible = shown;
         if (!shown || this.viewModel == null)
         {

@@ -297,4 +297,34 @@
   <data name="Status_Card_Deleted" xml:space="preserve"><value>Card deleted</value></data>
   <data name="Status_Cards_Deleted" xml:space="preserve"><value>Deleted {0}</value></data>
   <data name="Stamp_Dropped" xml:space="preserve"><value>dropped {0}</value></data>
+  <data name="View_Calendar_Desc" xml:space="preserve"><value>Open tasks on their day. Drag a card to a day or an hour, or click it to set its day, time and duration.</value></data>
+  <data name="Cal_Week" xml:space="preserve"><value>Week</value></data>
+  <data name="Cal_Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Cal_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Cal_Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Cal_NextWeek" xml:space="preserve"><value>Next week</value></data>
+  <data name="Cal_Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Cal_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Cal_AnyTime" xml:space="preserve"><value>Any time</value></data>
+  <data name="Cal_Planned" xml:space="preserve"><value>{0} planned</value></data>
+  <data name="Cal_Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Cal_More" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="Cal_NoDate" xml:space="preserve"><value>No date</value></data>
+  <data name="Cal_Count" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Cal_Search" xml:space="preserve"><value>Search tasks with no date</value></data>
+  <data name="Cal_NoSection" xml:space="preserve"><value>No section</value></data>
+  <data name="Cal_NoneLeft" xml:space="preserve"><value>Every open task has a date.</value></data>
+  <data name="Cal_NoMatch" xml:space="preserve"><value>No task without a date matches.</value></data>
+  <data name="Cal_Hint" xml:space="preserve"><value>Drag a task onto a day to plan it. Drop a card here to remove its date.</value></data>
+  <data name="Cal_Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Cal_InSection" xml:space="preserve"><value>in section {0}</value></data>
+  <data name="Cal_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Cal_AnotherDay" xml:space="preserve"><value>Another day</value></data>
+  <data name="Cal_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Cal_Earlier" xml:space="preserve"><value>30 minutes earlier</value></data>
+  <data name="Cal_Later" xml:space="preserve"><value>30 minutes later</value></data>
+  <data name="Cal_Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Cal_Written" xml:space="preserve"><value>What is written in the sheet</value></data>
+  <data name="Cal_OpenInList" xml:space="preserve"><value>Show in the list</value></data>
+  <data name="Cal_Status_Moved" xml:space="preserve"><value>&quot;{0}&quot; set to {1}</value></data>
 </root>
