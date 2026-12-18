@@ -51,6 +51,14 @@ public static partial class TodoLabels
         return badges;
     }
 
+    // A title for plain text (a status line, a notification): "{Certificates} Generate" reads "Certificates · Generate".
+    public static string Plain(string text)
+    {
+        IReadOnlyList<TodoLabel> badges = Badges(text);
+        string words = WithoutBadges(text);
+        return badges.Count == 0 || words.Length == 0 ? text : string.Join(" · ", badges.Select(static b => b.Name)) + " · " + words;
+    }
+
     // The task text without its leading badges, for rows and cards that draw the badges apart.
     public static string WithoutBadges(string text)
     {

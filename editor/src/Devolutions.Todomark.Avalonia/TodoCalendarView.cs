@@ -584,7 +584,7 @@ public sealed class TodoCalendarView : UserControl
         TimeOnly? at = TodoCalendar.TimeOf(task);
         StackPanel p = new() { Spacing = 8 };
         p.Children.Add(Caption(ViewStrings.Cal_Schedule));
-        p.Children.Add(new TextBlock { Text = task.Title, FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        p.Children.Add(Badged(new TextBlock { FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }, string.Empty, task));
         if (task.Section?.Name is { Length: > 0 } section)
         {
             p.Children.Add(Small(string.Format(culture, ViewStrings.Cal_InSection, section)));
@@ -699,7 +699,8 @@ public sealed class TodoCalendarView : UserControl
         CultureInfo culture = CultureInfo.CurrentCulture;
         bool picked = task.Line == this.selectedLine && task.Title == this.selectedTitle;
         TextBlock title = new() { Text = (time is { } t ? t.ToString("t", culture) + " " : string.Empty) + task.Title, FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = compact ? TextWrapping.NoWrap : TextWrapping.Wrap };
-        Control content = title;
+        Control head = Badged(title, time is { } at0 ? at0.ToString("t", culture) + " " : string.Empty, task);
+        Control content = head;
         if (timed != null && lines < 2)
         {
             title.MaxLines = 1;
@@ -710,14 +711,14 @@ public sealed class TodoCalendarView : UserControl
             title.MaxLines = lines - 1;
             TimeOnly from = timed.At!.Value;
             StackPanel two = new() { Spacing = 1 };
-            two.Children.Add(title);
+            two.Children.Add(head);
             two.Children.Add(Small(from.ToString("t", culture) + " – " + from.AddMinutes(timed.Minutes).ToString("t", culture)));
             content = two;
         }
         else if (estimate && task.Estimate > 0)
         {
             Grid two = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-            two.Children.Add(title);
+            two.Children.Add(head);
             TextBlock length = Small("~" + TodoCalendar.EstimateText(task.Estimate));
             length.Margin = new Thickness(8, 0, 0, 0);
             length.VerticalAlignment = VerticalAlignment.Center;
@@ -751,7 +752,7 @@ public sealed class TodoCalendarView : UserControl
             {
                 this.pressed = task;
                 this.pressedAt = e.GetPosition(this);
-                this.ghost.Child = new TextBlock { Text = task.Title, FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 12, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
+                this.ghost.Child = new TextBlock { Text = TodoLabels.Plain(task.Title), FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 12, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
                 e.Pointer.Capture(this);
                 e.Handled = true;
             }
@@ -776,6 +777,32 @@ public sealed class TodoCalendarView : UserControl
         Res(chip, BorderBrushProperty, on ? "text-brand" : "border-300");
         chip.Click += (_, _) => click();
         return chip;
+    }
+
+    // The title's words after its time, with each leading "{Group}" drawn as a badge in front, as in the list.
+    private static Control Badged(TextBlock title, string prefix, TodoTask task)
+    {
+        IReadOnlyList<TodoLabel> badges = TodoLabels.Badges(task.Title);
+        string words = TodoLabels.WithoutBadges(task.Title);
+        if (badges.Count == 0 || words.Length == 0)
+        {
+            title.Text = prefix + task.Title;
+            return title;
+        }
+
+        title.Text = prefix + words;
+        DockPanel line = new() { LastChildFill = true };
+        foreach (TodoLabel badge in badges)
+        {
+            Border pill = new() { CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0), Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Top, Child = new TextBlock { Text = badge.Name, FontSize = 11 } };
+            Res(pill, Border.BackgroundProperty, "fill-400");
+            Res((TextBlock)pill.Child, TextBlock.ForegroundProperty, "text-400");
+            DockPanel.SetDock(pill, Dock.Left);
+            line.Children.Add(pill);
+        }
+
+        line.Children.Add(title);
+        return line;
     }
 
     // What a panel button is, the same before and after the panel is built again.

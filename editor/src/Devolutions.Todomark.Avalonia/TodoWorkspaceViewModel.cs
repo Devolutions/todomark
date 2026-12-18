@@ -776,7 +776,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         string when = day is { } d
             ? d.ToString("ddd d MMM", System.Globalization.CultureInfo.CurrentCulture) + (at is { } t ? " " + t.ToString("t", System.Globalization.CultureInfo.CurrentCulture) : string.Empty)
             : ViewStrings.Cal_NoDate;
-        this.Status = Undoable(Fmt(ViewStrings.Cal_Status_Moved, task.Title, when));
+        this.Status = Undoable(Fmt(ViewStrings.Cal_Status_Moved, TodoLabels.Plain(task.Title), when));
         return true;
     }
 

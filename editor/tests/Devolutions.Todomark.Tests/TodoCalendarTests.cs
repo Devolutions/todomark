@@ -79,6 +79,14 @@ public class TodoCalendarTests
     }
 
     [Fact]
+    public void BadgesReadAsPlainWords()
+    {
+        Assert.Equal("Certificates · Generate", TodoLabels.Plain("{Certificates} Generate"));
+        Assert.Equal("Plain", TodoLabels.Plain("Plain"));
+        Assert.Equal("{Only}", TodoLabels.Plain("{Only}"));
+    }
+
+    [Fact]
     public void EstimateIsWrittenShort()
     {
         TodoDocument doc = Doc();
