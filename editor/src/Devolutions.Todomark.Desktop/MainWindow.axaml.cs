@@ -1169,7 +1169,7 @@ public partial class MainWindow : Window
 
         // A screen unplugged since then would leave the window out of reach: keep the default centring unless enough of its
         // title bar shows to grab it.
-        if (this.TitleBarReachable(new PixelPoint(saved.X, saved.Y), (int)saved.Width))
+        if (this.TitleBarReachable(new PixelPoint(saved.X, saved.Y), this.Width))
         {
             this.WindowStartupLocation = WindowStartupLocation.Manual;
             this.Position = new PixelPoint(saved.X, saved.Y);
@@ -1182,17 +1182,22 @@ public partial class MainWindow : Window
         }
     }
 
-    // Any 100 pixels of the title bar on a screen will do, so a window parked partly off an edge stays where it was put.
-    private bool TitleBarReachable(PixelPoint position, int width)
+    // Any 100 by 20 of the title bar on a screen will do, so a window parked partly off an edge stays where it was put.
+    // Width and the 46 of the top bar are in DIPs: each screen scales them to its own pixels.
+    private bool TitleBarReachable(PixelPoint position, double width)
     {
-        PixelRect titleBar = new(position.X, position.Y, Math.Max(width, 160), 32);
-        return this.Screens.All.Any(screen => screen.WorkingArea.Intersect(titleBar) is { Width: >= 100, Height: >= 20 });
+        return this.Screens.All.Any(screen =>
+        {
+            double scale = screen.Scaling;
+            PixelRect titleBar = new(position.X, position.Y, (int)(Math.Max(width, 160) * scale), (int)(46 * scale));
+            return screen.WorkingArea.Intersect(titleBar) is { } seen && seen.Width >= 100 * scale && seen.Height >= 20 * scale;
+        });
     }
 
     // A screen unplugged while the app runs, or a remote session at a smaller size: bring the window back to the main screen.
     private void BringBackIfLost()
     {
-        if (this.WindowState != WindowState.Normal || this.Screens.Primary is not { } primary || this.TitleBarReachable(this.Position, (int)(this.Bounds.Width * primary.Scaling)))
+        if (this.WindowState != WindowState.Normal || this.Screens.Primary is not { } primary || this.TitleBarReachable(this.Position, this.Bounds.Width))
         {
             return;
         }
