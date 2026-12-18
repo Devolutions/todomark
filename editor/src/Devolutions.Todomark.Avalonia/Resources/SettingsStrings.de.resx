@@ -219,4 +219,12 @@
   <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>Was Blätter tun, die nichts wählen: @done mit Datum, mit Datum und Uhrzeit oder nichts hinzufügen.</value></data>
   <data name="Behaviour_Software_Name" xml:space="preserve"><value>Ohne Grafikkarte zeichnen</value></data>
   <data name="Behaviour_Software_Desc" xml:space="preserve"><value>Für ein schwarzes oder unscharfes Fenster. Wirkt beim nächsten Start von Todomark. Ein Start mit --software-render bewirkt dasselbe einmalig.</value></data>
+  <data name="Page_General" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Page_Tasks" xml:space="preserve"><value>Aufgaben</value></data>
+  <data name="Page_Display" xml:space="preserve"><value>Ansichten</value></data>
+  <data name="Page_Tray" xml:space="preserve"><value>Infobereich</value></data>
+  <data name="Page_Advanced" xml:space="preserve"><value>Erweitert</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Einstellungen suchen</value></data>
+  <data name="Search_Title" xml:space="preserve"><value>Suche</value></data>
+  <data name="Search_None" xml:space="preserve"><value>Keine Einstellung für „{0}“.</value></data>
 </root>

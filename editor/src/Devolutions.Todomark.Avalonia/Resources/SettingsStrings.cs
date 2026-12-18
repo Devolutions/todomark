@@ -438,6 +438,22 @@ public static class SettingsStrings
 
     public static string Behaviour_Software_Desc => Get("Behaviour_Software_Desc");
 
+    public static string Page_General => Get("Page_General");
+
+    public static string Page_Tasks => Get("Page_Tasks");
+
+    public static string Page_Display => Get("Page_Display");
+
+    public static string Page_Tray => Get("Page_Tray");
+
+    public static string Page_Advanced => Get("Page_Advanced");
+
+    public static string Search_Placeholder => Get("Search_Placeholder");
+
+    public static string Search_Title => Get("Search_Title");
+
+    public static string Search_None => Get("Search_None");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

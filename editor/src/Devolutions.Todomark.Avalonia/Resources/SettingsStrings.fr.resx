@@ -219,4 +219,12 @@
   <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : ajouter @done avec la date, la date et l'heure, ou rien.</value></data>
   <data name="Behaviour_Software_Name" xml:space="preserve"><value>Dessiner sans la carte graphique</value></data>
   <data name="Behaviour_Software_Desc" xml:space="preserve"><value>Pour une fenêtre noire ou floue. Prend effet au prochain démarrage de Todomark. Le démarrer avec --software-render fait de même une fois.</value></data>
+  <data name="Page_General" xml:space="preserve"><value>Général</value></data>
+  <data name="Page_Tasks" xml:space="preserve"><value>Tâches</value></data>
+  <data name="Page_Display" xml:space="preserve"><value>Vues</value></data>
+  <data name="Page_Tray" xml:space="preserve"><value>Zone de notification</value></data>
+  <data name="Page_Advanced" xml:space="preserve"><value>Avancé</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Rechercher un réglage</value></data>
+  <data name="Search_Title" xml:space="preserve"><value>Recherche</value></data>
+  <data name="Search_None" xml:space="preserve"><value>Aucun réglage pour « {0} ».</value></data>
 </root>
