@@ -760,6 +760,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     // A task put on a day, at a time or back with no date, from the calendar. False when its line already says so.
     public bool CalendarSchedule(TodoTask task, DateOnly? day, TimeOnly? at)
     {
+        if (this.Current(task) is not { } now)
+        {
+            return false;
+        }
+
+        task = now;
         List<string> lines = TodoCalendar.Schedule(this.document, task, day, at);
         if (lines[task.Line] == this.document.Lines[task.Line])
         {
@@ -776,6 +782,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public void CalendarEstimate(TodoTask task, int? minutes)
     {
+        if (this.Current(task) is not { } now)
+        {
+            return;
+        }
+
+        task = now;
         List<string> lines = TodoCalendar.SetEstimate(this.document, task, minutes);
         if (lines[task.Line] != this.document.Lines[task.Line])
         {
@@ -783,6 +795,10 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             this.Status = Undoable(Fmt(ViewStrings.Status_Panel_Estimate, ViewStrings.Tasks_One));
         }
     }
+
+    // The same task in the sheet as it is now: same line, same text. Null when an edit moved or changed it.
+    private TodoTask? Current(TodoTask task) =>
+        TodoEdits.AllTasks(this.document).FirstOrDefault(t => t.Line == task.Line && t.Text == task.Text);
 
     public void RevealInList(int line)
     {

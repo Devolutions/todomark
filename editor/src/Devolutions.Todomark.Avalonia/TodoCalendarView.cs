@@ -28,6 +28,9 @@ public sealed class TodoCalendarView : UserControl
 
     private const double DragThreshold = 6;
 
+    // A card is never drawn shorter than this many minutes of the grid (22 px at 48 px an hour, rounded up).
+    private const int MinCardMinutes = 30;
+
     private static readonly int[] TimeChoices = [9, 11, 14, 16];
 
     private static readonly int[] EstimateChoices = [30, 60, 120, 240];
@@ -375,8 +378,9 @@ public sealed class TodoCalendarView : UserControl
                 column.Children.Add(line);
             }
 
-            foreach ((TodoCalendarItem item, int lane, int lanes) in TodoCalendar.Layout(mine.Where(InHours)))
+            foreach ((TodoCalendarItem drawn, int lane, int lanes) in TodoCalendar.Layout(mine.Where(InHours).Select(static x => x with { Minutes = Math.Max(x.Minutes, MinCardMinutes) })))
             {
+                TodoCalendarItem item = mine.First(x => ReferenceEquals(x.Task, drawn.Task));
                 double from = item.At!.Value.ToTimeSpan().TotalHours;
                 double length = Math.Min(item.Minutes / 60.0, LastHour - from);
                 double height = Math.Max(22, (length * HourHeight) - 2);
@@ -431,8 +435,9 @@ public sealed class TodoCalendarView : UserControl
         Border top = new() { BorderThickness = new Thickness(0, 1, 0, 0), Child = head };
         Res(top, Border.BorderBrushProperty, "border-200");
         this.weekOrMonth.Children.Add(top);
-        Grid.SetRow(any, 1);
-        this.weekOrMonth.Children.Add(any);
+        ScrollViewer anyScroller = new() { Content = any, MaxHeight = 3.5 * HourHeight, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        Grid.SetRow(anyScroller, 1);
+        this.weekOrMonth.Children.Add(anyScroller);
         Grid.SetRow(this.hoursScroller, 2);
         this.weekOrMonth.Children.Add(this.hoursScroller);
     }
@@ -501,7 +506,14 @@ public sealed class TodoCalendarView : UserControl
             this.selectedLine = null;
         }
 
+        string? focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Button chip && this.scheduleHost.IsVisualAncestorOf(chip) ? KeyOf(chip) : null;
         this.scheduleHost.Content = picked is { } task ? this.SchedulePanel(task) : null;
+        if (focused != null && this.scheduleHost.Content is Control panel)
+        {
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(
+                () => panel.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => KeyOf(b) == focused)?.Focus(NavigationMethod.Tab),
+                global::Avalonia.Threading.DispatcherPriority.Loaded);
+        }
         this.scheduleHost.IsVisible = this.scheduleHost.Content != null;
 
         TodoDocument doc = this.viewModel.Document;
@@ -620,8 +632,8 @@ public sealed class TodoCalendarView : UserControl
         void Step(int minutes)
         {
             TimeOnly from = at ?? new TimeOnly(9, 0);
-            double hours = Math.Clamp(from.ToTimeSpan().TotalHours + (at == null ? 0 : minutes / 60.0), 0, 23.5);
-            this.Schedule(task, day ?? today, new TimeOnly((int)hours, hours % 1 > 0 ? 30 : 0));
+            int total = Math.Clamp((from.Hour * 60) + from.Minute + (at == null ? 0 : minutes), 0, (23 * 60) + 59);
+            this.Schedule(task, day ?? today, new TimeOnly(total / 60, total % 60));
         }
 
         Button earlier = this.Chip("−30m", false, () => Step(-30));
@@ -753,6 +765,9 @@ public sealed class TodoCalendarView : UserControl
         chip.Click += (_, _) => click();
         return chip;
     }
+
+    // What a panel button is, the same before and after the panel is built again.
+    private static string? KeyOf(Button button) => AutomationProperties.GetName(button) is { Length: > 0 } name ? name : button.Content as string;
 
     private static void Tab(Button tab, bool on)
     {
