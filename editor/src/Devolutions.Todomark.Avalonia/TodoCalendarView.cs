@@ -69,6 +69,9 @@ public sealed class TodoCalendarView : UserControl
 
     private int? selectedLine;
 
+    // The picked line's title when it was picked: another edit can move a different task onto that line.
+    private string? selectedTitle;
+
     private ScrollViewer? hoursScroller;
 
     private double? hoursOffset;
@@ -82,6 +85,11 @@ public sealed class TodoCalendarView : UserControl
     private bool dragging;
 
     private Control? hotZone;
+
+    private readonly global::Avalonia.Threading.DispatcherTimer clock = new() { Interval = TimeSpan.FromMinutes(1) };
+
+    // What the last build drew for the time: a redraw only when the line would move or the day changed.
+    private DateTime drawnAt;
 
     public TodoCalendarView()
     {
@@ -166,13 +174,27 @@ public sealed class TodoCalendarView : UserControl
         this.PointerMoved += this.OnPointerMoved;
         this.PointerReleased += this.OnPointerReleased;
         this.PointerCaptureLost += (_, _) => this.EndDrag();
-        this.PropertyChanged += (_, e) =>
+        this.clock.Tick += (_, _) =>
         {
-            if (e.Property == IsVisibleProperty && this.IsVisible)
+            DateTime now = this.viewModel?.Now ?? DateTime.Now;
+            if (this.pressed == null && (now.Date != this.drawnAt.Date || (!this.month && (now - this.drawnAt).TotalMinutes >= 5)))
             {
                 this.Rebuild();
             }
         };
+        this.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+            {
+                this.clock.IsEnabled = this.IsVisible;
+                if (this.IsVisible)
+                {
+                    this.Rebuild();
+                }
+            }
+        };
+        this.DetachedFromVisualTree += (_, _) => this.clock.Stop();
+        this.AttachedToVisualTree += (_, _) => this.clock.IsEnabled = this.IsVisible;
     }
 
     private DateOnly Today => DateOnly.FromDateTime(this.viewModel?.Now ?? DateTime.Now);
@@ -184,7 +206,7 @@ public sealed class TodoCalendarView : UserControl
         : TodoCalendar.WeekStart(this.shown ?? this.Today, this.Sunday);
 
     private TodoTask? Selected => this.selectedLine is { } line && this.viewModel != null
-        ? TodoEdits.AllTasks(this.viewModel.Document).FirstOrDefault(t => t.Line == line && !t.IsClosed)
+        ? TodoEdits.AllTasks(this.viewModel.Document).FirstOrDefault(t => t.Line == line && !t.IsClosed && t.Title == this.selectedTitle)
         : null;
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -197,6 +219,7 @@ public sealed class TodoCalendarView : UserControl
 
         this.viewModel = this.DataContext as TodoWorkspaceViewModel;
         this.selectedLine = null;
+        this.selectedTitle = null;
         if (this.viewModel != null)
         {
             this.viewModel.CalendarChanged += this.OnCalendarChanged;
@@ -223,6 +246,7 @@ public sealed class TodoCalendarView : UserControl
     private void Select(TodoTask? task)
     {
         this.selectedLine = task?.Line;
+        this.selectedTitle = task?.Title;
         this.Rebuild();
     }
 
@@ -241,6 +265,7 @@ public sealed class TodoCalendarView : UserControl
             this.hoursOffset = this.hoursScroller.Offset.Y;
         }
 
+        this.drawnAt = this.viewModel.Now;
         this.zones.Clear();
         this.zones.Add((this.trayFrame, (dropped, _) => this.Schedule(dropped, null, null)));
         this.weekOrMonth.Children.Clear();
@@ -331,9 +356,9 @@ public sealed class TodoCalendarView : UserControl
 
             // Tasks of the day with no time.
             StackPanel anyCards = new() { Spacing = 4, Margin = new Thickness(4), MinHeight = 50 };
-            foreach (TodoCalendarItem item in mine.Where(static x => x.At == null))
+            foreach (TodoCalendarItem item in mine.Where(static x => !InHours(x)))
             {
-                anyCards.Children.Add(this.Card(item.Task, null, compact: true));
+                anyCards.Children.Add(this.Card(item.Task, null, compact: true, time: item.At));
             }
 
             Border anyFrame = Cell(anyCards, isToday, weekend, bottom: true);
@@ -350,9 +375,9 @@ public sealed class TodoCalendarView : UserControl
                 column.Children.Add(line);
             }
 
-            foreach ((TodoCalendarItem item, int lane, int lanes) in TodoCalendar.Layout(mine))
+            foreach ((TodoCalendarItem item, int lane, int lanes) in TodoCalendar.Layout(mine.Where(InHours)))
             {
-                double from = Math.Clamp(item.At!.Value.ToTimeSpan().TotalHours, FirstHour, LastHour - 0.5);
+                double from = item.At!.Value.ToTimeSpan().TotalHours;
                 double length = Math.Min(item.Minutes / 60.0, LastHour - from);
                 double height = Math.Max(22, (length * HourHeight) - 2);
                 Control card = this.Card(item.Task, item, compact: false, lines: Math.Max(1, (int)((height - 6) / 16)));
@@ -412,6 +437,8 @@ public sealed class TodoCalendarView : UserControl
         this.weekOrMonth.Children.Add(this.hoursScroller);
     }
 
+    private static bool InHours(TodoCalendarItem item) => item.At is { } at && at.Hour >= FirstHour && at.Hour < LastHour;
+
     private void BuildMonth(DateOnly start)
     {
         TodoDocument doc = this.viewModel!.Document;
@@ -468,7 +495,13 @@ public sealed class TodoCalendarView : UserControl
             return;
         }
 
-        this.scheduleHost.Content = this.Selected is { } task ? this.SchedulePanel(task) : null;
+        TodoTask? picked = this.Selected;
+        if (picked == null)
+        {
+            this.selectedLine = null;
+        }
+
+        this.scheduleHost.Content = picked is { } task ? this.SchedulePanel(task) : null;
         this.scheduleHost.IsVisible = this.scheduleHost.Content != null;
 
         TodoDocument doc = this.viewModel.Document;
@@ -627,6 +660,7 @@ public sealed class TodoCalendarView : UserControl
     private void Schedule(TodoTask task, DateOnly? day, TimeOnly? at)
     {
         this.selectedLine = task.Line;
+        this.selectedTitle = task.Title;
         if (this.viewModel?.CalendarSchedule(task, day, at) != true)
         {
             // Nothing to write (dropped where it was): the pick still shows.
@@ -639,7 +673,7 @@ public sealed class TodoCalendarView : UserControl
     private Control Card(TodoTask task, TodoCalendarItem? timed, bool compact, TimeOnly? time = null, bool estimate = false, int lines = 1)
     {
         CultureInfo culture = CultureInfo.CurrentCulture;
-        bool picked = task.Line == this.selectedLine;
+        bool picked = task.Line == this.selectedLine && task.Title == this.selectedTitle;
         TextBlock title = new() { Text = (time is { } t ? t.ToString("t", culture) + " " : string.Empty) + task.Title, FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = compact ? TextWrapping.NoWrap : TextWrapping.Wrap };
         Control content = title;
         if (timed != null && lines < 2)

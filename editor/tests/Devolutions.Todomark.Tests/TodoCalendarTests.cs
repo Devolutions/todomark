@@ -72,6 +72,13 @@ public class TodoCalendarTests
     }
 
     [Fact]
+    public void ADayReplacesTheScheduledDay()
+    {
+        TodoDocument doc = Doc("[ ] Report @scheduled=2026-12-15 -> 2026-12-31\n");
+        Assert.Equal("[ ] Report -> 2026-12-21", TodoCalendar.Schedule(doc, doc.Tasks[0], new DateOnly(2026, 12, 21), null)[0]);
+    }
+
+    [Fact]
     public void EstimateIsWrittenShort()
     {
         TodoDocument doc = Doc();

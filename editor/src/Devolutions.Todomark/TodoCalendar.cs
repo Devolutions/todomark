@@ -74,13 +74,15 @@ public static class TodoCalendar
         return groups;
     }
 
-    // Sets or clears the day and the time. No day clears the time too, and a scheduled day with it.
+    // Sets or clears the day and the time. The day goes in the due date and replaces @scheduled, so Planned and the
+    // calendar agree; no day clears the time too.
     public static List<string> Schedule(TodoDocument doc, TodoTask task, DateOnly? day, TimeOnly? at)
     {
         string text = task.Text;
         if (day is { } d)
         {
             text = TodoEdits.SetDue(text, TodoPlanning.Iso(d));
+            text = TodoEdits.SetTag(text, "scheduled", null);
             text = TodoEdits.SetTag(text, "at", at?.ToString("HH:mm", CultureInfo.InvariantCulture));
         }
         else

@@ -1218,7 +1218,8 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     private void RefreshNav()
     {
         List<(string Key, string Name)> wanted = [(ListKey, Resources.Strings.Nav_List), .. TodoAppearance.HideBoard ? [] : new[] { (BoardKey, Resources.Strings.Nav_Board) }, (CalendarKey, Resources.Strings.Nav_Calendar), (string.Empty, string.Empty), (TodoViews.Today, Resources.Strings.Nav_Today), (TodoViews.Planned, Resources.Strings.Nav_Planned), (TodoViews.Important, Resources.Strings.Nav_Important)];
-        List<TodoSavedView> saved = TodoViews.SavedViews(this.document.Header).ToList();
+        // A saved view called "calendar" or "board" would share its key with the built-in one.
+        List<TodoSavedView> saved = [.. TodoViews.SavedViews(this.document.Header).Where(v => wanted.All(w => !string.Equals(w.Key, v.Name, StringComparison.Ordinal)) && v.Name != SearchKey)];
         if (saved.Count > 0)
         {
             wanted.Add((string.Empty, string.Empty));
