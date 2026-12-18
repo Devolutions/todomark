@@ -58,6 +58,7 @@ public partial class MainWindow : Window
         this.InitializeComponent();
         this.DataContext = this.model;
         this.RestorePlacement();
+        this.Screens.Changed += (_, _) => Dispatcher.UIThread.Post(this.BringBackIfLost, DispatcherPriority.Background);
         this.PositionChanged += (_, e) =>
         {
             if (this.WindowState == WindowState.Normal)
@@ -1166,9 +1167,9 @@ public partial class MainWindow : Window
         this.Height = Math.Max(saved.Height, this.MinHeight);
         this.normalSize = new Size(this.Width, this.Height);
 
-        // A screen unplugged since then would leave the window out of reach: keep the default centring unless its title bar shows.
-        PixelRect titleBar = new(saved.X, saved.Y, 120, 40);
-        if (this.Screens.All.Any(screen => screen.WorkingArea.Intersects(titleBar)))
+        // A screen unplugged since then would leave the window out of reach: keep the default centring unless enough of its
+        // title bar shows to grab it.
+        if (TitleBarReachable(new PixelPoint(saved.X, saved.Y)))
         {
             this.WindowStartupLocation = WindowStartupLocation.Manual;
             this.Position = new PixelPoint(saved.X, saved.Y);
@@ -1179,6 +1180,26 @@ public partial class MainWindow : Window
         {
             this.WindowState = WindowState.Maximized;
         }
+    }
+
+    private bool TitleBarReachable(PixelPoint position)
+    {
+        PixelRect titleBar = new(position.X, position.Y, 160, 32);
+        return this.Screens.All.Any(screen => screen.WorkingArea.Intersect(titleBar) is { Width: >= 100, Height: >= 20 });
+    }
+
+    // A screen unplugged while the app runs, or a remote session at a smaller size: bring the window back to the main screen.
+    private void BringBackIfLost()
+    {
+        if (this.WindowState != WindowState.Normal || this.Screens.Primary is not { } primary || this.TitleBarReachable(this.Position))
+        {
+            return;
+        }
+
+        PixelRect area = primary.WorkingArea;
+        PixelSize size = PixelSize.FromSize(this.ClientSize, primary.Scaling);
+        this.Position = new PixelPoint(area.X + Math.Max(0, (area.Width - size.Width) / 2), area.Y + Math.Max(0, (area.Height - size.Height) / 2));
+        this.normalPosition = this.Position;
     }
 
     private void RefreshRecent()
@@ -1646,6 +1667,16 @@ public partial class MainWindow : Window
             set
             {
                 window.settings.SheetDefaults = value;
+                window.settings.Save();
+            }
+        }
+
+        public bool SoftwareRendering
+        {
+            get => window.settings.SoftwareRendering;
+            set
+            {
+                window.settings.SoftwareRendering = value;
                 window.settings.Save();
             }
         }

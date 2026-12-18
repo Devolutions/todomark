@@ -48,6 +48,8 @@ public interface ITodoAppSettings
 
     bool HideBoard { get; set; }
 
+    bool SoftwareRendering { get; set; }
+
     bool HideSections { get; set; }
 
     // TodoAppearance.DeleteKeyDrop or DeleteKeyDelete.
@@ -105,6 +107,8 @@ public sealed class TodoSettingsWindow : Window
     private bool closeToTray;
     private Dictionary<string, string> sheetDefaults = [];
     private bool hideBoard;
+
+    private bool softwareRendering;
     private bool hideSections;
 
     private string deleteKey = TodoAppearance.DeleteKeyDrop;
@@ -147,6 +151,7 @@ public sealed class TodoSettingsWindow : Window
         this.closeToTray = App?.CloseToTray ?? true;
         this.sheetDefaults = new(App?.SheetDefaults ?? [], StringComparer.OrdinalIgnoreCase);
         this.hideBoard = App?.HideBoard ?? false;
+        this.softwareRendering = App?.SoftwareRendering ?? false;
         this.hideSections = App?.HideSections ?? false;
         this.deleteKey = App?.DeleteKey ?? TodoAppearance.DeleteKeyDrop;
         this.minimizeToTray = App?.MinimizeToTray ?? true;
@@ -410,6 +415,7 @@ public sealed class TodoSettingsWindow : Window
             App.SheetDefaults = this.sheetDefaults;
             TodoSettings.AppDefaults = this.sheetDefaults;
             App.HideBoard = this.hideBoard;
+            App.SoftwareRendering = this.softwareRendering;
             App.HideSections = this.hideSections;
             TodoAppearance.LoadHiddenViews(this.hideBoard, this.hideSections);
             App.DeleteKey = this.deleteKey;
@@ -904,6 +910,7 @@ public sealed class TodoSettingsWindow : Window
             (TodoAppearance.DeleteKeyDrop, SettingsStrings.Behaviour_DeleteKey_Drop), (TodoAppearance.DeleteKeyDelete, SettingsStrings.Behaviour_DeleteKey_Delete)));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Sections_Name, SettingsStrings.Behaviour_Sections_Desc, () => !this.hideSections, v => this.hideSections = !v));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Software_Name, SettingsStrings.Behaviour_Software_Desc, () => this.softwareRendering, v => this.softwareRendering = v));
 
         // The taskbar is Windows': on a Mac a minimized window belongs in the Dock, and Linux trays are not always shown.
         if (OperatingSystem.IsWindows())

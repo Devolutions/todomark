@@ -217,4 +217,6 @@
   <data name="Closed_Mark_DateTime" xml:space="preserve"><value>Date et heure</value></data>
   <data name="Behaviour_Mark_Name" xml:space="preserve"><value>Dater les tâches terminées</value></data>
   <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : ajouter @done avec la date, la date et l'heure, ou rien.</value></data>
+  <data name="Behaviour_Software_Name" xml:space="preserve"><value>Dessiner sans la carte graphique</value></data>
+  <data name="Behaviour_Software_Desc" xml:space="preserve"><value>Pour une fenêtre noire ou floue. Prend effet au prochain démarrage de Todomark. Le démarrer avec --software-render fait de même une fois.</value></data>
 </root>

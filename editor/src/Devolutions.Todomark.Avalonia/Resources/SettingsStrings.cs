@@ -434,6 +434,10 @@ public static class SettingsStrings
 
     public static string Behaviour_Mark_Desc => Get("Behaviour_Mark_Desc");
 
+    public static string Behaviour_Software_Name => Get("Behaviour_Software_Name");
+
+    public static string Behaviour_Software_Desc => Get("Behaviour_Software_Desc");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

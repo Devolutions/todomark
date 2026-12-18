@@ -51,7 +51,11 @@ public static class TodoPaletteSearch
     // Null when the title does not match; otherwise a score, higher first, and the title's characters to highlight.
     public static int? Score(string title, string text, out List<int> hits)
     {
-        hits = [];
+            hits = [];
+
+        // "cafe" finds "Café": both sides lose their accents, one character for one, so the highlights stay in place.
+        title = Fold(title);
+        text = Fold(text);
         string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0)
         {
@@ -170,6 +174,21 @@ public static class TodoPaletteSearch
 
         hits.AddRange(Enumerable.Range(at, word.Length));
         return true;
+    }
+
+    private static string Fold(string s)
+    {
+        char[] chars = s.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (chars[i] > 127 && char.IsLetter(chars[i]))
+            {
+                string plain = chars[i].ToString().Normalize(System.Text.NormalizationForm.FormD);
+                chars[i] = plain[0];
+            }
+        }
+
+        return new string(chars);
     }
 
     private static int IndexOfChar(string title, char c, int from)
