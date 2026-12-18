@@ -21,7 +21,6 @@
   <data name="Page_Views" xml:space="preserve"><value>Saved views</value></data>
   <data name="Page_Foreign" xml:space="preserve"><value>From other tools</value></data>
   <data name="Page_Appearance" xml:space="preserve"><value>Appearance</value></data>
-  <data name="Page_Behaviour" xml:space="preserve"><value>Behaviour</value></data>
   <data name="Page_Raw" xml:space="preserve"><value>Header as text</value></data>
   <data name="Raw_Back" xml:space="preserve"><value>Back to the settings</value></data>
   <data name="Raw_Edit" xml:space="preserve"><value>Edit header as text…</value></data>
@@ -219,4 +218,13 @@
   <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>What sheets do when they do not choose: add @done with the date, the date and time, or nothing.</value></data>
   <data name="Behaviour_Software_Name" xml:space="preserve"><value>Draw without the graphics card</value></data>
   <data name="Behaviour_Software_Desc" xml:space="preserve"><value>For a window that shows black or blurry. Takes effect the next time Todomark starts. Starting it with --software-render does the same once.</value></data>
+  <data name="Page_General" xml:space="preserve"><value>General</value></data>
+  <data name="Page_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="Page_Display" xml:space="preserve"><value>Views</value></data>
+  <data name="Page_Tray" xml:space="preserve"><value>Notification area</value></data>
+  <data name="Page_Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Search settings</value></data>
+  <data name="Search_Title" xml:space="preserve"><value>Search</value></data>
+  <data name="Search_None" xml:space="preserve"><value>No setting matches &quot;{0}&quot;.</value></data>
+  <data name="Search_Open" xml:space="preserve"><value>Open {0}</value></data>
 </root>

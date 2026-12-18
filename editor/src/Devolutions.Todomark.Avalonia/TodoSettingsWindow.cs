@@ -93,6 +93,11 @@ public sealed class TodoSettingsWindow : Window
     // The page the text editor was opened from, to go back to.
     private Page? beforeRaw;
 
+    // The page shown before a search began, back when the search box is cleared.
+    private Page? beforeSearch;
+
+    private readonly TextBox search = new() { Margin = new Thickness(8, 12, 8, 0), PlaceholderText = SettingsStrings.Search_Placeholder, [AutomationProperties.NameProperty] = SettingsStrings.Search_Placeholder };
+
     private TextBox? rawBox;
 
     // App settings chosen in the window, applied on Save.
@@ -130,7 +135,8 @@ public sealed class TodoSettingsWindow : Window
     private readonly Dictionary<string, string?> colors = TodoAppearance.Kinds.ToDictionary(k => k.Key, k => TodoAppearance.CustomColors.TryGetValue(k.Key, out string? hex) ? hex : null);
 
     // Name is the page's identity (StartPage), Title what the navigation and the page show.
-    private sealed record Page(string Name, string Title, string Icon, Func<Control> Build, Func<int?>? Count = null, bool Raw = false);
+    // Words: what the search should find on a page whose editors are not rows (the statuses' names).
+    private sealed record Page(string Name, string Title, string Icon, Func<Control> Build, Func<int?>? Count = null, bool Raw = false, Func<string>? Words = null);
 
     public TodoSettingsWindow(IReadOnlyList<string> header, string? sheetPath)
         : this(header, sheetPath, appOnly: false)
@@ -172,7 +178,13 @@ public sealed class TodoSettingsWindow : Window
 
         this.BuildNav();
 
-        Border side = new() { Width = 220, BorderThickness = new Thickness(0, 0, 1, 0), Child = new ScrollViewer { Content = this.nav } };
+        this.search.InnerLeftContent = new TodoIcon { Kind = "search", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        this.search.TextChanged += (_, _) => this.ShowSearch(this.search.Text);
+        DockPanel sideContent = new();
+        DockPanel.SetDock(this.search, Dock.Top);
+        sideContent.Children.Add(this.search);
+        sideContent.Children.Add(new ScrollViewer { Content = this.nav });
+        Border side = new() { Width = 220, BorderThickness = new Thickness(0, 0, 1, 0), Child = sideContent };
         Res(side, Border.BackgroundProperty, "fill-300");
         Res(side, Border.BorderBrushProperty, "border-200");
 
@@ -237,6 +249,12 @@ public sealed class TodoSettingsWindow : Window
                 this.Save();
                 e.Handled = true;
             }
+            else if (e.Key == Key.F && e.KeyModifiers == TodoKeys.Command)
+            {
+                this.search.Focus();
+                this.search.SelectAll();
+                e.Handled = true;
+            }
         };
     }
 
@@ -295,21 +313,28 @@ public sealed class TodoSettingsWindow : Window
             this.AddNavPage(new Page("Closed tasks", SettingsStrings.Page_Closed, "check", this.ClosedPage));
             this.AddNavPage(new Page("Archive & images", SettingsStrings.Page_Files, "open", this.FilesPage));
             this.AddNavPage(new Page("Board & calendar", SettingsStrings.Page_Board, "board", this.BoardPage));
-            this.AddNavPage(new Page("Statuses", SettingsStrings.Page_Statuses, "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count));
+            this.AddNavPage(new Page("Statuses", SettingsStrings.Page_Statuses, "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count, Words: () => string.Join(" ", TodoHeaderLines.Parse(this.lines).Statuses.Select(static s => s.Name + " " + s.Char))));
             this.AddNavPage(new Page("Saved views", SettingsStrings.Page_Views, "view", this.ViewsPage, () => TodoHeaderLines.Parse(this.lines).Views.Count));
             this.AddNavPage(new Page("From other tools", SettingsStrings.Page_Foreign, "raw", this.ForeignPage, () => TodoHeaderLines.Foreign(this.lines).Count));
         }
         else if (App != null)
         {
             this.AddNavHeader(SettingsStrings.Nav_ThisApp, SettingsStrings.Nav_ThisAppSub, mono: false);
+            this.AddNavPage(new Page("General", SettingsStrings.Page_General, "settings", this.GeneralPage));
             this.AddNavPage(new Page("Appearance", SettingsStrings.Page_Appearance, "theme", this.AppearancePage));
-            this.AddNavPage(new Page("Behaviour", SettingsStrings.Page_Behaviour, "settings", this.BehaviourPage));
+            this.AddNavPage(new Page("Tasks", SettingsStrings.Page_Tasks, "check", this.TasksPage));
+            this.AddNavPage(new Page("Display", SettingsStrings.Page_Display, "board", this.DisplayPage));
+            this.AddNavPage(new Page("Tray", SettingsStrings.Page_Tray, "pin", this.TrayPage));
+            this.AddNavPage(new Page("Advanced", SettingsStrings.Page_Advanced, "raw", this.AdvancedPage));
         }
 
         this.nav.SelectionChanged += (_, _) =>
         {
             if (this.nav.SelectedItem is ListBoxItem { Tag: Page p } && !ReferenceEquals(p, this.page))
             {
+                // Picking a category ends a search.
+                this.beforeSearch = null;
+                this.search.Text = string.Empty;
                 this.ShowPage(p);
             }
         };
@@ -777,7 +802,9 @@ public sealed class TodoSettingsWindow : Window
         StackPanel stack = new();
         stack.Children.Add(grid);
         stack.Children.Add(code);
-        return Separated(stack, first);
+        Control row = Separated(stack, first);
+        row.Tag = view.Name + " " + view.Query;
+        return row;
     }
 
     private Control ForeignPage()
@@ -846,7 +873,7 @@ public sealed class TodoSettingsWindow : Window
     {
         StackPanel p = NewPage(AppScope(SettingsStrings.Appearance_Scope));
         p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Theme_Name, null, () => this.theme, v => this.theme = v, ("System", SettingsStrings.Option_MatchSystem), ("Light", SettingsStrings.Appearance_Theme_Light), ("Dark", SettingsStrings.Appearance_Theme_Dark)));
-        p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Language_Name, SettingsStrings.Appearance_Language_Desc, () => this.language, v => this.language = v, (string.Empty, SettingsStrings.Option_MatchSystem), ("en", "English"), ("fr", "Français"), ("de", "Deutsch")));
+
 
         p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Wrap_Name, SettingsStrings.Appearance_Wrap_Desc, () => this.wordWrap ? "on" : "off", v => this.wordWrap = v == "on", ("off", SettingsStrings.Appearance_Wrap_Off), ("on", SettingsStrings.Appearance_Wrap_On)));
 
@@ -897,26 +924,15 @@ public sealed class TodoSettingsWindow : Window
         return p;
     }
 
-    private Control BehaviourPage()
+    private Control GeneralPage()
     {
         StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
         TextBox name = new() { Text = this.me, Width = 200, [AutomationProperties.NameProperty] = SettingsStrings.Behaviour_Me_Name };
         name.TextChanged += (_, _) => this.me = name.Text ?? string.Empty;
         p.Children.Add(this.Row(SettingsStrings.Behaviour_Me_Name, SettingsStrings.Behaviour_Me_Desc, name, null));
-        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
-        p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_Mark_Name, SettingsStrings.Behaviour_Mark_Desc, () => this.sheetDefaults.GetValueOrDefault(TodoSettings.DoneMark, "off"), v => this.sheetDefaults[TodoSettings.DoneMark] = v, ("off", SettingsStrings.Option_Off), ("date", SettingsStrings.Closed_Mark_Date), ("datetime", SettingsStrings.Closed_Mark_DateTime)));
-        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Board_Name, SettingsStrings.Behaviour_Board_Desc, () => !this.hideBoard, v => this.hideBoard = !v));
-        p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_DeleteKey_Name, SettingsStrings.Behaviour_DeleteKey_Desc, () => this.deleteKey, v => this.deleteKey = v,
-            (TodoAppearance.DeleteKeyDrop, SettingsStrings.Behaviour_DeleteKey_Drop), (TodoAppearance.DeleteKeyDelete, SettingsStrings.Behaviour_DeleteKey_Delete)));
-        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Sections_Name, SettingsStrings.Behaviour_Sections_Desc, () => !this.hideSections, v => this.hideSections = !v));
-        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
-        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Software_Name, SettingsStrings.Behaviour_Software_Desc, () => this.softwareRendering, v => this.softwareRendering = v));
-
-        // The taskbar is Windows': on a Mac a minimized window belongs in the Dock, and Linux trays are not always shown.
+        p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Language_Name, SettingsStrings.Appearance_Language_Desc, () => this.language, v => this.language = v, (string.Empty, SettingsStrings.Option_MatchSystem), ("en", "English"), ("fr", "Français"), ("de", "Deutsch")));
         if (OperatingSystem.IsWindows())
         {
-            p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Minimize_Name, SettingsStrings.Behaviour_Minimize_Desc, () => this.minimizeToTray, v => this.minimizeToTray = v));
-
             if (App?.StartupMode == "app")
             {
                 p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Startup_Name, SettingsStrings.Behaviour_Startup_Desc, () => this.startWithWindows, v => this.startWithWindows = v));
@@ -928,6 +944,39 @@ public sealed class TodoSettingsWindow : Window
                 open.Click += async (_, _) => await this.Launcher.LaunchUriAsync(new Uri("ms-settings:startupapps"));
                 p.Children.Add(this.Row(SettingsStrings.Behaviour_Startup_Name, SettingsStrings.Behaviour_Startup_WindowsDesc, open, null));
             }
+        }
+
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Updates_Name, SettingsStrings.Behaviour_Updates_Desc, () => this.checkForUpdates, v => this.checkForUpdates = v));
+        return p;
+    }
+
+    private Control TasksPage()
+    {
+        StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
+        p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_Mark_Name, SettingsStrings.Behaviour_Mark_Desc, () => this.sheetDefaults.GetValueOrDefault(TodoSettings.DoneMark, "off"), v => this.sheetDefaults[TodoSettings.DoneMark] = v, ("off", SettingsStrings.Option_Off), ("date", SettingsStrings.Closed_Mark_Date), ("datetime", SettingsStrings.Closed_Mark_DateTime)));
+        return p;
+    }
+
+    private Control DisplayPage()
+    {
+        StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Board_Name, SettingsStrings.Behaviour_Board_Desc, () => !this.hideBoard, v => this.hideBoard = !v));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Sections_Name, SettingsStrings.Behaviour_Sections_Desc, () => !this.hideSections, v => this.hideSections = !v));
+        p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_DeleteKey_Name, SettingsStrings.Behaviour_DeleteKey_Desc, () => this.deleteKey, v => this.deleteKey = v,
+            (TodoAppearance.DeleteKeyDrop, SettingsStrings.Behaviour_DeleteKey_Drop), (TodoAppearance.DeleteKeyDelete, SettingsStrings.Behaviour_DeleteKey_Delete)));
+        return p;
+    }
+
+    private Control TrayPage()
+    {
+        StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
+
+        // The taskbar is Windows': on a Mac a minimized window belongs in the Dock, and Linux trays are not always shown.
+        if (OperatingSystem.IsWindows())
+        {
+            p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Minimize_Name, SettingsStrings.Behaviour_Minimize_Desc, () => this.minimizeToTray, v => this.minimizeToTray = v));
 
             // Typed, not captured: pressing a shortcut that Windows or another app owns would run it instead.
             TextBox keys = new() { Text = this.quickAddHotKey, Width = 200, PlaceholderText = SettingsStrings.Behaviour_QuickAdd_None, [AutomationProperties.NameProperty] = SettingsStrings.Behaviour_QuickAdd_Name };
@@ -939,8 +988,107 @@ public sealed class TodoSettingsWindow : Window
             };
             p.Children.Add(this.Row(SettingsStrings.Behaviour_QuickAdd_Name, SettingsStrings.Behaviour_QuickAdd_Desc, keys, null, problem));
         }
-        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Updates_Name, SettingsStrings.Behaviour_Updates_Desc, () => this.checkForUpdates, v => this.checkForUpdates = v));
+
         return p;
+    }
+
+    private Control AdvancedPage()
+    {
+        StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Software_Name, SettingsStrings.Behaviour_Software_Desc, () => this.softwareRendering, v => this.softwareRendering = v));
+        return p;
+    }
+
+    // ---------- search ----------
+
+    // Every row of every page whose name or description holds all the words, accents ignored, under its page's title.
+    private void ShowSearch(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            if (this.beforeSearch is { } back)
+            {
+                this.beforeSearch = null;
+                this.ShowPage(back);
+            }
+
+            return;
+        }
+
+        this.beforeSearch ??= this.page;
+        this.ShowPage(new Page("Search", SettingsStrings.Search_Title, "search", () => this.SearchResults(query)));
+    }
+
+    // Rows carry their words in Tag; saved views sit one panel deeper than the page.
+    private static void Collect(Panel panel, List<Control> rows, Func<string, bool> matches)
+    {
+        foreach (Control child in panel.Children)
+        {
+            if (child.Tag is string text)
+            {
+                if (matches(text))
+                {
+                    rows.Add(child);
+                }
+            }
+            else if (child is Panel inner)
+            {
+                Collect(inner, rows, matches);
+            }
+        }
+    }
+
+    private Control SearchResults(string query)
+    {
+        string[] words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        StackPanel results = new();
+        foreach (Page p in this.nav.Items.OfType<ListBoxItem>().Select(i => i.Tag).OfType<Page>())
+        {
+            if (p.Build() is not Panel built)
+            {
+                continue;
+            }
+
+            bool Matches(string text) => words.All(w => CultureInfo.CurrentCulture.CompareInfo.IndexOf(text, w, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+            List<Control> rows = [];
+            Collect(built, rows, Matches);
+
+            // A page whose title or own words match, with nothing to show as a row (statuses), is offered as a link.
+            Button? open = null;
+            if (rows.Count == 0 && (Matches(p.Title) || (p.Words != null && Matches(p.Words()))))
+            {
+                open = LinkButton(string.Format(CultureInfo.CurrentCulture, SettingsStrings.Search_Open, p.Title), 13);
+                Page target = p;
+                open.Click += (_, _) => this.nav.SelectedItem = this.nav.Items.OfType<ListBoxItem>().First(i => ReferenceEquals(i.Tag, target));
+            }
+
+            if (rows.Count == 0 && open == null)
+            {
+                continue;
+            }
+
+            TextBlock group = new() { Text = p.Title.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.Bold, Margin = new Thickness(0, results.Children.Count == 0 ? 12 : 22, 0, 0) };
+            Res(group, TextBlock.ForegroundProperty, "text-300");
+            results.Children.Add(group);
+            foreach (Control row in rows)
+            {
+                ((Panel)row.Parent!).Children.Remove(row);
+                results.Children.Add(row);
+            }
+
+            if (open != null)
+            {
+                open.Margin = new Thickness(0, 8, 0, 0);
+                results.Children.Add(open);
+            }
+        }
+
+        if (results.Children.Count == 0)
+        {
+            results.Children.Add(Note(string.Format(CultureInfo.CurrentCulture, SettingsStrings.Search_None, query.Trim())));
+        }
+
+        return results;
     }
 
     // ---------- rows ----------
@@ -1075,7 +1223,9 @@ public sealed class TodoSettingsWindow : Window
             });
         }
 
-        return Separated(grid, false);
+        Control separated = Separated(grid, false);
+        separated.Tag = name + " " + description;
+        return separated;
     }
 
     private static Control Separated(Control child, bool first)
