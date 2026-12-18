@@ -217,6 +217,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return spans.OrderBy(static s => s.Offset).ToList();
     }
 
+    // A token's colour at reduced strength, for the faded tone of dropped work.
+    internal static IBrush Fade(IBrush brush) => brush is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, 0.6) : brush;
+
     private Control BoxFor(TodoTask task)
     {
         double size = Math.Round(fontSize() * 1.05);
@@ -234,13 +237,11 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             tip += " · " + PriorityNameInline(task.Priority);
         }
 
-        // Done fills the box; dropped and other closed statuses only outline it, in a paler grey, with their own mark.
-        bool done = task.IsDone;
+        // Every closed status fills the box with its mark in white: grey for done, the faded red of dropped work otherwise,
+        // the same tone as the struck-through words beside it.
+        bool done = closed;
         string glyph = task.BoxGlyph;
-        if (closed && !done)
-        {
-            accent = brush("text-100");
-        }
+        IBrush closedFill = task.IsDone ? brush("text-200") : Fade(brush("accent-danger-500"));
 
         return new Border
         {
@@ -248,8 +249,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             Height = size,
             CornerRadius = new CornerRadius(4),
             BorderThickness = new Thickness(1.5),
-            BorderBrush = done ? brush("text-200") : accent,
-            Background = done ? brush("text-200") : fill,
+            BorderBrush = done ? closedFill : accent,
+            Background = done ? closedFill : fill,
             Margin = new Thickness(0, 0, 0, -2),
 
             // An inline object sits on the line's descent; lift it to the middle of the capitals without making the line taller.
@@ -403,8 +404,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             string date = FriendlyDate(value.Length >= 10 ? value[..10] : value, today);
             string text = Fmt(task?.Status.Name == "dropped" ? ViewStrings.Stamp_Dropped : ViewStrings.Stamp_Done, date);
             string? from = task?.Markers.FirstOrDefault(static m => m.Type == TodoMarkerType.Tag && m.Name == "from")?.Value;
+            // In the tone of the struck-through words beside it (TodoColorizer.Muted).
             string stampTip = from == null ? marker.Raw : marker.Raw + "\n" + Fmt(ViewStrings.Stamp_From, from.Replace('_', ' '));
-            return new TextBlock { Text = text, FontSize = fontSize() * 0.86, Foreground = brush("text-300"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, [ToolTip.TipProperty] = stampTip };
+            return new TextBlock { Text = text, FontSize = fontSize() * 0.86, Foreground = task is { IsClosed: true, IsDone: false } ? Fade(brush("accent-danger-500")) : brush("text-200"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, [ToolTip.TipProperty] = stampTip };
         }
 
         object tip = marker.Raw;
