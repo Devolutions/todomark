@@ -277,7 +277,7 @@ public sealed class TodoCalendarView : UserControl
 
         Grid head = new() { ColumnDefinitions = new ColumnDefinitions("52,*,*,*,*,*,*,*") };
         Grid any = new() { ColumnDefinitions = new ColumnDefinitions("52,*,*,*,*,*,*,*") };
-        Grid hours = new() { ColumnDefinitions = new ColumnDefinitions("52,*,*,*,*,*,*,*"), Height = (LastHour - FirstHour) * HourHeight };
+        Grid hours = new() { ColumnDefinitions = new ColumnDefinitions("52,*,*,*,*,*,*,*"), Height = (LastHour - FirstHour) * HourHeight, VerticalAlignment = VerticalAlignment.Top };
 
         TextBlock anyLabel = Small(ViewStrings.Cal_AnyTime);
         anyLabel.Margin = new Thickness(0, 8, 6, 0);
