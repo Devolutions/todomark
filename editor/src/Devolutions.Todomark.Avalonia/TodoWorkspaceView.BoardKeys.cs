@@ -55,7 +55,8 @@ public partial class TodoWorkspaceView
         }
     }
 
-    private bool HandleBoardCardKeys(KeyEventArgs e, TodoRowViewModel row)
+    // Anchor: where a menu or prompt opens; the hovered card when the keys came to it, else the focused one.
+    private bool HandleBoardCardKeys(KeyEventArgs e, TodoRowViewModel row, Control? anchor = null)
     {
         // While a card is edited in place, every key is text. A card of another open sheet has that sheet's line numbers.
         if (this.viewModel == null || e.Source is TextBox || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) || row.Owner != null)
@@ -64,7 +65,7 @@ public partial class TodoWorkspaceView
         }
 
         bool shift = e.KeyModifiers == KeyModifiers.Shift;
-        Control at = e.Source as Control ?? this;
+        Control at = anchor ?? e.Source as Control ?? this;
         List<int> lines = this.boardSelection.Contains(row.Task.Line) ? [.. this.boardSelection] : [row.Task.Line];
         int line = row.Task.Line;
 
@@ -118,12 +119,11 @@ public partial class TodoWorkspaceView
 
                 this.FocusRowLater(line);
                 return true;
+            case Key.Delete when TodoAppearance.DeleteKey == TodoAppearance.DeleteKeyDelete:
+                this.DeleteCards(lines);
+                return true;
             case Key.A or Key.Delete:
-                // Dropped, not erased: the card leaves the board's columns but stays in the file, and Ctrl+Z brings it back.
-                this.ApplyBulk(TodoBulkAction.Status, "~", lines);
-                this.ClearBoardSelection();
-                this.viewModel.Status = TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Card_Dropped);
-                this.FocusRowLater(line);
+                this.DropCards(lines, line);
                 return true;
             case Key.T or Key.E or Key.F2:
                 this.viewModel.StartEdit(row);
@@ -141,6 +141,26 @@ public partial class TodoWorkspaceView
             default:
                 return false;
         }
+    }
+
+    // Dropped, not erased: the card leaves the board's columns but stays in the file, and Ctrl+Z brings it back.
+    private void DropCards(List<int> lines, int focusLine)
+    {
+        this.ApplyBulk(TodoBulkAction.Status, "~", lines);
+        this.ClearBoardSelection();
+        this.viewModel!.Status = TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Card_Dropped);
+        this.FocusRowLater(focusLine);
+    }
+
+    // Out of the file, with its subtasks and notes. Ctrl+Z (or Undo in the status bar) brings it back.
+    private void DeleteCards(List<int> lines)
+    {
+        this.viewModel!.DeleteTasks(lines);
+        this.ClearBoardSelection();
+        this.viewModel.Status = TodoWorkspaceViewModel.Undoable(lines.Count == 1
+            ? ViewStrings.Status_Card_Deleted
+            : Fmt(ViewStrings.Status_Cards_Deleted, Plural.Pick(lines.Count, ViewStrings.Tasks_One, ViewStrings.Tasks_Other)));
+        this.BoardScroller.Focus();
     }
 
     // The colour as the menu names it; the file keeps the English name.

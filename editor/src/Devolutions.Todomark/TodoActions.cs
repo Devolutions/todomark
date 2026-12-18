@@ -254,6 +254,45 @@ public static partial class TodoActions
         return SetStatus(doc, task, NextStatusChar(doc, task), who, now);
     }
 
+    // Takes tasks off the sheet for good, each with its subtasks, notes and description; dropping keeps the line instead.
+    // A task inside another one being deleted goes with it.
+    public static List<string> DeleteTasks(TodoDocument doc, IEnumerable<int> lines)
+    {
+        HashSet<int> wanted = [.. lines];
+        List<TodoTask> tasks = [.. TodoEdits.AllTasks(doc).Where(t => wanted.Contains(t.Line))];
+        List<string> output = [.. doc.Lines];
+        foreach (TodoTask task in tasks.Where(t => !tasks.Any(o => o.Line < t.Line && t.Line < o.End)).OrderByDescending(static t => t.Line))
+        {
+            output = TodoEdits.RemoveBlock(output, task.Line, task.End);
+        }
+
+        return output;
+    }
+
+    // A new, empty section at the end of the sheet. Null when the name is empty or a section of that name exists.
+    public static List<string>? AddSection(TodoDocument doc, string name)
+    {
+        string title = name.Trim().TrimStart('#').Trim();
+        if (title.Length == 0 || doc.Sections.Any(s => string.Equals(s.Name.Trim(), title, StringComparison.OrdinalIgnoreCase)))
+        {
+            return null;
+        }
+
+        List<string> lines = [.. doc.Lines];
+        while (lines.Count > 0 && TodoParser.IsBlank(lines[^1]))
+        {
+            lines.RemoveAt(lines.Count - 1);
+        }
+
+        if (lines.Count > 0)
+        {
+            lines.Add(string.Empty);
+        }
+
+        lines.AddRange(["# " + title, string.Empty]);
+        return lines;
+    }
+
     public static List<string> ToggleDone(TodoDocument doc, TodoTask task, string who, DateTime now)
     {
         return SetStatus(doc, task, task.IsClosed ? ' ' : DoneChar(doc), who, now);

@@ -1,6 +1,7 @@
 namespace Devolutions.Todomark;
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
@@ -19,7 +20,30 @@ public static class TodoTaskStyle
         return digits.Length is > 0 and <= 3 && int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out int percent) && percent <= 100 ? percent : -1;
     }
 
-    public static string? Color(TodoTask task) => TodoPlanning.Tag(task, "color")?.ToLowerInvariant();
+    public static string? Color(TodoTask task) => ColorsOf(task).FirstOrDefault();
+
+    // Every colour on the task, in line order, each once: a card carries several, like labels.
+    public static List<string> ColorsOf(TodoTask task) => ColorMarkers(task.Text).Select(static m => m.Value!.ToLowerInvariant()).Distinct().ToList();
+
+    public static bool HasColor(TodoTask task, string color) => ColorsOf(task).Contains(color, StringComparer.OrdinalIgnoreCase);
+
+    // Adds the colour at the end of the line unless the task has it already.
+    public static string AddColor(string text, string color) =>
+        ColorMarkers(text).Any(m => string.Equals(m.Value, color, StringComparison.OrdinalIgnoreCase)) ? text : text.Length > 0 ? text + " @color=" + color : "@color=" + color;
+
+    // Takes off every tag of that colour; null takes off every colour. A tag with another value (@color=pink) stays.
+    public static string RemoveColor(string text, string? color)
+    {
+        while (ColorMarkers(text).FirstOrDefault(m => color == null || string.Equals(m.Value, color, StringComparison.OrdinalIgnoreCase)) is { } marker)
+        {
+            text = TodoEdits.CutMarker(text, marker);
+        }
+
+        return text;
+    }
+
+    private static IEnumerable<TodoMarker> ColorMarkers(string text) =>
+        TodoParser.ParseMarkers(text).Where(static m => m.Type == TodoMarkerType.Tag && string.Equals(m.Name, "color", StringComparison.OrdinalIgnoreCase) && IsColor(m.Value));
 
     // The percent written on the task, or null.
     public static int? Progress(TodoTask task) => TodoPlanning.Tag(task, "progress") is { } value && ProgressOf(value) is >= 0 and int percent ? percent : null;
@@ -34,8 +58,6 @@ public static class TodoTaskStyle
 
         return task.Children.Count == 0 ? null : (int)Math.Round(100.0 * task.Children.Count(static c => c.IsClosed) / task.Children.Count);
     }
-
-    public static string SetColor(string text, string? color) => Set(text, "color", color);
 
     public static string SetProgress(string text, int? percent) =>
         Set(text, "progress", percent is { } p ? Math.Clamp(p, 0, 100).ToString(CultureInfo.InvariantCulture) + "%" : null);

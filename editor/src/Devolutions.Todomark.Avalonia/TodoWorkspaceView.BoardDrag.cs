@@ -10,12 +10,17 @@ using global::Avalonia.Controls;
 using global::Avalonia.Input;
 using global::Avalonia.Interactivity;
 using global::Avalonia.Media;
+using global::Avalonia.Media.Imaging;
 using global::Avalonia.VisualTree;
 
 // Board: dragging a card onto another column gives the task that column's status, the same edit as the status menu.
+// Within its own column it moves to the gap nearest the pointer, shown by a line while dragging.
 public partial class TodoWorkspaceView
 {
     private const double BoardDragThreshold = 6;
+
+    // Half the space below a card (its bottom margin): the drop line sits in the middle of the gap.
+    private const double BoardCardGap = 4;
 
     private (TodoRowViewModel Row, Border Card, Point Start)? boardPress;
 
@@ -25,6 +30,20 @@ public partial class TodoWorkspaceView
 
     private Thickness boardTargetPadding;
 
+    // A picture of the dragged card that follows the pointer, held where it was grabbed.
+    private Border? boardGhost;
+
+    private Point boardGrab;
+
+    private Point? boardPointer;
+
+    // Hit-tested now rather than kept from the last move: after a key edits a card the board is rebuilt under a pointer
+    // that has not moved, and the wheel scrolls other cards under it.
+    private Border? HoveredCard() =>
+        this.boardPointer is { } at && !this.boardDragging && FindClassed(this.BoardScroller.InputHitTest(at) as Visual, "card") is { DataContext: TodoRowViewModel } card ? card : null;
+
+    private sealed record BoardGap(TodoRowViewModel Target, bool After, Point Line, double Width);
+
     private void InitializeBoardDrag()
     {
         // Tunnel and handled-too: the card's buttons would otherwise keep the press for their own click.
@@ -32,6 +51,10 @@ public partial class TodoWorkspaceView
         this.BoardScroller.AddHandler(PointerMovedEvent, this.OnBoardMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         this.BoardScroller.AddHandler(PointerReleasedEvent, this.OnBoardReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
         this.BoardScroller.AddHandler(PointerCaptureLostEvent, (_, _) => this.EndBoardDrag(), RoutingStrategies.Direct);
+
+        // Where the pointer is over the board, for the keys of the card under it.
+        this.BoardScroller.AddHandler(PointerMovedEvent, (_, e) => this.boardPointer = e.GetPosition(this.BoardScroller), RoutingStrategies.Tunnel, handledEventsToo: true);
+        this.BoardScroller.PointerExited += (_, _) => this.boardPointer = null;
 
         // A selection holds line numbers of one version of the sheet: any edit, or leaving the board, drops it.
         this.Editor.TextChanged += (_, _) =>
@@ -112,17 +135,102 @@ public partial class TodoWorkspaceView
             }
 
             this.boardDragging = true;
+            this.ShowBoardGhost(press.Card, press.Start);
             if (press.Card.Child is Control content)
             {
-                content.Opacity = 0.4;
+                content.Opacity = 0.3;
             }
 
             this.BoardScroller.Cursor = new Cursor(StandardCursorType.DragMove);
             e.Pointer.Capture(this.BoardScroller);
         }
 
-        this.HighlightBoardTarget(this.ColumnAt(at));
+        if (this.boardGhost != null && this.BoardScroller.TranslatePoint(at, this.BoardDragLayer) is { } onLayer)
+        {
+            Canvas.SetLeft(this.boardGhost, onLayer.X - this.boardGrab.X);
+            Canvas.SetTop(this.boardGhost, onLayer.Y - this.boardGrab.Y);
+        }
+
+        // The line shows where it lands; another column, of another status or lane, also lights up.
+        Border? column = this.ColumnAt(at);
+        BoardGap? gap = this.BoardGapAt(column, at, press.Row);
+        this.HighlightBoardTarget(column != null && !ReferenceEquals(column, FindClassed(press.Card, "column")) ? column : null);
+        this.ShowBoardDropLine(gap);
         e.Handled = true;
+    }
+
+    private void ShowBoardGhost(Border card, Point start)
+    {
+        double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        PixelSize size = new(Math.Max(1, (int)Math.Ceiling(card.Bounds.Width * scale)), Math.Max(1, (int)Math.Ceiling(card.Bounds.Height * scale)));
+        RenderTargetBitmap picture = new(size, new Vector(96 * scale, 96 * scale));
+        picture.Render(card);
+        this.boardGrab = this.BoardScroller.TranslatePoint(start, card) ?? default;
+        this.boardGhost = new Border
+        {
+            Width = card.Bounds.Width,
+            Height = card.Bounds.Height,
+            CornerRadius = card.CornerRadius,
+            BoxShadow = BoxShadows.Parse("0 8 20 0 #40000000"),
+            Opacity = 0.95,
+            RenderTransform = new RotateTransform(3),
+            Child = new Image { Source = picture, Stretch = Stretch.Fill },
+        };
+        this.BoardDragLayer.Children.Add(this.boardGhost);
+    }
+
+    // The gap of the column nearest the pointer, as the card to land beside. None when the card would not move, or in a
+    // closed column: it is sorted by when its cards were closed, so a manual order would not show.
+    private BoardGap? BoardGapAt(Border? column, Point at, TodoRowViewModel dragged)
+    {
+        if (column is not { DataContext: TodoBoardColumnViewModel { IsClosed: false } }
+            || dragged.Owner != null || (this.boardSelection.Count > 1 && this.boardSelection.Contains(dragged.Task.Line)))
+        {
+            return null;
+        }
+
+        List<(Border Card, TodoRowViewModel Row, Point Top)> cards = [];
+        foreach (Border card in column.GetVisualDescendants().OfType<Border>())
+        {
+            if (card.Classes.Contains("card") && card.IsEffectivelyVisible && card.DataContext is TodoRowViewModel row && row.Owner == null
+                && card.TranslatePoint(default, this.BoardScroller) is { } top)
+            {
+                cards.Add((card, row, top));
+            }
+        }
+
+        cards.Sort(static (a, b) => a.Top.Y.CompareTo(b.Top.Y));
+        if (cards.Count == 0)
+        {
+            return null;
+        }
+
+        int gap = cards.FindIndex(c => at.Y < c.Top.Y + (c.Card.Bounds.Height / 2));
+        gap = gap < 0 ? cards.Count : gap;
+        int from = cards.FindIndex(c => c.Row.Task.Line == dragged.Task.Line);
+        if (from >= 0 && (gap == from || gap == from + 1))
+        {
+            return null;
+        }
+
+        bool after = gap == cards.Count;
+        (Border anchor, TodoRowViewModel anchorRow, Point anchorTop) = after ? cards[^1] : cards[gap];
+        double y = after ? anchorTop.Y + anchor.Bounds.Height + BoardCardGap : anchorTop.Y - BoardCardGap;
+        return new BoardGap(anchorRow, after, new Point(anchorTop.X, y), anchor.Bounds.Width);
+    }
+
+    private void ShowBoardDropLine(BoardGap? gap)
+    {
+        if (gap == null || this.BoardScroller.TranslatePoint(gap.Line, this.BoardDragLayer) is not { } at)
+        {
+            this.BoardDropLine.IsVisible = false;
+            return;
+        }
+
+        this.BoardDropLine.Width = gap.Width;
+        Canvas.SetLeft(this.BoardDropLine, at.X);
+        Canvas.SetTop(this.BoardDropLine, at.Y - (this.BoardDropLine.Height / 2));
+        this.BoardDropLine.IsVisible = true;
     }
 
     private void OnBoardReleased(object? sender, PointerReleasedEventArgs e)
@@ -153,7 +261,9 @@ public partial class TodoWorkspaceView
         }
 
         e.Handled = true;
-        Border? column = this.ColumnAt(e.GetPosition(this.BoardScroller));
+        Point drop = e.GetPosition(this.BoardScroller);
+        Border? column = this.ColumnAt(drop);
+        BoardGap? gap = this.BoardGapAt(column, drop, press.Row);
         this.EndBoardDrag();
         if (column is not { DataContext: TodoBoardColumnViewModel target } || this.viewModel == null)
         {
@@ -171,25 +281,18 @@ public partial class TodoWorkspaceView
 
             this.ClearBoardSelection();
         }
-        else if (target.Status == press.Row.Task.Status.Char)
+        else if (press.Row.Owner != null || FindClassed(press.Card, "column") is not { DataContext: TodoBoardColumnViewModel source })
         {
-            // Same column: dropped on a card, it goes above it or below it, whichever half the pointer is in.
-            Point drop = e.GetPosition(this.BoardScroller);
-            // A closed column is sorted by when its cards were closed, so a manual order would not show.
-            if (!press.Row.Task.IsClosed && FindClassed(this.BoardScroller.GetVisualAt(drop), "card") is { DataContext: TodoRowViewModel over } card && over.Owner == null && press.Row.Owner == null
-                && over.Task.Line != press.Row.Task.Line)
-            {
-                bool after = e.GetPosition(card).Y > card.Bounds.Height / 2;
-                if (this.viewModel.MoveTaskNextTo(press.Row.Task, over.Task, after))
-                {
-                    this.viewModel.Status = TodoWorkspaceViewModel.Undoable(ViewStrings.Status_Card_Reordered);
-                }
-            }
-        }
-        else
-        {
-            this.viewModel.SetTaskStatus(press.Row.Task, target.Status);
+            // Another sheet's card: its status only, in its own file.
+            this.viewModel.SetRowStatus(press.Row, target.Status);
             this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(ViewStrings.Status_Moved_To, target.StatusName));
+        }
+        else if (this.viewModel.MoveCard(press.Row, source.Lane, target, gap?.Target.Task, gap?.After ?? false))
+        {
+            // Into the gap the line showed, and into the drop column's lane and status.
+            bool sameColumn = source.Lane == target.Lane && source.Status == target.Status;
+            string where = source.Lane == target.Lane ? target.StatusName : target.Lane + " · " + target.StatusName;
+            this.viewModel.Status = TodoWorkspaceViewModel.Undoable(sameColumn ? ViewStrings.Status_Card_Reordered : Fmt(ViewStrings.Status_Moved_To, where));
         }
     }
 
@@ -200,6 +303,14 @@ public partial class TodoWorkspaceView
             content.Opacity = 1;
         }
 
+        if (this.boardGhost != null)
+        {
+            ((this.boardGhost.Child as Image)?.Source as IDisposable)?.Dispose();
+            this.BoardDragLayer.Children.Remove(this.boardGhost);
+            this.boardGhost = null;
+        }
+
+        this.BoardDropLine.IsVisible = false;
         this.boardPress = null;
         this.boardDragging = false;
         this.HighlightBoardTarget(null);

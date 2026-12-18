@@ -202,6 +202,12 @@ public partial class TodoWorkspaceView
             return true;
         }
 
+        // On the board the card under the pointer takes the one-key shortcuts, as in Trello: no click on it first.
+        if (this.viewModel.IsBoardView && this.HoveredCard() is { DataContext: TodoRowViewModel hovered } card && this.HandleBoardCardKeys(e, hovered, card))
+        {
+            return true;
+        }
+
         if ((e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().FirstOrDefault(static c => c.DataContext is TodoRowViewModel) is not { DataContext: TodoRowViewModel row })
         {
             return false;

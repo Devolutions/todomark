@@ -40,6 +40,9 @@ public sealed class DesktopSettings
 
     public bool HideSections { get; set; }
 
+    // What Delete does to a board card: "drop" (keeps the line) or "delete".
+    public string DeleteKey { get; set; } = "drop";
+
     public bool CloseToTray { get; set; } = true;
 
     // Windows only: a minimized window goes to the tray instead of keeping a taskbar button beside the tray icon.
@@ -176,6 +179,9 @@ public sealed class SheetState
 
     // "Not for this sheet" on the offer to archive its closed tasks.
     public bool NoArchiveOffer { get; set; }
+
+    // The sections the board leaves out, by name.
+    public List<string> HiddenBoardSections { get; set; } = [];
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Unknown { get; set; }

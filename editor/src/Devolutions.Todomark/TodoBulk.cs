@@ -54,7 +54,8 @@ public static class TodoBulk
 
         if (action is TodoBulkAction.Color or TodoBulkAction.Progress)
         {
-            // "none" removes it. A colour that every task already has is taken off instead, so its key works as a switch.
+            // "none" removes it (every colour). A colour is added beside the others; one that every task already has is
+            // taken off instead, so its key works as a switch.
             bool none = string.Equals(value, TodoUpdate.None, StringComparison.OrdinalIgnoreCase);
             if (!none && (action == TodoBulkAction.Color ? !TodoTaskStyle.IsColor(value) : TodoTaskStyle.ProgressOf(value) < 0))
             {
@@ -62,7 +63,7 @@ public static class TodoBulk
             }
 
             List<TodoTask> tasks = [.. TodoEdits.AllTasks(doc).Where(t => targets.Contains(t.Line))];
-            bool off = none || (action == TodoBulkAction.Color && tasks.Count > 0 && tasks.All(t => string.Equals(TodoTaskStyle.Color(t), value, StringComparison.OrdinalIgnoreCase)));
+            bool off = none || (action == TodoBulkAction.Color && tasks.Count > 0 && tasks.All(t => TodoTaskStyle.HasColor(t, value)));
             List<string> styled = [.. doc.Lines];
             foreach (int i in targets)
             {
@@ -70,7 +71,7 @@ public static class TodoBulk
                 int start = Math.Min(TodoParser.IndentOf(line).Length + 3, line.Length);
                 string body = line[start..].Trim();
                 body = action == TodoBulkAction.Color
-                    ? TodoTaskStyle.SetColor(body, off ? null : value.ToLowerInvariant())
+                    ? none ? TodoTaskStyle.RemoveColor(body, null) : off ? TodoTaskStyle.RemoveColor(body, value) : TodoTaskStyle.AddColor(body, value.ToLowerInvariant())
                     : TodoTaskStyle.SetProgress(body, off ? null : TodoTaskStyle.ProgressOf(value));
                 styled[i] = line[..start] + (body.Length > 0 ? " " + body : string.Empty);
             }

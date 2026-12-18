@@ -204,6 +204,10 @@
   <data name="Link_AppSettings" xml:space="preserve"><value>Paramètres de l'application…</value></data>
   <data name="Behaviour_Board_Name" xml:space="preserve"><value>Afficher la vue Tableau</value></data>
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Désactivez-la pour retirer Tableau du panneau latéral.</value></data>
+  <data name="Behaviour_DeleteKey_Name" xml:space="preserve"><value>Touche Suppr sur le tableau</value></data>
+  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Abandonner garde la carte dans le fichier comme tâche abandonnée&#160;; Supprimer la retire. Clic droit sur une carte pour l'autre choix. Ctrl+Z annule les deux.</value></data>
+  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Abandonner</value></data>
+  <data name="Behaviour_DeleteKey_Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Afficher la liste des sections</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Les titres de la feuille, sous les vues dans le panneau latéral.</value></data>
   <data name="Closed_Mark_Name" xml:space="preserve"><value>Dater une tâche terminée</value></data>

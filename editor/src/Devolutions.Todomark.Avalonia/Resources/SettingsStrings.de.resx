@@ -204,6 +204,10 @@
   <data name="Link_AppSettings" xml:space="preserve"><value>App-Einstellungen…</value></data>
   <data name="Behaviour_Board_Name" xml:space="preserve"><value>Board-Ansicht anzeigen</value></data>
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Ausschalten, um Board aus der Seitenleiste zu entfernen.</value></data>
+  <data name="Behaviour_DeleteKey_Name" xml:space="preserve"><value>Entf-Taste im Board</value></data>
+  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Verwerfen behält die Karte als verworfene Aufgabe in der Datei; Löschen entfernt sie. Rechtsklick auf eine Karte für die andere Wahl. Strg+Z macht beides rückgängig.</value></data>
+  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="Behaviour_DeleteKey_Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Abschnittsliste anzeigen</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Die Überschriften des Blatts, unter den Ansichten in der Seitenleiste.</value></data>
   <data name="Closed_Mark_Name" xml:space="preserve"><value>Erledigte Aufgabe datieren</value></data>

@@ -114,7 +114,11 @@ public static class TodoUpdate
 
     // Moves a top-level task's block just before (or after) another top-level task, into that task's section. Null when
     // either is a subtask or they are the same task: nothing to reorder.
-    public static List<string>? MoveNextTo(IReadOnlyList<string> lines, TodoTask task, TodoTask target, bool after)
+    public static List<string>? MoveNextTo(IReadOnlyList<string> lines, TodoTask task, TodoTask target, bool after) =>
+        MoveNextToAt(lines, task, target, after)?.Lines;
+
+    // The same, with the line the task is on afterwards.
+    public static (List<string> Lines, int Line)? MoveNextToAt(IReadOnlyList<string> lines, TodoTask task, TodoTask target, bool after)
     {
         if (task.Parent != null || target.Parent != null || task.Line == target.Line)
         {
@@ -138,7 +142,7 @@ public static class TodoUpdate
         // A neighbour of an indented block, or a missing blank line, can turn a top-level task into a subtask: then the
         // move is refused rather than changing the tree.
         int Top(IReadOnlyList<string> l) => TodoParser.Parse(string.Join("\n", l)).AllTasks().Count(static t => t.Parent == null);
-        return Top(output) == Top(lines) ? output : null;
+        return Top(output) == Top(lines) ? (output, point) : null;
     }
 
     // Moves the task's block to the end of a section, created at the end of the file when missing. A subtask moved out

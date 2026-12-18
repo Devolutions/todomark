@@ -3,3 +3,11 @@ Highlights of the next release, in users' words. The release workflow puts this 
 and appends GitHub's list of merged pull requests after it. Add a line when a change lands; empty the file (keep this
 comment) once the release is out.
 -->
+## Highlights
+
+- **Add cards on the board:** hovering a card outlines it, and "Add a card" at the bottom of each column adds one with that column's status and lane. Pasting several lines adds one card per line.
+- **Drag cards anywhere:** reorder them within a column, or drop them in another section, category or person's lane; a picture of the card follows the pointer and a line shows where it lands.
+- **Several colours per card:** hover a card and press 1…6 to add or remove a colour, shown as bars at the top of the card. The file writes one `@color=` tag per colour.
+- **Delete a card for good:** right-click a card for its status, Drop or Delete. A new setting under Behaviour chooses what the Delete key does: drop (the default) or delete.
+- **Choose the sections the board shows:** a dropdown beside the Board title hides or shows sections, remembered per sheet, and adds a new section.
+- **Tags show on the cards**, as purple pills like in the list.

@@ -35,6 +35,16 @@
   <data name="Card_Edit_Tip" xml:space="preserve"><value>Click to select, click again to edit · E or F2</value></data>
   <data name="Card_Progress_Tip" xml:space="preserve"><value>Progress: @progress on the task, or its closed subtasks</value></data>
   <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Show every card of this column</value></data>
+  <data name="Column_AddCard" xml:space="preserve"><value>Add a card</value></data>
+  <data name="Column_AddCard_Tip" xml:space="preserve"><value>Add a task with this column's status, in this lane</value></data>
+  <data name="Column_AddCard_Placeholder" xml:space="preserve"><value>Enter a title · Enter adds it, Esc closes</value></data>
+  <data name="Board_Sections_All" xml:space="preserve"><value>All sections</value></data>
+  <data name="Board_Sections_Some" xml:space="preserve"><value>{0} of {1} sections</value></data>
+  <data name="Board_Sections_Tip" xml:space="preserve"><value>Choose the sections the board shows</value></data>
+  <data name="Board_Sections_New" xml:space="preserve"><value>New section…</value></data>
+  <data name="Board_Sections_NewPlaceholder" xml:space="preserve"><value>Section name · Enter adds it, Esc closes</value></data>
+  <data name="Board_Section_Added" xml:space="preserve"><value>Added section '{0}'</value></data>
+  <data name="Board_Section_Exists" xml:space="preserve"><value>There's already a section named '{0}'</value></data>
   <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Show the open tasks</value></data>
   <data name="StatusBar_Progress_Tip" xml:space="preserve"><value>Done out of all tasks</value></data>
   <data name="StatusBar_Doing_Tip" xml:space="preserve"><value>Show the tasks in progress</value></data>
@@ -135,6 +145,7 @@
   <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Shift+F1, Ctrl+/</value></data>
   <data name="Shortcut_ThisList" xml:space="preserve"><value>This list</value></data>
   <data name="Hint_NotList" xml:space="preserve"><value>Click a box for done · right-click it to choose a status · click a task to edit it here · Esc closes the view</value></data>
+  <data name="Hint_Board" xml:space="preserve"><value>Click a box for done · drag a card to move it · right-click a card for its status, Drop or Delete · 1…6 colour the card under the pointer · click a card to edit it</value></data>
   <data name="Hint_Header" xml:space="preserve"><value>List settings: statuses, board lanes and saved views. F1 explains them.</value></data>
   <data name="Hint_Task" xml:space="preserve"><value>Task · Ctrl+Enter done · Ctrl+T today · Tab subtask · Alt+↑↓ move · Enter new task</value></data>
   <data name="Hint_Section" xml:space="preserve"><value>Section · Enter adds a task under it</value></data>

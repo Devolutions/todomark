@@ -53,7 +53,7 @@ Everything a person can write, on one page. Each row links to its rule.
 | `@@work` | `@category=work` | Category | One |
 | `#marc` | `@who=marc` | Assigned to a person or an agent | Several |
 | `!` `!!` `!!!` | `@priority=1` … `3` | Priority, 3 the highest | One |
-| | `@color=green` | A colour the user gives the task | One |
+| | `@color=green` | A colour the user gives the task | Several |
 | `-> 2027-01-15` | `@due=2027-01-15` | Due: a day, a week, a month or a year | One |
 | `<- 2027-01-05` | `@start=2027-01-05` | Not before that day | One |
 | | `@scheduled=2027-01-12` | The day to do it, and every day after until done | One |
@@ -231,7 +231,7 @@ Only the eight oldest fields have a shorthand. The others are written as tags by
 | `@category` | `@@name` | a name | The task's category. Usable as board lanes. |
 | `@who` | `#name` | a person name | Assigned to a person or an agent: `#marc`, `#claude`. |
 | `@priority` | `!`, `!!`, `!!!` | `1`, `2` or `3` | Higher is more important: `1` is the lowest and `3` the highest. Other values are not priorities. |
-| `@color` | | a colour name | A colour the user gives the task as a label of their own. The file stores the name; each viewer picks the shade. No meaning is attached to a colour. |
+| `@color` | | a colour name | A colour the user gives the task as a label of their own; a task may carry several, one tag each, like labels on a card. The file stores the name; each viewer picks the shade. No meaning is attached to a colour. |
 
 **When**
 
@@ -278,8 +278,8 @@ Only the eight oldest fields have a shorthand. The others are written as tags by
 
 One rule for every field, then the cases outside fields.
 
-- **A field that holds one value** (category, priority, colour, due, start, scheduled, day, at, remind, every, until, progress, created, done, from): the first valid one on the line counts. When a field is written both as a shorthand and as a tag, the shorthand wins, wherever it is on the line.
-- **A field that holds several** (who, after, estimate): every valid one counts, in both forms. People and dependencies are lists in line order; estimates add up.
+- **A field that holds one value** (category, priority, due, start, scheduled, day, at, remind, every, until, progress, created, done, from): the first valid one on the line counts. When a field is written both as a shorthand and as a tag, the shorthand wins, wherever it is on the line.
+- **A field that holds several** (who, after, estimate, colour): every valid one counts, in both forms. People, dependencies and colours are lists in line order, a colour written twice counting once; estimates add up.
 - **The one that loses** stays in the file as written. A tool does not delete it, and in the [data model](#data-model) it is in no field.
 - **A free tag** may repeat; every occurrence is kept, in line order.
 - **An id**: a task with two ids is known by the first. Two lines with the same id: the first in the file owns it ([Ids](#ids)).
@@ -561,7 +561,7 @@ A tool states the level it reaches. A lower-level writer is safe next to a highe
 - An agent may break a task into subtasks and add an `^id` to lines it needs to refer to again.
 - New work from agents, capture tools and other apps is appended under the inbox heading, unless the user names a section: then it goes at the end of that section, created at the end of the file when no heading has that name (compared without case, the first wins).
 - An agent updates a task by editing its own line and nothing else:
-  - It changes the field it was asked about and leaves every other marker where the user wrote it: a field that holds one value (due, start, priority, category, colour, progress…) is replaced in place or appended; tags and people are added at the end or removed.
+  - It changes the field it was asked about and leaves every other marker where the user wrote it: a field that holds one value (due, start, priority, category, progress…) is replaced in place or appended; tags, people and colours are added at the end or removed.
   - It changes the words of a task by replacing the text and keeping every marker, in its order. It never rewrites a marker into another spelling (`@due=` stays `@due=`).
   - It moves a task to another section by moving its whole block to the end of that section. A subtask moved out of its parent becomes a top-level task, with its children.
   - It finds the task by `^id` when there is one, otherwise by part of the title that matches exactly one task, and does nothing when the match is ambiguous.
@@ -788,16 +788,17 @@ Only a phrase at the end of the line converts, so a title such as "Prepare the F
 | Ctrl+1 … 9 | Sets the status at that place in the status list. |
 | Ctrl+Z, Ctrl+Y | Undo, redo, across all of the above. |
 
-On a board, where a key is never text, one key acts on the card that has the keys, or on every selected card. They are the keys Trello users know:
+On a board, where a key is never text, one key acts on the card under the pointer, else on the card that has the keys; on every selected card when that card is one of them. They are the keys Trello users know:
 
 | Key | Does |
 |---|---|
-| 1 … 6 | Sets `@color` to green, yellow, orange, red, purple, blue. The key of the colour a card already has removes it. 0 removes any colour. |
+| 1 … 6 | Adds `@color` green, yellow, orange, red, purple or blue beside the colours the card has. The key of a colour the card already has removes that colour. 0 removes every colour. |
 | L | Lists the colours. |
 | P | Sets `@progress`. |
 | D | Asks for a due date. |
 | < > | Moves the card to the column before or after (also Ctrl+← →). |
 | C | Closes the card with the first closed status, or reopens it. |
+| A, Delete | Drops the card: it takes the dropped status and its line stays in the file. An editor may let the user make Delete remove the card instead, with its subtasks and notes, and offer both on the cards menu. |
 | N | Adds a card below, with the same status; an open one under a closed card. |
 | T, E | Edits the card's line. |
 | Space | Adds or removes the user as a person. |
