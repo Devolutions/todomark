@@ -81,4 +81,20 @@ public sealed class TodoBoardFilterTests
         sheet.SearchText = string.Empty;
         Assert.Equal(TodoViews.Today, sheet.CurrentView);
     }
+
+    [Fact]
+    public void DueFilterUsesTheSheetsSundayWeekStart()
+    {
+        TodoWorkspaceViewModel sheet = new(() => new DateTime(2026, 12, 19));
+        sheet.SetText("---\nset weekstart = sunday\n---\n# Work\n[ ] Weekly report -> 2026-W51\n");
+        sheet.CurrentView = TodoWorkspaceViewModel.BoardKey;
+        sheet.SearchText = "due=today";
+
+        Assert.True(sheet.IsBoardView);
+        Assert.Equal(["Weekly report"], sheet.Lanes.SelectMany(static lane => lane.Columns).SelectMany(static column => column.Rows).Select(static row => row.Task.Title));
+
+        sheet.CurrentView = TodoViews.Today;
+        sheet.SearchText = "due=today";
+        Assert.Equal(["Weekly report"], sheet.Groups.SelectMany(static group => group.Rows).Select(static row => row.Task.Title));
+    }
 }

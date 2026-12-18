@@ -1532,7 +1532,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             bool bySection = TodoBoard.LaneKind(this.document.Header) == "section";
             bool sunday = TodoPlanning.WeekStartsSunday(this.document);
             Func<TodoTask, bool>? match = this.searchText.Trim() is { Length: > 0 } query
-                ? TodoViews.Compile(query, now, prefixNames: true).Matches
+                ? TodoViews.Compile(query, now, sunday, prefixNames: true).Matches
                 : null;
             TodoRowViewModel Card(TodoTask t)
             {
@@ -1632,7 +1632,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private List<TodoTask> SearchMatches(string query, DateTime now)
     {
-        Func<TodoTask, bool> match = TodoViews.CompileQuery(query.Trim(), now, prefixNames: true);
+        Func<TodoTask, bool> match = TodoViews.CompileQuery(query.Trim(), now, TodoPlanning.WeekStartsSunday(this.document), prefixNames: true);
         return [.. this.document.AllTasks().Where(match)];
     }
 

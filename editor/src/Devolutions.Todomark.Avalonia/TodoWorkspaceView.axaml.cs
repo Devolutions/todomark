@@ -514,7 +514,11 @@ public partial class TodoWorkspaceView : UserControl
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(TodoWorkspaceViewModel.CurrentView) || e.PropertyName == nameof(TodoWorkspaceViewModel.ViewTitle))
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.SearchText) && this.viewModel?.IsBoardView == true)
+        {
+            this.ClearBoardSelection();
+        }
+        else if (e.PropertyName == nameof(TodoWorkspaceViewModel.CurrentView) || e.PropertyName == nameof(TodoWorkspaceViewModel.ViewTitle))
         {
             this.SyncNavSelection();
             this.UpdateContextHint();
