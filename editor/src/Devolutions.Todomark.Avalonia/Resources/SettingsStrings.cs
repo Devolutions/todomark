@@ -452,6 +452,8 @@ public static class SettingsStrings
 
     public static string Search_None => Get("Search_None");
 
+    public static string Search_Open => Get("Search_Open");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

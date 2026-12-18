@@ -226,4 +226,5 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>Einstellungen suchen</value></data>
   <data name="Search_Title" xml:space="preserve"><value>Suche</value></data>
   <data name="Search_None" xml:space="preserve"><value>Keine Einstellung für „{0}“.</value></data>
+  <data name="Search_Open" xml:space="preserve"><value>{0} öffnen</value></data>
 </root>

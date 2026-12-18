@@ -135,7 +135,8 @@ public sealed class TodoSettingsWindow : Window
     private readonly Dictionary<string, string?> colors = TodoAppearance.Kinds.ToDictionary(k => k.Key, k => TodoAppearance.CustomColors.TryGetValue(k.Key, out string? hex) ? hex : null);
 
     // Name is the page's identity (StartPage), Title what the navigation and the page show.
-    private sealed record Page(string Name, string Title, string Icon, Func<Control> Build, Func<int?>? Count = null, bool Raw = false);
+    // Words: what the search should find on a page whose editors are not rows (the statuses' names).
+    private sealed record Page(string Name, string Title, string Icon, Func<Control> Build, Func<int?>? Count = null, bool Raw = false, Func<string>? Words = null);
 
     public TodoSettingsWindow(IReadOnlyList<string> header, string? sheetPath)
         : this(header, sheetPath, appOnly: false)
@@ -312,7 +313,7 @@ public sealed class TodoSettingsWindow : Window
             this.AddNavPage(new Page("Closed tasks", SettingsStrings.Page_Closed, "check", this.ClosedPage));
             this.AddNavPage(new Page("Archive & images", SettingsStrings.Page_Files, "open", this.FilesPage));
             this.AddNavPage(new Page("Board & calendar", SettingsStrings.Page_Board, "board", this.BoardPage));
-            this.AddNavPage(new Page("Statuses", SettingsStrings.Page_Statuses, "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count));
+            this.AddNavPage(new Page("Statuses", SettingsStrings.Page_Statuses, "list", this.StatusesPage, () => TodoHeaderLines.Parse(this.lines).Statuses.Count, Words: () => string.Join(" ", TodoHeaderLines.Parse(this.lines).Statuses.Select(static s => s.Name + " " + s.Char))));
             this.AddNavPage(new Page("Saved views", SettingsStrings.Page_Views, "view", this.ViewsPage, () => TodoHeaderLines.Parse(this.lines).Views.Count));
             this.AddNavPage(new Page("From other tools", SettingsStrings.Page_Foreign, "raw", this.ForeignPage, () => TodoHeaderLines.Foreign(this.lines).Count));
         }
@@ -801,7 +802,9 @@ public sealed class TodoSettingsWindow : Window
         StackPanel stack = new();
         stack.Children.Add(grid);
         stack.Children.Add(code);
-        return Separated(stack, first);
+        Control row = Separated(stack, first);
+        row.Tag = view.Name + " " + view.Query;
+        return row;
     }
 
     private Control ForeignPage()
@@ -1016,6 +1019,25 @@ public sealed class TodoSettingsWindow : Window
         this.ShowPage(new Page("Search", SettingsStrings.Search_Title, "search", () => this.SearchResults(query)));
     }
 
+    // Rows carry their words in Tag; saved views sit one panel deeper than the page.
+    private static void Collect(Panel panel, List<Control> rows, Func<string, bool> matches)
+    {
+        foreach (Control child in panel.Children)
+        {
+            if (child.Tag is string text)
+            {
+                if (matches(text))
+                {
+                    rows.Add(child);
+                }
+            }
+            else if (child is Panel inner)
+            {
+                Collect(inner, rows, matches);
+            }
+        }
+    }
+
     private Control SearchResults(string query)
     {
         string[] words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1027,8 +1049,20 @@ public sealed class TodoSettingsWindow : Window
                 continue;
             }
 
-            List<Control> rows = [.. built.Children.Where(c => c.Tag is string text && words.All(w => CultureInfo.CurrentCulture.CompareInfo.IndexOf(text, w, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0))];
-            if (rows.Count == 0)
+            bool Matches(string text) => words.All(w => CultureInfo.CurrentCulture.CompareInfo.IndexOf(text, w, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+            List<Control> rows = [];
+            Collect(built, rows, Matches);
+
+            // A page whose title or own words match, with nothing to show as a row (statuses), is offered as a link.
+            Button? open = null;
+            if (rows.Count == 0 && (Matches(p.Title) || (p.Words != null && Matches(p.Words()))))
+            {
+                open = LinkButton(string.Format(CultureInfo.CurrentCulture, SettingsStrings.Search_Open, p.Title), 13);
+                Page target = p;
+                open.Click += (_, _) => this.nav.SelectedItem = this.nav.Items.OfType<ListBoxItem>().First(i => ReferenceEquals(i.Tag, target));
+            }
+
+            if (rows.Count == 0 && open == null)
             {
                 continue;
             }
@@ -1038,8 +1072,14 @@ public sealed class TodoSettingsWindow : Window
             results.Children.Add(group);
             foreach (Control row in rows)
             {
-                built.Children.Remove(row);
+                ((Panel)row.Parent!).Children.Remove(row);
                 results.Children.Add(row);
+            }
+
+            if (open != null)
+            {
+                open.Margin = new Thickness(0, 8, 0, 0);
+                results.Children.Add(open);
             }
         }
 
