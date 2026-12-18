@@ -1605,7 +1605,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
             foreach (TodoBoardLane lane in TodoBoard.Build(this.document, this.hiddenBoardSections))
             {
-                if (!lane.Columns.Any(c => c.Tasks.Any(Matches)))
+                if (match != null && !lane.Columns.Any(c => c.Tasks.Any(Matches)))
                 {
                     continue;
                 }

@@ -32,6 +32,24 @@ public sealed class TodoBoardFilterTests
     }
 
     [Fact]
+    public void EmptyBoardLanesRemainWhenUnfilteredAndAreOmittedWhenUnmatched()
+    {
+        TodoWorkspaceViewModel sheet = new(() => new DateTime(2026, 12, 13));
+        sheet.SetText("---\nset lanes = section\n---\n# Work\n[ ] Report @work\n# Empty\n");
+        sheet.CurrentView = TodoWorkspaceViewModel.BoardKey;
+
+        Assert.Equal(["Work", "Empty"], sheet.Lanes.Select(static lane => lane.Name));
+        Assert.All(sheet.Lanes.Single(static lane => lane.Name == "Empty").Columns, static column => Assert.Empty(column.Rows));
+
+        sheet.SearchText = "@work";
+        Assert.Equal(["Work"], sheet.Lanes.Select(static lane => lane.Name));
+        Assert.Equal(["Report"], sheet.Lanes.SelectMany(static lane => lane.Columns).SelectMany(static column => column.Rows).Select(static row => row.Task.Title));
+
+        sheet.SearchText = string.Empty;
+        Assert.Equal(["Work", "Empty"], sheet.Lanes.Select(static lane => lane.Name));
+    }
+
+    [Fact]
     public void NKeyDraftStaysVisibleUntilItsEditorCloses()
     {
         TodoWorkspaceViewModel sheet = Sheet();
