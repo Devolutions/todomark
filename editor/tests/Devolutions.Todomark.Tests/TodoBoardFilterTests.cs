@@ -32,6 +32,28 @@ public sealed class TodoBoardFilterTests
     }
 
     [Fact]
+    public void NKeyDraftStaysVisibleUntilItsEditorCloses()
+    {
+        TodoWorkspaceViewModel sheet = Sheet();
+        sheet.CurrentView = TodoWorkspaceViewModel.BoardKey;
+        sheet.SearchText = "@work";
+        TodoRowViewModel source = sheet.Lanes.SelectMany(static lane => lane.Columns).SelectMany(static column => column.Rows).First();
+
+        int draftLine = Assert.IsType<int>(sheet.AddBoardDraftAfter(source));
+        TodoRowViewModel draft = sheet.Lanes.SelectMany(static lane => lane.Columns)
+            .SelectMany(static column => column.Rows).Single(row => row.Line == draftLine);
+
+        sheet.StartEdit(draft);
+        Assert.True(draft.IsEditing);
+        draft.EditText = "New home task";
+        sheet.CommitEdit(draft);
+
+        Assert.DoesNotContain(sheet.Lanes.SelectMany(static lane => lane.Columns)
+            .SelectMany(static column => column.Rows), row => row.Task.Title == "New home task");
+        Assert.Contains("[ ] New home task", sheet.Document.Lines);
+    }
+
+    [Fact]
     public void UnsupportedFilterIsVisibleAndOtherTermsStillApply()
     {
         TodoWorkspaceViewModel sheet = Sheet();
