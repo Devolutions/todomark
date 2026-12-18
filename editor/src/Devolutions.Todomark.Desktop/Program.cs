@@ -21,6 +21,8 @@ internal static class Program
             args = args[1..];
         }
 
+
+
         if (args.Length == 1 && args[0] == StartWithWindows.RemoveArgument)
         {
             StartWithWindows.RemoveOwn();
@@ -56,6 +58,11 @@ internal static class Program
 
             args = openArgs;
         }
+
+        // "--software-render" anywhere on a window start: a way in when the window is black and Settings cannot be reached.
+        // Only here, after the command line has run, so a command's own text or option values keep it.
+        SoftwareRendering = Array.IndexOf(args, SoftwareRenderArgument) >= 0;
+        args = Array.FindAll(args, a => a != SoftwareRenderArgument);
 
         args = ApplyLanguage(args);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
@@ -127,7 +134,32 @@ internal static class Program
 
     public static AppBuilder BuildAvaloniaApp()
     {
-        return AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
+        AppBuilder builder = AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
+        if (SoftwareRendering || ReadSoftwareSetting())
+        {
+            builder = builder
+                .With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] })
+                .With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Software] })
+                .With(new AvaloniaNativePlatformOptions { RenderingMode = [AvaloniaNativeRenderingMode.Software] });
+        }
+
+        return builder;
+    }
+
+    public const string SoftwareRenderArgument = "--software-render";
+
+    private static bool SoftwareRendering { get; set; }
+
+    private static bool ReadSoftwareSetting()
+    {
+        try
+        {
+            return DesktopSettings.Load().SoftwareRendering;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return false;
+        }
     }
 
     [DllImport("kernel32.dll")]

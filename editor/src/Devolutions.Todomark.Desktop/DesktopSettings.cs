@@ -38,6 +38,9 @@ public sealed class DesktopSettings
 
     public bool HideBoard { get; set; }
 
+    // Draws without the graphics card, for a window that shows black or blurry; read at start, before any window.
+    public bool SoftwareRendering { get; set; }
+
     public bool HideSections { get; set; }
 
     // What Delete does to a board card: "drop" (keeps the line) or "delete".

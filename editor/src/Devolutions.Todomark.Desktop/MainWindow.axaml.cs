@@ -58,6 +58,7 @@ public partial class MainWindow : Window
         this.InitializeComponent();
         this.DataContext = this.model;
         this.RestorePlacement();
+        this.Screens.Changed += (_, _) => Dispatcher.UIThread.Post(this.BringBackIfLost, DispatcherPriority.Background);
         this.PositionChanged += (_, e) =>
         {
             if (this.WindowState == WindowState.Normal)
@@ -1166,9 +1167,9 @@ public partial class MainWindow : Window
         this.Height = Math.Max(saved.Height, this.MinHeight);
         this.normalSize = new Size(this.Width, this.Height);
 
-        // A screen unplugged since then would leave the window out of reach: keep the default centring unless its title bar shows.
-        PixelRect titleBar = new(saved.X, saved.Y, 120, 40);
-        if (this.Screens.All.Any(screen => screen.WorkingArea.Intersects(titleBar)))
+        // A screen unplugged since then would leave the window out of reach: keep the default centring unless enough of its
+        // title bar shows to grab it.
+        if (this.TitleBarReachable(new PixelPoint(saved.X, saved.Y), this.Width))
         {
             this.WindowStartupLocation = WindowStartupLocation.Manual;
             this.Position = new PixelPoint(saved.X, saved.Y);
@@ -1179,6 +1180,32 @@ public partial class MainWindow : Window
         {
             this.WindowState = WindowState.Maximized;
         }
+    }
+
+    // Any 100 by 20 of the title bar on a screen will do, so a window parked partly off an edge stays where it was put.
+    // Width and the 46 of the top bar are in DIPs: each screen scales them to its own pixels.
+    private bool TitleBarReachable(PixelPoint position, double width)
+    {
+        return this.Screens.All.Any(screen =>
+        {
+            double scale = screen.Scaling;
+            PixelRect titleBar = new(position.X, position.Y, (int)(Math.Max(width, 160) * scale), (int)(46 * scale));
+            return screen.WorkingArea.Intersect(titleBar) is { } seen && seen.Width >= 100 * scale && seen.Height >= 20 * scale;
+        });
+    }
+
+    // A screen unplugged while the app runs, or a remote session at a smaller size: bring the window back to the main screen.
+    private void BringBackIfLost()
+    {
+        if (this.WindowState != WindowState.Normal || this.Screens.Primary is not { } primary || this.TitleBarReachable(this.Position, this.Bounds.Width))
+        {
+            return;
+        }
+
+        PixelRect area = primary.WorkingArea;
+        PixelSize size = PixelSize.FromSize(this.ClientSize, primary.Scaling);
+        this.Position = new PixelPoint(area.X + Math.Max(0, (area.Width - size.Width) / 2), area.Y + Math.Max(0, (area.Height - size.Height) / 2));
+        this.normalPosition = this.Position;
     }
 
     private void RefreshRecent()
@@ -1646,6 +1673,16 @@ public partial class MainWindow : Window
             set
             {
                 window.settings.SheetDefaults = value;
+                window.settings.Save();
+            }
+        }
+
+        public bool SoftwareRendering
+        {
+            get => window.settings.SoftwareRendering;
+            set
+            {
+                window.settings.SoftwareRendering = value;
                 window.settings.Save();
             }
         }

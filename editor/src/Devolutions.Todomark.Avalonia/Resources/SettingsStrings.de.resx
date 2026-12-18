@@ -217,4 +217,6 @@
   <data name="Closed_Mark_DateTime" xml:space="preserve"><value>Datum und Uhrzeit</value></data>
   <data name="Behaviour_Mark_Name" xml:space="preserve"><value>Erledigte Aufgaben datieren</value></data>
   <data name="Behaviour_Mark_Desc" xml:space="preserve"><value>Was Blätter tun, die nichts wählen: @done mit Datum, mit Datum und Uhrzeit oder nichts hinzufügen.</value></data>
+  <data name="Behaviour_Software_Name" xml:space="preserve"><value>Ohne Grafikkarte zeichnen</value></data>
+  <data name="Behaviour_Software_Desc" xml:space="preserve"><value>Für ein schwarzes oder unscharfes Fenster. Wirkt beim nächsten Start von Todomark. Ein Start mit --software-render bewirkt dasselbe einmalig.</value></data>
 </root>

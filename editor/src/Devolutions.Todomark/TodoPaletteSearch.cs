@@ -2,6 +2,7 @@ namespace Devolutions.Todomark;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 public enum TodoPaletteKind
@@ -52,6 +53,10 @@ public static class TodoPaletteSearch
     public static int? Score(string title, string text, out List<int> hits)
     {
         hits = [];
+
+        // "cafe" finds "Café": both sides lose their accents, one character for one, so the highlights stay in place.
+        title = Fold(title);
+        text = new string(Fold(text).Where(static c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray());
         string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0)
         {
@@ -170,6 +175,25 @@ public static class TodoPaletteSearch
 
         hits.AddRange(Enumerable.Range(at, word.Length));
         return true;
+    }
+
+    private static string Fold(string s)
+    {
+        char[] chars = s.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (chars[i] > 127 && char.IsLetter(chars[i]))
+            {
+                // Only a letter plus accents: Korean syllables and the like decompose into other letters and stay whole.
+                string plain = chars[i].ToString().Normalize(System.Text.NormalizationForm.FormD);
+                if (plain.Length > 1 && plain.Skip(1).All(static c => CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark))
+                {
+                    chars[i] = plain[0];
+                }
+            }
+        }
+
+        return new string(chars);
     }
 
     private static int IndexOfChar(string title, char c, int from)
