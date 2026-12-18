@@ -48,7 +48,7 @@ public partial class MainWindow
             this.paletteHost.Children.Remove(this.palette);
         }
 
-        this.palette = new CommandPalette(this.PaletteItems, this.paletteRecent, this.RunPaletteItem, this.ClosePalette, this.ThemeBrush, this.FilterSheet);
+        this.palette = new CommandPalette(this.PaletteItems, this.paletteRecent, this.RunPaletteItem, this.ClosePalette, this.ThemeBrush, this.FilterSheet, this.model.ActiveSheet != null);
         this.paletteHost.Children.Add(this.palette);
         this.pausedView = this.model.ActiveTab?.View;
         this.pausedView?.PausePopups(true);

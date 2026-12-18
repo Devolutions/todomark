@@ -587,7 +587,15 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     public void CancelEdit(TodoRowViewModel row)
     {
         row.IsEditing = false;
-        this.RefreshIfDeferred();
+        if (this.boardDraftLine == row.Line)
+        {
+            this.boardDraftLine = null;
+            this.RefreshGroups();
+        }
+        else
+        {
+            this.RefreshIfDeferred();
+        }
     }
 
     private void RefreshIfDeferred()
@@ -809,12 +817,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     public string ViewDescription => this.currentView switch
     {
         ListKey => ViewStrings.View_List_Desc,
-        BoardKey => ViewStrings.View_Board_Desc,
         CalendarKey => ViewStrings.View_Calendar_Desc,
+        BoardKey => ViewStrings.View_Board_Desc + this.SearchUnsupportedNotice(),
         TodoViews.Today => ViewStrings.View_Today_Desc,
         TodoViews.Planned => ViewStrings.View_Planned_Desc,
         TodoViews.Important => ViewStrings.View_Important_Desc,
-        SearchKey => ViewStrings.View_Search_Desc,
+        SearchKey => ViewStrings.View_Search_Desc + this.SearchUnsupportedNotice(),
         _ => Fmt(ViewStrings.View_Saved_Desc, TodoViews.SavedViews(this.document.Header).FirstOrDefault(v => v.Name == this.currentView)?.Query + this.UnsupportedNotice()),
     };
 
@@ -834,13 +842,20 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         return terms.Count == 0 ? string.Empty : "  ·  " + Fmt(ViewStrings.View_NotApplied, string.Join(", ", terms));
     }
 
+    private string SearchUnsupportedNotice()
+    {
+        IReadOnlyList<string> terms = TodoViews.Compile(this.searchText.Trim(), this.Now, prefixNames: true).Unsupported;
+        return terms.Count == 0 ? string.Empty : "  ·  " + Fmt(ViewStrings.View_NotApplied, string.Join(", ", terms));
+    }
+
     public string CurrentView
     {
         get => this.currentView;
         set
         {
             // Picking another view ends the search.
-            if (value != SearchKey && this.searchText.Length > 0)
+            bool clearedSearch = value != SearchKey && this.searchText.Length > 0;
+            if (clearedSearch)
             {
                 this.searchText = string.Empty;
                 this.OnPropertyChanged(nameof(this.SearchText));
@@ -862,6 +877,11 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                 this.RefreshNav();
                 this.RefreshGroups();
             }
+            else if (clearedSearch)
+            {
+                this.OnPropertyChanged(nameof(this.ViewDescription));
+                this.RefreshGroups();
+            }
         }
     }
 
@@ -881,7 +901,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
             this.searchText = value;
             this.OnPropertyChanged();
-            if (value.Trim().Length == 0)
+            this.OnPropertyChanged(nameof(this.ViewDescription));
+            if (this.IsBoardView)
+            {
+                this.RefreshGroups();
+            }
+            else if (value.Trim().Length == 0)
             {
                 if (this.currentView == SearchKey)
                 {
@@ -1138,13 +1163,26 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
         row.IsEditing = false;
         List<string> lines = [.. this.document.Lines];
+        bool isBoardDraft = this.boardDraftLine == row.Line;
+        if (isBoardDraft)
+        {
+            this.boardDraftLine = null;
+        }
 
         // The sheet changed under the edit (a reload from disk moved the lines): writing to that line number could
         // overwrite another task, so the edit is dropped and said so.
         if (row.Line >= lines.Count || lines[row.Line] != row.EditOriginal)
         {
             this.Status = ViewStrings.Status_SheetChanged;
-            this.RefreshIfDeferred();
+            if (isBoardDraft)
+            {
+                this.RefreshGroups();
+            }
+            else
+            {
+                this.RefreshIfDeferred();
+            }
+
             return;
         }
 
@@ -1152,7 +1190,15 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         // at the end.
         if (row.EditColors.Count > 0 && row.EditText.Trim() == row.EditShown?.Trim())
         {
-            this.RefreshIfDeferred();
+            if (isBoardDraft)
+            {
+                this.RefreshGroups();
+            }
+            else
+            {
+                this.RefreshIfDeferred();
+            }
+
             return;
         }
 
@@ -1166,7 +1212,14 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             this.Apply(lines);
         }
 
-        this.RefreshIfDeferred();
+        if (isBoardDraft && updated == line)
+        {
+            this.RefreshGroups();
+        }
+        else
+        {
+            this.RefreshIfDeferred();
+        }
     }
 
     private void EditTask(object? parameter, Func<TodoDocument, TodoTask, List<string>> edit)
@@ -1384,6 +1437,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     // The column whose "Add a card" box is open; it stays open after each card, as in Trello, until Esc or a click away.
     private string? addingCardKey;
+    private int? boardDraftLine;
 
     private void StartAddCard(TodoBoardColumnViewModel column)
     {
@@ -1458,6 +1512,30 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public void AddCard(TodoBoardColumnViewModel column) => this.AddCards(column, [column.AddText]);
 
+    // Keep an N-key draft visible through the Board filter until its editor closes. Under a closed card the new task
+    // stays open, so a newly added card is not born done or hidden beyond the column's closed-card limit.
+    public int? AddBoardDraftAfter(TodoRowViewModel row)
+    {
+        if (this.OwnerOf(row) is { } owner && owner != this)
+        {
+            return owner.AddBoardDraftAfter(row);
+        }
+
+        if (row.Task.Line >= this.document.Lines.Count)
+        {
+            return null;
+        }
+
+        string source = this.document.Lines[row.Task.Line];
+        string indent = source[..TodoParser.IndentOf(source).Length];
+        List<string> lines = [.. this.document.Lines];
+        int at = Math.Min(row.Task.End, lines.Count);
+        lines.Insert(at, indent + "[" + (row.Task.IsClosed ? ' ' : row.Task.Char) + "] ");
+        this.boardDraftLine = at;
+        this.Apply(lines);
+        return at;
+    }
+
     // One card per text, in order, as one edit; blank texts are skipped.
     public void AddCards(TodoBoardColumnViewModel column, IReadOnlyList<string> texts)
     {
@@ -1514,6 +1592,10 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         {
             bool bySection = TodoBoard.LaneKind(this.document.Header) == "section";
             bool sunday = TodoPlanning.WeekStartsSunday(this.document);
+            Func<TodoTask, bool>? match = this.searchText.Trim() is { Length: > 0 } query
+                ? TodoViews.Compile(query, now, sunday, prefixNames: true).Matches
+                : null;
+            bool Matches(TodoTask task) => task.Line == this.boardDraftLine || match == null || match(task);
             TodoRowViewModel Card(TodoTask t)
             {
                 List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
@@ -1523,11 +1605,17 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
             foreach (TodoBoardLane lane in TodoBoard.Build(this.document, this.hiddenBoardSections))
             {
+                if (match != null && !lane.Columns.Any(c => c.Tasks.Any(Matches)))
+                {
+                    continue;
+                }
+
                 this.Lanes.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>
                 {
                     string key = lane.Name + "\n" + c.Status.Char;
                     int shown = this.closedShown.GetValueOrDefault(key, TodoBoardColumnViewModel.ClosedLimit);
-                    TodoBoardColumnViewModel column = new(c, c.Tasks, Card, shown, () =>
+                    IReadOnlyList<TodoTask> tasks = match == null ? c.Tasks : [.. c.Tasks.Where(Matches)];
+                    TodoBoardColumnViewModel column = new(c, tasks, Card, shown, () =>
                     {
                         this.closedShown[key] = shown + TodoBoardColumnViewModel.ClosedPage;
                         this.RefreshGroups();
@@ -1606,7 +1694,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private List<TodoTask> SearchMatches(string query, DateTime now)
     {
-        Func<TodoTask, bool> match = TodoViews.CompileQuery(query.Trim(), now, prefixNames: true);
+        Func<TodoTask, bool> match = TodoViews.CompileQuery(query.Trim(), now, TodoPlanning.WeekStartsSunday(this.document), prefixNames: true);
         return [.. this.document.AllTasks().Where(match)];
     }
 

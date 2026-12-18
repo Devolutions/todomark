@@ -31,6 +31,10 @@ public sealed class CommandPalette : Panel
 
     private readonly Action<string> filter;
 
+    private readonly bool canFilter;
+
+    private bool openedEmpty;
+
     private readonly TextBox box;
 
     private readonly StackPanel list;
@@ -47,7 +51,7 @@ public sealed class CommandPalette : Panel
 
     private Point lastPointer = new(double.NaN, double.NaN);
 
-    public CommandPalette(Func<IReadOnlyList<TodoPaletteItem>> items, IReadOnlyList<string> recent, Action<TodoPaletteItem> run, Action close, Func<string, IBrush?> brush, Action<string> filter)
+    public CommandPalette(Func<IReadOnlyList<TodoPaletteItem>> items, IReadOnlyList<string> recent, Action<TodoPaletteItem> run, Action close, Func<string, IBrush?> brush, Action<string> filter, bool canFilter)
     {
         this.items = items;
         this.recent = recent;
@@ -55,6 +59,7 @@ public sealed class CommandPalette : Panel
         this.close = close;
         this.brush = brush;
         this.filter = filter;
+        this.canFilter = canFilter;
 
         Border dim = new() { Background = new SolidColorBrush(Color.FromArgb(0x40, 0x10, 0x16, 0x1c)) };
         dim.PointerPressed += (_, e) =>
@@ -115,6 +120,7 @@ public sealed class CommandPalette : Panel
     public void Open(string query)
     {
         this.all = this.items();
+        this.openedEmpty = string.IsNullOrWhiteSpace(query);
         // A changed text refreshes through TextChanged; the same text does not raise it.
         bool same = this.box.Text == query;
         this.box.Text = query;
@@ -136,6 +142,13 @@ public sealed class CommandPalette : Panel
             Dictionary<string, TodoPaletteItem> byKey = this.all.GroupBy(static i => i.Key).ToDictionary(static g => g.Key, static g => g.First());
             List<TodoPaletteItem> recentItems = [.. this.recent.Select(k => byKey.GetValueOrDefault(k)).OfType<TodoPaletteItem>().Take(5)];
             shown.AddRange(recentItems.Select(static i => ((string?)WindowStrings.Palette_Group_Recent, new TodoPaletteMatch(i, 0, []))));
+            if (this.canFilter && this.openedEmpty)
+            {
+                AddExample(WindowStrings.Palette_Example_Open, "open");
+                AddExample(WindowStrings.Palette_Example_Due, "open due>=today due<+7");
+                AddExample(WindowStrings.Palette_Example_Tagged, "@work");
+            }
+
             shown.AddRange(this.all.Where(i => i.Kind == TodoPaletteKind.Sheet && !recentItems.Contains(i)).Select(static i => ((string?)WindowStrings.Palette_Group_OpenSheets, new TodoPaletteMatch(i, 0, []))));
             shown.AddRange(this.all.Where(i => i.Kind == TodoPaletteKind.Command && !recentItems.Contains(i)).Select(static i => ((string?)WindowStrings.Palette_Group_Commands, new TodoPaletteMatch(i, 0, []))));
             this.footer.Text = WindowStrings.Palette_Footer_Idle;
@@ -179,6 +192,12 @@ public sealed class CommandPalette : Panel
         }
 
         this.Select(0);
+
+        void AddExample(string title, string filter)
+        {
+            TodoPaletteItem item = new(TodoPaletteKind.Command, title, filter) { Tag = (Action)(() => this.filter(filter)) };
+            shown.Add((WindowStrings.Palette_Group_Examples, new TodoPaletteMatch(item, 0, [])));
+        }
     }
 
     private Border Row(TodoPaletteMatch match)

@@ -290,21 +290,13 @@ public partial class TodoWorkspaceView
     // A new card right under this one, in the same column, opened for typing.
     private void AddCardAfter(TodoRowViewModel row)
     {
-        TodoDocument doc = this.viewModel!.Document;
-        if (row.Task.Line >= doc.Lines.Count)
+        if (this.viewModel?.AddBoardDraftAfter(row) is not { } line)
         {
             return;
         }
 
-        string source = doc.Lines[row.Task.Line];
-        string indent = source[..TodoParser.IndentOf(source).Length];
-        List<string> lines = [.. doc.Lines];
-        int at = Math.Min(row.Task.End, lines.Count);
-        // Under a closed card the new one is open: a task is not born done, and a closed column shows only its
-        // latest cards, so the new one could be out of sight.
-        lines.Insert(at, indent + "[" + (row.Task.IsClosed ? ' ' : row.Task.Char) + "] ");
-        this.ApplyLines(lines, at);
-        this.EditRowLater(at);
+        this.MoveCaret(line);
+        this.EditRowLater(line);
     }
 
     private void EditRowLater(int line, int tries = 8) => Dispatcher.UIThread.Post(() =>

@@ -38,7 +38,7 @@ The file behind that window is plain text:
 
 ## What's in the editor
 
-- **One box to search and go anywhere** — `Ctrl+K` or `Ctrl+F` (`⌘K` on a Mac) filters the sheet, jumps to any open sheet, section or task, and runs commands. Start with `>` for commands only, `#` for sections, `@` for tags.
+- **One box to search and go anywhere** — `Ctrl+K` or `Ctrl+F` (`⌘K` on a Mac) filters the sheet, jumps to any open sheet, section or task, and runs commands. Try a suggested filter when the box is empty; on the Board it filters cards in place. Start with `>` for commands only, `#` for sections, `@` for tags.
 - **Board view** — One column per status. Click a box to mark a task done, or move a card with `Ctrl+←` / `Ctrl+→`.
 - **A status bar that answers questions** — Saved or not, how many tasks are open, in progress and overdue (a click shows them), today's planned time, and where the caret is. Right-click it to choose which parts show.
 - **Editing help** — Find and replace (`Ctrl+H`), section folding, several tasks selected and set to a status at once, and Undo for the last action right in the status bar.

@@ -178,6 +178,19 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void ListWithAnOutOfRangeDueOffsetReportsItWithoutFailing()
+    {
+        File.WriteAllText(this.path, "---\nview Mixed = open due<=+999999999999999999999\n---\n[ ] A\n[x] B\n");
+
+        (int code, string output, string err) = this.Run("list", "--view", "Mixed");
+
+        Assert.Equal(0, code);
+        Assert.Contains("due<=+999999999999999999999", err);
+        Assert.Contains("[ ] A", output);
+        Assert.DoesNotContain("[x] B", output);
+    }
+
+    [Fact]
     public void StatusAtWritesDoing()
     {
         File.WriteAllText(this.path, "[ ] A\n");
