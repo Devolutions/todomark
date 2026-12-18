@@ -592,6 +592,8 @@ public static class ViewStrings
 
     public static string Status_Cards_Deleted => Get("Status_Cards_Deleted");
 
+    public static string Stamp_Dropped => Get("Stamp_Dropped");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

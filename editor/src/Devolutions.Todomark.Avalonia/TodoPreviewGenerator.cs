@@ -85,7 +85,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null)),
             SpanKind.Badge => new InlineObjectElement(s.Length, this.BadgeFor(s.Badge!)),
-            _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!)),
+            _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!, s.Task)),
         };
     }
 
@@ -362,7 +362,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return marker.Name != null && this.duplicates.TryGetValue(marker.Name, out IReadOnlyList<int>? lines) ? lines : null;
     }
 
-    private Control PillFor(TodoMarker marker)
+    private Control PillFor(TodoMarker marker, TodoTask? task = null)
     {
         TodoMarkerType drawn = DrawnAs(marker);
         (string fore, string back) = drawn switch
@@ -393,9 +393,18 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         // The stamps "set done = bottom" adds are bookkeeping: faint text, not a coloured pill.
         if (IsDoneStamp(marker))
         {
+            // Where a task came from only matters to reopen it: it goes in the tooltip of the date, not on every line.
+            if (marker.Name == "from")
+            {
+                return new Border { Width = 0 };
+            }
+
             string value = marker.Value ?? string.Empty;
-            string text = marker.Name == "done" ? Fmt(ViewStrings.Stamp_Done, FriendlyDate(value.Length >= 10 ? value[..10] : value, today)) : Fmt(ViewStrings.Stamp_From, value.Replace('_', ' '));
-            return new TextBlock { Text = text, FontSize = fontSize() * 0.86, Foreground = brush("text-300"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, [ToolTip.TipProperty] = marker.Raw };
+            string date = FriendlyDate(value.Length >= 10 ? value[..10] : value, today);
+            string text = Fmt(task?.Status.Name == "dropped" ? ViewStrings.Stamp_Dropped : ViewStrings.Stamp_Done, date);
+            string? from = task?.Markers.FirstOrDefault(static m => m.Type == TodoMarkerType.Tag && m.Name == "from")?.Value;
+            string stampTip = from == null ? marker.Raw : marker.Raw + "\n" + Fmt(ViewStrings.Stamp_From, from.Replace('_', ' '));
+            return new TextBlock { Text = text, FontSize = fontSize() * 0.86, Foreground = brush("text-300"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, [ToolTip.TipProperty] = stampTip };
         }
 
         object tip = marker.Raw;
