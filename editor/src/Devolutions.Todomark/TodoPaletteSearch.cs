@@ -51,7 +51,7 @@ public static class TodoPaletteSearch
     // Null when the title does not match; otherwise a score, higher first, and the title's characters to highlight.
     public static int? Score(string title, string text, out List<int> hits)
     {
-            hits = [];
+        hits = [];
 
         // "cafe" finds "Café": both sides lose their accents, one character for one, so the highlights stay in place.
         title = Fold(title);
