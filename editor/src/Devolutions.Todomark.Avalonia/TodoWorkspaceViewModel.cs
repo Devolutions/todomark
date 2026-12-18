@@ -45,6 +45,7 @@ public sealed class TodoNavItem(string key, string name) : ObservableObject
         TodoWorkspaceViewModel.SearchKey => "search",
         TodoWorkspaceViewModel.ListKey => "list",
         TodoWorkspaceViewModel.BoardKey => "board",
+        TodoWorkspaceViewModel.CalendarKey => "calendar",
         TodoViews.Today => "today",
         TodoViews.Planned => "planned",
         TodoViews.Important => "important",
@@ -479,6 +480,8 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public const string BoardKey = "board";
 
+    public const string CalendarKey = "calendar";
+
     public const string SearchKey = "search";
 
     // The editor settings this editor honours; the others in a file are kept and listed as not applied.
@@ -747,12 +750,51 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public bool IsBoardView => this.currentView == BoardKey;
 
-    public bool IsTaskView => !this.IsListView && !this.IsBoardView;
+    public bool IsCalendarView => this.currentView == CalendarKey;
+
+    public bool IsTaskView => !this.IsListView && !this.IsBoardView && !this.IsCalendarView;
+
+    // The sheet changed, or the calendar came on screen: the calendar view draws itself again.
+    public event EventHandler? CalendarChanged;
+
+    // A task put on a day, at a time or back with no date, from the calendar. False when its line already says so.
+    public bool CalendarSchedule(TodoTask task, DateOnly? day, TimeOnly? at)
+    {
+        List<string> lines = TodoCalendar.Schedule(this.document, task, day, at);
+        if (lines[task.Line] == this.document.Lines[task.Line])
+        {
+            return false;
+        }
+
+        this.Apply(lines);
+        string when = day is { } d
+            ? d.ToString("ddd d MMM", System.Globalization.CultureInfo.CurrentCulture) + (at is { } t ? " " + t.ToString("t", System.Globalization.CultureInfo.CurrentCulture) : string.Empty)
+            : ViewStrings.Cal_NoDate;
+        this.Status = Undoable(Fmt(ViewStrings.Cal_Status_Moved, task.Title, when));
+        return true;
+    }
+
+    public void CalendarEstimate(TodoTask task, int? minutes)
+    {
+        List<string> lines = TodoCalendar.SetEstimate(this.document, task, minutes);
+        if (lines[task.Line] != this.document.Lines[task.Line])
+        {
+            this.Apply(lines);
+            this.Status = Undoable(Fmt(ViewStrings.Status_Panel_Estimate, ViewStrings.Tasks_One));
+        }
+    }
+
+    public void RevealInList(int line)
+    {
+        this.CurrentView = ListKey;
+        this.RevealLineRequested?.Invoke(this, line);
+    }
 
     public string ViewDescription => this.currentView switch
     {
         ListKey => ViewStrings.View_List_Desc,
         BoardKey => ViewStrings.View_Board_Desc,
+        CalendarKey => ViewStrings.View_Calendar_Desc,
         TodoViews.Today => ViewStrings.View_Today_Desc,
         TodoViews.Planned => ViewStrings.View_Planned_Desc,
         TodoViews.Important => ViewStrings.View_Important_Desc,
@@ -793,6 +835,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                 this.OnPropertyChanged(nameof(this.IsListView));
                 this.OnPropertyChanged(nameof(this.IsTaskView));
                 this.OnPropertyChanged(nameof(this.IsBoardView));
+                this.OnPropertyChanged(nameof(this.IsCalendarView));
                 this.OnPropertyChanged(nameof(this.ShowHeaderBar));
                 this.OnPropertyChanged(nameof(this.ViewTitle));
                 this.OnPropertyChanged(nameof(this.ViewDescription));
@@ -1174,7 +1217,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private void RefreshNav()
     {
-        List<(string Key, string Name)> wanted = [(ListKey, Resources.Strings.Nav_List), .. TodoAppearance.HideBoard ? [] : new[] { (BoardKey, Resources.Strings.Nav_Board) }, (string.Empty, string.Empty), (TodoViews.Today, Resources.Strings.Nav_Today), (TodoViews.Planned, Resources.Strings.Nav_Planned), (TodoViews.Important, Resources.Strings.Nav_Important)];
+        List<(string Key, string Name)> wanted = [(ListKey, Resources.Strings.Nav_List), .. TodoAppearance.HideBoard ? [] : new[] { (BoardKey, Resources.Strings.Nav_Board) }, (CalendarKey, Resources.Strings.Nav_Calendar), (string.Empty, string.Empty), (TodoViews.Today, Resources.Strings.Nav_Today), (TodoViews.Planned, Resources.Strings.Nav_Planned), (TodoViews.Important, Resources.Strings.Nav_Important)];
         List<TodoSavedView> saved = TodoViews.SavedViews(this.document.Header).ToList();
         if (saved.Count > 0)
         {
@@ -1439,6 +1482,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.Lanes.Clear();
         if (this.IsListView)
         {
+            return;
+        }
+
+        if (this.IsCalendarView)
+        {
+            this.CalendarChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
 

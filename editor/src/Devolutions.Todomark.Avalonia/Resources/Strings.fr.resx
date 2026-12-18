@@ -11,4 +11,5 @@
   <data name="Nav_Important" xml:space="preserve"><value>Important</value></data>
   <data name="Sections_Header" xml:space="preserve"><value>SECTIONS</value></data>
   <data name="Sections_Tip" xml:space="preserve"><value>Afficher ou masquer les sections de cette feuille (Ctrl+Maj+O pour y aller)</value></data>
+  <data name="Nav_Calendar" xml:space="preserve"><value>Calendrier</value></data>
 </root>
