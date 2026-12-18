@@ -42,8 +42,6 @@ public static class SettingsStrings
 
     public static string Page_Appearance => Get("Page_Appearance");
 
-    public static string Page_Behaviour => Get("Page_Behaviour");
-
     public static string Page_Raw => Get("Page_Raw");
 
     public static string Raw_Back => Get("Raw_Back");

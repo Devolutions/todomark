@@ -21,7 +21,6 @@
   <data name="Page_Views" xml:space="preserve"><value>Gespeicherte Ansichten</value></data>
   <data name="Page_Foreign" xml:space="preserve"><value>Aus anderen Tools</value></data>
   <data name="Page_Appearance" xml:space="preserve"><value>Darstellung</value></data>
-  <data name="Page_Behaviour" xml:space="preserve"><value>Verhalten</value></data>
   <data name="Page_Raw" xml:space="preserve"><value>Kopfbereich als Text</value></data>
   <data name="Raw_Back" xml:space="preserve"><value>Zurück zu den Einstellungen</value></data>
   <data name="Raw_Edit" xml:space="preserve"><value>Kopfbereich als Text bearbeiten…</value></data>
