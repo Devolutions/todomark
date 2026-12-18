@@ -226,7 +226,15 @@ public static partial class TodoViews
         }
         else if (DayOffsetRegex().IsMatch(value))
         {
-            reference = DateOnly.FromDateTime(now).AddDays(int.Parse(value, System.Globalization.CultureInfo.InvariantCulture));
+            DateOnly today = DateOnly.FromDateTime(now);
+            if (!int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int offset)
+                || (long)today.DayNumber + offset < DateOnly.MinValue.DayNumber
+                || (long)today.DayNumber + offset > DateOnly.MaxValue.DayNumber)
+            {
+                return null;
+            }
+
+            reference = today.AddDays(offset);
         }
         else if (DueReferenceRegex().IsMatch(value) && TodoPlanning.DueEnd(value) is { } end)
         {

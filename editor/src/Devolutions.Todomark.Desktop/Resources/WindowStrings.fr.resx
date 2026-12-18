@@ -85,6 +85,10 @@
   <data name="Palette_Group_OpenSheets" xml:space="preserve"><value>Feuilles ouvertes</value></data>
   <data name="Palette_Group_Commands" xml:space="preserve"><value>Commandes</value></data>
   <data name="Palette_Group_Search" xml:space="preserve"><value>Recherche</value></data>
+  <data name="Palette_Group_Examples" xml:space="preserve"><value>Essayer un filtre</value></data>
+  <data name="Palette_Example_Open" xml:space="preserve"><value>Tâches ouvertes</value></data>
+  <data name="Palette_Example_Due" xml:space="preserve"><value>Tâches ouvertes à échéance dans les 7 prochains jours</value></data>
+  <data name="Palette_Example_Tagged" xml:space="preserve"><value>Tâches avec l'étiquette @work</value></data>
   <data name="Palette_Group_Views" xml:space="preserve"><value>Vues</value></data>
   <data name="Palette_Group_Sections" xml:space="preserve"><value>Sections</value></data>
   <data name="Palette_Group_Tasks" xml:space="preserve"><value>Tâches</value></data>

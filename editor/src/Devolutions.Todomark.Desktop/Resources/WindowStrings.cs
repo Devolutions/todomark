@@ -170,6 +170,14 @@ public static class WindowStrings
 
     public static string Palette_Group_Search => Get("Palette_Group_Search");
 
+    public static string Palette_Group_Examples => Get("Palette_Group_Examples");
+
+    public static string Palette_Example_Open => Get("Palette_Example_Open");
+
+    public static string Palette_Example_Due => Get("Palette_Example_Due");
+
+    public static string Palette_Example_Tagged => Get("Palette_Example_Tagged");
+
     public static string Palette_Group_Views => Get("Palette_Group_Views");
 
     public static string Palette_Group_Sections => Get("Palette_Group_Sections");

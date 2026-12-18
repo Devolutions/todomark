@@ -96,6 +96,29 @@ public class TodoSpecPlanningAndViewsTests
         Assert.Equal(["a", "b", "c", "e", "f"], Match("-due=2026-12-14"));
     }
 
+    [Theory]
+    [InlineData("due<=+999999999999999999999")]
+    [InlineData("due>=-999999999999999999999")]
+    [InlineData("due<=+2147483647")]
+    [InlineData("due>=-2147483648")]
+    public void OutOfRangeDueOffsetsAreUnsupported(string filter)
+    {
+        TodoViewQuery query = TodoViews.Compile("open " + filter + " @x", Now);
+        TodoDocument doc = TodoParser.Parse(Sheet);
+
+        Assert.Equal([filter], query.Unsupported);
+        Assert.Equal(["a", "d"], doc.AllTasks().Where(query.Matches).Select(static t => t.Title));
+    }
+
+    [Fact]
+    public void DueOffsetsAtDateBoundsRemainSupported()
+    {
+        Assert.Empty(TodoViews.Compile("due=+1", new DateTime(9999, 12, 30)).Unsupported);
+        Assert.Empty(TodoViews.Compile("due=-1", new DateTime(1, 1, 2)).Unsupported);
+        Assert.Equal(["due=+1"], TodoViews.Compile("due=+1", DateTime.MaxValue).Unsupported);
+        Assert.Equal(["due=-1"], TodoViews.Compile("due=-1", DateTime.MinValue).Unsupported);
+    }
+
     [Fact]
     public void AnUnknownFilterIsUnsupportedAndNeverATextSearch()
     {
