@@ -191,9 +191,10 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public bool HasChips => this.Chips.Count > 0;
 
-    // The task's own tags (@backend, @sprint=3), which the title leaves out. Left out here too: a tag used as a word in
-    // the sentence (it stays in the title), and the ones the card shows another way (colours, progress, a field's twin
-    // such as @due=) or the list draws as faint stamps (@done, @from).
+    // The task's own tags (@backend, @sprint=3), which the title leaves out. The parser's NonTwinTags already leave out a
+    // field written as a tag with a valid value (@due=2027-01-04); a tag only named like one (@estimate=soon) stays.
+    // Left out here too: a tag used as a word in the sentence (it stays in the title), valid colours and progress (the
+    // card's bars), and the stamps "set done" writes (@done=<date>, @from).
     public IReadOnlyList<TodoCardTag> Tags
     {
         get
@@ -201,17 +202,17 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
             global::Avalonia.Media.Color? custom = TodoAppearance.ColorFor("Tag");
             global::Avalonia.Media.IBrush? fore = custom is { } c ? new global::Avalonia.Media.SolidColorBrush(c) : null;
             global::Avalonia.Media.IBrush? back = custom is { } w ? new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromArgb(0x2E, w.R, w.G, w.B)) : null;
-            return [.. this.Task.Markers.Where(this.IsCardTag).Select(m => new TodoCardTag(m.Raw, fore, back))];
+            return [.. this.Task.NonTwinTags.Where(this.IsCardTag).Select(m => new TodoCardTag(m.Raw, fore, back))];
         }
     }
 
     public bool HasTags => this.Tags.Count > 0;
 
-    private bool IsCardTag(TodoMarker marker) => marker is { Type: TodoMarkerType.Tag, Name: { } name }
-        && TodoPreviewGenerator.DrawnAs(marker) == TodoMarkerType.Tag
+    private bool IsCardTag(TodoMarker marker) => marker is { Name: { } name }
         && !(name.Equals("color", StringComparison.OrdinalIgnoreCase) && TodoTaskStyle.IsColor(marker.Value))
         && !(name.Equals("progress", StringComparison.OrdinalIgnoreCase) && TodoTaskStyle.ProgressOf(marker.Value) >= 0)
-        && !name.Equals("done", StringComparison.OrdinalIgnoreCase) && !name.Equals("from", StringComparison.OrdinalIgnoreCase)
+        && !(name.Equals("done", StringComparison.OrdinalIgnoreCase) && marker.Value is { Length: >= 10 } done && TodoPlanning.ParseIso(done[..10]) != null)
+        && !name.Equals("from", StringComparison.OrdinalIgnoreCase)
         && !(marker.Value == null && TodoParser.IsInSentence(this.Task.Text, marker, this.Task.Markers));
     private bool isEditing;
 

@@ -11,6 +11,91 @@ public class TodoBoardAddCardTests
 
     private static TodoTask Added(List<string> lines, string title) => TodoParser.Parse(lines, "\n").Tasks.Single(t => t.Title == title);
 
+    [Theory]
+    [InlineData("section")]
+    [InlineData("category")]
+    [InlineData("person")]
+    public void TheUnnamedLaneOfAnEmptyBoardAddsNoHeadingAndNoMarker(string lanes)
+    {
+        TodoDocument doc = TodoParser.Parse("---\nset lanes = " + lanes + "\n---\n");
+
+        List<string> lines = TodoBoard.AddCard(doc, TodoBoard.Build(doc).Single().Name, ' ', "C", "me", Now);
+
+        Assert.Contains("[ ] C", lines);
+        Assert.DoesNotContain(lines, static l => l.TrimEnd() is "#" or "[ ] C @@" or "[ ] C #");
+    }
+
+    [Fact]
+    public void TheNoSectionLaneAddsAboveTheFirstHeadingWithoutMakingAnInbox()
+    {
+        TodoDocument doc = TodoParser.Parse("---\nset lanes = section\n---\n[ ] Loose\n\n# Work\n[ ] A\n");
+
+        List<string> lines = TodoBoard.AddCard(doc, TodoBoard.NoSection, ' ', "C", "me", Now);
+
+        Assert.Null(Added(lines, "C").Section);
+        Assert.DoesNotContain(lines, static l => l.StartsWith("# Inbox", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ASectionWithSubsectionsAddsUnderItsOwnHeading()
+    {
+        TodoDocument doc = TodoParser.Parse("---\nset lanes = section\n---\n# Work\n[ ] A\n\n## Child\n[ ] B\n");
+
+        Assert.Equal("Work", Added(TodoBoard.AddCard(doc, "Work", ' ', "C", "me", Now), "C").Section?.Name);
+    }
+
+    [Fact]
+    public void ACardDroppedInAnEmptyNoSectionColumnLeavesItsSection()
+    {
+        TodoDocument doc = TodoParser.Parse("---\nset lanes = section\n---\n[ ] Loose\n\n# Work\n[ ] A\n");
+        TodoTask a = doc.Tasks.Single(static t => t.Title == "A");
+
+        List<string>? lines = TodoBoard.MoveCard(doc, a, "Work", TodoBoard.NoSection, '-', null, false, "me", Now);
+
+        TodoTask moved = Added(lines!, "A");
+        Assert.Null(moved.Section);
+        Assert.Equal('-', moved.Status.Char);
+    }
+
+    [Fact]
+    public void ACardDroppedInASectionWithSubsectionsLandsUnderItsHeading()
+    {
+        TodoDocument doc = TodoParser.Parse("---\nset lanes = section\n---\n# Work\n## Child\n[ ] B\n\n# Home\n[ ] H\n");
+        TodoTask h = doc.Tasks.Single(static t => t.Title == "H");
+
+        List<string>? lines = TodoBoard.MoveCard(doc, h, "Home", "Work", ' ', null, false, "me", Now);
+
+        Assert.Equal("Work", Added(lines!, "H").Section?.Name);
+    }
+
+    [Fact]
+    public void ACardDraggedToAPersonPutsThemFirstAndKeepsTheOthers()
+    {
+        TodoDocument doc = TodoParser.Parse("---\nset lanes = person\n---\n[ ] A #marc #ana\n");
+        TodoTask a = doc.Tasks.Single();
+
+        TodoTask moved = Added(TodoBoard.MoveCard(doc, a, "marc", "bob", ' ', null, false, "me", Now)!, "A");
+
+        Assert.Equal(["bob", "ana"], moved.People.Select(static p => p.Name));
+        Assert.Equal(["bob"], TodoBoard.Build(TodoParser.Parse(TodoBoard.MoveCard(doc, a, "marc", "bob", ' ', null, false, "me", Now)!, "\n")).Select(static l => l.Name));
+    }
+
+    [Fact]
+    public void ACardDraggedToNobodyLosesEveryPerson()
+    {
+        TodoDocument doc = TodoParser.Parse("---\nset lanes = person\n---\n[ ] A #marc #ana\n");
+
+        Assert.Empty(Added(TodoBoard.MoveCard(doc, doc.Tasks.Single(), "marc", "Nobody", ' ', null, false, "me", Now)!, "A").People);
+    }
+
+    [Fact]
+    public void ATagOnlyNamedLikeAFieldStaysAnOrdinaryTag()
+    {
+        TodoTask task = TodoParser.Parse("[ ] A @estimate=soon @estimate=30m @backend\n").Tasks.Single();
+
+        Assert.Equal(["@estimate=soon", "@backend"], task.NonTwinTags.Select(static m => m.Raw));
+    }
+
     [Fact]
     public void ASectionLaneAddsUnderItsHeading()
     {

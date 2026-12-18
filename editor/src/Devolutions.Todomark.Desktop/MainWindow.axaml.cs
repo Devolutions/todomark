@@ -965,6 +965,10 @@ public partial class MainWindow : Window
     {
         int index = this.model.Tabs.IndexOf(tab);
 
+        // What the sheet showed (view, side panel, hidden board sections) is kept while the tab is still open: the save
+        // after it closes only covers the tabs left, so a change made just before closing would be lost.
+        this.PersistOpenSheets();
+
         // Only reached once the user agreed or nothing would be lost: the backup of a sheet without a file goes with the tab.
         tab.DiscardBackup();
         tab.Dispose();

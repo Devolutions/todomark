@@ -54,21 +54,25 @@ public static class TodoBoard
     public static List<string> AddCard(TodoDocument doc, string lane, char status, string text, string who, DateTime now)
     {
         string body = (TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(text.Trim(), now) : null) ?? text.Trim();
-        string? section = null;
-        switch (LaneKind(doc.Header))
+        string kind = LaneKind(doc.Header);
+
+        // The one lane of an empty board has no name: like "No section", it adds no heading and no marker.
+        bool named = lane.Length > 0;
+        switch (kind)
         {
-            case "section" when lane != NoSection:
-                section = lane;
-                break;
-            case "category" when lane != NoCategory:
+            case "category" when named && lane != NoCategory:
                 body += " @@" + lane;
                 break;
-            case "person" when lane != Nobody:
+            case "person" when named && lane != Nobody:
                 body += " #" + lane;
                 break;
         }
 
-        (List<string> lines, int line) = TodoActions.AddToSection(doc, section, body, titles: true);
+        // By section the card goes into the lane's own lines, not where quick add would put it (the inbox, or the end of
+        // a heading's subsections), so it shows in the lane it was added to.
+        (List<string> lines, int line) = kind == "section" && LaneInsertPoint(doc, named ? lane : NoSection) is { } point
+            ? (TodoEdits.Insert(doc.Lines, point, "[ ] " + body), point)
+            : TodoActions.AddToSection(doc, kind == "section" && named ? lane : null, body, titles: true);
         if (status == ' ')
         {
             return lines;
@@ -103,20 +107,18 @@ public static class TodoBoard
         {
             (lines, line) = moved;
         }
-        else if (kind == "section" && otherLane && toLane != NoSection)
+        else if (kind == "section" && otherLane)
         {
-            (lines, line) = TodoUpdate.MoveToSection(lines, task, toLane);
+            (lines, line) = MoveToLane(doc, task, toLane);
         }
 
-        TodoUpdateRequest? lane = kind switch
+        if (kind == "category" && otherLane && TaskAt(lines, line, doc.Eol) is { } categorized)
         {
-            "category" when otherLane => new TodoUpdateRequest { Category = toLane == NoCategory ? TodoUpdate.None : toLane },
-            "person" when otherLane => new TodoUpdateRequest { RemovePeople = fromLane == Nobody ? [] : [fromLane], AddPeople = toLane == Nobody ? [] : [toLane] },
-            _ => null,
-        };
-        if (lane != null && TaskAt(lines, line, doc.Eol) is { } marked)
+            lines = TodoUpdate.Apply(categorized.Doc, categorized.Task, new TodoUpdateRequest { Category = toLane == NoCategory ? TodoUpdate.None : toLane }).Lines;
+        }
+        else if (kind == "person" && otherLane && TaskAt(lines, line, doc.Eol) is { } assigned)
         {
-            lines = TodoUpdate.Apply(marked.Doc, marked.Task, lane).Lines;
+            lines = ToPerson(assigned.Doc, assigned.Task, fromLane, toLane);
         }
 
         if (status != task.Status.Char && TaskAt(lines, line, doc.Eol) is { } current)
@@ -125,6 +127,75 @@ public static class TodoBoard
         }
 
         return lines.SequenceEqual(doc.Lines) ? null : lines;
+    }
+
+    // Where a new or moved card of a section lane goes: after the last line of the lane's own part of the file, which ends
+    // at the next heading of any level (a subsection is a lane of its own). "No section" is the part above the first
+    // heading. Null for a section the file doesn't have.
+    private static int? LaneInsertPoint(TodoDocument doc, string lane)
+    {
+        if (lane == NoSection)
+        {
+            return TodoEdits.SectionInsertPoint(doc, null);
+        }
+
+        if (doc.Sections.FirstOrDefault(s => string.Equals(s.Name.Trim(), lane.Trim(), StringComparison.OrdinalIgnoreCase)) is not { } heading)
+        {
+            return null;
+        }
+
+        int stop = doc.Sections.FirstOrDefault(s => s.Line > heading.Line)?.Line ?? doc.Lines.Count;
+        int point = heading.Line + 1;
+        for (int i = heading.Line + 1; i < stop; i++)
+        {
+            if (!TodoParser.IsBlank(doc.Lines[i]))
+            {
+                point = i + 1;
+            }
+        }
+
+        return point;
+    }
+
+    // The card's block, subtasks and notes with it, to the end of another section lane; a subtask moved out of its parent
+    // becomes a top-level task. A section the file doesn't have is made, as the list's "Move to section" does.
+    private static (List<string> Lines, int Line) MoveToLane(TodoDocument doc, TodoTask task, string lane)
+    {
+        if (lane != NoSection && doc.Sections.All(s => !string.Equals(s.Name.Trim(), lane.Trim(), StringComparison.OrdinalIgnoreCase)))
+        {
+            return TodoUpdate.MoveToSection(doc.Lines, task, lane);
+        }
+
+        List<string> block = doc.Lines.Skip(task.Line).Take(task.End - task.Line)
+            .Select(l => TodoParser.IndentOf(l).Length >= task.Indent ? l[Math.Min(task.Indent, l.Length)..] : l.TrimStart())
+            .ToList();
+        List<string> output = TodoEdits.RemoveBlock(doc.Lines, task.Line, task.End);
+        TodoDocument after = TodoParser.Parse(output, doc.Eol);
+        int point = LaneInsertPoint(after, lane) ?? output.Count;
+        output.InsertRange(point, block);
+        return (output, point);
+    }
+
+    // The person lanes go by a card's first person: the target person is written in front of the others, so the card
+    // lands in that lane and keeps its other people. "Nobody" takes every person off, the only way to be in that lane.
+    private static List<string> ToPerson(TodoDocument doc, TodoTask task, string from, string person)
+    {
+        List<string> names = [.. task.People.Select(static p => p.Name!).Where(n => person == Nobody || string.Equals(n, person, StringComparison.OrdinalIgnoreCase) || string.Equals(n, from, StringComparison.OrdinalIgnoreCase))];
+        List<string> lines = names.Count > 0 ? TodoUpdate.Apply(doc, task, new TodoUpdateRequest { RemovePeople = names }).Lines : [.. doc.Lines];
+        if (person == Nobody || TaskAt(lines, task.Line, doc.Eol) is not { } current)
+        {
+            return lines;
+        }
+
+        string line = lines[task.Line];
+        int textStart = line.Length - current.Task.Text.Length;
+        if (current.Task.People.FirstOrDefault() is { } first && textStart >= 0 && line[textStart..] == current.Task.Text)
+        {
+            lines[task.Line] = line.Insert(textStart + first.Start, "#" + person + " ");
+            return lines;
+        }
+
+        return TodoUpdate.Apply(current.Doc, current.Task, new TodoUpdateRequest { AddPeople = [person] }).Lines;
     }
 
     private static (TodoDocument Doc, TodoTask Task)? TaskAt(List<string> lines, int line, string eol)
