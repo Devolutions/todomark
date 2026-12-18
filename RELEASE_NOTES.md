@@ -14,3 +14,4 @@ comment) once the release is out.
 - **Draw without the graphics card:** a new switch in Settings > Behaviour, or start Todomark with `--software-render`, for a window that shows black or blurry.
 - **The Ctrl+K palette ignores accents:** "cafe" finds "Café".
 - **A window on a screen that is gone comes back** to the main screen, at start and while the app runs.
+- **Calmer done tasks:** a closed task shows only when it was closed; the section it came from moves to the tooltip. A dropped task now says "dropped", not "done".

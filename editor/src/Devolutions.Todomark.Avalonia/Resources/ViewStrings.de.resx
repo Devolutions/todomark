@@ -296,4 +296,5 @@
   <data name="Card_Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Status_Card_Deleted" xml:space="preserve"><value>Karte gelöscht</value></data>
   <data name="Status_Cards_Deleted" xml:space="preserve"><value>{0} gelöscht</value></data>
+  <data name="Stamp_Dropped" xml:space="preserve"><value>verworfen {0}</value></data>
 </root>
