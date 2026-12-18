@@ -101,8 +101,19 @@
             <Setter Property="BorderBrush" Value="{DynamicResource accent-brand-500}" />
             <Setter Property="Background" Value="{DynamicResource accent-brand-100}" />
         </Style>
+        <!-- Hover shows the card's border as selection does; the card itself keeps its background, title included -->
         <Style Selector="Border.card:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource border-300}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource accent-brand-500}" />
+        </Style>
+        <Style Selector="Border.card Button.link:pointerover /template/ ContentPresenter, Border.card Button.link:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <!-- "Add a card" at the bottom of a column: quiet until hovered, like the rest of the column's chrome -->
+        <Style Selector="Button.addcard">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="FontSize" Value="13" />
         </Style>
         <Style Selector="Border.card:focus-within">
             <Setter Property="BorderBrush" Value="{DynamicResource accent-brand-500}" />
@@ -113,6 +124,10 @@
             <Setter Property="Padding" Value="5,1" />
             <Setter Property="Background" Value="{DynamicResource fill-300}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource text-300}" />
+        </Style>
+        <Style Selector="Border.chip.tag">
+            <Setter Property="Background" Value="{DynamicResource accent-purple-100}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource accent-purple-500}" />
         </Style>
         <Style Selector="Border.chip.today">
             <Setter Property="Background" Value="{DynamicResource accent-warning-100}" />
@@ -211,6 +226,14 @@
                 <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,18,0" MinWidth="90" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ViewTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
+                        <!-- The sections the board shows, and a new one -->
+                        <Button x:Name="BoardSectionsButton" Classes="ghost" IsVisible="{Binding IsBoardView}" Click="OnBoardSections" VerticalAlignment="Center" Margin="8,0,0,0" Padding="8,4"
+                                ToolTip.Tip="{x:Static res:WorkspaceStrings.Board_Sections_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Board_Sections_Tip}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding BoardSectionsLabel}" VerticalAlignment="Center" Foreground="{DynamicResource text-300}" />
+                                <v:TodoIcon Kind="chevron" Width="12" Height="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                         <Button Classes="ghost" IsVisible="{Binding IsTaskView}" Click="OnCloseFilter" VerticalAlignment="Center"
                                 ToolTip.Tip="{x:Static res:WorkspaceStrings.View_Close_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.View_Close_Name}">
                             <v:TodoIcon Kind="close" Width="14" Height="14" />
@@ -346,11 +369,18 @@
                                                     <ItemsControl ItemsSource="{Binding Rows}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:TodoRowViewModel">
-                                                                <Border Classes="card" CornerRadius="8" ToolTip.Tip="{x:Static res:WorkspaceStrings.Card_Tip}"
+                                                                <Border Classes="card" CornerRadius="8" ToolTip.Tip="{x:Static res:WorkspaceStrings.Card_Tip}" ContextRequested="OnCardContext"
                                                                         Padding="0" Margin="0,0,0,8" BoxShadow="0 1 3 0 #14000000" Opacity="{Binding RowOpacity}" ClipToBounds="True">
                                                                     <DockPanel>
-                                                                    <!-- The task's @color: a band across the top of the card -->
-                                                                    <Border DockPanel.Dock="Top" Height="6" CornerRadius="7,7,0,0" Background="{Binding ColorBrush}" IsVisible="{Binding HasColor}" />
+                                                                    <!-- The task's @color tags: a pill each, above the title, as Trello shows its labels -->
+                                                                    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding ColorBrushList}" IsVisible="{Binding HasColor}" Margin="10,10,10,0">
+                                                                        <ItemsControl.ItemsPanel>
+                                                                            <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+                                                                        </ItemsControl.ItemsPanel>
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate x:DataType="IBrush"><Border Width="40" Height="8" CornerRadius="4" Background="{Binding}" /></DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
                                                                     <!-- Like the rows of Today and Planned: a click edits the card in place, the arrow shows it in the list. -->
                                                                     <Grid ColumnDefinitions="Auto,*" Margin="10,8">
                                                                         <Button Classes="box" Classes.active="{Binding IsActive}" Classes.closed="{Binding IsClosed}" Classes.dropped="{Binding IsDropped}"
@@ -371,6 +401,24 @@
                                                                                     </ItemsControl.ItemTemplate>
                                                                                 </ItemsControl>
                                                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="Medium" LineHeight="19" />
+                                                                                <!-- The task's tags, purple as in the list (or the colour picked for tags) -->
+                                                                                <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}" Margin="0,6,0,0">
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+                                                                                    <ItemsControl.ItemTemplate>
+                                                                                        <DataTemplate x:DataType="vm:TodoCardTag">
+                                                                                            <Panel ToolTip.Tip="{Binding Text}">
+                                                                                                <Border Classes="chip tag" IsVisible="{Binding !IsCustom}">
+                                                                                                    <TextBlock Text="{Binding Text}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                                                                                                </Border>
+                                                                                                <Border Classes="chip" IsVisible="{Binding IsCustom}" Background="{Binding Background}" TextElement.Foreground="{Binding Foreground}">
+                                                                                                    <TextBlock Text="{Binding Text}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                                                                                                </Border>
+                                                                                            </Panel>
+                                                                                        </DataTemplate>
+                                                                                    </ItemsControl.ItemTemplate>
+                                                                                </ItemsControl>
                                                                                 <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}" Margin="0,6,0,0">
                                                                                     <ItemsControl.ItemsPanel>
                                                                                         <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
@@ -432,6 +480,18 @@
                                                     <Button Classes="ghost" IsVisible="{Binding HasMore}" Content="{Binding MoreText}" Command="{Binding ShowMoreCommand}"
                                                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="12"
                                                             ToolTip.Tip="{x:Static res:WorkspaceStrings.Column_ShowAll_Tip}" AutomationProperties.Name="{Binding MoreText}" />
+                                                    <!-- Add a card: the new task takes this column's status and stays in this lane -->
+                                                    <Button Classes="ghost addcard" IsVisible="{Binding !IsAdding}" Command="{Binding StartAddCommand}"
+                                                            ToolTip.Tip="{x:Static res:WorkspaceStrings.Column_AddCard_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Column_AddCard}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <v:TodoIcon Kind="plus" Width="14" Height="14" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{x:Static res:WorkspaceStrings.Column_AddCard}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <TextBox Classes="field" IsVisible="{Binding IsAdding}" Text="{Binding AddText}" TextWrapping="Wrap" MinHeight="56" Padding="8,6"
+                                                             VerticalContentAlignment="Top" PlaceholderText="{x:Static res:WorkspaceStrings.Column_AddCard_Placeholder}"
+                                                             KeyDown="OnAddCardKeyDown" LostFocus="OnAddCardLostFocus" AttachedToVisualTree="OnAddCardShown" PastingFromClipboard="OnAddCardPaste"
+                                                             AutomationProperties.Name="{x:Static res:WorkspaceStrings.Column_AddCard}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -442,6 +502,10 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+            <!-- Above the board while a card is dragged: the card under the pointer, and the line where it will land -->
+            <Canvas x:Name="BoardDragLayer" Grid.Row="2" IsHitTestVisible="False" ClipToBounds="True">
+                <Border x:Name="BoardDropLine" Height="3" CornerRadius="1.5" IsVisible="False" Background="{DynamicResource accent-brand-500}" />
+            </Canvas>
 
             <!-- Status bar: small parts that say something at a glance and do something on a click. A part with nothing to
                  say is hidden, so a quiet sheet has a quiet bar. The last action shows in place of the left parts for a few

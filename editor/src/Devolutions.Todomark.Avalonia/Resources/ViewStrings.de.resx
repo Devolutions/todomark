@@ -51,7 +51,7 @@
   <data name="Lane_Category" xml:space="preserve"><value>Kategorie</value></data>
   <data name="Lane_Person" xml:space="preserve"><value>Person</value></data>
   <data name="View_List_Desc" xml:space="preserve"><value>Die ganze Datei. Aufgaben als Zeilen eingeben, die mit [ ] beginnen.</value></data>
-  <data name="View_Board_Desc" xml:space="preserve"><value>Eine Spalte pro Status. Klick auf das Kästchen erledigt die Aufgabe, Rechtsklick wählt einen Status; Strg+← → verschiebt eine Karte, 1…6 färben sie.</value></data>
+  <data name="View_Board_Desc" xml:space="preserve"><value>Eine Spalte pro Status. Klick auf das Kästchen erledigt die Aufgabe; Karte ziehen verschiebt sie; Rechtsklick auf eine Karte wählt Status, Verwerfen oder Löschen; 1…6 setzen oder entfernen eine Farbe auf der Karte unter dem Zeiger.</value></data>
   <data name="View_Today_Desc" xml:space="preserve"><value>Für heute markierte Aufgaben (Strg+T) und bald fällige Vorschläge.</value></data>
   <data name="View_Planned_Desc" xml:space="preserve"><value>Offene Aufgaben mit Fälligkeit (-&gt; date), nach Fälligkeit geordnet.</value></data>
   <data name="View_Important_Desc" xml:space="preserve"><value>Offene Aufgaben mit Priorität (!, !! oder !!!).</value></data>
@@ -292,4 +292,8 @@
   <data name="Panel_Color_None" xml:space="preserve"><value>Keine</value></data>
   <data name="Status_Card_Reordered" xml:space="preserve"><value>Karte verschoben</value></data>
   <data name="Status_Card_Dropped" xml:space="preserve"><value>Karte verworfen</value></data>
+  <data name="Card_Drop" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="Card_Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Status_Card_Deleted" xml:space="preserve"><value>Karte gelöscht</value></data>
+  <data name="Status_Cards_Deleted" xml:space="preserve"><value>{0} gelöscht</value></data>
 </root>

@@ -70,6 +70,26 @@ public static class WorkspaceStrings
 
     public static string Column_ShowAll_Tip => Get("Column_ShowAll_Tip");
 
+    public static string Column_AddCard => Get("Column_AddCard");
+
+    public static string Column_AddCard_Tip => Get("Column_AddCard_Tip");
+
+    public static string Column_AddCard_Placeholder => Get("Column_AddCard_Placeholder");
+
+    public static string Board_Sections_All => Get("Board_Sections_All");
+
+    public static string Board_Sections_Some => Get("Board_Sections_Some");
+
+    public static string Board_Sections_Tip => Get("Board_Sections_Tip");
+
+    public static string Board_Sections_New => Get("Board_Sections_New");
+
+    public static string Board_Sections_NewPlaceholder => Get("Board_Sections_NewPlaceholder");
+
+    public static string Board_Section_Added => Get("Board_Section_Added");
+
+    public static string Board_Section_Exists => Get("Board_Section_Exists");
+
     public static string StatusBar_Open_Tip => Get("StatusBar_Open_Tip");
 
     public static string StatusBar_Progress_Tip => Get("StatusBar_Progress_Tip");
@@ -269,6 +289,8 @@ public static class WorkspaceStrings
     public static string Shortcut_ThisList => Get("Shortcut_ThisList");
 
     public static string Hint_NotList => Get("Hint_NotList");
+
+    public static string Hint_Board => Get("Hint_Board");
 
     public static string Hint_Header => Get("Hint_Header");
 

@@ -35,6 +35,16 @@
   <data name="Card_Edit_Tip" xml:space="preserve"><value>Clic pour sélectionner, re-clic pour modifier · E ou F2</value></data>
   <data name="Card_Progress_Tip" xml:space="preserve"><value>Avancement&#160;: @progress de la tâche, ou ses sous-tâches fermées</value></data>
   <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Afficher toutes les cartes de cette colonne</value></data>
+  <data name="Column_AddCard" xml:space="preserve"><value>Ajouter une carte</value></data>
+  <data name="Column_AddCard_Tip" xml:space="preserve"><value>Ajouter une tâche avec le statut de cette colonne, dans ce couloir</value></data>
+  <data name="Column_AddCard_Placeholder" xml:space="preserve"><value>Saisir un titre · Entrée l'ajoute, Échap ferme</value></data>
+  <data name="Board_Sections_All" xml:space="preserve"><value>Toutes les sections</value></data>
+  <data name="Board_Sections_Some" xml:space="preserve"><value>{0} sections sur {1}</value></data>
+  <data name="Board_Sections_Tip" xml:space="preserve"><value>Choisir les sections affichées sur le tableau</value></data>
+  <data name="Board_Sections_New" xml:space="preserve"><value>Nouvelle section…</value></data>
+  <data name="Board_Sections_NewPlaceholder" xml:space="preserve"><value>Nom de la section · Entrée l'ajoute, Échap ferme</value></data>
+  <data name="Board_Section_Added" xml:space="preserve"><value>Section ajoutée&#160;: {0}</value></data>
+  <data name="Board_Section_Exists" xml:space="preserve"><value>Une section porte déjà ce nom&#160;: {0}</value></data>
   <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Afficher les tâches ouvertes</value></data>
   <data name="StatusBar_Progress_Tip" xml:space="preserve"><value>Terminées sur l'ensemble des tâches</value></data>
   <data name="StatusBar_Doing_Tip" xml:space="preserve"><value>Afficher les tâches en cours</value></data>
@@ -135,6 +145,7 @@
   <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Maj+F1, Ctrl+/</value></data>
   <data name="Shortcut_ThisList" xml:space="preserve"><value>Cette liste</value></data>
   <data name="Hint_NotList" xml:space="preserve"><value>Cliquez sur une case pour terminer · clic droit pour choisir un statut · cliquez sur une tâche pour la modifier ici · Échap ferme la vue</value></data>
+  <data name="Hint_Board" xml:space="preserve"><value>Cliquez sur une case pour terminer · glissez une carte pour la déplacer · clic droit sur une carte pour son statut, Abandonner ou Supprimer · 1…6 colorent la carte sous le pointeur · cliquez sur une carte pour la modifier</value></data>
   <data name="Hint_Header" xml:space="preserve"><value>Paramètres de la liste&#160;: statuts, couloirs du tableau et vues enregistrées. F1 les explique.</value></data>
   <data name="Hint_Task" xml:space="preserve"><value>Tâche · Ctrl+Entrée terminé · Ctrl+T aujourd'hui · Tab sous-tâche · Alt+↑↓ déplacer · Entrée nouvelle tâche</value></data>
   <data name="Hint_Section" xml:space="preserve"><value>Section · Entrée ajoute une tâche dessous</value></data>

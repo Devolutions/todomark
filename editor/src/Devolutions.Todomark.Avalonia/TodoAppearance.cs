@@ -61,6 +61,13 @@ public static class TodoAppearance
 
     public static bool HideSections { get; private set; }
 
+    // What Delete does to a card on the board: drop it (the default, the line stays and can be reopened) or delete it.
+    public const string DeleteKeyDrop = "drop";
+
+    public const string DeleteKeyDelete = "delete";
+
+    public static string DeleteKey { get; set; } = DeleteKeyDrop;
+
     public static event EventHandler? ViewsChanged;
 
     public static void LoadHiddenViews(bool board, bool sections)

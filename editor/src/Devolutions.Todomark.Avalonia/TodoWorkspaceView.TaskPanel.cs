@@ -354,12 +354,6 @@ public sealed partial class TodoWorkspaceView
         this.panelLinesTitle.Text = one ? ViewStrings.Panel_Lines_One : Fmt(ViewStrings.Panel_Lines_Other, tasks.Count);
         this.panelLines.Text = string.Join("\n", this.panelTargets.Select(i => doc.Lines[i].Trim()));
 
-        T? Shared<T>(Func<TodoTask, T> value)
-        {
-            T v = value(first);
-            return tasks.All(t => EqualityComparer<T>.Default.Equals(value(t), v)) ? v : default;
-        }
-
         bool Same<T>(Func<TodoTask, T> value) => tasks.All(t => EqualityComparer<T>.Default.Equals(value(t), value(first)));
 
         if (one)
@@ -393,14 +387,13 @@ public sealed partial class TodoWorkspaceView
              On: priority == level,
              Apply: (Action)(() => this.PanelBulk(TodoBulkAction.Priority, level.ToString(CultureInfo.InvariantCulture))))))));
 
-        // Colour: the same six as the board, with its keys.
-        string? color = Shared(TodoTaskStyle.Color);
-        bool colorSame = Same(TodoTaskStyle.Color);
+        // Colour: the same six as the board, with its keys. A task holds several, so each swatch is a switch, on when
+        // every task has that colour.
         WrapPanel swatches = new() { ItemSpacing = 8, LineSpacing = 8 };
         for (int i = 0; i < TodoTaskStyle.Colors.Length; i++)
         {
             string key = TodoTaskStyle.Colors[i];
-            bool on = colorSame && string.Equals(color, key, StringComparison.OrdinalIgnoreCase);
+            bool on = tasks.All(t => TodoTaskStyle.HasColor(t, key));
             Button swatch = new()
             {
                 Width = 26,
@@ -418,7 +411,7 @@ public sealed partial class TodoWorkspaceView
             swatches.Children.Add(swatch);
         }
 
-        Button noColor = this.PanelChip(ViewStrings.Panel_Color_None, null, null, colorSame && color == null);
+        Button noColor = this.PanelChip(ViewStrings.Panel_Color_None, null, null, tasks.All(static t => TodoTaskStyle.ColorsOf(t).Count == 0));
         noColor.Click += (_, _) => this.PanelBulk(TodoBulkAction.Color, TodoUpdate.None);
         swatches.Children.Add(noColor);
         this.panelFields.Children.Add(this.PanelField(ViewStrings.Panel_Color, null, swatches));

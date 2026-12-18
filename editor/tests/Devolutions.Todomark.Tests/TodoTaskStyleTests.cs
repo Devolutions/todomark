@@ -48,16 +48,19 @@ public sealed class TodoTaskStyleTests
     }
 
     [Fact]
-    public void AColourKeyReplacesTheColourAndTheSameKeyRemovesIt()
+    public void AColourKeyAddsTheColourBesideTheOthersAndTheSameKeyRemovesIt()
     {
         TodoDocument doc = TodoParser.Parse("[ ] A @color=red\n[ ] B\n");
         List<string> both = TodoBulk.Apply(doc, [0, 1], TodoBulkAction.Color, "green", "me", Now)!;
-        Assert.Equal("[ ] A @color=green", both[0]);
+        Assert.Equal("[ ] A @color=red @color=green", both[0]);
         Assert.Equal("[ ] B @color=green", both[1]);
+        Assert.Equal(["red", "green"], TodoTaskStyle.ColorsOf(First(both[0] + "\n")));
 
         List<string> off = TodoBulk.Apply(TodoParser.Parse(both, "\n"), [0, 1], TodoBulkAction.Color, "green", "me", Now)!;
-        Assert.Equal("[ ] A", off[0]);
+        Assert.Equal("[ ] A @color=red", off[0]);
         Assert.Equal("[ ] B", off[1]);
+
+        Assert.Equal("[ ] A", TodoBulk.Apply(TodoParser.Parse(both, "\n"), [0], TodoBulkAction.Color, "none", "me", Now)![0]);
 
         Assert.Null(TodoBulk.Apply(doc, [0], TodoBulkAction.Color, "pink", "me", Now));
         Assert.Equal("[ ] A", TodoBulk.Apply(doc, [0], TodoBulkAction.Color, "none", "me", Now)![0]);
@@ -91,7 +94,7 @@ public sealed class TodoTaskStyleTests
         Assert.Equal(doc.Lines[0], TodoBulk.Apply(doc, [0], TodoBulkAction.Progress, "none", "me", Now)![0]);
 
         TodoDocument both = TodoParser.Parse("[ ] A @color=pink @color=red  two  spaces\n");
-        Assert.Equal("[ ] A @color=pink @color=blue  two  spaces", TodoBulk.Apply(both, [0], TodoBulkAction.Color, "blue", "me", Now)![0]);
+        Assert.Equal("[ ] A @color=pink @color=red  two  spaces @color=blue", TodoBulk.Apply(both, [0], TodoBulkAction.Color, "blue", "me", Now)![0]);
         Assert.Equal("[ ] A @color=pink  two  spaces", TodoBulk.Apply(both, [0], TodoBulkAction.Color, "none", "me", Now)![0]);
     }
 

@@ -51,7 +51,7 @@
   <data name="Lane_Category" xml:space="preserve"><value>category</value></data>
   <data name="Lane_Person" xml:space="preserve"><value>person</value></data>
   <data name="View_List_Desc" xml:space="preserve"><value>The whole file. Type tasks as lines starting with [ ].</value></data>
-  <data name="View_Board_Desc" xml:space="preserve"><value>One column per status. Click a box for done, right-click it to choose a status; Ctrl+← → moves a card, 1…6 colour it.</value></data>
+  <data name="View_Board_Desc" xml:space="preserve"><value>One column per status. Click a box for done; drag a card to move it; right-click a card for its status, Drop or Delete; 1…6 add or remove a colour on the card under the pointer.</value></data>
   <data name="View_Today_Desc" xml:space="preserve"><value>Tasks marked for today (Ctrl+T), and suggestions due soon.</value></data>
   <data name="View_Planned_Desc" xml:space="preserve"><value>Open tasks with a due date (-&gt; date), by when they are due.</value></data>
   <data name="View_Important_Desc" xml:space="preserve"><value>Open tasks with a priority (!, !! or !!!).</value></data>
@@ -292,4 +292,8 @@
   <data name="Panel_Color_None" xml:space="preserve"><value>None</value></data>
   <data name="Status_Card_Reordered" xml:space="preserve"><value>Card moved</value></data>
   <data name="Status_Card_Dropped" xml:space="preserve"><value>Card dropped</value></data>
+  <data name="Card_Drop" xml:space="preserve"><value>Drop</value></data>
+  <data name="Card_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Status_Card_Deleted" xml:space="preserve"><value>Card deleted</value></data>
+  <data name="Status_Cards_Deleted" xml:space="preserve"><value>Deleted {0}</value></data>
 </root>

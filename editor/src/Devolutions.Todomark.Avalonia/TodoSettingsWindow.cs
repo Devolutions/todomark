@@ -49,6 +49,9 @@ public interface ITodoAppSettings
     bool HideBoard { get; set; }
 
     bool HideSections { get; set; }
+
+    // TodoAppearance.DeleteKeyDrop or DeleteKeyDelete.
+    string DeleteKey { get; set; }
 }
 
 // The settings window, in one of two kinds that never mix. A sheet's settings are saved in its header (everyone who opens
@@ -104,6 +107,8 @@ public sealed class TodoSettingsWindow : Window
     private bool hideBoard;
     private bool hideSections;
 
+    private string deleteKey = TodoAppearance.DeleteKeyDrop;
+
     private bool minimizeToTray;
 
     private string quickAddHotKey = TodoHotKey.Default;
@@ -143,6 +148,7 @@ public sealed class TodoSettingsWindow : Window
         this.sheetDefaults = new(App?.SheetDefaults ?? [], StringComparer.OrdinalIgnoreCase);
         this.hideBoard = App?.HideBoard ?? false;
         this.hideSections = App?.HideSections ?? false;
+        this.deleteKey = App?.DeleteKey ?? TodoAppearance.DeleteKeyDrop;
         this.minimizeToTray = App?.MinimizeToTray ?? true;
         this.quickAddHotKey = App?.QuickAddHotKey ?? TodoHotKey.Default;
         this.startWithWindows = App?.StartWithWindows ?? false;
@@ -406,6 +412,8 @@ public sealed class TodoSettingsWindow : Window
             App.HideBoard = this.hideBoard;
             App.HideSections = this.hideSections;
             TodoAppearance.LoadHiddenViews(this.hideBoard, this.hideSections);
+            App.DeleteKey = this.deleteKey;
+            TodoAppearance.DeleteKey = this.deleteKey;
             App.MinimizeToTray = this.minimizeToTray;
 
             if (App.StartupMode == "app")
@@ -892,6 +900,8 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
         p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_Mark_Name, SettingsStrings.Behaviour_Mark_Desc, () => this.sheetDefaults.GetValueOrDefault(TodoSettings.DoneMark, "off"), v => this.sheetDefaults[TodoSettings.DoneMark] = v, ("off", SettingsStrings.Option_Off), ("date", SettingsStrings.Closed_Mark_Date), ("datetime", SettingsStrings.Closed_Mark_DateTime)));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Board_Name, SettingsStrings.Behaviour_Board_Desc, () => !this.hideBoard, v => this.hideBoard = !v));
+        p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_DeleteKey_Name, SettingsStrings.Behaviour_DeleteKey_Desc, () => this.deleteKey, v => this.deleteKey = v,
+            (TodoAppearance.DeleteKeyDrop, SettingsStrings.Behaviour_DeleteKey_Drop), (TodoAppearance.DeleteKeyDelete, SettingsStrings.Behaviour_DeleteKey_Delete)));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Sections_Name, SettingsStrings.Behaviour_Sections_Desc, () => !this.hideSections, v => this.hideSections = !v));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
 

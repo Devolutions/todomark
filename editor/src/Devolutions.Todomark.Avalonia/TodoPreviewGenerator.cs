@@ -330,7 +330,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     }
 
     // A twin tag (@due=, @priority=, @who= ...) is drawn like its shorthand, so both spellings look the same.
-    private static TodoMarkerType DrawnAs(TodoMarker marker)
+    internal static TodoMarkerType DrawnAs(TodoMarker marker)
     {
         if (marker.Type != TodoMarkerType.Tag || marker.Value is not { Length: > 0 } value)
         {

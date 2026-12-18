@@ -408,6 +408,14 @@ public static class SettingsStrings
 
     public static string Behaviour_Board_Desc => Get("Behaviour_Board_Desc");
 
+    public static string Behaviour_DeleteKey_Name => Get("Behaviour_DeleteKey_Name");
+
+    public static string Behaviour_DeleteKey_Desc => Get("Behaviour_DeleteKey_Desc");
+
+    public static string Behaviour_DeleteKey_Drop => Get("Behaviour_DeleteKey_Drop");
+
+    public static string Behaviour_DeleteKey_Delete => Get("Behaviour_DeleteKey_Delete");
+
     public static string Behaviour_Sections_Name => Get("Behaviour_Sections_Name");
 
     public static string Behaviour_Sections_Desc => Get("Behaviour_Sections_Desc");

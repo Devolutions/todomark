@@ -366,7 +366,7 @@ public partial class TodoWorkspaceView : UserControl
 
         if (!this.viewModel.IsListView)
         {
-            this.viewModel.ContextHint = WorkspaceStrings.Hint_NotList;
+            this.viewModel.ContextHint = this.viewModel.IsBoardView ? WorkspaceStrings.Hint_Board : WorkspaceStrings.Hint_NotList;
             this.viewModel.CaretPlace = string.Empty;
             this.viewModel.SelectionText = string.Empty;
             return;
@@ -651,6 +651,88 @@ public partial class TodoWorkspaceView : UserControl
         {
             this.viewModel.CancelEdit(row);
             e.Handled = true;
+        }
+    }
+
+    // The box opens on a click of "Add a card", and opens again in the rebuilt board after each card: focus it both times.
+    private void OnAddCardShown(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (sender is not TextBox box)
+        {
+            return;
+        }
+
+        if (box.IsVisible)
+        {
+            Dispatcher.UIThread.Post(() => box.Focus());
+        }
+
+        box.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == IsVisibleProperty && box.IsVisible)
+            {
+                Dispatcher.UIThread.Post(() => box.Focus());
+            }
+        };
+    }
+
+    private void OnAddCardKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not Control { DataContext: TodoBoardColumnViewModel column } || this.viewModel == null)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
+        {
+            this.viewModel.AddCard(column);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            this.viewModel.CloseAddCard(column, add: false);
+            this.BoardScroller.Focus();
+            e.Handled = true;
+        }
+    }
+
+    // The box is one line, so a paste would keep only the first. Several lines make one card each, in one edit; one line
+    // is pasted at the caret as usual. The box's own text around the caret goes with the pasted lines.
+    private async void OnAddCardPaste(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: TodoBoardColumnViewModel column } box || this.viewModel == null)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        IClipboard? clipboard = (e as PastingFromClipboardEventArgs)?.Clipboard ?? TopLevel.GetTopLevel(box)?.Clipboard;
+        if (clipboard == null || await clipboard.TryGetTextAsync() is not { Length: > 0 } pasted)
+        {
+            return;
+        }
+
+        string current = box.Text ?? string.Empty;
+        int start = Math.Clamp(Math.Min(box.SelectionStart, box.SelectionEnd), 0, current.Length);
+        int end = Math.Clamp(Math.Max(box.SelectionStart, box.SelectionEnd), start, current.Length);
+        string combined = current[..start] + pasted + current[end..];
+        List<string> lines = [.. combined.Split('\n').Select(static l => l.TrimEnd('\r').Trim()).Where(static l => l.Length > 0)];
+        if (lines.Count <= 1)
+        {
+            string single = pasted.Replace("\r", string.Empty, StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
+            box.Text = current[..start] + single + current[end..];
+            box.CaretIndex = start + single.Length;
+            return;
+        }
+
+        this.viewModel.AddCards(column, lines);
+    }
+
+    private void OnAddCardLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: TodoBoardColumnViewModel column } && this.viewModel != null && column.IsAdding)
+        {
+            this.viewModel.CloseAddCard(column, add: true);
         }
     }
 
@@ -1188,7 +1270,7 @@ public partial class TodoWorkspaceView : UserControl
     // ---------- the mouse: clicking a status box advances the status ----------
 
     // Left click on a box: every status of the file to choose from. Right click: done, or back to open.
-    private void ShowStatusMenu(Control target, TodoTask task, Action<char> apply, bool atPointer, Point? at = null)
+    private void ShowStatusMenu(Control target, TodoTask task, Action<char> apply, bool atPointer, Point? at = null, Action<MenuFlyout>? more = null)
     {
         MenuFlyout menu = new() { Placement = atPointer ? PlacementMode.Pointer : PlacementMode.BottomEdgeAlignedLeft };
         if (at is { } point)
@@ -1214,6 +1296,7 @@ public partial class TodoWorkspaceView : UserControl
             menu.Items.Add(item);
         }
 
+        more?.Invoke(menu);
         menu.ShowAt(target);
     }
 
@@ -1235,11 +1318,15 @@ public partial class TodoWorkspaceView : UserControl
         }
     }
 
-    // A row or a card: the status goes to every selected card when this one is among them.
-    private void ShowRowStatusMenu(Control at, TodoRowViewModel row)
+    // A row or a card: the status goes to every selected card when this one is among them. A card of this sheet also
+    // offers Drop and Delete, each with its key, so the choice the Delete key makes is visible where it is made.
+    private void ShowRowStatusMenu(Control at, TodoRowViewModel row, bool atPointer = false)
     {
         // A row of another open sheet changes alone: the selection's line numbers are this sheet's.
         List<int> targets = row.Owner == null ? this.StatusTargets(row.Task.Line, fromEditor: false) : [];
+        Action<MenuFlyout>? removal = this.viewModel!.IsBoardView && row.Owner == null
+            ? menu => this.AddCardRemovalItems(menu, targets.Count > 0 ? targets : [row.Task.Line], row.Task.Line)
+            : null;
         this.ShowStatusMenu(at, row.Task, c =>
         {
             if (targets.Count > 0)
@@ -1250,7 +1337,35 @@ public partial class TodoWorkspaceView : UserControl
             {
                 this.viewModel!.SetRowStatus(row, c);
             }
-        }, atPointer: false);
+        }, atPointer, more: removal);
+    }
+
+    private void AddCardRemovalItems(MenuFlyout menu, List<int> lines, int focusLine)
+    {
+        bool deletes = TodoAppearance.DeleteKey == TodoAppearance.DeleteKeyDelete;
+        menu.Items.Add(new Separator());
+        MenuItem drop = new() { Header = ViewStrings.Card_Drop, InputGesture = new KeyGesture(deletes ? Key.A : Key.Delete) };
+        drop.Click += (_, _) => this.DropCards(lines, focusLine);
+        menu.Items.Add(drop);
+        MenuItem delete = new() { Header = ViewStrings.Card_Delete, InputGesture = deletes ? new KeyGesture(Key.Delete) : null };
+        if (this.FindBrush("accent-danger-500") is { } danger)
+        {
+            delete.Foreground = danger;
+        }
+
+        delete.Click += (_, _) => this.DeleteCards(lines);
+        menu.Items.Add(delete);
+    }
+
+    // Right-click anywhere on a card: its menu at the pointer. The box keeps its own right-click, which opens the same menu.
+    private void OnCardContext(object? sender, ContextRequestedEventArgs e)
+    {
+        if (sender is Border { DataContext: TodoRowViewModel row } card && this.viewModel != null
+            && (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Button>().Any(static b => b.Classes.Contains("box") || b.Classes.Contains("badge")) != true)
+        {
+            this.ShowRowStatusMenu(card, row, atPointer: e.TryGetPosition(card, out _));
+            e.Handled = true;
+        }
     }
 
     // A task line in the list: the status goes to every selected task when the line is part of a selection of several.

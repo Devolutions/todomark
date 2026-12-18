@@ -75,6 +75,12 @@ public sealed record TodoCardChip(string Text, string Tip, string? Icon = null, 
     public bool HasIcon => this.Icon != null;
 }
 
+// A tag on a card, as the list draws it: purple, or the colour picked for tags in Appearance > Badge colours.
+public sealed record TodoCardTag(string Text, global::Avalonia.Media.IBrush? Foreground, global::Avalonia.Media.IBrush? Background)
+{
+    public bool IsCustom => this.Foreground != null;
+}
+
 public sealed record TodoCardPerson(string Name)
 {
     public string Initials => this.Name.Length <= 2 ? this.Name.ToUpperInvariant() : this.Name[..2].ToUpperInvariant();
@@ -97,9 +103,10 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public static global::Avalonia.Media.IBrush? BrushOf(string? color) => color != null && ColorBrushes.TryGetValue(color, out global::Avalonia.Media.IBrush? brush) ? brush : null;
 
-    public global::Avalonia.Media.IBrush? ColorBrush => BrushOf(TodoTaskStyle.Color(this.Task));
+    // One pill per colour, in the order the line writes them.
+    public List<global::Avalonia.Media.IBrush> ColorBrushList => [.. TodoTaskStyle.ColorsOf(this.Task).Select(BrushOf).OfType<global::Avalonia.Media.IBrush>()];
 
-    public bool HasColor => this.ColorBrush != null;
+    public bool HasColor => TodoTaskStyle.ColorsOf(this.Task).Count > 0;
 
     // The written @progress, else the share of closed subtasks.
     public int Progress => TodoTaskStyle.ShownProgress(this.Task) ?? 0;
@@ -183,6 +190,29 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
     }
 
     public bool HasChips => this.Chips.Count > 0;
+
+    // The task's own tags (@backend, @sprint=3), which the title leaves out. Left out here too: a tag used as a word in
+    // the sentence (it stays in the title), and the ones the card shows another way (colours, progress, a field's twin
+    // such as @due=) or the list draws as faint stamps (@done, @from).
+    public IReadOnlyList<TodoCardTag> Tags
+    {
+        get
+        {
+            global::Avalonia.Media.Color? custom = TodoAppearance.ColorFor("Tag");
+            global::Avalonia.Media.IBrush? fore = custom is { } c ? new global::Avalonia.Media.SolidColorBrush(c) : null;
+            global::Avalonia.Media.IBrush? back = custom is { } w ? new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromArgb(0x2E, w.R, w.G, w.B)) : null;
+            return [.. this.Task.Markers.Where(this.IsCardTag).Select(m => new TodoCardTag(m.Raw, fore, back))];
+        }
+    }
+
+    public bool HasTags => this.Tags.Count > 0;
+
+    private bool IsCardTag(TodoMarker marker) => marker is { Type: TodoMarkerType.Tag, Name: { } name }
+        && TodoPreviewGenerator.DrawnAs(marker) == TodoMarkerType.Tag
+        && !(name.Equals("color", StringComparison.OrdinalIgnoreCase) && TodoTaskStyle.IsColor(marker.Value))
+        && !(name.Equals("progress", StringComparison.OrdinalIgnoreCase) && TodoTaskStyle.ProgressOf(marker.Value) >= 0)
+        && !name.Equals("done", StringComparison.OrdinalIgnoreCase) && !name.Equals("from", StringComparison.OrdinalIgnoreCase)
+        && !(marker.Value == null && TodoParser.IsInSentence(this.Task.Text, marker, this.Task.Markers));
     private bool isEditing;
 
     private string editText = string.Empty;
@@ -204,6 +234,12 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     // The task's line when the edit began: the edit is written back only to that same line.
     public string? EditOriginal { get; set; }
+
+    // A board card edits its words without its @color tags (the card shows them as pills): what the box held at the
+    // start, and the colours put back on save.
+    public string? EditShown { get; set; }
+
+    public List<string> EditColors { get; set; } = [];
 
     public int Line => this.Task.Line;
 
@@ -334,7 +370,7 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
     }
 }
 
-public sealed class TodoBoardColumnViewModel
+public sealed class TodoBoardColumnViewModel : ObservableObject
 {
     // A closed column (done, dropped) shows this many cards at first, and this many more each time it is asked: a card
     // costs a few hundred kilobytes, so building thousands of done ones takes seconds and gigabytes.
@@ -342,14 +378,21 @@ public sealed class TodoBoardColumnViewModel
 
     public const int ClosedPage = 100;
 
-    public TodoBoardColumnViewModel(TodoBoardColumn column, IReadOnlyList<TodoTask> tasks, Func<TodoTask, TodoRowViewModel> row, int closedShown = ClosedLimit, Action? showMore = null)
+    private bool isAdding;
+
+    private string addText = string.Empty;
+
+    public TodoBoardColumnViewModel(TodoBoardColumn column, IReadOnlyList<TodoTask> tasks, Func<TodoTask, TodoRowViewModel> row, int closedShown = ClosedLimit, Action? showMore = null, string lane = "", Action<TodoBoardColumnViewModel>? startAdd = null)
     {
+        this.Lane = lane;
+        this.StartAddCommand = new RelayCommand(_ => startAdd?.Invoke(this));
         this.Name = column.Status.Name + "  [" + column.Status.Char + "]";
         this.Status = column.Status.Char;
         this.StatusName = column.Status.Name;
         // A closed column lists the most recently closed first (by @done; undated ones after, in file order), so its first
         // cards are the last ones done.
         bool closed = column.Status.Kind == TodoStatusKind.Closed;
+        this.IsClosed = closed;
         IEnumerable<TodoTask> ordered = closed ? tasks.OrderByDescending(static t => TodoArchive.ClosedAt(t) ?? DateTime.MinValue) : tasks;
         int shown = closed ? Math.Min(tasks.Count, closedShown) : tasks.Count;
         this.Rows = [.. ordered.Take(shown).Select(row)];
@@ -374,6 +417,27 @@ public sealed class TodoBoardColumnViewModel
     public string MoreText => Fmt(ViewStrings.Board_ShowMore, Math.Min(ClosedPage, this.Total - this.Rows.Count).ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
 
     public System.Windows.Input.ICommand ShowMoreCommand { get; }
+
+    public string Lane { get; }
+
+    public bool IsClosed { get; }
+
+    // Lane and status: the same column again after the board is rebuilt.
+    public string Key => this.Lane + "\n" + this.Status;
+
+    public bool IsAdding
+    {
+        get => this.isAdding;
+        set => this.SetProperty(ref this.isAdding, value);
+    }
+
+    public string AddText
+    {
+        get => this.addText;
+        set => this.SetProperty(ref this.addText, value);
+    }
+
+    public System.Windows.Input.ICommand StartAddCommand { get; }
 }
 
 public sealed class TodoBoardLaneViewModel(string name, IEnumerable<TodoBoardColumnViewModel> columns)
@@ -942,14 +1006,11 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.SetText(string.Join(eol, lines));
     }
 
-    public void SetTaskStatus(TodoTask task, char status) => this.Apply(TodoActions.SetStatus(this.document, task, status, this.Me, this.Now));
-
-    public void ToggleDone(TodoTask task) => this.Apply(TodoActions.ToggleDone(this.document, task, this.Me, this.Now));
-
-    // False when there was nothing to reorder (a subtask, or dropped on itself).
-    public bool MoveTaskNextTo(TodoTask task, TodoTask target, bool after)
+    // A card dropped on the board: into that column's lane and status, beside a card when one is given. False when
+    // nothing changed.
+    public bool MoveCard(TodoRowViewModel row, string fromLane, TodoBoardColumnViewModel to, TodoTask? beside, bool after)
     {
-        if (TodoUpdate.MoveNextTo(this.document.Lines, task, target, after) is not { } lines)
+        if (TodoBoard.MoveCard(this.document, row.Task, fromLane, to.Lane, to.Status, beside, after, this.Me, this.Now) is not { } lines)
         {
             return false;
         }
@@ -957,6 +1018,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.Apply(lines);
         return true;
     }
+
+    public void DeleteTasks(IEnumerable<int> lines) => this.Apply(TodoActions.DeleteTasks(this.document, lines));
+
+    public void SetTaskStatus(TodoTask task, char status) => this.Apply(TodoActions.SetStatus(this.document, task, status, this.Me, this.Now));
+
+    public void ToggleDone(TodoTask task) => this.Apply(TodoActions.ToggleDone(this.document, task, this.Me, this.Now));
 
     // A task (with its subtasks) or lines dragged here from another sheet's tab: to this sheet's inbox.
     public void ReceiveLines(IReadOnlyList<string> block)
@@ -986,7 +1053,10 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
         string line = this.document.Lines[row.Line];
         (int _, int indent) = TodoParser.IndentOf(line);
-        row.EditText = line.Length > indent + 4 ? line[(indent + 4)..] : string.Empty;
+        string text = line.Length > indent + 4 ? line[(indent + 4)..] : string.Empty;
+        row.EditColors = this.IsBoardView ? TodoTaskStyle.ColorsOf(row.Task) : [];
+        row.EditText = row.EditColors.Count > 0 ? TodoTaskStyle.RemoveColor(text, null) : text;
+        row.EditShown = row.EditText;
         row.EditOriginal = line;
         row.IsEditing = true;
     }
@@ -1018,9 +1088,17 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             return;
         }
 
+        // Unchanged words leave the line as it was, colours where the user wrote them; edited ones get the colours back
+        // at the end.
+        if (row.EditColors.Count > 0 && row.EditText.Trim() == row.EditShown?.Trim())
+        {
+            this.RefreshIfDeferred();
+            return;
+        }
+
         string line = lines[row.Line];
         (int _, int indent) = TodoParser.IndentOf(line);
-        string text = row.EditText.Trim();
+        string text = row.EditColors.Aggregate(row.EditText.Trim(), TodoTaskStyle.AddColor);
         string updated = line[..Math.Min(line.Length, indent + 3)] + (text.Length > 0 ? " " + text : string.Empty);
         if (updated != line)
         {
@@ -1194,6 +1272,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.Sections.AddRange(outline.Skip(at).Select(static e => new TodoSectionItem(e)));
 
         this.OnPropertyChanged(nameof(this.HasSections));
+        this.OnPropertyChanged(nameof(this.BoardSectionsLabel));
         this.OnPropertyChanged(nameof(this.ShowSectionList));
         this.SectionsChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -1242,6 +1321,116 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     // it shows the first ClosedLimit.
     private readonly Dictionary<string, int> closedShown = [];
 
+    // The column whose "Add a card" box is open; it stays open after each card, as in Trello, until Esc or a click away.
+    private string? addingCardKey;
+
+    private void StartAddCard(TodoBoardColumnViewModel column)
+    {
+        foreach (TodoBoardColumnViewModel other in this.Lanes.SelectMany(static l => l.Columns))
+        {
+            other.IsAdding = other == column;
+        }
+
+        this.addingCardKey = column.Key;
+    }
+
+    // The sections the board leaves out, by name; kept by the app per sheet, never written into the file.
+    private readonly HashSet<string> hiddenBoardSections = new(StringComparer.OrdinalIgnoreCase);
+
+    public IReadOnlyCollection<string> HiddenBoardSections => this.hiddenBoardSections;
+
+    public List<string> BoardSectionNames => TodoBoard.SectionNames(this.document);
+
+    public string BoardSectionsLabel
+    {
+        get
+        {
+            List<string> names = this.BoardSectionNames;
+            int shown = names.Count(n => !this.hiddenBoardSections.Contains(n));
+            return shown == names.Count ? WorkspaceStrings.Board_Sections_All : Fmt(WorkspaceStrings.Board_Sections_Some, shown, names.Count);
+        }
+    }
+
+    public bool IsBoardSectionShown(string name) => !this.hiddenBoardSections.Contains(name);
+
+    public void SetHiddenBoardSections(IEnumerable<string> names)
+    {
+        this.hiddenBoardSections.Clear();
+        this.hiddenBoardSections.UnionWith(names);
+        this.OnBoardSectionsChanged();
+    }
+
+    public void ShowBoardSection(string name, bool shown)
+    {
+        if (shown ? this.hiddenBoardSections.Remove(name) : this.hiddenBoardSections.Add(name))
+        {
+            this.OnBoardSectionsChanged();
+        }
+    }
+
+    // A new section goes at the end of the sheet and shows on the board at once, even if one of that name was hidden.
+    public bool AddSection(string name)
+    {
+        string title = name.Trim().TrimStart('#').Trim();
+        if (TodoActions.AddSection(this.document, title) is not { } lines)
+        {
+            this.Status = title.Length == 0 ? ViewStrings.Bulk_TypeName : Fmt(WorkspaceStrings.Board_Section_Exists, title);
+            return false;
+        }
+
+        this.hiddenBoardSections.Remove(title);
+        this.Apply(lines);
+        this.OnBoardSectionsChanged();
+        this.Status = Undoable(Fmt(WorkspaceStrings.Board_Section_Added, title));
+        return true;
+    }
+
+    private void OnBoardSectionsChanged()
+    {
+        this.OnPropertyChanged(nameof(this.BoardSectionsLabel));
+        this.OnPropertyChanged(nameof(this.HiddenBoardSections));
+        if (this.IsBoardView)
+        {
+            this.RefreshGroups();
+        }
+    }
+
+    public void AddCard(TodoBoardColumnViewModel column) => this.AddCards(column, [column.AddText]);
+
+    // One card per text, in order, as one edit; blank texts are skipped.
+    public void AddCards(TodoBoardColumnViewModel column, IReadOnlyList<string> texts)
+    {
+        List<string> cards = [.. texts.Select(static t => t.Trim()).Where(static t => t.Length > 0)];
+        if (cards.Count == 0)
+        {
+            return;
+        }
+
+        column.AddText = string.Empty;
+        this.Apply(TodoBoard.AddCards(this.document, column.Lane, column.Status, cards, this.Me, this.Now));
+        this.Status = Fmt(ViewStrings.Status_AddedTo, column.Lane.Length > 0 ? column.Lane + " · " + column.StatusName : column.StatusName);
+    }
+
+    // Esc drops what was typed; a click away adds it first. The box of a board rebuilt since (after Enter) is gone
+    // already: its old column must not close the new one.
+    public void CloseAddCard(TodoBoardColumnViewModel column, bool add)
+    {
+        string text = column.AddText;
+        column.AddText = string.Empty;
+        column.IsAdding = false;
+        if (!this.Lanes.Any(l => l.Columns.Contains(column)))
+        {
+            return;
+        }
+
+        this.addingCardKey = null;
+        if (add && text.Trim().Length > 0)
+        {
+            column.AddText = text;
+            this.AddCard(column);
+        }
+    }
+
     private void RefreshGroups()
     {
         this.refreshAfterEdit = false;
@@ -1265,17 +1454,19 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                 return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image, WeekStartsSunday = sunday };
             }
 
-            foreach (TodoBoardLane lane in TodoBoard.Build(this.document))
+            foreach (TodoBoardLane lane in TodoBoard.Build(this.document, this.hiddenBoardSections))
             {
                 this.Lanes.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>
                 {
                     string key = lane.Name + "\n" + c.Status.Char;
                     int shown = this.closedShown.GetValueOrDefault(key, TodoBoardColumnViewModel.ClosedLimit);
-                    return new TodoBoardColumnViewModel(c, c.Tasks, Card, shown, () =>
+                    TodoBoardColumnViewModel column = new(c, c.Tasks, Card, shown, () =>
                     {
                         this.closedShown[key] = shown + TodoBoardColumnViewModel.ClosedPage;
                         this.RefreshGroups();
-                    });
+                    }, lane.Name, this.StartAddCard);
+                    column.IsAdding = column.Key == this.addingCardKey;
+                    return column;
                 })));
             }
 

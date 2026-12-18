@@ -204,6 +204,10 @@
   <data name="Link_AppSettings" xml:space="preserve"><value>App settings…</value></data>
   <data name="Behaviour_Board_Name" xml:space="preserve"><value>Show the board view</value></data>
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Turn it off to keep Board out of the side panel.</value></data>
+  <data name="Behaviour_DeleteKey_Name" xml:space="preserve"><value>Delete key on the board</value></data>
+  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Drop keeps the card in the file as a dropped task; Delete removes it. Right-click a card for the other one. Ctrl+Z undoes both.</value></data>
+  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Drop</value></data>
+  <data name="Behaviour_DeleteKey_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Show the sections list</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>The headings of the sheet, under the views in the side panel.</value></data>
   <data name="Closed_Mark_Name" xml:space="preserve"><value>Stamp the date when a task is closed</value></data>

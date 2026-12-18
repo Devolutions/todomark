@@ -35,6 +35,16 @@
   <data name="Card_Edit_Tip" xml:space="preserve"><value>Klicken zum Auswählen, erneut klicken zum Bearbeiten · E oder F2</value></data>
   <data name="Card_Progress_Tip" xml:space="preserve"><value>Fortschritt: @progress der Aufgabe oder ihre geschlossenen Unteraufgaben</value></data>
   <data name="Column_ShowAll_Tip" xml:space="preserve"><value>Alle Karten dieser Spalte anzeigen</value></data>
+  <data name="Column_AddCard" xml:space="preserve"><value>Karte hinzufügen</value></data>
+  <data name="Column_AddCard_Tip" xml:space="preserve"><value>Eine Aufgabe mit dem Status dieser Spalte in dieser Bahn hinzufügen</value></data>
+  <data name="Column_AddCard_Placeholder" xml:space="preserve"><value>Titel eingeben · Eingabe fügt hinzu, Esc schließt</value></data>
+  <data name="Board_Sections_All" xml:space="preserve"><value>Alle Abschnitte</value></data>
+  <data name="Board_Sections_Some" xml:space="preserve"><value>{0} von {1} Abschnitten</value></data>
+  <data name="Board_Sections_Tip" xml:space="preserve"><value>Abschnitte wählen, die das Board zeigt</value></data>
+  <data name="Board_Sections_New" xml:space="preserve"><value>Neuer Abschnitt…</value></data>
+  <data name="Board_Sections_NewPlaceholder" xml:space="preserve"><value>Name des Abschnitts · Eingabe fügt hinzu, Esc schließt</value></data>
+  <data name="Board_Section_Added" xml:space="preserve"><value>Abschnitt hinzugefügt: {0}</value></data>
+  <data name="Board_Section_Exists" xml:space="preserve"><value>Es gibt bereits einen Abschnitt namens {0}</value></data>
   <data name="StatusBar_Open_Tip" xml:space="preserve"><value>Die offenen Aufgaben anzeigen</value></data>
   <data name="StatusBar_Progress_Tip" xml:space="preserve"><value>Erledigt von allen Aufgaben</value></data>
   <data name="StatusBar_Doing_Tip" xml:space="preserve"><value>Die Aufgaben in Arbeit anzeigen</value></data>
@@ -135,6 +145,7 @@
   <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Umschalt+F1, Strg+/</value></data>
   <data name="Shortcut_ThisList" xml:space="preserve"><value>Diese Liste</value></data>
   <data name="Hint_NotList" xml:space="preserve"><value>Klick auf ein Feld: erledigt · Rechtsklick: Status wählen · Klick auf eine Aufgabe: hier bearbeiten · Esc schließt die Ansicht</value></data>
+  <data name="Hint_Board" xml:space="preserve"><value>Klick auf ein Feld: erledigt · Ziehen: Karte verschieben · Rechtsklick auf eine Karte: Status, Verwerfen oder Löschen · 1…6: Karte unter dem Zeiger färben · Klick auf eine Karte: bearbeiten</value></data>
   <data name="Hint_Header" xml:space="preserve"><value>Listeneinstellungen: Status, Board-Bahnen und gespeicherte Ansichten. F1 erklärt sie.</value></data>
   <data name="Hint_Task" xml:space="preserve"><value>Aufgabe · Strg+Eingabe erledigt · Strg+T heute · Tab Unteraufgabe · Alt+↑↓ verschieben · Eingabe neue Aufgabe</value></data>
   <data name="Hint_Section" xml:space="preserve"><value>Abschnitt · Eingabe fügt darunter eine Aufgabe hinzu</value></data>

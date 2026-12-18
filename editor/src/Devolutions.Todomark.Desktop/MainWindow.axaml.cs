@@ -73,6 +73,7 @@ public partial class MainWindow : Window
         Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont, this.settings.WordWrap);
         Devolutions.Todomark.Views.TodoAppearance.LoadHiddenStatusParts(this.settings.HiddenStatusParts);
         Devolutions.Todomark.Views.TodoAppearance.LoadHiddenViews(this.settings.HideBoard, this.settings.HideSections);
+        Devolutions.Todomark.Views.TodoAppearance.DeleteKey = this.settings.DeleteKey;
         Devolutions.Todomark.TodoSettings.AppDefaults = this.settings.SheetDefaults;
         Devolutions.Todomark.Views.TodoAppearance.LoadTaskPanel(this.settings.TaskPanel, this.settings.TaskPanelWidth);
         Devolutions.Todomark.Views.TodoAppearance.TaskPanelChanged += (_, _) =>
@@ -852,6 +853,7 @@ public partial class MainWindow : Window
 
                 existing.ViewModel.ShowRaw = state.Raw;
                 existing.ViewModel.ShowSidePanel = state.SidePanel;
+                existing.ViewModel.SetHiddenBoardSections(state.HiddenBoardSections);
                 existing.IsPinned = state.Pinned;
                 if (state.NoArchiveOffer)
                 {
@@ -1135,6 +1137,7 @@ public partial class MainWindow : Window
                 SidePanel = tab.ViewModel.ShowSidePanel,
                 Pinned = tab.IsPinned,
                 NoArchiveOffer = old?.NoArchiveOffer == true,
+                HiddenBoardSections = [.. tab.ViewModel.HiddenBoardSections],
                 Unknown = old?.Unknown,
             };
         }
@@ -1659,6 +1662,16 @@ public partial class MainWindow : Window
             set
             {
                 window.settings.HideSections = value;
+                window.settings.Save();
+            }
+        }
+
+        public string DeleteKey
+        {
+            get => window.settings.DeleteKey;
+            set
+            {
+                window.settings.DeleteKey = value;
                 window.settings.Save();
             }
         }
