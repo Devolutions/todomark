@@ -516,6 +516,7 @@ public partial class TodoWorkspaceView : UserControl
     {
         if (e.PropertyName == nameof(TodoWorkspaceViewModel.SearchText) && this.viewModel?.IsBoardView == true)
         {
+            this.panelBoardLine = -1;
             this.ClearBoardSelection();
         }
         else if (e.PropertyName == nameof(TodoWorkspaceViewModel.CurrentView) || e.PropertyName == nameof(TodoWorkspaceViewModel.ViewTitle))
