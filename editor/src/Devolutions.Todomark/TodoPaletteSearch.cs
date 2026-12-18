@@ -2,6 +2,7 @@ namespace Devolutions.Todomark;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 public enum TodoPaletteKind
@@ -55,7 +56,7 @@ public static class TodoPaletteSearch
 
         // "cafe" finds "Café": both sides lose their accents, one character for one, so the highlights stay in place.
         title = Fold(title);
-        text = Fold(text);
+        text = new string(Fold(text).Where(static c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray());
         string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0)
         {
@@ -183,8 +184,12 @@ public static class TodoPaletteSearch
         {
             if (chars[i] > 127 && char.IsLetter(chars[i]))
             {
+                // Only a letter plus accents: Korean syllables and the like decompose into other letters and stay whole.
                 string plain = chars[i].ToString().Normalize(System.Text.NormalizationForm.FormD);
-                chars[i] = plain[0];
+                if (plain.Length > 1 && plain.Skip(1).All(static c => CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark))
+                {
+                    chars[i] = plain[0];
+                }
             }
         }
 

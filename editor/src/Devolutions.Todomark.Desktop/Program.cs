@@ -21,9 +21,7 @@ internal static class Program
             args = args[1..];
         }
 
-        // "--software-render" anywhere: a way in when the window is black and Settings cannot be reached.
-        SoftwareRendering = Array.IndexOf(args, SoftwareRenderArgument) >= 0;
-        args = Array.FindAll(args, a => a != SoftwareRenderArgument);
+
 
         if (args.Length == 1 && args[0] == StartWithWindows.RemoveArgument)
         {
@@ -60,6 +58,11 @@ internal static class Program
 
             args = openArgs;
         }
+
+        // "--software-render" anywhere on a window start: a way in when the window is black and Settings cannot be reached.
+        // Only here, after the command line has run, so a command's own text or option values keep it.
+        SoftwareRendering = Array.IndexOf(args, SoftwareRenderArgument) >= 0;
+        args = Array.FindAll(args, a => a != SoftwareRenderArgument);
 
         args = ApplyLanguage(args);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
