@@ -87,4 +87,10 @@
   <data name="Strength_Short" xml:space="preserve"><value>Trop courte</value></data>
   <data name="Strength_Fair" xml:space="preserve"><value>Moyenne : quelques mots de plus aident</value></data>
   <data name="Strength_Good" xml:space="preserve"><value>Bonne</value></data>
+  <data name="Guide_RepoStep" xml:space="preserve"><value>a. Créez un dépôt privé</value></data>
+  <data name="Guide_RepoHelp" xml:space="preserve"><value>GitHub s&apos;ouvre avec le formulaire rempli : cliquez sur Create repository, puis copiez son nom ici, par exemple vous/todomark-library.</value></data>
+  <data name="Guide_RepoButton" xml:space="preserve"><value>Créer le dépôt sur GitHub</value></data>
+  <data name="Guide_TokenStep" xml:space="preserve"><value>b. Donnez à Todomark une clé pour ce dépôt</value></data>
+  <data name="Guide_TokenHelp" xml:space="preserve"><value>GitHub s&apos;ouvre avec le jeton prérempli. Sous Repository access, choisissez Only select repositories et sélectionnez todomark-library, puis cliquez sur Generate token et collez-le ici. Il dure un an ; Todomark vous dira quand en créer un nouveau.</value></data>
+  <data name="Guide_TokenButton" xml:space="preserve"><value>Créer la clé sur GitHub</value></data>
 </root>

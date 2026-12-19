@@ -27,8 +27,10 @@ internal static class SyncSettingsPage
 {
     public const string Name = "Sync";
 
-    // GitHub's form for a fine-grained token; the user picks the repository and "Contents: Read and write".
-    private const string TokenPage = "https://github.com/settings/personal-access-tokens/new";
+    // GitHub's forms, filled in from the link: a private repository named todomark-library, and a fine-grained token
+    // with Contents read and write for a year. No link parameter preselects the repository: the page says to pick it.
+    private const string RepoPage = "https://github.com/new?name=todomark-library&visibility=private&description=Todomark+sheets";
+    private const string TokenPage = "https://github.com/settings/personal-access-tokens/new?name=Todomark&description=Todomark+sync&expires_in=366&contents=write";
     private const string JoinPage = "https://github.com/signup";
     private const string SwitchPage = "https://github.com/logout";
 
@@ -95,16 +97,34 @@ internal static class SyncSettingsPage
 
         settings.SyncOptions.TryGetValue("owner", out string? owner);
         settings.SyncOptions.TryGetValue("repository", out string? repository);
-        TextBox repo = new() { Text = owner is null ? string.Empty : owner + "/" + repository, Width = 260, PlaceholderText = "owner/todomark", [AutomationProperties.NameProperty] = SyncStrings.Repo_Name };
+        TextBox repo = new() { Text = owner is null ? string.Empty : owner + "/" + repository, Width = 260, PlaceholderText = "you/todomark-library", [AutomationProperties.NameProperty] = SyncStrings.Repo_Name };
         bool hasToken = sync.Secrets.Has(GitHubSyncProvider.TokenSecret);
         TextBox token = new() { PasswordChar = '•', Width = 260, PlaceholderText = hasToken ? SyncStrings.Token_Kept : "github_pat_…", [AutomationProperties.NameProperty] = SyncStrings.Token_Name };
-        Button create = Link(SyncStrings.Token_Create);
-        create.Click += async (_, _) => await window.Launcher.LaunchUriAsync(new Uri(TokenPage));
-        StackPanel tokenPanel = new();
+        // Two short steps on GitHub, each opened with its form filled in, and what to copy back from each.
+        Button newRepo = new() { Content = SyncStrings.Guide_RepoButton };
+        newRepo.Click += async (_, _) => await window.Launcher.LaunchUriAsync(new Uri(RepoPage));
+        Button newToken = new() { Content = SyncStrings.Guide_TokenButton };
+        newToken.Click += async (_, _) => await window.Launcher.LaunchUriAsync(new Uri(TokenPage));
+        StackPanel tokenPanel = new() { Spacing = 4 };
+        tokenPanel.Children.Add(Heading(SyncStrings.Guide_RepoStep));
+        tokenPanel.Children.Add(Body(SyncStrings.Guide_RepoHelp));
+        tokenPanel.Children.Add(newRepo);
         tokenPanel.Children.Add(window.PageRow(SyncStrings.Repo_Name, SyncStrings.Repo_Desc, repo));
-        tokenPanel.Children.Add(window.PageRow(SyncStrings.Token_Name, SyncStrings.Token_Desc, token, create));
-        Expander useToken = new() { Header = SyncStrings.Guide_UseToken, Content = tokenPanel, IsExpanded = !GitHubSignIn.IsAvailable, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 4, 0, 0) };
-        githubPanel.Children.Add(useToken);
+        tokenPanel.Children.Add(Heading(SyncStrings.Guide_TokenStep));
+        tokenPanel.Children.Add(Body(SyncStrings.Guide_TokenHelp));
+        tokenPanel.Children.Add(newToken);
+        tokenPanel.Children.Add(window.PageRow(SyncStrings.Token_Name, SyncStrings.Token_Desc, token));
+        Expander useToken = new() { Header = SyncStrings.Guide_UseToken, IsExpanded = true, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 4, 0, 0) };
+        if (GitHubSignIn.IsAvailable)
+        {
+            useToken.IsExpanded = false;
+            useToken.Content = tokenPanel;
+            githubPanel.Children.Add(useToken);
+        }
+        else
+        {
+            githubPanel.Children.Add(tokenPanel);
+        }
         page.Children.Add(githubPanel);
 
         settings.SyncOptions.TryGetValue("path", out string? sharedPath);

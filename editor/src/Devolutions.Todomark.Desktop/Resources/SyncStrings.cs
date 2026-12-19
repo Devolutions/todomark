@@ -174,6 +174,18 @@ public static class SyncStrings
 
     public static string Strength_Good => Get("Strength_Good");
 
+    public static string Guide_RepoStep => Get("Guide_RepoStep");
+
+    public static string Guide_RepoHelp => Get("Guide_RepoHelp");
+
+    public static string Guide_RepoButton => Get("Guide_RepoButton");
+
+    public static string Guide_TokenStep => Get("Guide_TokenStep");
+
+    public static string Guide_TokenHelp => Get("Guide_TokenHelp");
+
+    public static string Guide_TokenButton => Get("Guide_TokenButton");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

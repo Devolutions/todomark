@@ -87,4 +87,10 @@
   <data name="Strength_Short" xml:space="preserve"><value>Too short</value></data>
   <data name="Strength_Fair" xml:space="preserve"><value>Fair: a few more words help</value></data>
   <data name="Strength_Good" xml:space="preserve"><value>Good</value></data>
+  <data name="Guide_RepoStep" xml:space="preserve"><value>a. Make a private repository</value></data>
+  <data name="Guide_RepoHelp" xml:space="preserve"><value>GitHub opens with the form filled in: click Create repository, then copy its name here, such as you/todomark-library.</value></data>
+  <data name="Guide_RepoButton" xml:space="preserve"><value>Create the repository on GitHub</value></data>
+  <data name="Guide_TokenStep" xml:space="preserve"><value>b. Give Todomark a key to it</value></data>
+  <data name="Guide_TokenHelp" xml:space="preserve"><value>GitHub opens with the token filled in. Under Repository access choose Only select repositories and pick todomark-library, then click Generate token and paste it here. It lasts a year; Todomark tells you when to make a new one.</value></data>
+  <data name="Guide_TokenButton" xml:space="preserve"><value>Create the key on GitHub</value></data>
 </root>
