@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Optional sync of a library folder (sheets and their images) through a provider: GitHub first, others later.
+         No UI: the desktop and Android apps drive it with their own settings, secret store and timers. -->
+    <Import Project="..\..\Todomark.props" />
+
+    <PropertyGroup>
+        <AssemblyName>Devolutions.Todomark.Sync</AssemblyName>
+        <RootNamespace>Devolutions.Todomark.Sync</RootNamespace>
+        <IsTrimmable>true</IsTrimmable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Argon2id, the same library RDM uses; native builds for Windows, macOS, Linux, iOS and Android. -->
+        <PackageReference Include="Devolutions.Crypto.Core" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Devolutions.Todomark\Devolutions.Todomark.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Devolutions.Todomark.Tests" />
+    </ItemGroup>
+
+</Project>

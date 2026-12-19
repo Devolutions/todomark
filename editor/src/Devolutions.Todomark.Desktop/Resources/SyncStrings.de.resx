@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Sync" xml:space="preserve"><value>Synchronisierung</value></data>
+  <data name="Scope" xml:space="preserve"><value>Listen im Bibliotheksordner und ihre Bilder bleiben auf allen verbundenen Geräten gleich.</value></data>
+  <data name="Provider_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Provider_Folder" xml:space="preserve"><value>Ein Ordner</value></data>
+  <data name="Library_Name" xml:space="preserve"><value>Bibliotheksordner</value></data>
+  <data name="Browse" xml:space="preserve"><value>Durchsuchen…</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Repo_Name" xml:space="preserve"><value>Repository</value></data>
+  <data name="Token_Name" xml:space="preserve"><value>Zugriffstoken</value></data>
+  <data name="Token_Kept" xml:space="preserve"><value>Ein Token ist gespeichert. Leer lassen, um es zu behalten.</value></data>
+  <data name="Folder_Name" xml:space="preserve"><value>Freigegebener Ordner</value></data>
+  <data name="Device_Name" xml:space="preserve"><value>Name dieses Computers</value></data>
+  <data name="Device_Desc" xml:space="preserve"><value>Kennzeichnet die Änderungen dieses Computers im Verlauf und in Konflikt-Tags.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Verbinden und synchronisieren</value></data>
+  <data name="SyncNow" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
+  <data name="TurnOff" xml:space="preserve"><value>Ausschalten</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Die Synchronisierung ist aus.</value></data>
+  <data name="Status_Syncing" xml:space="preserve"><value>Wird synchronisiert…</value></data>
+  <data name="Status_UpToDate" xml:space="preserve"><value>Aktuell, synchronisiert um {0}</value></data>
+  <data name="Status_Never" xml:space="preserve"><value>Noch nicht synchronisiert.</value></data>
+  <data name="Status_Offline" xml:space="preserve"><value>Offline: Änderungen werden behalten und gesendet, sobald die Verbindung zurück ist.</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Pausiert bis {0}: GitHub hat um Warten gebeten.</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>Die Synchronisierung braucht Aufmerksamkeit: {0}</value></data>
+  <data name="Status_Conflicts" xml:space="preserve"><value>Auf zwei Geräten geänderte Zeilen werden beide behalten, mit dem Tag @conflict.</value></data>
+  <data name="Chip_UpToDate" xml:space="preserve"><value>Synchronisiert</value></data>
+  <data name="Chip_Syncing" xml:space="preserve"><value>Synchronisiert…</value></data>
+  <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Chip_Paused" xml:space="preserve"><value>Pausiert</value></data>
+  <data name="Chip_Error" xml:space="preserve"><value>Sync-Problem</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Klicken, um jetzt zu synchronisieren oder zu sehen, was Ihre Aufmerksamkeit braucht.</value></data>
+  <data name="Chip_Name" xml:space="preserve"><value>Synchronisierungsstatus</value></data>
+  <data name="Error_SameFolder" xml:space="preserve"><value>Der freigegebene Ordner darf nicht der Bibliotheksordner sein oder darin liegen.</value></data>
+  <data name="Error_NoRepo" xml:space="preserve"><value>Schreiben Sie das Repository als Besitzer/Name.</value></data>
+  <data name="Error_NoToken" xml:space="preserve"><value>Fügen Sie ein Zugriffstoken ein.</value></data>
+  <data name="Error_NoFolder" xml:space="preserve"><value>Wählen Sie den freigegebenen Ordner.</value></data>
+  <data name="Error_Offline" xml:space="preserve"><value>Verbindung nicht möglich: {0}</value></data>
+  <data name="Result_Done" xml:space="preserve"><value>Synchronisiert: {0} gesendet, {1} empfangen.</value></data>
+  <data name="Encrypt_Name" xml:space="preserve"><value>Alle Listen verschlüsseln</value></data>
+  <data name="Passphrase_Name" xml:space="preserve"><value>Passphrase für verschlüsselte Listen</value></data>
+  <data name="Passphrase_Desc" xml:space="preserve"><value>Jedes Gerät braucht dieselbe. Niemand kann sie wiederherstellen, auch Devolutions nicht: Ohne sie sind die verschlüsselten Kopien unlesbar. Ihre Listen auf diesem Computer bleiben lesbar.</value></data>
+  <data name="Passphrase_Kept" xml:space="preserve"><value>Eine Passphrase ist gespeichert. Leer lassen, um sie zu behalten.</value></data>
+  <data name="Error_NoPassphrase" xml:space="preserve"><value>Geben Sie eine Passphrase mit mindestens 12 Zeichen ein.</value></data>
+  <data name="Note_Move" xml:space="preserve"><value>Ein anderer Anbieter, ein anderes Repository oder ein anderer Ordner verschiebt die Bibliothek dorthin: eine letzte Synchronisierung mit dem aktuellen, dann wird alles hochgeladen und mit dem Inhalt des neuen zusammengeführt. Der alte bleibt, wie er war. Markieren Sie eine sensible Liste vor ihrer ersten Synchronisierung als verschlüsselt: GitHub behält alle früheren Versionen.</value></data>
+  <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} Datei(en) verschlüsselter Listen warten auf eine Passphrase auf diesem Computer.</value></data>
+  <data name="Status_History" xml:space="preserve"><value>{0} gerade verschlüsselte Datei(en) haben noch lesbare Versionen im Verlauf des Repositorys; nur ein neues Repository entfernt sie.</value></data>
+  <data name="Error_NoLibrary" xml:space="preserve"><value>Der Bibliotheksordner {0} ist nicht vorhanden. Schließen Sie das Laufwerk wieder an oder wählen Sie den Ordner unter Einstellungen &gt; Synchronisierung erneut.</value></data>
+  <data name="SignIn_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Guide_Found" xml:space="preserve"><value>Auf diesem Computer gefunden:</value></data>
+  <data name="Guide_Private" xml:space="preserve"><value>Private Listen (optional)</value></data>
+  <data name="Guide_Marked" xml:space="preserve"><value>Nur die Listen, die ich markiere</value></data>
+  <data name="Guide_Marked_Desc" xml:space="preserve"><value>Verschlüsseln Sie eine Liste über das Menü ihres Tabs: Beim Synchronisieren verschlüsseln.</value></data>
+  <data name="Guide_SecondDevice" xml:space="preserve"><value>Auf einem anderen Gerät: Todomark installieren, Einstellungen &gt; Synchronisierung öffnen und genauso verbinden, mit derselben Passphrase, falls Sie eine verwenden.</value></data>
+  <data name="Guide_RepoButton" xml:space="preserve"><value>Repository auf GitHub anlegen</value></data>
+  <data name="Guide_TokenButton" xml:space="preserve"><value>Schlüssel auf GitHub erstellen</value></data>
+  <data name="Services_Intro" xml:space="preserve"><value>Halten Sie einen Ordner mit Listen auf all Ihren Geräten gleich. Wählen Sie, wo sie sich treffen:</value></data>
+  <data name="Services_GitHub" xml:space="preserve"><value>Kostenlos, behält jede Version. Am besten für mehrere Geräte.</value></data>
+  <data name="Services_Folder" xml:space="preserve"><value>Ein Ordner, den Dropbox, OneDrive, Google Drive oder ein NAS schon abgleicht.</value></data>
+  <data name="Services_Later" xml:space="preserve"><value>Weitere Dienste folgen.</value></data>
+  <data name="Services_SetUp" xml:space="preserve"><value>Einrichten</value></data>
+  <data name="Setup_GitHub_Title" xml:space="preserve"><value>Mit GitHub synchronisieren</value></data>
+  <data name="Setup_Folder_Title" xml:space="preserve"><value>Mit einem freigegebenen Ordner synchronisieren</value></data>
+  <data name="Setup_Step" xml:space="preserve"><value>Schritt {0} von {1}</value></data>
+  <data name="Setup_Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Setup_Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Setup_Repo_Title" xml:space="preserve"><value>Ein privates Repository anlegen</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Formular: Klicken Sie unten auf die grüne Schaltfläche (Create repository). Kopieren Sie dann den Namen hierher, etwa sie/todomark-library. Schon eines vorhanden? Geben Sie seinen Namen ein.</value></data>
+  <data name="Setup_Token_Title" xml:space="preserve"><value>Todomark einen Schlüssel dafür geben</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub öffnet sich mit vorausgefülltem Schlüssel. Wählen Sie im Abschnitt zum Repository-Zugriff (Repository access) nur ausgewählte Repositorys und Ihres, klicken Sie dann unten auf die grüne Schaltfläche (Generate token) und fügen Sie den Schlüssel hier ein.</value></data>
+  <data name="Setup_Token_Kept" xml:space="preserve"><value>Er gilt ein Jahr und bleibt auf diesem Computer verschlüsselt. Todomark sagt Ihnen, wann ein neuer fällig ist.</value></data>
+  <data name="Setup_Shared_Title" xml:space="preserve"><value>Den freigegebenen Ordner wählen</value></data>
+  <data name="Setup_Shared_Help" xml:space="preserve"><value>Ein Ordner, den Ihr Cloud-Speicher oder NAS abgleicht, etwa Dropbox\Todomark. Jedes Gerät zeigt auf denselben.</value></data>
+  <data name="Setup_Local_Title" xml:space="preserve"><value>Wählen, was synchronisiert wird</value></data>
+  <data name="Setup_Local_Help" xml:space="preserve"><value>Listen in diesem Ordner und seinen Unterordnern werden synchronisiert. Andere bleiben auf diesem Computer; verschieben Sie eine über das Menü ihres Tabs.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Jede Liste wird Ende-zu-Ende verschlüsselt, Namen inklusive, sofern die Liste selbst nichts anderes festlegt.</value></data>
+  <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Wählen Sie den Ordner dieses Computers, der synchronisiert wird.</value></data>
+  <data name="Connected_GitHub" xml:space="preserve"><value>GitHub: {0}</value></data>
+  <data name="Connected_Shared" xml:space="preserve"><value>Freigegebener Ordner: {0}</value></data>
+  <data name="Connected_Folder" xml:space="preserve"><value>Synchronisierter Ordner</value></data>
+  <data name="Connected_Folder_Desc" xml:space="preserve"><value>Nur Listen darin werden synchronisiert. Andere zeigen das im Menü ihres Tabs.</value></data>
+  <data name="Connected_Change" xml:space="preserve"><value>Ändern</value></data>
+  <data name="Connected_Encrypt_Desc" xml:space="preserve"><value>Oder pro Liste, über das Menü ihres Tabs.</value></data>
+  <data name="Connected_Encrypt_All" xml:space="preserve"><value>Ein</value></data>
+  <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Nur markierte Listen</value></data>
+  <data name="Connected_Service" xml:space="preserve"><value>Dienst wechseln</value></data>
+  <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
+  <data name="Where_Folder" xml:space="preserve"><value>dem freigegebenen Ordner {0}</value></data>
+  <data name="Chip_Tip_None" xml:space="preserve"><value>Noch wird nichts synchronisiert: {0} enthält keine Listen. Verschieben Sie eine über das Menü ihres Tabs.</value></data>
+  <data name="Chip_Tip_One" xml:space="preserve"><value>1 Liste wird aus {1} mit {2} synchronisiert.</value></data>
+  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} Listen werden aus {1} mit {2} synchronisiert.</value></data>
+  <data name="Connected_NewSheets" xml:space="preserve"><value>Neue Listen synchronisieren</value></data>
+  <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>Eine neue Liste wird im synchronisierten Ordner gespeichert, sobald Sie sie verlassen, benannt nach ihrer ersten Überschrift.</value></data>
+</root>

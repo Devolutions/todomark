@@ -96,6 +96,20 @@ public sealed class DesktopSettings
 
     public string? SkippedVersion { get; set; }
 
+    // Optional sync of the library folder: empty for off, or a provider id ("github", "folder"), its options (never the
+    // token, which DesktopSecrets keeps), the folder that is synced, and the name this computer signs its changes with.
+    public string SyncProvider { get; set; } = string.Empty;
+
+    public Dictionary<string, string> SyncOptions { get; set; } = new(StringComparer.Ordinal);
+
+    public string? SyncLibrary { get; set; }
+
+    public string? SyncDevice { get; set; }
+
+    // While sync is on, a new sheet is saved into the sync folder (named from its first heading) once you leave it, so it
+    // syncs too; off keeps new sheets as unsaved backups on this computer.
+    public bool SyncNewSheets { get; set; } = true;
+
     // Where the window was, in screen pixels for the position and DIPs for the size, so a restart puts it back.
     public WindowPlacement? Window { get; set; }
 
@@ -128,6 +142,18 @@ public sealed class DesktopSettings
             }
 
             return new DesktopSettings();
+        }
+    }
+
+    // A sheet renamed or moved: Recent files and its view settings follow it.
+    public void ReplacePath(string oldPath, string newPath)
+    {
+        int index = this.RecentFiles.FindIndex(p => string.Equals(p, oldPath, StringComparison.OrdinalIgnoreCase));
+        this.RecentFiles.RemoveAll(p => string.Equals(p, oldPath, StringComparison.OrdinalIgnoreCase) || string.Equals(p, newPath, StringComparison.OrdinalIgnoreCase));
+        this.RecentFiles.Insert(index >= 0 ? Math.Min(index, this.RecentFiles.Count) : 0, newPath);
+        if (this.Sheets.Remove(oldPath, out SheetState? state))
+        {
+            this.Sheets[newPath] = state;
         }
     }
 

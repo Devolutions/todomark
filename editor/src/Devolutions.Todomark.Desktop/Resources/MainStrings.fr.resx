@@ -89,4 +89,5 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Paramètres…</value></data>
   <data name="Tabs_More_Tip" xml:space="preserve"><value>Ouvrir une feuille ou en importer une</value></data>
   <data name="Tabs_More_Name" xml:space="preserve"><value>Ouvrir ou importer</value></data>
+  <data name="Tab_Encrypted_Tip" xml:space="preserve"><value>Chiffrée de bout en bout à la synchronisation. Clic droit sur l&apos;onglet pour changer.</value></data>
 </root>

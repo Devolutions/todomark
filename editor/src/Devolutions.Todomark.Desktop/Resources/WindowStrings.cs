@@ -356,6 +356,58 @@ public static class WindowStrings
 
     public static string Window_Zoom => Get("Window_Zoom");
 
+    public static string Tab_Encrypt => Get("Tab_Encrypt");
+
+    public static string Status_Encrypted => Get("Status_Encrypted");
+
+    public static string Status_Readable => Get("Status_Readable");
+
+    public static string Tab_NotSynced => Get("Tab_NotSynced");
+
+    public static string Tab_MoveToSync => Get("Tab_MoveToSync");
+
+    public static string Tab_Tip_Synced => Get("Tab_Tip_Synced");
+
+    public static string Tab_Tip_Encrypted => Get("Tab_Tip_Encrypted");
+
+    public static string Move_Text => Get("Move_Text");
+
+    public static string Move_Move => Get("Move_Move");
+
+    public static string Move_Copy => Get("Move_Copy");
+
+    public static string Tab_SaveToSync => Get("Tab_SaveToSync");
+
+    public static string Tab_Tip_NewSyncs => Get("Tab_Tip_NewSyncs");
+
+    public static string Tab_Tip_NewNotSynced => Get("Tab_Tip_NewNotSynced");
+
+    public static string Tab_Rename => Get("Tab_Rename");
+
+    public static string Rename_Name => Get("Rename_Name");
+
+    public static string Rename_Invalid => Get("Rename_Invalid");
+
+    public static string Rename_Taken => Get("Rename_Taken");
+
+    public static string Rename_Done => Get("Rename_Done");
+
+    public static string Rename_DoneLinks => Get("Rename_DoneLinks");
+
+    public static string Move_DoneLinks => Get("Move_DoneLinks");
+
+    public static string Rename_DoneLinks_One => Get("Rename_DoneLinks_One");
+
+    public static string Move_DoneLinks_One => Get("Move_DoneLinks_One");
+
+    public static string Removals_Title => Get("Removals_Title");
+
+    public static string Removals_Text => Get("Removals_Text");
+
+    public static string Removals_Keep => Get("Removals_Keep");
+
+    public static string Removals_Remove => Get("Removals_Remove");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

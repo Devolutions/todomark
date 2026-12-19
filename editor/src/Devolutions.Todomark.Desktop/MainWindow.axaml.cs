@@ -29,6 +29,9 @@ public partial class MainWindow : Window
 
     private readonly MainWindowViewModel model = new();
 
+    // Optional sync of the library folder (Settings > Sync); off until the user connects a provider.
+    private readonly DesktopSync sync;
+
     private readonly DispatcherTimer reminderTimer = new() { Interval = TimeSpan.FromSeconds(20) };
 
     private readonly Stack<string> closed = new();
@@ -96,6 +99,17 @@ public partial class MainWindow : Window
         };
 
         Devolutions.Todomark.Views.TodoSettingsWindow.App = new AppSettings(this);
+        this.sync = new DesktopSync(this.settings);
+        if (!Devolutions.Todomark.Views.TodoSettingsWindow.ExtraAppPages.Exists(static p => p.Name == SyncSettingsPage.Name))
+        {
+            Devolutions.Todomark.Views.TodoSettingsWindow.ExtraAppPages.Add(SyncSettingsPage.Create(this.sync, this.settings));
+            Devolutions.Todomark.Views.TodoSettingsWindow.SyncOn = () => this.sync.IsOn;
+        }
+
+        this.sync.StatusChanged += this.ShowSyncStatus;
+        this.Activated += (_, _) => this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Active);
+        this.Deactivated += (_, _) => this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Background);
+        this.sync.Start();
         // Switching to another program is not a tray click: only a deactivation that lands on the taskbar counts.
         this.Deactivated += (_, _) => Dispatcher.UIThread.Post(() =>
         {
@@ -126,6 +140,7 @@ public partial class MainWindow : Window
         this.Deactivated += (_, _) =>
         {
             this.SaveAll();
+            this.SaveNewSheetsToSync(includeActive: true);
             this.PersistOpenSheets();
         };
         this.RecentMenu.SubmenuOpened += (_, _) => this.FillRecentMenu();
@@ -596,6 +611,7 @@ public partial class MainWindow : Window
     // time of the call, so everything its first opening sets up (the shortcut, reminders, the update check) is in place.
     public void StartInTray()
     {
+        this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Background);
         this.ShowActivated = false;
         this.ShowInTaskbar = false;
         this.WindowState = WindowState.Minimized;
@@ -737,6 +753,9 @@ public partial class MainWindow : Window
         this.hotKey?.Dispose();
         this.SaveAll();
         this.PersistOpenSheets();
+        // What was just saved goes out before the app does, a few seconds at most.
+        await this.sync.FlushAsync();
+        this.sync.Dispose();
         foreach (SheetTab tab in this.model.Tabs)
         {
             tab.Dispose();
@@ -950,7 +969,13 @@ public partial class MainWindow : Window
     private void Activate(SheetTab? tab)
     {
         this.model.ActiveTab?.SaveIfAutosave();
+        SheetTab? left = this.model.ActiveTab;
         this.model.ActiveTab = tab;
+        if (left is { Store: null } && left != tab)
+        {
+            Dispatcher.UIThread.Post(() => this.SaveNewSheetsToSync(includeActive: false), DispatcherPriority.Background);
+        }
+
         foreach (SheetTab t in this.model.Tabs)
         {
             t.View.IsVisible = ReferenceEquals(t, tab);
@@ -1008,6 +1033,32 @@ public partial class MainWindow : Window
         }
     }
 
+    // While sync is on (and the setting allows it), each new sheet with something typed in is saved into the sync
+    // folder under the name Save would offer, and its tab moves to that file, so it syncs like the others. The sheet
+    // being typed in waits until it is left, so the caret never jumps.
+    private void SaveNewSheetsToSync(bool includeActive)
+    {
+        if (!this.sync.SavesNewSheets)
+        {
+            return;
+        }
+
+        foreach (SheetTab tab in this.model.Tabs.Where(t => t.Store == null && t.IsDirty && !string.IsNullOrWhiteSpace(t.ViewModel.Text) && (includeActive || !t.IsActive)).ToList())
+        {
+            try
+            {
+                string path = this.sync.NewSheetPath(tab.SuggestedFileName);
+                SaveTextTo(path, tab.ViewModel.Text);
+                this.GiveFile(tab, path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Kept as an unsaved backup, as before; tried again the next time.
+                tab.ViewModel.Status = ex.Message;
+            }
+        }
+    }
+
     // Closing a sheet that would lose edits asks first: Save, Don't save or Cancel. False when the user cancelled.
     private async Task<bool> ConfirmUnsaved(SheetTab tab)
     {
@@ -1060,6 +1111,23 @@ public partial class MainWindow : Window
         return true;
     }
 
+    // A new sheet now has its file: the tab follows it in place (caret, scroll and undo stay), unless that file is already
+    // open in another tab, which then takes over so two tabs never save over each other.
+    private void GiveFile(SheetTab tab, string path)
+    {
+        string full = Path.GetFullPath(path);
+        if (this.model.Tabs.Any(t => !ReferenceEquals(t, tab) && string.Equals(t.FilePath, full, StringComparison.OrdinalIgnoreCase)))
+        {
+            this.ReopenAsFile(tab, path);
+            return;
+        }
+
+        tab.AttachFile(path);
+        this.settings.AddRecent(full);
+        this.RefreshRecent();
+        this.PersistOpenSheets();
+    }
+
     // A sheet without a file saved to one: its tab is replaced by the file's, in the same place, pinned if it was.
     private void ReopenAsFile(SheetTab tab, string path)
     {
@@ -1081,6 +1149,71 @@ public partial class MainWindow : Window
             this.model.Tabs.Move(at, Math.Clamp(index, this.model.Tabs.Count(static t => t.IsPinned), this.model.Tabs.Count - 1));
             this.PersistOpenSheets();
         }
+    }
+
+    // Move a sheet into the sync folder, or copy it there and keep the original: true for copy, null when cancelled.
+    private Task<bool?> AskMoveOrCopy(string name)
+    {
+        TaskCompletionSource<bool?> result = new();
+        Window dialog = new()
+        {
+            Title = WindowStrings.Tab_MoveToSync,
+            Width = 440,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        Button move = new() { Content = WindowStrings.Move_Move, IsDefault = true };
+        Button copy = new() { Content = WindowStrings.Move_Copy };
+        Button cancel = new() { Content = WindowStrings.Common_Cancel, IsCancel = true };
+        move.Click += (_, _) => { result.TrySetResult(false); dialog.Close(); };
+        copy.Click += (_, _) => { result.TrySetResult(true); dialog.Close(); };
+        cancel.Click += (_, _) => dialog.Close();
+        dialog.Closed += (_, _) => result.TrySetResult(null);
+        dialog.Opened += (_, _) => Dispatcher.UIThread.Post(() => move.Focus(NavigationMethod.Tab), DispatcherPriority.Input);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 16,
+            Children =
+            {
+                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Move_Text, name, this.sync.Library), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
+                TodoDialogButtons.Row(move, copy, cancel),
+            },
+        };
+        _ = dialog.ShowDialog(this);
+        return result.Task;
+    }
+
+    // Most of the sync folder went missing at once: removing those sheets everywhere only on a clear yes.
+    private Task<bool> AskRemovals()
+    {
+        TaskCompletionSource<bool> result = new();
+        Window dialog = new()
+        {
+            Title = WindowStrings.Removals_Title,
+            Width = 460,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        Button keep = new() { Content = WindowStrings.Removals_Keep, IsDefault = true, IsCancel = true };
+        Button remove = new() { Content = WindowStrings.Removals_Remove };
+        keep.Click += (_, _) => dialog.Close();
+        remove.Click += (_, _) => { result.TrySetResult(true); dialog.Close(); };
+        dialog.Closed += (_, _) => result.TrySetResult(false);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 16,
+            Children =
+            {
+                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Removals_Text, this.sync.Library), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
+                TodoDialogButtons.Row(keep, remove),
+            },
+        };
+        _ = dialog.ShowDialog(this);
+        return result.Task;
     }
 
     private Task<string?> AskSave(string title)
@@ -2010,7 +2143,7 @@ public partial class MainWindow : Window
             SaveTextTo(path, tab.ViewModel.Text);
             if (tab.Store == null)
             {
-                this.ReopenAsFile(tab, path);
+                this.GiveFile(tab, path);
             }
             else
             {
@@ -2052,6 +2185,64 @@ public partial class MainWindow : Window
 
     // The app's settings, with or without a sheet open; ShowApp keeps it to one window.
     public async void OpenAppSettings() => await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this);
+
+    // The title bar chip: hidden while sync is off; a click syncs now, or opens Settings > Sync when it needs the user.
+    private void ShowSyncStatus()
+    {
+        SheetTab.EncryptionRule = this.sync.IsOn ? this.sync.WillEncrypt : null;
+        string where = this.sync.Where;
+        SheetTab.SyncNote = this.sync.IsOn
+            ? path => path is null ? (this.sync.SavesNewSheets ? WindowStrings.Tab_Tip_NewSyncs : WindowStrings.Tab_Tip_NewNotSynced)
+                : this.sync.InLibrary(path) ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Tab_Tip_Synced, where) : WindowStrings.Tab_NotSynced
+            : null;
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            tab.RefreshEncrypted();
+        }
+
+        this.SyncChip.IsVisible = this.sync.State != SyncChipState.Off;
+        this.SyncChipText.Text = this.sync.State switch
+        {
+            SyncChipState.Syncing => SyncStrings.Chip_Syncing,
+            SyncChipState.Offline => SyncStrings.Chip_Offline,
+            SyncChipState.Paused => SyncStrings.Chip_Paused,
+            SyncChipState.Error => SyncStrings.Chip_Error,
+            _ => SyncStrings.Chip_UpToDate,
+        };
+        this.SyncChipIcon.Kind = this.sync.State == SyncChipState.Error ? "warning" : this.sync.State == SyncChipState.UpToDate ? "check" : "reopen";
+        // What syncs, said plainly: how many sheets from which folder to where, or that nothing does yet.
+        if (this.sync.IsOn)
+        {
+            int sheets = this.sync.SheetCount();
+            string what = sheets == 0
+                ? string.Format(CultureInfo.CurrentCulture, SyncStrings.Chip_Tip_None, this.sync.Library)
+                : string.Format(CultureInfo.CurrentCulture, sheets == 1 ? SyncStrings.Chip_Tip_One : SyncStrings.Chip_Tip_Many, sheets, this.sync.Library, where);
+            ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + what + Environment.NewLine + SyncStrings.Chip_Tip);
+        }
+        else
+        {
+            ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + SyncStrings.Chip_Tip);
+        }
+    }
+
+    private async void OnSyncChip(object? sender, RoutedEventArgs e)
+    {
+        if (this.sync.NeedsRemovalConfirm)
+        {
+            if (await this.AskRemovals())
+            {
+                this.sync.ConfirmRemovals();
+            }
+        }
+        else if (this.sync.State == SyncChipState.Error)
+        {
+            await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this, SyncSettingsPage.Name);
+        }
+        else
+        {
+            this.sync.SyncNow();
+        }
+    }
 
     // A new unsaved sheet each time, so trying the examples never changes a file.
     private void OnWalkthrough(object? sender, RoutedEventArgs e) => this.OpenSheet(null, newText: TodoWalkthrough.Create(DateTime.Now));

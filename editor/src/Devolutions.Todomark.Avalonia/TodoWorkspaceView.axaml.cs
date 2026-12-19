@@ -334,15 +334,37 @@ public partial class TodoWorkspaceView : UserControl
         List<string> inner = hasHeader ? doc.Lines.Skip(header.Start + 1).Take(header.End - header.Start - 2).ToList() : [];
 
         string? edited = await new TodoSettingsWindow(inner, this.viewModel.FilePath).ShowDialog<string?>(owner);
-        if (edited == null)
+        if (edited != null)
+        {
+            this.ReplaceHeader(edited);
+        }
+    }
+
+    // One header setting, from outside the settings window (the tab menu's "Encrypt when synced"); null removes it.
+    public void SetHeaderSetting(string name, string? value)
+    {
+        if (this.viewModel == null)
         {
             return;
         }
 
         this.viewModel.SetText(this.Editor.Text);
-        doc = this.viewModel.Document;
-        header = doc.Header;
-        hasHeader = header.Start >= 0 && header.End > header.Start;
+        TodoHeader header = this.viewModel.Document.Header;
+        List<string> inner = header.Start >= 0 && header.End > header.Start ? this.viewModel.Document.Lines.Skip(header.Start + 1).Take(header.End - header.Start - 2).ToList() : [];
+        this.ReplaceHeader(string.Join("\n", TodoHeaderLines.Set(inner, name, value)));
+    }
+
+    private void ReplaceHeader(string edited)
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        TodoDocument doc = this.viewModel.Document;
+        TodoHeader header = doc.Header;
+        bool hasHeader = header.Start >= 0 && header.End > header.Start;
         List<string> body = hasHeader ? doc.Lines.Skip(header.End).ToList() : [.. doc.Lines];
         List<string> settings = edited.Replace("\r\n", "\n").Split('\n').Select(static l => l.TrimEnd()).ToList();
         while (settings.Count > 0 && settings[^1].Length == 0)

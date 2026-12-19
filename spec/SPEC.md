@@ -449,6 +449,7 @@ When a setting is written twice, the last line wins. Each tool decides which set
 | `weekstart` | `monday`, `sunday` | First day of the week for `@every=week`, typed dates, and the last day of a week due date (`-> 2027-W05`): Sunday with `monday`, Saturday with `sunday`. |
 | `clean-day` | `off`, `on` | Remove `@day` tags older than today when the file is opened. Off by default, because an old `@day` records when a task was planned. |
 | `images` | the sheet's name with `.assets`, `.`, or a folder name | Where an editor saves an image pasted into the sheet: `.` is the sheet's own folder, any other value a folder relative to it. A value that leaves the sheet's folder (a full path, a drive, `..`) is ignored and the default used. For `work.todo.txt` the default is `work.assets`. See [Images](#images). |
+| `sync-encrypt` | `on`, `off`, or `default` (the default) | For an editor that syncs sheets to a shared place (a repository, a folder): `on` stores this sheet, its images folder and every file it links to only as ciphertext there; `off` keeps it readable, for people or agents working on the repository; `default` follows the library's choice, and any other value counts as `on`, so a typo never leaves a sheet readable. A file linked from both a readable and an encrypted sheet is encrypted. Encryption covers what is sent from then on: earlier readable versions stay in a history that keeps them, such as git's. The sheet on disk is never changed. |
 
 ## Views
 
@@ -595,7 +596,7 @@ Every name and keyword this spec uses. A name that is not here and has no dot is
 | Kind | Names |
 |---|---|
 | Header keys | `todomark`, `status`, `view`, `set`, and the older `lanes`, `archive`, `weekstart` |
-| Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done-mark`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images` |
+| Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done-mark`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images`, `sync-encrypt` |
 | Status kinds | `open`, `active`, `closed` |
 | Built-in statuses | ` ` todo, `-` doing, `x` `X` done, `?` review, `!` blocked, `>` waiting, `~` dropped, `@` doing |
 | Tags with a shorthand | `due`, `start`, `priority`, `estimate`, `after`, `who`, `category` |

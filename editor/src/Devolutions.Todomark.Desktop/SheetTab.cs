@@ -63,7 +63,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         {
             this.Store = new TodoFileStore(path);
             this.ViewModel.FilePath = this.Store.Path;
-            this.Store.ChangedOnDisk += (_, text) => Dispatcher.UIThread.Post(() => this.OnChangedOnDisk(text));
+            this.Watch(this.Store);
             string loaded = this.Store.Load();
             this.View.LoadText(loaded);
             this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Sheet_Opened_Status, this.Store.Path);
@@ -84,6 +84,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
         this.startText = this.ViewModel.Text;
         this.ViewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+        this.RefreshEncrypted();
         this.RefreshSaveState();
         if (this.Store == null)
         {
@@ -186,7 +187,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
     }
 
-    public TodoFileStore? Store { get; }
+    public TodoFileStore? Store { get; private set; }
 
     public TodoWorkspaceViewModel ViewModel { get; }
 
@@ -195,14 +196,48 @@ public sealed class SheetTab : ObservableObject, IDisposable
     public string? FilePath => this.Store?.Path;
 
     // A sheet made with New that has no file yet; Save asks where to put it.
-    public bool IsNew { get; }
+    public bool IsNew { get; private set; }
 
     // Untitled sheets are told apart by a number, like Notepad++'s "new 1"; the window gives the lowest one free.
     public int UntitledNumber { get; set; } = 1;
 
     public string Title => this.IsNew ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Sheet_Untitled, this.UntitledNumber) : this.Store == null ? WindowStrings.Sheet_Sample : TrimExtension(Path.GetFileName(this.Store.Path));
 
-    public string ToolTip => (this.Store?.Path ?? WindowStrings.Sheet_NotSavedAnywhere) + (this.IsDirty ? "\n" + WindowStrings.Sheet_Unsaved_Tip : string.Empty);
+    // The name, its folder on a line of its own, whether it syncs (and encrypted), and unsaved changes.
+    public string ToolTip
+    {
+        get
+        {
+            System.Collections.Generic.List<string> lines = [];
+            if (this.Store?.Path is { } path)
+            {
+                lines.Add(Path.GetFileName(path));
+                lines.Add(Path.GetDirectoryName(path) ?? string.Empty);
+                if (SyncNote?.Invoke(path) is { } note)
+                {
+                    lines.Add(this.IsEncrypted ? note + " " + WindowStrings.Tab_Tip_Encrypted : note);
+                }
+            }
+            else
+            {
+                lines.Add(WindowStrings.Sheet_NotSavedAnywhere);
+                if (SyncNote?.Invoke(null) is { } note)
+                {
+                    lines.Add(note);
+                }
+            }
+
+            if (this.IsDirty)
+            {
+                lines.Add(WindowStrings.Sheet_Unsaved_Tip);
+            }
+
+            return string.Join("\n", lines);
+        }
+    }
+
+    // Set by the window while sync is on: a sheet's sync line for its tooltip, given its path (null for a new sheet).
+    public static Func<string?, string?>? SyncNote { get; set; }
 
     // The name Save offers: the file's own, else the sheet's first heading ("# Release 2027.2" gives
     // "Release 2027.2.todomark"), else tasks.todomark.
@@ -263,6 +298,35 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Backup_Failed_Status, ex.Message);
         }
     }
+
+    // Points the tab at a file in place, keeping its view, caret, scroll and undo: a new sheet just written there, or this
+    // sheet's file after a rename. The file must already hold the text.
+    public void AttachFile(string path)
+    {
+        this.saveTimer.Stop();
+        this.WaitForBackgroundSave();
+        this.Store?.Dispose();
+        this.Store = new TodoFileStore(path);
+        this.Watch(this.Store);
+        this.Store.Load();
+        this.ViewModel.FilePath = this.Store.Path;
+        this.IsNew = false;
+        this.DiscardBackup();
+        this.OnPropertyChanged(nameof(this.Title));
+        this.OnPropertyChanged(nameof(this.FilePath));
+        this.RefreshDirty();
+        this.RefreshEncrypted();
+    }
+
+    // Changes on disk reach the tab only from its current file: after a move or rename, a late event from the old one
+    // (its file gone) is dropped instead of read as the sheet emptied.
+    private void Watch(TodoFileStore store) => store.ChangedOnDisk += (_, text) => Dispatcher.UIThread.Post(() =>
+    {
+        if (ReferenceEquals(store, this.Store))
+        {
+            this.OnChangedOnDisk(text);
+        }
+    });
 
     // The sheet was saved to a file or closed on purpose: its backup goes.
     public void DiscardBackup()
@@ -340,6 +404,29 @@ public sealed class SheetTab : ObservableObject, IDisposable
     }
 
     // A pinned tab stays first and has no close button, so it can't be closed by accident.
+    // Set by the sync: whether the sheet at this path, with this sync-encrypt value, leaves encrypted; null when it
+    // isn't synced (sync off, or a sheet outside the library).
+    public static Func<string?, string?, bool?>? EncryptionRule { get; set; }
+
+    // The sheet syncs encrypted: a lock on its tab.
+    public bool IsEncrypted => this.isEncrypted;
+
+    private bool isEncrypted;
+
+    public string? SyncEncryptValue => this.ViewModel.Document.Header.Settings.TryGetValue(TodoSettings.SyncEncrypt, out string? value) ? value : null;
+
+    public void RefreshEncrypted()
+    {
+        bool now = EncryptionRule?.Invoke(this.FilePath, this.SyncEncryptValue) == true;
+        if (now != this.isEncrypted)
+        {
+            this.isEncrypted = now;
+            this.OnPropertyChanged(nameof(this.IsEncrypted));
+        }
+
+        this.OnPropertyChanged(nameof(this.ToolTip));
+    }
+
     public bool IsPinned
     {
         get => this.isPinned;
@@ -640,6 +727,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
 
         this.RefreshDirty();
+        this.RefreshEncrypted();
         if (this.BackupId != null)
         {
             this.backupTimer.Stop();

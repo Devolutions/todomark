@@ -3,6 +3,7 @@ namespace Devolutions.Todomark.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -100,7 +101,95 @@ public partial class MainWindow
         MenuItem pin = new() { Header = tab.IsPinned ? WindowStrings.Tab_Unpin : WindowStrings.Tab_Pin, Icon = new TodoIcon { Kind = "pin" } };
         pin.Click += (_, _) => this.SetPinned(tab, !tab.IsPinned);
         menu.Items.Add(pin);
+        if (SheetTab.EncryptionRule?.Invoke(tab.FilePath, null) is bool libraryChoice)
+        {
+            // Written in the sheet's header, so every device decides the same; a value equal to the library's choice
+            // comes out again, leaving the header as it was.
+            MenuItem encrypt = new() { Header = WindowStrings.Tab_Encrypt, ToggleType = MenuItemToggleType.CheckBox, IsChecked = tab.IsEncrypted, Icon = new TodoIcon { Kind = "lock" } };
+            encrypt.Click += (_, _) =>
+            {
+                bool wanted = !tab.IsEncrypted;
+                tab.View.SetHeaderSetting(TodoSettings.SyncEncrypt, libraryChoice == wanted ? null : wanted ? "on" : "off");
+                tab.ViewModel.Status = wanted ? WindowStrings.Status_Encrypted : WindowStrings.Status_Readable;
+            };
+            menu.Items.Add(encrypt);
+        }
+
+        // A new sheet with no file yet: saved into the sync folder now, under the name Save would offer.
+        if (this.sync.IsOn && tab.Store == null)
+        {
+            MenuItem saveToSync = new() { Header = WindowStrings.Tab_SaveToSync, Icon = new TodoIcon { Kind = "reopen" } };
+            saveToSync.Click += (_, _) =>
+            {
+                try
+                {
+                    string path = this.sync.NewSheetPath(tab.SuggestedFileName);
+                    SaveTextTo(path, tab.ViewModel.Text);
+                    this.GiveFile(tab, path);
+                    this.sync.SyncNow();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    this.ShowMessage(WindowStrings.Tab_SaveToSync, ex.Message);
+                }
+            };
+            menu.Items.Add(saveToSync);
+        }
+
+        // A sheet outside the sync folder says so, with the way in: moved or copied with its pasted images (asked each
+        // time), and the tab follows to the synced one.
+        if (this.sync.IsOn && tab.FilePath is { } outside && !this.sync.InLibrary(outside))
+        {
+            menu.Items.Add(new MenuItem { Header = WindowStrings.Tab_NotSynced, IsEnabled = false, Icon = new TodoIcon { Kind = "reopen" } });
+            MenuItem move = new() { Header = WindowStrings.Tab_MoveToSync };
+            move.Click += async (_, _) =>
+            {
+                try
+                {
+                    if (await this.AskMoveOrCopy(Path.GetFileName(outside)) is not { } copy)
+                    {
+                        return;
+                    }
+
+                    tab.SaveNow();
+                    string target = this.sync.MoveIntoLibrary(outside, copy);
+                    List<(string Old, string New)> moves =
+                    [
+                        (outside, target),
+                        (Path.Combine(Path.GetDirectoryName(outside)!, TodoImages.SheetStem(Path.GetFileName(outside)) + ".assets"), Path.Combine(Path.GetDirectoryName(target)!, TodoImages.SheetStem(Path.GetFileName(target)) + ".assets")),
+                    ];
+                    tab.AttachFile(target);
+                    int others = this.FollowLinks(tab, outside, target, moves, copy);
+                    if (copy)
+                    {
+                        this.settings.AddRecent(target);
+                    }
+                    else
+                    {
+                        this.settings.ReplacePath(outside, target);
+                    }
+
+                    this.RefreshRecent();
+                    this.PersistOpenSheets();
+                    if (others > 0)
+                    {
+                        tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, others == 1 ? WindowStrings.Move_DoneLinks_One : WindowStrings.Move_DoneLinks, others);
+                    }
+
+                    this.sync.SyncNow();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    this.ShowMessage(WindowStrings.Tab_MoveToSync, ex.Message);
+                }
+            };
+            menu.Items.Add(move);
+        }
+
         menu.Items.Add(new Separator());
+        MenuItem rename = new() { Header = WindowStrings.Tab_Rename, IsEnabled = tab.FilePath != null && !tab.HasConflict, Icon = new TodoIcon { Kind = "edit" } };
+        rename.Click += async (_, _) => await this.RenameSheet(tab);
+        menu.Items.Add(rename);
         MenuItem copyPath = new() { Header = WindowStrings.Tab_CopyPath, IsEnabled = tab.FilePath != null };
         copyPath.Click += async (_, _) =>
         {
@@ -115,6 +204,160 @@ public partial class MainWindow
         showInFolder.Click += (_, _) => this.ShowInFolder(tab.FilePath);
         menu.Items.Add(showInFolder);
         menu.ShowAt(target, showAtPointer: true);
+    }
+
+    // Renames the sheet's file in its folder, with its pasted images folder (name.assets), and keeps the tab as it is:
+    // caret, scroll and undo stay. A name already taken in the folder is refused rather than overwritten.
+    private async Task RenameSheet(SheetTab tab)
+    {
+        if (tab.FilePath is not { } path || tab.HasConflict)
+        {
+            return;
+        }
+
+        string folder = Path.GetDirectoryName(path)!;
+        string stem = TodoImages.SheetStem(Path.GetFileName(path));
+        string extension = Path.GetFileName(path)[stem.Length..];
+        if (await this.AskName(stem) is not { } name)
+        {
+            return;
+        }
+
+        // "roadmap.todomark" typed in full: the extension stays the sheet's own.
+        name = name.Trim();
+        if (TodoLinks.Extensions.FirstOrDefault(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase)) is { } typed)
+        {
+            name = name[..^typed.Length];
+        }
+
+        if (name.Length == 0 || name == stem)
+        {
+            return;
+        }
+
+        string target = Path.Combine(folder, name + extension);
+        // Windows drops a trailing dot or space without a word, which would give another name than the one asked.
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.EndsWith('.') || name.EndsWith(' '))
+        {
+            this.ShowMessage(WindowStrings.Tab_Rename, WindowStrings.Rename_Invalid);
+            return;
+        }
+
+        // A change of case only ("plans" to "Plans") is the same file on Windows and macOS, so it is not "taken".
+        if (File.Exists(target) && !string.Equals(target, path, StringComparison.OrdinalIgnoreCase))
+        {
+            this.ShowMessage(WindowStrings.Tab_Rename, string.Format(CultureInfo.CurrentCulture, WindowStrings.Rename_Taken, name + extension));
+            return;
+        }
+
+        try
+        {
+            // Unsaved edits stay unsaved when autosave is off: the file moves as it is on disk, the tab stays marked.
+            tab.SaveIfAutosave();
+            File.Move(path, target);
+            string assets = Path.Combine(folder, stem + ".assets");
+            string assetsTarget = Path.Combine(folder, name + ".assets");
+            List<(string Old, string New)> moves = [(path, target)];
+            bool caseOnly = string.Equals(assets, assetsTarget, StringComparison.OrdinalIgnoreCase);
+            if (Directory.Exists(assets) && (caseOnly || !Directory.Exists(assetsTarget)))
+            {
+                // A change of case alone goes through another name, or the file system sees nothing to do.
+                string through = caseOnly ? assets + ".renaming" : assets;
+                if (caseOnly)
+                {
+                    Directory.Move(assets, through);
+                }
+
+                Directory.Move(through, assetsTarget);
+                moves.Add((assets, assetsTarget));
+            }
+
+            tab.AttachFile(target);
+            int others = this.FollowLinks(tab, path, target, moves, copied: false);
+            this.settings.ReplacePath(path, target);
+            this.PersistOpenSheets();
+            this.RefreshRecent();
+            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, others switch { 0 => WindowStrings.Rename_Done, 1 => WindowStrings.Rename_DoneLinks_One, _ => WindowStrings.Rename_DoneLinks }, name + extension, others);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            this.ShowMessage(WindowStrings.Tab_Rename, ex.Message);
+        }
+    }
+
+    // Links follow a sheet that was renamed or moved: its own (relative ones are measured from its new folder, its images
+    // folder follows it) and, when it moved rather than was copied, those of the other open sheets pointing at it. Sheets
+    // that aren't open keep their links as they are. Returns how many other sheets changed.
+    private int FollowLinks(SheetTab moved, string oldPath, string newPath, IReadOnlyList<(string Old, string New)> moves, bool copied)
+    {
+        string own = TodoLinkRewriter.Rewrite(moved.ViewModel.Text, oldPath, newPath, moves);
+        if (own != moved.ViewModel.Text)
+        {
+            moved.View.ReplaceText(own);
+            moved.SaveIfAutosave();
+        }
+
+        if (copied)
+        {
+            return 0;
+        }
+
+        int changed = 0;
+        foreach (SheetTab other in this.model.Tabs.Where(t => !ReferenceEquals(t, moved) && t.FilePath != null && !t.HasConflict))
+        {
+            string text = TodoLinkRewriter.Rewrite(other.ViewModel.Text, other.FilePath!, other.FilePath!, moves);
+            if (text != other.ViewModel.Text)
+            {
+                other.View.ReplaceText(text);
+                other.SaveIfAutosave();
+                changed++;
+            }
+        }
+
+        return changed;
+    }
+
+    // The new name, without the extension; null when cancelled or left empty.
+    private Task<string?> AskName(string current)
+    {
+        TaskCompletionSource<string?> result = new();
+        Window dialog = new()
+        {
+            Title = WindowStrings.Tab_Rename,
+            Width = 400,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        TextBox box = new() { Text = current, [AutomationProperties.NameProperty] = WindowStrings.Rename_Name };
+        Button ok = new() { Content = WindowStrings.Tab_Rename, IsDefault = true };
+        Button cancel = new() { Content = WindowStrings.Common_Cancel, IsCancel = true };
+        ok.Click += (_, _) =>
+        {
+            string name = (box.Text ?? string.Empty).Trim();
+            result.TrySetResult(name.Length == 0 ? null : name);
+            dialog.Close();
+        };
+        cancel.Click += (_, _) => dialog.Close();
+        dialog.Closed += (_, _) => result.TrySetResult(null);
+        dialog.Opened += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            box.Focus();
+            box.SelectAll();
+        }, DispatcherPriority.Input);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 12,
+            Children =
+            {
+                new TextBlock { Text = WindowStrings.Rename_Name },
+                box,
+                TodoDialogButtons.Row(ok, cancel),
+            },
+        };
+        _ = dialog.ShowDialog(this);
+        return result.Task;
     }
 
     // Pinned sheets sit together at the front, in the order they were pinned; unpinning puts the sheet right after them.

@@ -233,4 +233,9 @@
   <data name="Behaviour_Tray_Name_Mac" xml:space="preserve"><value>Garder dans la barre des menus</value></data>
   <data name="Font_Default" xml:space="preserve"><value>Chasse fixe (par défaut)</value></data>
   <data name="Page_Tray_Mac" xml:space="preserve"><value>Barre des menus</value></data>
+  <data name="Files_Encrypt_Name" xml:space="preserve"><value>Chiffrer à la synchronisation</value></data>
+  <data name="Files_Encrypt_Desc" xml:space="preserve"><value>Avec la synchronisation, une feuille chiffrée, ses images et les fichiers qu&apos;elle lie ne quittent cet appareil que chiffrés. Désactivé, elle reste lisible sur GitHub ou dans le dossier partagé, par exemple pour un assistant IA ou un outil qui y travaille.</value></data>
+  <data name="Files_Encrypt_Default" xml:space="preserve"><value>Choix de la bibliothèque</value></data>
+  <data name="Files_Encrypt_On" xml:space="preserve"><value>Chiffrer</value></data>
+  <data name="Files_Encrypt_Off" xml:space="preserve"><value>Lisible</value></data>
 </root>

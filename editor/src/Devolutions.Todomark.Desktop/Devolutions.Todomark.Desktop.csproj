@@ -29,6 +29,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Devolutions.Todomark.Avalonia\Devolutions.Todomark.Avalonia.csproj" />
+        <ProjectReference Include="..\Devolutions.Todomark.Sync\Devolutions.Todomark.Sync.csproj" />
     </ItemGroup>
 
     <!-- Native AOT compiles the translations (fr\, de\ ...resources.dll) into the executable, but publish still copies this

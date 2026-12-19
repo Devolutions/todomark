@@ -24,6 +24,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\Devolutions.Todomark\Devolutions.Todomark.csproj" />
+        <ProjectReference Include="..\..\src\Devolutions.Todomark.Sync\Devolutions.Todomark.Sync.csproj" />
         <ProjectReference Include="..\..\src\Devolutions.Todomark.Cli\Devolutions.Todomark.Cli.csproj" />
         <ProjectReference Include="..\..\src\Devolutions.Todomark.Avalonia\Devolutions.Todomark.Avalonia.csproj" />
     </ItemGroup>

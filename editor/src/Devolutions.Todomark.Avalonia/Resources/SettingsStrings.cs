@@ -466,6 +466,16 @@ public static class SettingsStrings
 
     public static string Page_Tray_Mac => Get("Page_Tray_Mac");
 
+    public static string Files_Encrypt_Name => Get("Files_Encrypt_Name");
+
+    public static string Files_Encrypt_Desc => Get("Files_Encrypt_Desc");
+
+    public static string Files_Encrypt_Default => Get("Files_Encrypt_Default");
+
+    public static string Files_Encrypt_On => Get("Files_Encrypt_On");
+
+    public static string Files_Encrypt_Off => Get("Files_Encrypt_Off");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

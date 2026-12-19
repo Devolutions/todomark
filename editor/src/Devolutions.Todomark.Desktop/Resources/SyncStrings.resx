@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Sync" xml:space="preserve"><value>Sync</value></data>
+  <data name="Scope" xml:space="preserve"><value>Sheets and their images in the library folder stay the same on every device you connect.</value></data>
+  <data name="Provider_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Provider_Folder" xml:space="preserve"><value>A folder</value></data>
+  <data name="Library_Name" xml:space="preserve"><value>Library folder</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open</value></data>
+  <data name="Repo_Name" xml:space="preserve"><value>Repository</value></data>
+  <data name="Token_Name" xml:space="preserve"><value>Access token</value></data>
+  <data name="Token_Kept" xml:space="preserve"><value>A token is saved. Leave empty to keep it.</value></data>
+  <data name="Folder_Name" xml:space="preserve"><value>Shared folder</value></data>
+  <data name="Device_Name" xml:space="preserve"><value>This computer&apos;s name</value></data>
+  <data name="Device_Desc" xml:space="preserve"><value>Signs this computer&apos;s changes in the history and in conflict tags.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect and sync</value></data>
+  <data name="SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>Sync is off.</value></data>
+  <data name="Status_Syncing" xml:space="preserve"><value>Syncing…</value></data>
+  <data name="Status_UpToDate" xml:space="preserve"><value>Up to date, synced at {0}</value></data>
+  <data name="Status_Never" xml:space="preserve"><value>Not synced yet.</value></data>
+  <data name="Status_Offline" xml:space="preserve"><value>Offline: changes are kept and sent when the connection is back.</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Paused until {0}: GitHub asked to wait.</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>Sync needs attention: {0}</value></data>
+  <data name="Status_Conflicts" xml:space="preserve"><value>Lines changed on two devices are kept both, tagged @conflict.</value></data>
+  <data name="Chip_UpToDate" xml:space="preserve"><value>Synced</value></data>
+  <data name="Chip_Syncing" xml:space="preserve"><value>Syncing</value></data>
+  <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Chip_Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Chip_Error" xml:space="preserve"><value>Sync problem</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Click to sync now, or to see what needs your attention.</value></data>
+  <data name="Chip_Name" xml:space="preserve"><value>Sync status</value></data>
+  <data name="Error_SameFolder" xml:space="preserve"><value>The shared folder can&apos;t be the library folder or inside it.</value></data>
+  <data name="Error_NoRepo" xml:space="preserve"><value>Write the repository as owner/name.</value></data>
+  <data name="Error_NoToken" xml:space="preserve"><value>Paste an access token.</value></data>
+  <data name="Error_NoFolder" xml:space="preserve"><value>Choose the shared folder.</value></data>
+  <data name="Error_Offline" xml:space="preserve"><value>Can&apos;t connect: {0}</value></data>
+  <data name="Result_Done" xml:space="preserve"><value>Synced: {0} sent, {1} received.</value></data>
+  <data name="Encrypt_Name" xml:space="preserve"><value>Encrypt every sheet</value></data>
+  <data name="Passphrase_Name" xml:space="preserve"><value>Passphrase for encrypted sheets</value></data>
+  <data name="Passphrase_Desc" xml:space="preserve"><value>Every device needs the same one. Nobody can recover it, not even Devolutions: without it the encrypted copies can&apos;t be read. Your sheets on this computer stay readable.</value></data>
+  <data name="Passphrase_Kept" xml:space="preserve"><value>A passphrase is saved. Leave empty to keep it.</value></data>
+  <data name="Error_NoPassphrase" xml:space="preserve"><value>Type a passphrase of at least 12 characters.</value></data>
+  <data name="Note_Move" xml:space="preserve"><value>Choosing another provider, repository or folder moves the library there: a last sync with the current one, then everything is uploaded and merged with what the new one already holds. The old one is left as it was. Mark a sensitive sheet encrypted before its first sync: GitHub keeps every earlier version.</value></data>
+  <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} file(s) of encrypted sheets wait for a passphrase on this computer.</value></data>
+  <data name="Status_History" xml:space="preserve"><value>{0} file(s) just encrypted still have readable versions in the repository&apos;s history; only a new repository removes them.</value></data>
+  <data name="Error_NoLibrary" xml:space="preserve"><value>The library folder {0} isn&apos;t there. Plug the drive back in, or pick the folder again in Settings &gt; Sync.</value></data>
+  <data name="SignIn_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Guide_Found" xml:space="preserve"><value>Found on this computer:</value></data>
+  <data name="Guide_Private" xml:space="preserve"><value>Private sheets (optional)</value></data>
+  <data name="Guide_Marked" xml:space="preserve"><value>Only the sheets I mark</value></data>
+  <data name="Guide_Marked_Desc" xml:space="preserve"><value>Encrypt a sheet from its tab menu: Encrypt when synced.</value></data>
+  <data name="Guide_SecondDevice" xml:space="preserve"><value>On another device: install Todomark, open Settings &gt; Sync and connect the same way, with the same passphrase if you use one.</value></data>
+  <data name="Guide_RepoButton" xml:space="preserve"><value>Create the repository on GitHub</value></data>
+  <data name="Guide_TokenButton" xml:space="preserve"><value>Create the key on GitHub</value></data>
+  <data name="Services_Intro" xml:space="preserve"><value>Keep one folder of sheets the same on all your devices. Pick where they meet:</value></data>
+  <data name="Services_GitHub" xml:space="preserve"><value>Free, keeps every version. Best for several devices.</value></data>
+  <data name="Services_Folder" xml:space="preserve"><value>A folder Dropbox, OneDrive, Google Drive or a NAS already keeps in step.</value></data>
+  <data name="Services_Later" xml:space="preserve"><value>More services to come.</value></data>
+  <data name="Services_SetUp" xml:space="preserve"><value>Set up</value></data>
+  <data name="Setup_GitHub_Title" xml:space="preserve"><value>Sync with GitHub</value></data>
+  <data name="Setup_Folder_Title" xml:space="preserve"><value>Sync with a shared folder</value></data>
+  <data name="Setup_Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Setup_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Setup_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Setup_Repo_Title" xml:space="preserve"><value>Make a private repository</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub opens with the form filled in: click the green button at the bottom (Create repository). Then copy its name here, such as you/todomark-library. Already have one? Just type its name.</value></data>
+  <data name="Setup_Token_Title" xml:space="preserve"><value>Give Todomark a key to it</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub opens with the key filled in. In the repository access section, choose only selected repositories and pick yours, then click the green button at the bottom (Generate token) and paste the key here.</value></data>
+  <data name="Setup_Token_Kept" xml:space="preserve"><value>It lasts a year and stays encrypted on this computer. Todomark tells you when to make a new one.</value></data>
+  <data name="Setup_Shared_Title" xml:space="preserve"><value>Pick the shared folder</value></data>
+  <data name="Setup_Shared_Help" xml:space="preserve"><value>A folder your cloud drive or NAS keeps in step, such as Dropbox\Todomark. Every device points to the same one.</value></data>
+  <data name="Setup_Local_Title" xml:space="preserve"><value>Choose what syncs</value></data>
+  <data name="Setup_Local_Help" xml:space="preserve"><value>Sheets in this folder sync, and those in its subfolders. Sheets elsewhere stay on this computer; move one in from its tab menu.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Every sheet is encrypted end to end, names included, unless the sheet itself says otherwise.</value></data>
+  <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Choose the folder of this computer that syncs.</value></data>
+  <data name="Connected_GitHub" xml:space="preserve"><value>GitHub: {0}</value></data>
+  <data name="Connected_Shared" xml:space="preserve"><value>Shared folder: {0}</value></data>
+  <data name="Connected_Folder" xml:space="preserve"><value>Folder that syncs</value></data>
+  <data name="Connected_Folder_Desc" xml:space="preserve"><value>Only sheets in it sync. Sheets elsewhere say so in their tab menu.</value></data>
+  <data name="Connected_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Connected_Encrypt_Desc" xml:space="preserve"><value>Or per sheet, from its tab menu.</value></data>
+  <data name="Connected_Encrypt_All" xml:space="preserve"><value>On</value></data>
+  <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Only marked sheets</value></data>
+  <data name="Connected_Service" xml:space="preserve"><value>Change service</value></data>
+  <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
+  <data name="Where_Folder" xml:space="preserve"><value>the shared folder {0}</value></data>
+  <data name="Chip_Tip_None" xml:space="preserve"><value>Nothing syncs yet: {0} has no sheets. Move one in from its tab menu.</value></data>
+  <data name="Chip_Tip_One" xml:space="preserve"><value>1 sheet syncs from {1} with {2}.</value></data>
+  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} sheets sync from {1} with {2}.</value></data>
+  <data name="Connected_NewSheets" xml:space="preserve"><value>Sync new sheets</value></data>
+  <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>A new sheet is saved in the folder that syncs once you leave it, named from its first heading.</value></data>
+</root>
