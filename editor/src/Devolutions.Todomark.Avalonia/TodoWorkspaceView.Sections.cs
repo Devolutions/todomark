@@ -28,6 +28,7 @@ public partial class TodoWorkspaceView
         if (!this.sectionJustDragged && (e.Source as Control)?.DataContext is TodoSectionItem item)
         {
             this.GoToSection(item);
+            this.CloseCompactNavAfterSection();
         }
     }
 

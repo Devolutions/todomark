@@ -220,6 +220,12 @@ public sealed partial class TodoWorkspaceView
 
     private double ClampPanelWidth(double width)
     {
+        // On a phone the panel covers the sheet, as wide as the screen allows.
+        if (this.IsCompact && this.Bounds.Width > 0)
+        {
+            return System.Math.Min(420, this.Bounds.Width);
+        }
+
         // The list or the board keeps room to work: about 640 px for the views and the main area, plus the guide when it
         // shows beside the panel. Before the first layout the view has no width yet, and only the saved bounds apply.
         double guide = this.viewModel?.ShowGuide == true ? 320 : 0;

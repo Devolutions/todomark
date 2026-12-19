@@ -122,15 +122,15 @@ public partial class TodoWorkspaceView
     // Parts hidden from the right-click menu; each part also hides itself when it has nothing to say.
     private void UpdateStatusParts()
     {
-        this.PartSave.IsVisible = TodoAppearance.IsStatusPartShown("save");
-        this.PartOpen.IsVisible = TodoAppearance.IsStatusPartShown("open");
-        this.PartDoing.IsVisible = TodoAppearance.IsStatusPartShown("doing");
-        this.PartOverdue.IsVisible = TodoAppearance.IsStatusPartShown("overdue");
-        this.PartToday.IsVisible = TodoAppearance.IsStatusPartShown("today");
-        this.PartSelection.IsVisible = TodoAppearance.IsStatusPartShown("selection");
-        this.PartPlace.IsVisible = TodoAppearance.IsStatusPartShown("place");
-        this.PartWrap.IsVisible = TodoAppearance.IsStatusPartShown("wrap");
-        this.PartShortcuts.IsVisible = TodoAppearance.IsStatusPartShown("shortcuts");
+        this.PartSave.IsVisible = this.ShownInStatusBar("save");
+        this.PartOpen.IsVisible = this.ShownInStatusBar("open");
+        this.PartDoing.IsVisible = this.ShownInStatusBar("doing");
+        this.PartOverdue.IsVisible = this.ShownInStatusBar("overdue");
+        this.PartToday.IsVisible = this.ShownInStatusBar("today");
+        this.PartSelection.IsVisible = this.ShownInStatusBar("selection");
+        this.PartPlace.IsVisible = this.ShownInStatusBar("place");
+        this.PartWrap.IsVisible = this.ShownInStatusBar("wrap");
+        this.PartShortcuts.IsVisible = this.ShownInStatusBar("shortcuts");
     }
 
     // Right-click on the bar: a tick for each part, shared by every sheet and remembered by the host.

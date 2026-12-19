@@ -327,4 +327,9 @@
   <data name="Cal_Written" xml:space="preserve"><value>Ce qui est écrit dans la feuille</value></data>
   <data name="Cal_OpenInList" xml:space="preserve"><value>Afficher dans la liste</value></data>
   <data name="Cal_Status_Moved" xml:space="preserve"><value>« {0} » placée : {1}</value></data>
+  <data name="QuickAdd_Placeholder_Touch" xml:space="preserve"><value>Ajouter une tâche à {0}, p. ex. Appeler le FAI !! @@ops ~30m</value></data>
+  <data name="View_Board_Desc_Touch" xml:space="preserve"><value>Une colonne par statut. Touchez une case pour terminer&#160;; maintenez une carte et glissez-la pour la déplacer&#160;; maintenez-la sans bouger pour son statut, Abandonner ou Supprimer.</value></data>
+  <data name="View_Today_Desc_Touch" xml:space="preserve"><value>Tâches marquées pour aujourd'hui et suggestions bientôt à échéance.</value></data>
+  <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Les tâches ouvertes sur leur jour. Maintenez une carte et glissez-la sur un jour ou une heure, ou touchez-la pour choisir son jour, son heure et sa durée.</value></data>
+  <data name="Cal_Days" xml:space="preserve"><value>3 jours</value></data>
 </root>

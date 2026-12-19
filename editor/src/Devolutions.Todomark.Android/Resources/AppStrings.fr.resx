@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu_Tip" xml:space="preserve"><value>Feuilles et fichiers</value></data>
+  <data name="Menu_Sheets" xml:space="preserve"><value>FEUILLES</value></data>
+  <data name="Menu_NewSheet" xml:space="preserve"><value>Nouvelle feuille</value></data>
+  <data name="Menu_OpenFile" xml:space="preserve"><value>Ouvrir un fichier…</value></data>
+  <data name="Menu_SaveCopy" xml:space="preserve"><value>Enregistrer une copie…</value></data>
+  <data name="Menu_Import" xml:space="preserve"><value>Importer depuis une autre application…</value></data>
+  <data name="Menu_CloseFile" xml:space="preserve"><value>Fermer ce fichier</value></data>
+  <data name="Menu_DeleteSheet" xml:space="preserve"><value>Supprimer cette feuille…</value></data>
+  <data name="Menu_Theme" xml:space="preserve"><value>Thème sombre</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>À propos de Todomark</value></data>
+  <data name="Sheet_Default" xml:space="preserve"><value>Mes tâches</value></data>
+  <data name="Sheet_NewName" xml:space="preserve"><value>Feuille {0}</value></data>
+  <data name="Sheet_File_Tip" xml:space="preserve"><value>Un fichier d’une autre application&#160;: les modifications y sont enregistrées</value></data>
+  <data name="Status_Opened" xml:space="preserve"><value>{0} ouvert</value></data>
+  <data name="Status_OpenFailed" xml:space="preserve"><value>Impossible d’ouvrir ce fichier&#160;: {0}</value></data>
+  <data name="Status_SaveFailed" xml:space="preserve"><value>Non enregistrée, nouvelle tentative&#160;: {0}</value></data>
+  <data name="Status_ReadOnly" xml:space="preserve"><value>{0} ne peut pas être modifié ici&#160;: enregistrez une copie pour garder vos modifications</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Copie enregistrée sous {0}</value></data>
+  <data name="Status_Imported" xml:space="preserve"><value>{0} importé dans une nouvelle feuille</value></data>
+  <data name="Status_ImportUnknown" xml:space="preserve"><value>Impossible de savoir de quelle application vient {0}</value></data>
+  <data name="Status_Deleted" xml:space="preserve"><value>{0} supprimée</value></data>
+  <data name="Status_ChangedOutside" xml:space="preserve"><value>{0} a été modifié dans une autre application&#160;: rechargé</value></data>
+  <data name="Delete_Question" xml:space="preserve"><value>Supprimer {0}&#160;? Ses tâches seront perdues.</value></data>
+  <data name="Delete_Yes" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Delete_No" xml:space="preserve"><value>Garder</value></data>
+  <data name="Picker_Open_Title" xml:space="preserve"><value>Ouvrir une feuille Todomark</value></data>
+  <data name="Picker_Import_Title" xml:space="preserve"><value>Choisir un fichier à importer</value></data>
+  <data name="Picker_Save_Title" xml:space="preserve"><value>Enregistrer une copie</value></data>
+  <data name="Picker_Filter" xml:space="preserve"><value>Feuilles Todomark</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Todomark {0} pour Android</value></data>
+  <data name="About_Note" xml:space="preserve"><value>Des listes de tâches en texte brut. Vos feuilles restent sur cet appareil, sauf si vous les ouvrez ou les enregistrez ailleurs.</value></data>
+  <data name="About_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Search_Tip" xml:space="preserve"><value>Chercher dans cette feuille</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Chercher, p.&#160;ex. sam ou @@website</value></data>
+  <data name="Search_Close" xml:space="preserve"><value>Fermer la recherche</value></data>
+  <data name="Status_NotASheet" xml:space="preserve"><value>{0} n'est pas une feuille (.todomark, .txt, .md)</value></data>
+</root>

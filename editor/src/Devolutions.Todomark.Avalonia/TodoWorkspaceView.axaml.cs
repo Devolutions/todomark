@@ -52,7 +52,9 @@ public partial class TodoWorkspaceView : UserControl
         editor.TextArea.AddHandler(KeyDownEvent, this.RefuseKeysWhenHidden, RoutingStrategies.Tunnel);
         editor.TextArea.AddHandler(TextInputEvent, this.RefuseKeysWhenHidden, RoutingStrategies.Tunnel);
         editor.TextArea.AddHandler(KeyDownEvent, this.OnEditorKeyDown, RoutingStrategies.Tunnel);
-        editor.TextArea.TextView.AddHandler(PointerPressedEvent, this.OnEditorPointerPressed, RoutingStrategies.Tunnel);
+        // On the text area rather than its text view: a press it handles (a box, a heading's marks) then never reaches the
+        // text view, where it would focus the text, which on a phone brings up the soft keyboard.
+        editor.TextArea.AddHandler(PointerPressedEvent, this.OnEditorPointerPressed, RoutingStrategies.Tunnel);
         editor.TextArea.Caret.PositionChanged += this.OnCaretPositionChanged;
         editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
@@ -227,6 +229,10 @@ public partial class TodoWorkspaceView : UserControl
             this.tokenBrushes.Clear();
             this.Editor?.TextArea.TextView.Redraw();
         }
+        else if (change.Property == IsCompactProperty)
+        {
+            this.ApplyCompact();
+        }
     }
 
     // Hides the settings header so the list starts with tasks; Raw shows the file as saved.
@@ -399,6 +405,7 @@ public partial class TodoWorkspaceView : UserControl
             this.viewModel.SectionsChanged -= this.OnSectionsChanged;
             this.viewModel.PropertyChanged -= this.OnStatusChanged;
             this.viewModel.PropertyChanged -= this.OnTaskPanelViewModelChanged;
+            this.viewModel.PropertyChanged -= this.OnCompactViewModelChanged;
         }
 
         this.HideToast();
@@ -415,6 +422,13 @@ public partial class TodoWorkspaceView : UserControl
         this.viewModel.SectionsChanged += this.OnSectionsChanged;
         this.viewModel.PropertyChanged += this.OnStatusChanged;
         this.viewModel.PropertyChanged += this.OnTaskPanelViewModelChanged;
+        this.viewModel.PropertyChanged += this.OnCompactViewModelChanged;
+        this.viewModel.Touch = this.IsCompact;
+        if (this.IsCompact)
+        {
+            this.viewModel.ShowSidePanel = false;
+        }
+
         this.LoadText(this.viewModel.Text);
         this.QueueTaskPanel();
         this.SyncNavSelection();
@@ -450,7 +464,7 @@ public partial class TodoWorkspaceView : UserControl
             }
             else
             {
-                this.Editor.TextArea.Focus();
+                this.RefocusEditor();
             }
         }, DispatcherPriority.Input);
     }
@@ -609,6 +623,12 @@ public partial class TodoWorkspaceView : UserControl
 
     private void OnRowEdit(object? sender, RoutedEventArgs e)
     {
+        if (this.cardPressHeld)
+        {
+            this.cardPressHeld = false;
+            return;
+        }
+
         if (sender is Control { DataContext: TodoRowViewModel row } card && this.viewModel != null)
         {
             // On the board a click on the card's words edits it, a click on its padding only selects it (so its one-key
@@ -1369,6 +1389,7 @@ public partial class TodoWorkspaceView : UserControl
         if (sender is Border { DataContext: TodoRowViewModel row } card && this.viewModel != null
             && (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Button>().Any(static b => b.Classes.Contains("box") || b.Classes.Contains("badge")) != true)
         {
+            this.cardPressHeld = this.cardPressed;
             this.ShowRowStatusMenu(card, row, atPointer: e.TryGetPosition(card, out _));
             e.Handled = true;
         }
@@ -1394,14 +1415,16 @@ public partial class TodoWorkspaceView : UserControl
                 }
             }
 
-            this.Editor.TextArea.Focus();
+            this.RefocusEditor();
         }, atPointer, at);
     }
 
     private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         PointerPointProperties pointer = e.GetCurrentPoint(this.Editor).Properties;
-        if (this.viewModel == null || !(pointer.IsLeftButtonPressed || pointer.IsRightButtonPressed))
+        TextView textView = this.Editor.TextArea.TextView;
+        if (this.viewModel == null || !(pointer.IsLeftButtonPressed || pointer.IsRightButtonPressed)
+            || e.Source is not Visual source || !(source == textView || textView.IsVisualAncestorOf(source)))
         {
             return;
         }
@@ -1479,7 +1502,7 @@ public partial class TodoWorkspaceView : UserControl
                         this.Editor.CaretOffset = Math.Min(offset, this.Editor.Document.TextLength);
                     }
 
-                    this.Editor.TextArea.Focus();
+                    this.RefocusEditor();
                 });
                 return;
             }
@@ -1513,7 +1536,7 @@ public partial class TodoWorkspaceView : UserControl
                     this.ApplyLines(TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now), index, indent + 4);
                 }
 
-                this.Editor.TextArea.Focus();
+                this.RefocusEditor();
             });
         }
     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Assets/logo.svg of the desktop app, centred in the adaptive icon's safe zone (the middle 66 of 108). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.25" android:scaleY="0.25" android:translateX="22" android:translateY="22">
+        <path android:fillColor="#146EF5" android:pathData="M94,64 H220 A30,30 0 0 1 250,94 V220 A30,30 0 0 1 220,250 H94 A30,30 0 0 1 64,220 V94 A30,30 0 0 1 94,64 Z" />
+        <path android:fillColor="#146EF5" android:pathData="M40,6 H174 A34,34 0 0 1 208,40 V174 A34,34 0 0 1 174,208 H40 A34,34 0 0 1 6,174 V40 A34,34 0 0 1 40,6 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M40,28 H174 A12,12 0 0 1 186,40 V174 A12,12 0 0 1 174,186 H40 A12,12 0 0 1 28,174 V40 A12,12 0 0 1 40,28 Z" />
+        <path android:strokeColor="#146EF5" android:strokeWidth="26" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M58,110 L93,145 L156,76" />
+    </group>
+</vector>

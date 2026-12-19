@@ -654,6 +654,16 @@ public static class ViewStrings
 
     public static string Cal_Status_Moved => Get("Cal_Status_Moved");
 
+    public static string QuickAdd_Placeholder_Touch => Get("QuickAdd_Placeholder_Touch");
+
+    public static string View_Board_Desc_Touch => Get("View_Board_Desc_Touch");
+
+    public static string View_Today_Desc_Touch => Get("View_Today_Desc_Touch");
+
+    public static string View_Calendar_Desc_Touch => Get("View_Calendar_Desc_Touch");
+
+    public static string Cal_Days => Get("Cal_Days");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

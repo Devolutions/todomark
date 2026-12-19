@@ -1,0 +1,26 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Devolutions.Todomark.Mobile.App"
+             Name="Todomark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- The desktop app's colours, linked from Devolutions.Todomark.Desktop\Theme. -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Todomark/Theme/Colors.System.axaml" />
+                <ResourceInclude Source="avares://Todomark/Theme/Colors.Paper.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <!-- The desktop app's accent: indigo in light, the Devolutions blue in dark. -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#FF3E5BD8" />
+                <ColorPaletteResources x:Key="Dark" Accent="#FF0A7FE6" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+        <StyleInclude Source="avares://Devolutions.Todomark.Avalonia/Theme/Todomark.axaml" />
+    </Application.Styles>
+</Application>
