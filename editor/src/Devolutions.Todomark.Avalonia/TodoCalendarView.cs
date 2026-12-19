@@ -24,6 +24,10 @@ public sealed class TodoCalendarView : UserControl
 
     private const int LastHour = 20;
 
+    // Day and month names are words of the screen: they follow the app's language, like "Free" beside them. Times and
+    // numbers keep the regional format.
+    private static CultureInfo Names => CultureInfo.CurrentUICulture;
+
     private const double HourHeight = 48;
 
     private const double DragThreshold = 6;
@@ -295,13 +299,13 @@ public sealed class TodoCalendarView : UserControl
         CultureInfo culture = CultureInfo.CurrentCulture;
         if (this.month)
         {
-            this.range.Text = (this.shown ?? this.Today).ToString("MMMM yyyy", culture);
+            this.range.Text = (this.shown ?? this.Today).ToString("MMMM yyyy", Names);
             this.BuildMonth(start);
         }
         else
         {
             DateOnly end = start.AddDays(6);
-            this.range.Text = start.ToString(start.Month == end.Month ? "%d" : "d MMM", culture) + " – " + end.ToString("d MMM yyyy", culture);
+            this.range.Text = start.ToString(start.Month == end.Month ? "%d" : "d MMM", Names) + " – " + end.ToString("d MMM yyyy", Names);
             this.BuildWeek(start);
         }
 
@@ -347,7 +351,7 @@ public sealed class TodoCalendarView : UserControl
 
             // Day name, number and the hours its estimates add up to.
             StackPanel title = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
-            TextBlock name = Small(day.ToString("ddd", culture));
+            TextBlock name = Small(day.ToString("ddd", Names));
             name.VerticalAlignment = VerticalAlignment.Bottom;
             name.Margin = new Thickness(0, 0, 0, 2);
             TextBlock number = new() { Text = day.Day.ToString(culture), FontSize = 18, FontWeight = FontWeight.Bold };
@@ -466,7 +470,7 @@ public sealed class TodoCalendarView : UserControl
         Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*"), RowDefinitions = new RowDefinitions("Auto,*,*,*,*,*,*") };
         for (int i = 0; i < 7; i++)
         {
-            TextBlock name = Small(start.AddDays(i).ToString("ddd", culture));
+            TextBlock name = Small(start.AddDays(i).ToString("ddd", Names));
             name.Margin = new Thickness(8, 4);
             Grid.SetColumn(name, i);
             grid.Children.Add(name);
@@ -476,7 +480,7 @@ public sealed class TodoCalendarView : UserControl
         {
             DateOnly day = start.AddDays(i);
             bool inMonth = day.Month == monthShown;
-            TextBlock number = new() { Text = day.Day == 1 ? day.ToString("d MMM", culture) : day.Day.ToString(culture), FontSize = 12, FontWeight = inMonth ? FontWeight.SemiBold : FontWeight.Normal };
+            TextBlock number = new() { Text = day.Day == 1 ? day.ToString("d MMM", Names) : day.Day.ToString(culture), FontSize = 12, FontWeight = inMonth ? FontWeight.SemiBold : FontWeight.Normal };
             Res(number, TextBlock.ForegroundProperty, day == today ? "text-brand" : inMonth ? "text-400" : "text-300");
             StackPanel cell = new() { Spacing = 3, Margin = new Thickness(5) };
             cell.Children.Add(number);
@@ -606,7 +610,7 @@ public sealed class TodoCalendarView : UserControl
         {
             DateOnly d = weekStart.AddDays(i);
             StackPanel two = new() { HorizontalAlignment = HorizontalAlignment.Center };
-            two.Children.Add(new TextBlock { Text = d.ToString("ddd", culture), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center });
+            two.Children.Add(new TextBlock { Text = d.ToString("ddd", Names), FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center });
             two.Children.Add(new TextBlock { Text = d.Day.ToString(culture), FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center });
             Button b = this.Chip(two, day == d, () => this.Schedule(task, d, at));
             b.Padding = new Thickness(0, 4);
@@ -614,7 +618,7 @@ public sealed class TodoCalendarView : UserControl
             b.HorizontalAlignment = HorizontalAlignment.Stretch;
             b.HorizontalContentAlignment = HorizontalAlignment.Center;
             b.Margin = new Thickness(0, 0, i < 6 ? 4 : 0, 0);
-            AutomationProperties.SetName(b, d.ToString("D", culture));
+            AutomationProperties.SetName(b, d.ToString("D", Names));
             strip.Children.Add(b);
         }
 
