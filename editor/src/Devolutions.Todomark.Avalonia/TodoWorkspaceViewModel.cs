@@ -77,7 +77,7 @@ public sealed record TodoCardChip(string Text, string Tip, string? Icon = null, 
 }
 
 // A tag on a card, as the list draws it: purple, or the colour picked for tags in Appearance > Badge colours.
-public sealed record TodoCardTag(string Text, global::Avalonia.Media.IBrush? Foreground, global::Avalonia.Media.IBrush? Background)
+public sealed record TodoCardTag(string Text, string Tip, global::Avalonia.Media.IBrush? Foreground, global::Avalonia.Media.IBrush? Background)
 {
     public bool IsCustom => this.Foreground != null;
 }
@@ -203,7 +203,9 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
             global::Avalonia.Media.Color? custom = TodoAppearance.ColorFor("Tag");
             global::Avalonia.Media.IBrush? fore = custom is { } c ? new global::Avalonia.Media.SolidColorBrush(c) : null;
             global::Avalonia.Media.IBrush? back = custom is { } w ? new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromArgb(0x2E, w.R, w.G, w.B)) : null;
-            return [.. this.Task.NonTwinTags.Where(this.IsCardTag).Select(m => new TodoCardTag(m.Raw, fore, back))];
+            // In words like the list's pills ("day today", not "@day=2026-12-18"); the tooltip keeps what the file says.
+            string today = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            return [.. this.Task.NonTwinTags.Where(this.IsCardTag).Select(m => new TodoCardTag(TodoPreviewGenerator.TagText(m, today), m.Raw, fore, back))];
         }
     }
 

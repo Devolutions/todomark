@@ -588,6 +588,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return panel;
     }
 
+    // A tag in words, as the list's pill shows it ("at 09:30", "day today"), for the board's cards.
+    internal static string TagText(TodoMarker marker, string today) => Label(marker, marker.Type, today);
+
     private static string Label(TodoMarker marker, TodoMarkerType drawn, string today)
     {
         if (drawn != marker.Type)

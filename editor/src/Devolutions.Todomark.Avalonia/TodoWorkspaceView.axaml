@@ -408,7 +408,7 @@
                                                                                     </ItemsControl.ItemsPanel>
                                                                                     <ItemsControl.ItemTemplate>
                                                                                         <DataTemplate x:DataType="vm:TodoCardTag">
-                                                                                            <Panel ToolTip.Tip="{Binding Text}">
+                                                                                            <Panel ToolTip.Tip="{Binding Tip}">
                                                                                                 <Border Classes="chip tag" IsVisible="{Binding !IsCustom}">
                                                                                                     <TextBlock Text="{Binding Text}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
                                                                                                 </Border>

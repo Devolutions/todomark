@@ -31,22 +31,29 @@ The file behind that window is plain text:
 ## Why Todomark
 
 - **Plain text you own** — Standard UTF-8 files (`.todomark`, `.todo`, `.txt`, or `.md`) that work in any editor, diff cleanly in Git, and sync with any cloud drive. Tools only touch the lines you change and leave everything else intact.
-- **Views on top of your file** — Switch between **List**, **Board**, **Today**, **Planned**, **Important**, and custom saved views defined in your sheet header.
-- **Quick capture** — Add tasks from the system tray on any platform, or press `Win+Alt+N` on Windows.
+- **Views on top of your file** — Switch between **List**, **Board**, **Calendar**, **Today**, **Planned**, **Important**, and custom saved views defined in your sheet header.
+- **Quick capture** — Add tasks from the notification area (the menu bar on a Mac), or press `Win+Alt+N` on Windows.
 - **Built-in CLI for scripts and AI agents** — Query and edit sheets from the terminal with `--json` output, safe concurrent file reloading, and an [agent skill](docs/agent-skill/SKILL.md).
 - **Easy migration** — Import existing lists from `todo.txt`, Markdown, TaskPaper, `[x]it!`, Logseq, Org-mode, Todoist, TickTick, Asana, Google Tasks, Trello, and iCalendar.
 
 ## What's in the editor
 
 - **One box to search and go anywhere** — `Ctrl+K` or `Ctrl+F` (`⌘K` on a Mac) filters the sheet, jumps to any open sheet, section or task, and runs commands. Try a suggested filter when the box is empty; on the Board it filters cards in place. Start with `>` for commands only, `#` for sections, `@` for tags.
-- **Board view** — One column per status. Click a box to mark a task done, or move a card with `Ctrl+←` / `Ctrl+→`.
+- **Board view** — One column per status, one lane per section, category or person. Add a card at the bottom of a column, drag cards anywhere, give a card one or more colours (`1`…`6`), and pick which sections the board shows.
+- **Calendar view** — A week or a month of your open tasks. Drag a task to a day or an hour, or click it to pick its day, time and duration; tasks with no date wait in a searchable list. Everything lands on the task's line: `-> 2026-12-21 @at=14:30 ~2h`.
+- **A side panel for the selected task** — Status, priority, colour, progress, dates, estimate and people as buttons and fields, in the List, the Board and the task views. It writes the same text you would type.
 - **A status bar that answers questions** — Saved or not, how many tasks are open, in progress and overdue (a click shows them), today's planned time, and where the caret is. Right-click it to choose which parts show.
 - **Editing help** — Find and replace (`Ctrl+H`), section folding, several tasks selected and set to a status at once, and Undo for the last action right in the status bar.
 - **Several sheets at once** — Tabs you can pin and drag, links between sheets, and "Move this section to a new sheet" when a list outgrows its file.
+- **Settings you can find** — Six categories (General, Appearance, Tasks, Views, Notification area, Advanced) and a search box (`Ctrl+F`). A sheet's own settings live in its header, so they travel with the file.
 
-| Board | Search and go (`Ctrl+K`) |
+| Board | Calendar |
 |---|---|
-| ![The Board view with one column per status](docs/images/board.png) | ![The search box listing matching tasks](docs/images/search.png) |
+| ![The Board view with one column per status, cards with dates, estimates and tags](docs/images/board.png) | ![The Calendar view showing a week with tasks placed at their hours](docs/images/calendar.png) |
+
+| Search and go (`Ctrl+K`) |
+|---|
+| ![The search box listing matching tasks](docs/images/search.png) |
 
 ## Installation
 
@@ -62,7 +69,7 @@ All Windows releases are signed with Azure Trusted Signing and include both `Tod
 
 > **Using the CLI on Windows:** `todomark` works in a new terminal after either install: the MSI adds its folder to your user `PATH`, and the MSIX registers a `todomark` command. For the portable ZIP, add the extracted folder to your user `PATH` yourself. In a terminal, `todomark` runs the console twin, so output prints and pipes cleanly, while launching the app opens `Todomark.exe`.
 
-> **On Windows, both installers** open `.todomark` files on a double-click and list Todomark under "Open with" for `.todo`. **Start with Windows** puts Todomark in the tray at sign-in: Settings > Behaviour for the MSI and the ZIP, Windows' own Settings > Apps > Startup for the MSIX. A silent MSI install (`/qn`) does not open the app; `LAUNCH=0` does the same for `/passive`.
+> **On Windows, both installers** open `.todomark` files on a double-click and list Todomark under "Open with" for `.todo`. **Start with Windows** puts Todomark in the tray at sign-in: Settings > General for the MSI and the ZIP, Windows' own Settings > Apps > Startup for the MSIX. A silent MSI install (`/qn`) does not open the app; `LAUNCH=0` does the same for `/passive`.
 
 ### macOS (`osx-arm64`, `osx-x64`)
 
@@ -70,6 +77,8 @@ Download the package for Apple Silicon (`osx-arm64`) or Intel (`osx-x64`) from [
 
 - **Disk image (`.dmg`)** — Open `Devolutions.Todomark-<version>-osx-<arch>.dmg` and drag **Todomark.app** into **Applications**.
 - **Archive (`.tar.gz`)** — Extract `Devolutions.Todomark-<version>-osx-<arch>.tar.gz` and move `Todomark.app` to `/Applications`.
+
+> **On a Mac**, a double-click on a `.todomark` file in the Finder opens it, About and Settings (`⌘,`) are in the Todomark menu, and **Start at login** is in Settings > General. Closing the window keeps Todomark in the menu bar; click its Dock icon to bring the window back, or press `⌘Q` to quit.
 
 > **Using the CLI on macOS:** The same `Todomark` binary serves as both app and CLI. To use `todomark` from any terminal, symlink it onto your `PATH`:
 > ```sh
@@ -94,7 +103,7 @@ Requires glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+, or equivale
   ./todomark/Todomark
   ```
 
-Installed `.deb` and `.rpm` packages place `todomark` on `PATH` (`/usr/bin/todomark`) and add a desktop launcher entry.
+Installed `.deb` and `.rpm` packages place `todomark` on `PATH` (`/usr/bin/todomark`), add a desktop launcher entry, and open `.todomark` files on a double-click in the file manager. Closing the window quits, since GNOME shows no tray icon; turn on **Keep running in the tray** under Settings > Notification area if your desktop has one. **Start at login** is in Settings > General.
 
 ## Desktop app & command line
 
@@ -114,7 +123,7 @@ todomark help add                     # examples for one command
 ```
 
 - **Target file resolution:** Pass `--file <path>`, or set the `TODOMARK_FILE` environment variable. When neither is set, commands operate on the sheet last active in the desktop app.
-- **Platform shortcuts:** On macOS, shortcuts use `⌘` instead of `Ctrl`. The global `Win+Alt+N` quick-add shortcut is Windows-only; the tray icon offers quick add on every platform.
+- **Platform shortcuts:** On macOS, shortcuts use `⌘` instead of `Ctrl`, and the app writes them that way everywhere. The global `Win+Alt+N` quick-add shortcut is Windows-only; the tray icon (the menu bar icon on a Mac) offers quick add on every platform.
 
 ## Format specification & docs
 
