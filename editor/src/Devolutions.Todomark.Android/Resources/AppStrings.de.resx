@@ -33,7 +33,7 @@
   <data name="Picker_Import_Title" xml:space="preserve"><value>Datei zum Importieren wählen</value></data>
   <data name="Picker_Save_Title" xml:space="preserve"><value>Kopie speichern</value></data>
   <data name="Picker_Filter" xml:space="preserve"><value>Todomark-Blätter</value></data>
-  <data name="About_Text" xml:space="preserve"><value>Todomark {0} für Android</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Todomark {0} für {1}</value></data>
   <data name="About_Note" xml:space="preserve"><value>Aufgabenlisten als reiner Text. Ihre Blätter bleiben auf diesem Gerät, außer Sie öffnen oder speichern sie anderswo.</value></data>
   <data name="About_Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Search_Tip" xml:space="preserve"><value>Dieses Blatt durchsuchen</value></data>

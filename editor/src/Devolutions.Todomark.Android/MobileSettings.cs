@@ -9,11 +9,12 @@ using System.Text.Json.Serialization;
 // What the app keeps for itself, never in a sheet: the look, and which sheet was open. A JSON file in the app's storage.
 public sealed class MobileSettings
 {
-    // The app's private storage (/data/data/com.devolutions.todomark/files): nothing else can read it, and Android's
-    // backup (allowBackup) carries it to a new phone.
-    public static string Root { get; set; } = Android.App.Application.Context.FilesDir?.AbsolutePath ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    // The app's private storage (MobilePlatform.DataRoot): nothing else can read it, and the system's backup carries it
+    // to a new phone.
+    public static string Root { get; set; } = MobilePlatform.DataRoot;
 
-    public static string SheetsFolder => Path.Combine(Root, "sheets");
+    // The app's own sheets: a folder of the private storage, unless the platform keeps them where the user sees them.
+    public static string SheetsFolder => MobilePlatform.SheetsFolder ?? Path.Combine(Root, "sheets");
 
     private static string SettingsPath => Path.Combine(Root, "settings.json");
 
