@@ -21,6 +21,13 @@ public partial class App : Application
         if (!OperatingSystem.IsWindows() && TrayIcon.GetIcons(this) is { Count: > 0 } icons)
         {
             icons[0].ToolTipText = DialogStrings.Tray_Tip;
+            if (OperatingSystem.IsMacOS())
+            {
+                // One colour that macOS tints itself, black on a light menu bar and white on a dark one.
+                using System.IO.Stream picture = Avalonia.Platform.AssetLoader.Open(new Uri("avares://Todomark/Assets/tray-mac.png"));
+                icons[0].Icon = new WindowIcon(picture);
+                MacOSProperties.SetIsTemplateIcon(icons[0], true);
+            }
         }
     }
 
@@ -46,9 +53,51 @@ public partial class App : Application
             }
 
             QuitSignal.Listen(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => this.window?.ExitApp()));
+            if (OperatingSystem.IsMacOS())
+            {
+                this.ListenToMac(desktop);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // macOS hands over a file opened from the Finder (a double-click, Open With, a drop on the Dock icon) as an event,
+    // not on the command line, and says when the Dock icon is clicked while no window shows.
+    private void ListenToMac(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        if (this.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activation)
+        {
+            activation.Activated += (_, e) =>
+            {
+                if (e is FileActivatedEventArgs opened)
+                {
+                    string[] files = [.. System.Linq.Enumerable.OfType<string>(System.Linq.Enumerable.Select(opened.Files, static f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)))];
+                    if (files.Length > 0)
+                    {
+                        this.window?.OpenFromAnotherStart(files);
+                    }
+                }
+                else if (e.Kind == ActivationKind.Reopen)
+                {
+                    this.window?.ShowFromTray();
+                }
+            };
+        }
+
+        // Quit (the menu, ⌘Q, the Dock) closes the windows by default, and closing only hides ours: it exits instead,
+        // asking about unsaved sheets first. With nothing to ask, ExitApp has shut the app down by the time it returns,
+        // so a log-out is not held back; an exit already under way is left to finish.
+        desktop.ShutdownRequested += (_, e) =>
+        {
+            if (this.window is not { IsExiting: false } open)
+            {
+                return;
+            }
+
+            e.Cancel = true;
+            open.ExitApp();
+        };
     }
 
     private Avalonia.Threading.DispatcherTimer? trayClickTimer;

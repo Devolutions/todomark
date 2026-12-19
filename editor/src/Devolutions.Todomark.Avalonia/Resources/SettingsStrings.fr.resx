@@ -227,4 +227,10 @@
   <data name="Search_Title" xml:space="preserve"><value>Recherche</value></data>
   <data name="Search_None" xml:space="preserve"><value>Aucun réglage pour « {0} ».</value></data>
   <data name="Search_Open" xml:space="preserve"><value>Ouvrir {0}</value></data>
+  <data name="Behaviour_Startup_Login_Desc" xml:space="preserve"><value>Todomark démarre à l’ouverture de session : les rappels sont là sans avoir à l’ouvrir.</value></data>
+  <data name="Behaviour_Startup_Login_Name" xml:space="preserve"><value>Ouvrir à la connexion</value></data>
+  <data name="Behaviour_Tray_Desc_Mac" xml:space="preserve"><value>Fermer la fenêtre garde Todomark dans la barre des menus, pour que l’ajout rapide reste disponible. Cliquez sur son icône du Dock pour retrouver la fenêtre.</value></data>
+  <data name="Behaviour_Tray_Name_Mac" xml:space="preserve"><value>Garder dans la barre des menus</value></data>
+  <data name="Font_Default" xml:space="preserve"><value>Chasse fixe (par défaut)</value></data>
+  <data name="Page_Tray_Mac" xml:space="preserve"><value>Barre des menus</value></data>
 </root>

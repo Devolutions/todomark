@@ -324,7 +324,7 @@ public sealed class TodoSettingsWindow : Window
             this.AddNavPage(new Page("Appearance", SettingsStrings.Page_Appearance, "theme", this.AppearancePage));
             this.AddNavPage(new Page("Tasks", SettingsStrings.Page_Tasks, "check", this.TasksPage));
             this.AddNavPage(new Page("Display", SettingsStrings.Page_Display, "board", this.DisplayPage));
-            this.AddNavPage(new Page("Tray", SettingsStrings.Page_Tray, "pin", this.TrayPage));
+            this.AddNavPage(new Page("Tray", OperatingSystem.IsMacOS() ? SettingsStrings.Page_Tray_Mac : SettingsStrings.Page_Tray, "pin", this.TrayPage));
             this.AddNavPage(new Page("Advanced", SettingsStrings.Page_Advanced, "raw", this.AdvancedPage));
         }
 
@@ -931,11 +931,13 @@ public sealed class TodoSettingsWindow : Window
         name.TextChanged += (_, _) => this.me = name.Text ?? string.Empty;
         p.Children.Add(this.Row(SettingsStrings.Behaviour_Me_Name, SettingsStrings.Behaviour_Me_Desc, name, null));
         p.Children.Add(this.AppChoice(SettingsStrings.Appearance_Language_Name, SettingsStrings.Appearance_Language_Desc, () => this.language, v => this.language = v, (string.Empty, SettingsStrings.Option_MatchSystem), ("en", "English"), ("fr", "Français"), ("de", "Deutsch")));
-        if (OperatingSystem.IsWindows())
+        // The Mac and Linux start it at sign-in too, each its own way; only the words differ.
+        bool windows = OperatingSystem.IsWindows();
+        if (App?.StartupMode != "none")
         {
             if (App?.StartupMode == "app")
             {
-                p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Startup_Name, SettingsStrings.Behaviour_Startup_Desc, () => this.startWithWindows, v => this.startWithWindows = v));
+                p.Children.Add(this.AppSwitch(windows ? SettingsStrings.Behaviour_Startup_Name : SettingsStrings.Behaviour_Startup_Login_Name, windows ? SettingsStrings.Behaviour_Startup_Desc : SettingsStrings.Behaviour_Startup_Login_Desc, () => this.startWithWindows, v => this.startWithWindows = v));
             }
             else if (App?.StartupMode == "windows")
             {
@@ -971,7 +973,8 @@ public sealed class TodoSettingsWindow : Window
     private Control TrayPage()
     {
         StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
-        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Tray_Name, SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
+        bool mac = OperatingSystem.IsMacOS();
+        p.Children.Add(this.AppSwitch(mac ? SettingsStrings.Behaviour_Tray_Name_Mac : SettingsStrings.Behaviour_Tray_Name, mac ? SettingsStrings.Behaviour_Tray_Desc_Mac : SettingsStrings.Behaviour_Tray_Desc, () => this.closeToTray, v => this.closeToTray = v));
 
         // The taskbar is Windows': on a Mac a minimized window belongs in the Dock, and Linux trays are not always shown.
         if (OperatingSystem.IsWindows())

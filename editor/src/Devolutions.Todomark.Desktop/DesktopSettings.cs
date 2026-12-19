@@ -46,7 +46,8 @@ public sealed class DesktopSettings
     // What Delete does to a board card: "drop" (keeps the line) or "delete".
     public string DeleteKey { get; set; } = "drop";
 
-    public bool CloseToTray { get; set; } = true;
+    // Off on Linux until asked for: GNOME shows no tray icon, and a hidden window would have nothing to bring it back.
+    public bool CloseToTray { get; set; } = !OperatingSystem.IsLinux();
 
     // Windows only: a minimized window goes to the tray instead of keeping a taskbar button beside the tray icon.
     public bool MinimizeToTray { get; set; } = true;

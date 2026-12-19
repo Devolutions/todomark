@@ -143,5 +143,5 @@ public static class DialogStrings
     public static string Update_Error_TooLarge => Get("Update_Error_TooLarge");
 
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
-    private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+    private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

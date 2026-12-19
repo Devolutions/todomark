@@ -379,5 +379,5 @@ public static class WorkspaceStrings
     public static string Shortcut_AppSettings_Keys => Get("Shortcut_AppSettings_Keys");
 
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
-    private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+    private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

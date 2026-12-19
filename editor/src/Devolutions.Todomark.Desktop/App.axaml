@@ -1,7 +1,8 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:Devolutions.Todomark.Desktop.Resources"
-             x:Class="Devolutions.Todomark.Desktop.App">
+             x:Class="Devolutions.Todomark.Desktop.App"
+             Name="Todomark">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

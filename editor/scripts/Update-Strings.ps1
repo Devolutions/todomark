@@ -42,7 +42,7 @@ foreach ($table in $tables) {
 
     $lines.Add('')
     $lines.Add('    // The key itself when even English lacks it, so a missing string shows up instead of an empty label.')
-    $lines.Add('    private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;')
+    $lines.Add('    private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);')
     $lines.Add('}')
     $out = Join-Path $table.DirectoryName "$($table.BaseName).cs"
     [IO.File]::WriteAllText($out, ($lines -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($true))
