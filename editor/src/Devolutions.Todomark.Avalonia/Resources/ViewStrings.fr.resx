@@ -300,7 +300,7 @@
   <data name="View_Calendar_Desc" xml:space="preserve"><value>Les tâches ouvertes sur leur jour. Glissez une carte sur un jour ou une heure, ou cliquez-la pour choisir son jour, son heure et sa durée.</value></data>
   <data name="Cal_Week" xml:space="preserve"><value>Semaine</value></data>
   <data name="Cal_Month" xml:space="preserve"><value>Mois</value></data>
-  <data name="Cal_Today" xml:space="preserve"><value>Aujourd’hui</value></data>
+  <data name="Cal_Today" xml:space="preserve"><value>Aujourdhui</value></data>
   <data name="Cal_Tomorrow" xml:space="preserve"><value>Demain</value></data>
   <data name="Cal_NextWeek" xml:space="preserve"><value>Semaine prochaine</value></data>
   <data name="Cal_Previous" xml:space="preserve"><value>Précédent</value></data>

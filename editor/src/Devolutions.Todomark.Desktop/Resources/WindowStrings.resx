@@ -35,9 +35,9 @@
   <data name="Update_Restart" xml:space="preserve"><value>Update and restart</value></data>
   <data name="Update_Download" xml:space="preserve"><value>Download</value></data>
   <data name="Update_Restart_Tip" xml:space="preserve"><value>Downloads and checks the new version, saves your sheets, then restarts Todomark</value></data>
-  <data name="Update_Downloading" xml:space="preserve"><value>Downloading Todomark {0}...</value></data>
-  <data name="Update_DownloadingPercent" xml:space="preserve"><value>Downloading Todomark {0}... {1}%</value></data>
-  <data name="Update_Installing" xml:space="preserve"><value>Installing Todomark {0}...</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading Todomark {0}…</value></data>
+  <data name="Update_DownloadingPercent" xml:space="preserve"><value>Downloading Todomark {0}… {1}%</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Installing Todomark {0}…</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>Todomark {0} could not be installed from here: {1}. Download it instead.</value></data>
   <data name="Update_Failed_Unexpected" xml:space="preserve"><value>an unexpected error</value></data>
   <data name="Tab_Pinned_Status" xml:space="preserve"><value>This sheet is pinned: right-click its tab and choose Unpin to close it</value></data>
