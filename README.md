@@ -201,10 +201,10 @@ To build the **iOS** app, on a Mac with Xcode, install the workload and build th
 dotnet workload install ios
 dotnet build editor/src/Devolutions.Todomark.iOS/Devolutions.Todomark.iOS.csproj -c Debug
 xcrun simctl install booted editor/artifacts/bin/Devolutions.Todomark.iOS/debug_iossimulator-arm64/Todomark.app
-xcrun simctl launch booted com.devolutions.todomark
+xcrun simctl launch booted net.devolutions.todomark
 ```
 
-The iOS app keeps its own sheets in its Documents folder, which the Files app shows under **On My iPhone > Todomark**, and edits any `.todomark`, `.todo`, `.txt` or `.md` file in place, opened with **Open a file…** or from Files. It is not published yet: an App Store build needs a signing certificate and a provisioning profile for `com.devolutions.todomark`.
+The iOS app keeps its own sheets in its Documents folder, which the Files app shows under **On My iPhone > Todomark**, and edits any `.todomark`, `.todo`, `.txt` or `.md` file in place, opened with **Open a file…** or from Files. It is not published yet: an App Store build needs a signing certificate and a provisioning profile for `net.devolutions.todomark` (the iOS app's identifier; the Mac and Android apps are `com.devolutions.todomark`).
 
 <details>
 <summary>Maintainer guide: publishing a GitHub release</summary>

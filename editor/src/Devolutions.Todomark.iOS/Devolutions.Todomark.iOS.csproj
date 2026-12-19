@@ -15,7 +15,9 @@
         <AssemblyName>Todomark</AssemblyName>
         <!-- The Android app's namespace: the two apps share their screens. -->
         <RootNamespace>Devolutions.Todomark.Mobile</RootNamespace>
-        <ApplicationId>com.devolutions.todomark</ApplicationId>
+        <!-- net., as Devolutions' other iOS apps are (the Mac and Android apps are com.devolutions.todomark): to Apple,
+             a Mac app and an iOS app with one identifier are one app. -->
+        <ApplicationId>net.devolutions.todomark</ApplicationId>
         <ApplicationTitle>Todomark</ApplicationTitle>
         <!-- The simulator on an Apple silicon Mac unless a build names another (ios-arm64 for a device). -->
         <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">iossimulator-arm64</RuntimeIdentifier>

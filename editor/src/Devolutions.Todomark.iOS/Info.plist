@@ -62,7 +62,8 @@
     <true/>
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <true/>
-    <!-- The same types as the Mac app (packaging/Info.plist). -->
+    <!-- The same types as the Mac app (packaging/Info.plist), under the same name: the sheet type is
+         com.devolutions.todomark.sheet on both, whatever each app's own identifier. -->
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
