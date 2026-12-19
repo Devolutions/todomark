@@ -58,9 +58,33 @@
   <data name="Note_Move" xml:space="preserve"><value>Choosing another provider, repository or folder moves the library there: a last sync with the current one, then everything is uploaded and merged with what the new one already holds. The old one is left as it was. Mark a sensitive sheet encrypted before its first sync: GitHub keeps every earlier version.</value></data>
   <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} file(s) of encrypted sheets wait for a passphrase on this computer.</value></data>
   <data name="Status_History" xml:space="preserve"><value>{0} file(s) just encrypted still have readable versions in the repository&apos;s history; only a new repository removes them.</value></data>
-  <data name="P" xml:space="preserve"><value>a</value></data>
-  <data name="E" xml:space="preserve"><value>v</value></data>
-  <data name="C" xml:space="preserve"><value>h</value></data>
-  <data name="J" xml:space="preserve"><value>e</value></data>
   <data name="Error_NoLibrary" xml:space="preserve"><value>The library folder {0} isn&apos;t there. Plug the drive back in, or pick the folder again in Settings &gt; Sync.</value></data>
+  <data name="Guide_Where" xml:space="preserve"><value>Where to keep your sheets</value></data>
+  <data name="Guide_GitHub_Pick" xml:space="preserve"><value>Best for several devices: a private repository with every change kept. Free.</value></data>
+  <data name="Guide_Folder_Pick" xml:space="preserve"><value>A folder OneDrive, Dropbox, Google Drive or a NAS already keeps in step.</value></data>
+  <data name="Guide_Off_Pick" xml:space="preserve"><value>Sheets stay on this computer only.</value></data>
+  <data name="Guide_NoAccount" xml:space="preserve"><value>No GitHub account? Create one free</value></data>
+  <data name="Guide_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="SignIn_Button" xml:space="preserve"><value>Sign in with GitHub</value></data>
+  <data name="SignIn_WrongAccount" xml:space="preserve"><value>Signed in to another account on github.com? Sign out there first</value></data>
+  <data name="SignIn_Scope" xml:space="preserve"><value>Todomark creates a private repository named todomark-library in your account. GitHub asks for access to your repositories: Todomark only uses that one. Prefer access to one repository only? Use a token below.</value></data>
+  <data name="SignIn_TypeCode" xml:space="preserve"><value>Type this code on GitHub:</value></data>
+  <data name="SignIn_CopyAndOpen" xml:space="preserve"><value>Copy code and open GitHub</value></data>
+  <data name="SignIn_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SignIn_Waiting" xml:space="preserve"><value>Waiting for you to approve on GitHub…</value></data>
+  <data name="SignIn_Created" xml:space="preserve"><value>Created the private repository {0}.</value></data>
+  <data name="SignIn_Found" xml:space="preserve"><value>Found your repository {0}.</value></data>
+  <data name="Guide_UseToken" xml:space="preserve"><value>Use a token instead</value></data>
+  <data name="Guide_Found" xml:space="preserve"><value>Found on this computer:</value></data>
+  <data name="Guide_Private" xml:space="preserve"><value>Private sheets (optional)</value></data>
+  <data name="Guide_Marked" xml:space="preserve"><value>Only the sheets I mark</value></data>
+  <data name="Guide_Marked_Desc" xml:space="preserve"><value>Encrypt a sheet from its tab menu: Encrypt when synced.</value></data>
+  <data name="Guide_More" xml:space="preserve"><value>More options</value></data>
+  <data name="Guide_Done" xml:space="preserve"><value>Sync is on</value></data>
+  <data name="Guide_Done_GitHub" xml:space="preserve"><value>Your sheets are kept in {0} on GitHub.</value></data>
+  <data name="Guide_Done_Folder" xml:space="preserve"><value>Your sheets are kept in {0}.</value></data>
+  <data name="Guide_SecondDevice" xml:space="preserve"><value>On another device: install Todomark, open Settings &gt; Sync and connect the same way, with the same passphrase if you use one.</value></data>
+  <data name="Strength_Short" xml:space="preserve"><value>Too short</value></data>
+  <data name="Strength_Fair" xml:space="preserve"><value>Fair: a few more words help</value></data>
+  <data name="Strength_Good" xml:space="preserve"><value>Good</value></data>
 </root>

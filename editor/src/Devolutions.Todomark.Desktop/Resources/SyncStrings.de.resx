@@ -58,9 +58,33 @@
   <data name="Note_Move" xml:space="preserve"><value>Ein anderer Anbieter, ein anderes Repository oder ein anderer Ordner verschiebt die Bibliothek dorthin: eine letzte Synchronisierung mit dem aktuellen, dann wird alles hochgeladen und mit dem Inhalt des neuen zusammengeführt. Der alte bleibt, wie er war. Markieren Sie eine sensible Liste vor ihrer ersten Synchronisierung als verschlüsselt: GitHub behält alle früheren Versionen.</value></data>
   <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} Datei(en) verschlüsselter Listen warten auf eine Passphrase auf diesem Computer.</value></data>
   <data name="Status_History" xml:space="preserve"><value>{0} gerade verschlüsselte Datei(en) haben noch lesbare Versionen im Verlauf des Repositorys; nur ein neues Repository entfernt sie.</value></data>
-  <data name="P" xml:space="preserve"><value>s</value></data>
-  <data name="E" xml:space="preserve"><value>r</value></data>
-  <data name="C" xml:space="preserve"><value>q</value></data>
-  <data name="J" xml:space="preserve"><value>e</value></data>
   <data name="Error_NoLibrary" xml:space="preserve"><value>Der Bibliotheksordner {0} ist nicht vorhanden. Schließen Sie das Laufwerk wieder an oder wählen Sie den Ordner unter Einstellungen &gt; Synchronisierung erneut.</value></data>
+  <data name="Guide_Where" xml:space="preserve"><value>Wo Ihre Listen liegen</value></data>
+  <data name="Guide_GitHub_Pick" xml:space="preserve"><value>Am besten für mehrere Geräte: ein privates Repository, das jede Änderung behält. Kostenlos.</value></data>
+  <data name="Guide_Folder_Pick" xml:space="preserve"><value>Ein Ordner, den OneDrive, Dropbox, Google Drive oder ein NAS schon abgleicht.</value></data>
+  <data name="Guide_Off_Pick" xml:space="preserve"><value>Die Listen bleiben nur auf diesem Computer.</value></data>
+  <data name="Guide_NoAccount" xml:space="preserve"><value>Kein GitHub-Konto? Kostenlos anlegen</value></data>
+  <data name="Guide_Connect" xml:space="preserve"><value>Verbinden</value></data>
+  <data name="SignIn_Button" xml:space="preserve"><value>Mit GitHub anmelden</value></data>
+  <data name="SignIn_WrongAccount" xml:space="preserve"><value>Auf github.com mit einem anderen Konto angemeldet? Dort zuerst abmelden</value></data>
+  <data name="SignIn_Scope" xml:space="preserve"><value>Todomark legt in Ihrem Konto ein privates Repository namens todomark-library an. GitHub fragt nach Zugriff auf Ihre Repositorys: Todomark nutzt nur dieses. Lieber Zugriff auf nur ein Repository? Verwenden Sie unten ein Token.</value></data>
+  <data name="SignIn_TypeCode" xml:space="preserve"><value>Geben Sie diesen Code auf GitHub ein:</value></data>
+  <data name="SignIn_CopyAndOpen" xml:space="preserve"><value>Code kopieren und GitHub öffnen</value></data>
+  <data name="SignIn_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="SignIn_Waiting" xml:space="preserve"><value>Warten auf Ihre Bestätigung auf GitHub…</value></data>
+  <data name="SignIn_Created" xml:space="preserve"><value>Privates Repository {0} angelegt.</value></data>
+  <data name="SignIn_Found" xml:space="preserve"><value>Repository {0} gefunden.</value></data>
+  <data name="Guide_UseToken" xml:space="preserve"><value>Stattdessen ein Token verwenden</value></data>
+  <data name="Guide_Found" xml:space="preserve"><value>Auf diesem Computer gefunden:</value></data>
+  <data name="Guide_Private" xml:space="preserve"><value>Private Listen (optional)</value></data>
+  <data name="Guide_Marked" xml:space="preserve"><value>Nur die Listen, die ich markiere</value></data>
+  <data name="Guide_Marked_Desc" xml:space="preserve"><value>Verschlüsseln Sie eine Liste über das Menü ihres Tabs: Beim Synchronisieren verschlüsseln.</value></data>
+  <data name="Guide_More" xml:space="preserve"><value>Weitere Optionen</value></data>
+  <data name="Guide_Done" xml:space="preserve"><value>Die Synchronisierung ist aktiv</value></data>
+  <data name="Guide_Done_GitHub" xml:space="preserve"><value>Ihre Listen liegen in {0} auf GitHub.</value></data>
+  <data name="Guide_Done_Folder" xml:space="preserve"><value>Ihre Listen liegen in {0}.</value></data>
+  <data name="Guide_SecondDevice" xml:space="preserve"><value>Auf einem anderen Gerät: Todomark installieren, Einstellungen &gt; Synchronisierung öffnen und genauso verbinden, mit derselben Passphrase, falls Sie eine verwenden.</value></data>
+  <data name="Strength_Short" xml:space="preserve"><value>Zu kurz</value></data>
+  <data name="Strength_Fair" xml:space="preserve"><value>Mittel: ein paar Wörter mehr helfen</value></data>
+  <data name="Strength_Good" xml:space="preserve"><value>Gut</value></data>
 </root>

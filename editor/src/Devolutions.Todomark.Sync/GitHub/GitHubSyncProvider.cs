@@ -23,7 +23,9 @@ public sealed class GitHubSyncProvider : ISyncProvider
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     private readonly HttpClient http;
-    private readonly string token;
+    private GitHubToken token;
+    private readonly Func<GitHubToken, CancellationToken, Task>? saveToken;
+    private readonly TimeProvider time;
     private readonly string owner;
     private readonly string repository;
     private readonly string prefix;
@@ -34,9 +36,17 @@ public sealed class GitHubSyncProvider : ISyncProvider
     private readonly Dictionary<string, string> treeOfCommit = new(StringComparer.Ordinal);
 
     public GitHubSyncProvider(HttpClient http, string token, string owner, string repository, string? branch = null, string? folder = null)
+        : this(http, new GitHubToken(token), owner, repository, branch, folder, null, null)
+    {
+    }
+
+    // saveToken keeps a refreshed sign-in (an 8-hour token renewed with its refresh token) in the secret store.
+    public GitHubSyncProvider(HttpClient http, GitHubToken token, string owner, string repository, string? branch, string? folder, Func<GitHubToken, CancellationToken, Task>? saveToken, TimeProvider? time)
     {
         this.http = http;
         this.token = token;
+        this.saveToken = saveToken;
+        this.time = time ?? TimeProvider.System;
         this.owner = owner;
         this.repository = repository;
         this.branch = branch;
@@ -54,10 +64,14 @@ public sealed class GitHubSyncProvider : ISyncProvider
         context =>
         {
             var settings = context.Settings;
-            var token = context.Secrets.Get(TokenSecret) ?? throw new SyncAuthException("No GitHub token is set.");
+            var token = GitHubToken.Parse(context.Secrets.Get(TokenSecret) ?? throw new SyncAuthException("Sign in to GitHub in Settings > Sync."));
             var owner = settings.Option("owner") ?? throw new SyncException("The GitHub owner is missing.");
             var repository = settings.Option("repository") ?? throw new SyncException("The GitHub repository is missing.");
-            return new GitHubSyncProvider(context.Http, token, owner, repository, settings.Option("branch"), settings.Option("folder"));
+            return new GitHubSyncProvider(context.Http, token, owner, repository, settings.Option("branch"), settings.Option("folder"), (fresh, _) =>
+            {
+                context.Secrets.Set(TokenSecret, fresh.Serialize());
+                return Task.CompletedTask;
+            }, null);
         });
 
     public string ProviderId => Id;
@@ -72,6 +86,7 @@ public sealed class GitHubSyncProvider : ISyncProvider
 
     public async Task<RemoteSnapshot?> GetSnapshotAsync(string? knownRevision, CancellationToken cancellationToken)
     {
+        await FreshAsync(cancellationToken).ConfigureAwait(false);
         var name = await BranchAsync(cancellationToken).ConfigureAwait(false);
         using var request = Request(HttpMethod.Get, $"{Api}/git/ref/heads/{name}");
         if (refETag is not null && knownRevision is not null && knownRevision == refSha)
@@ -139,6 +154,7 @@ public sealed class GitHubSyncProvider : ISyncProvider
 
     public async Task<byte[]> ReadAsync(RemoteEntry entry, CancellationToken cancellationToken)
     {
+        await FreshAsync(cancellationToken).ConfigureAwait(false);
         using var request = Request(HttpMethod.Get, $"{Api}/git/blobs/{entry.Version}");
         request.Headers.Accept.Clear();
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github.raw+json"));
@@ -149,6 +165,7 @@ public sealed class GitHubSyncProvider : ISyncProvider
 
     public async Task<CommitResult> CommitAsync(string? baseRevision, IReadOnlyList<SyncChange> changes, string message, CancellationToken cancellationToken)
     {
+        await FreshAsync(cancellationToken).ConfigureAwait(false);
         var name = await BranchAsync(cancellationToken).ConfigureAwait(false);
         var parent = baseRevision ?? await StartAsync(name, cancellationToken).ConfigureAwait(false);
         var baseTree = await TreeOfAsync(parent, cancellationToken).ConfigureAwait(false);
@@ -296,10 +313,25 @@ public sealed class GitHubSyncProvider : ISyncProvider
         return await ReadJsonAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
+    // A sign-in token renewed a few minutes before it lapses, and saved, so no sync fails halfway on an expired token.
+    private async Task FreshAsync(CancellationToken cancellationToken)
+    {
+        if (!token.IsDue(time.GetUtcNow()))
+        {
+            return;
+        }
+
+        token = await GitHubSignIn.RefreshAsync(http, token, time, cancellationToken).ConfigureAwait(false);
+        if (saveToken is not null)
+        {
+            await saveToken(token, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     private HttpRequestMessage Request(HttpMethod method, string url)
     {
         var request = new HttpRequestMessage(method, url);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Access);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("Todomark", null));

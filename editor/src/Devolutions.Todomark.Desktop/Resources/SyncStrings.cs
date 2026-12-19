@@ -116,15 +116,63 @@ public static class SyncStrings
 
     public static string Status_History => Get("Status_History");
 
-    public static string P => Get("P");
-
-    public static string E => Get("E");
-
-    public static string C => Get("C");
-
-    public static string J => Get("J");
-
     public static string Error_NoLibrary => Get("Error_NoLibrary");
+
+    public static string Guide_Where => Get("Guide_Where");
+
+    public static string Guide_GitHub_Pick => Get("Guide_GitHub_Pick");
+
+    public static string Guide_Folder_Pick => Get("Guide_Folder_Pick");
+
+    public static string Guide_Off_Pick => Get("Guide_Off_Pick");
+
+    public static string Guide_NoAccount => Get("Guide_NoAccount");
+
+    public static string Guide_Connect => Get("Guide_Connect");
+
+    public static string SignIn_Button => Get("SignIn_Button");
+
+    public static string SignIn_WrongAccount => Get("SignIn_WrongAccount");
+
+    public static string SignIn_Scope => Get("SignIn_Scope");
+
+    public static string SignIn_TypeCode => Get("SignIn_TypeCode");
+
+    public static string SignIn_CopyAndOpen => Get("SignIn_CopyAndOpen");
+
+    public static string SignIn_Cancel => Get("SignIn_Cancel");
+
+    public static string SignIn_Waiting => Get("SignIn_Waiting");
+
+    public static string SignIn_Created => Get("SignIn_Created");
+
+    public static string SignIn_Found => Get("SignIn_Found");
+
+    public static string Guide_UseToken => Get("Guide_UseToken");
+
+    public static string Guide_Found => Get("Guide_Found");
+
+    public static string Guide_Private => Get("Guide_Private");
+
+    public static string Guide_Marked => Get("Guide_Marked");
+
+    public static string Guide_Marked_Desc => Get("Guide_Marked_Desc");
+
+    public static string Guide_More => Get("Guide_More");
+
+    public static string Guide_Done => Get("Guide_Done");
+
+    public static string Guide_Done_GitHub => Get("Guide_Done_GitHub");
+
+    public static string Guide_Done_Folder => Get("Guide_Done_Folder");
+
+    public static string Guide_SecondDevice => Get("Guide_SecondDevice");
+
+    public static string Strength_Short => Get("Strength_Short");
+
+    public static string Strength_Fair => Get("Strength_Fair");
+
+    public static string Strength_Good => Get("Strength_Good");
 
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);

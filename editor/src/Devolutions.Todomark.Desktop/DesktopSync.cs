@@ -233,6 +233,41 @@ internal sealed class DesktopSync : IDisposable
         }
     }
 
+    // Sign in with GitHub, step 1: the code to show the user.
+    public Task<GitHubDeviceCode> StartGitHubSignInAsync(CancellationToken cancellationToken) => GitHubSignIn.StartAsync(Http, cancellationToken);
+
+    // Step 2: wait for the user's approval on github.com, keep the token, and find or create the private library
+    // repository in that account. Connecting is the caller's next step.
+    public async Task<(string Owner, string Repository, bool Created)> FinishGitHubSignInAsync(GitHubDeviceCode code, CancellationToken cancellationToken)
+    {
+        var token = await GitHubSignIn.WaitAsync(Http, code, TimeProvider.System, cancellationToken).ConfigureAwait(false);
+        var repository = await GitHubSignIn.PrepareRepositoryAsync(Http, token, GitHubSignIn.DefaultRepository, cancellationToken).ConfigureAwait(false);
+        Secrets.Set(GitHubSyncProvider.TokenSecret, token.Serialize());
+        return repository;
+    }
+
+    // Folders a cloud drive keeps in step on this computer, with a Todomark folder inside: OneDrive, Dropbox, Google Drive.
+    public static IReadOnlyList<(string Name, string Path)> SuggestedFolders()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var found = new List<(string, string)>();
+        void Add(string name, string? root)
+        {
+            if (!string.IsNullOrEmpty(root) && Directory.Exists(root) && !found.Exists(f => string.Equals(f.Item2, Path.Combine(root, "Todomark"), StringComparison.OrdinalIgnoreCase)))
+            {
+                found.Add((name, Path.Combine(root, "Todomark")));
+            }
+        }
+
+        Add("OneDrive", Environment.GetEnvironmentVariable("OneDriveConsumer"));
+        Add("OneDrive", Environment.GetEnvironmentVariable("OneDrive"));
+        Add("Dropbox", Path.Combine(home, "Dropbox"));
+        Add("Google Drive", Path.Combine(home, "Google Drive"));
+        Add("Google Drive", OperatingSystem.IsWindows() ? @"G:\My Drive" : null);
+        Add("iCloud Drive", OperatingSystem.IsMacOS() ? Path.Combine(home, "Library", "Mobile Documents", "com~apple~CloudDocs") : null);
+        return found;
+    }
+
     // The library stays on this computer and on the provider; only the link between them goes.
     public void TurnOff()
     {
