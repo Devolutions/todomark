@@ -33,7 +33,7 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>Paused</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Sync problem</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Click to sync now.</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Click to sync now, or to see what needs you.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>Sync status</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>The shared folder can&apos;t be the library folder or inside it.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Write the repository as owner/name.</value></data>
@@ -88,4 +88,9 @@
   <data name="Connected_Encrypt_All" xml:space="preserve"><value>On</value></data>
   <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Only marked sheets</value></data>
   <data name="Connected_Service" xml:space="preserve"><value>Change service</value></data>
+  <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
+  <data name="Where_Folder" xml:space="preserve"><value>the shared folder {0}</value></data>
+  <data name="Chip_Tip_None" xml:space="preserve"><value>Nothing syncs yet: {0} has no sheets. Move one in from its tab menu.</value></data>
+  <data name="Chip_Tip_One" xml:space="preserve"><value>1 sheet syncs from {1} with {2}.</value></data>
+  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} sheets sync from {1} with {2}.</value></data>
 </root>

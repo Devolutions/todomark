@@ -115,17 +115,23 @@ public partial class MainWindow
             menu.Items.Add(encrypt);
         }
 
-        // A sheet outside the sync folder says so, with the way in: moved with its pasted images, the tab follows it.
+        // A sheet outside the sync folder says so, with the way in: moved or copied with its pasted images (asked each
+        // time), and the tab follows to the synced one.
         if (this.sync.IsOn && tab.FilePath is { } outside && !this.sync.InLibrary(outside))
         {
             menu.Items.Add(new MenuItem { Header = WindowStrings.Tab_NotSynced, IsEnabled = false, Icon = new TodoIcon { Kind = "reopen" } });
             MenuItem move = new() { Header = WindowStrings.Tab_MoveToSync };
-            move.Click += (_, _) =>
+            move.Click += async (_, _) =>
             {
                 try
                 {
+                    if (await this.AskMoveOrCopy(Path.GetFileName(outside)) is not { } copy)
+                    {
+                        return;
+                    }
+
                     tab.SaveNow();
-                    this.ReopenAsFile(tab, this.sync.MoveIntoLibrary(outside));
+                    this.ReopenAsFile(tab, this.sync.MoveIntoLibrary(outside, copy));
                     this.sync.SyncNow();
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

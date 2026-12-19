@@ -133,7 +133,7 @@
   <data name="Status_SectionMoved" xml:space="preserve"><value>Depuis {0}&#160;: {1}. Enregistrez-la (Ctrl+S) pour lui donner un fichier.</value></data>
   <data name="Sheet_Untitled" xml:space="preserve"><value>Sans titre {0}</value></data>
   <data name="Sheet_Sample" xml:space="preserve"><value>Exemple</value></data>
-  <data name="Sheet_NotSavedAnywhere" xml:space="preserve"><value>Non enregistrée</value></data>
+  <data name="Sheet_NotSavedAnywhere" xml:space="preserve"><value>Nouvelle feuille, pas encore enregistrée</value></data>
   <data name="Sheet_Unsaved_Tip" xml:space="preserve"><value>Modifications non enregistrées&#160;: Ctrl+S</value></data>
   <data name="Sheet_Kept_Status" xml:space="preserve"><value>Reprise de la dernière fois, pas encore enregistrée dans un fichier&#160;: Ctrl+S permet de choisir où</value></data>
   <data name="Sheet_New_Status" xml:space="preserve"><value>Nouvelle feuille, pas encore enregistrée&#160;: Ctrl+S permet de choisir où</value></data>
@@ -183,4 +183,9 @@
   <data name="Status_Readable" xml:space="preserve"><value>Cette feuille se synchronise maintenant lisible, pour les personnes et agents qui travaillent sur le dépôt.</value></data>
   <data name="Tab_NotSynced" xml:space="preserve"><value>Non synchronisée : hors du dossier synchronisé</value></data>
   <data name="Tab_MoveToSync" xml:space="preserve"><value>Déplacer dans le dossier synchronisé</value></data>
+  <data name="Tab_Tip_Synced" xml:space="preserve"><value>Synchronisée avec {0}</value></data>
+  <data name="Tab_Tip_Encrypted" xml:space="preserve"><value>(chiffrée)</value></data>
+  <data name="Move_Text" xml:space="preserve"><value>Déplacer {0} dans {1}, ou l&apos;y copier en gardant l&apos;original où il est ? L&apos;onglet ouvre celle qui se synchronise.</value></data>
+  <data name="Move_Move" xml:space="preserve"><value>Déplacer</value></data>
+  <data name="Move_Copy" xml:space="preserve"><value>Copier</value></data>
 </root>

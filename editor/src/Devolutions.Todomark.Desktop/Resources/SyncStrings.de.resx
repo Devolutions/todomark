@@ -33,7 +33,7 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>Pausiert</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Sync-Problem</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Klicken, um jetzt zu synchronisieren.</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Klicken, um jetzt zu synchronisieren oder zu sehen, was Sie erwartet.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>Synchronisierungsstatus</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>Der freigegebene Ordner darf nicht der Bibliotheksordner sein oder darin liegen.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Schreiben Sie das Repository als Besitzer/Name.</value></data>
@@ -88,4 +88,9 @@
   <data name="Connected_Encrypt_All" xml:space="preserve"><value>Ein</value></data>
   <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Nur markierte Listen</value></data>
   <data name="Connected_Service" xml:space="preserve"><value>Dienst wechseln</value></data>
+  <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
+  <data name="Where_Folder" xml:space="preserve"><value>dem freigegebenen Ordner {0}</value></data>
+  <data name="Chip_Tip_None" xml:space="preserve"><value>Noch wird nichts synchronisiert: {0} enthält keine Listen. Verschieben Sie eine über das Menü ihres Tabs.</value></data>
+  <data name="Chip_Tip_One" xml:space="preserve"><value>1 Liste wird aus {1} mit {2} synchronisiert.</value></data>
+  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} Listen werden aus {1} mit {2} synchronisiert.</value></data>
 </root>

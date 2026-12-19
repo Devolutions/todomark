@@ -1100,6 +1100,40 @@ public partial class MainWindow : Window
         }
     }
 
+    // Move a sheet into the sync folder, or copy it there and keep the original: true for copy, null when cancelled.
+    private Task<bool?> AskMoveOrCopy(string name)
+    {
+        TaskCompletionSource<bool?> result = new();
+        Window dialog = new()
+        {
+            Title = WindowStrings.Tab_MoveToSync,
+            Width = 440,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        Button move = new() { Content = WindowStrings.Move_Move, IsDefault = true };
+        Button copy = new() { Content = WindowStrings.Move_Copy };
+        Button cancel = new() { Content = WindowStrings.Common_Cancel, IsCancel = true };
+        move.Click += (_, _) => { result.TrySetResult(false); dialog.Close(); };
+        copy.Click += (_, _) => { result.TrySetResult(true); dialog.Close(); };
+        cancel.Click += (_, _) => dialog.Close();
+        dialog.Closed += (_, _) => result.TrySetResult(null);
+        dialog.Opened += (_, _) => Dispatcher.UIThread.Post(() => move.Focus(NavigationMethod.Tab), DispatcherPriority.Input);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 16,
+            Children =
+            {
+                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Move_Text, name, this.sync.Library), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
+                TodoDialogButtons.Row(move, copy, cancel),
+            },
+        };
+        _ = dialog.ShowDialog(this);
+        return result.Task;
+    }
+
     private Task<string?> AskSave(string title)
     {
         TaskCompletionSource<string?> result = new();
@@ -2074,6 +2108,10 @@ public partial class MainWindow : Window
     private void ShowSyncStatus()
     {
         SheetTab.EncryptionRule = this.sync.IsOn ? this.sync.WillEncrypt : null;
+        string where = this.sync.Where;
+        SheetTab.SyncNote = this.sync.IsOn
+            ? path => this.sync.InLibrary(path) ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Tab_Tip_Synced, where) : WindowStrings.Tab_NotSynced
+            : null;
         foreach (SheetTab tab in this.model.Tabs)
         {
             tab.RefreshEncrypted();
@@ -2089,7 +2127,19 @@ public partial class MainWindow : Window
             _ => SyncStrings.Chip_UpToDate,
         };
         this.SyncChipIcon.Kind = this.sync.State == SyncChipState.Error ? "warning" : this.sync.State == SyncChipState.UpToDate ? "check" : "reopen";
-        ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + SyncStrings.Chip_Tip);
+        // What syncs, said plainly: how many sheets from which folder to where, or that nothing does yet.
+        if (this.sync.IsOn)
+        {
+            int sheets = this.sync.SheetCount();
+            string what = sheets == 0
+                ? string.Format(CultureInfo.CurrentCulture, SyncStrings.Chip_Tip_None, this.sync.Library)
+                : string.Format(CultureInfo.CurrentCulture, sheets == 1 ? SyncStrings.Chip_Tip_One : SyncStrings.Chip_Tip_Many, sheets, this.sync.Library, where);
+            ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + what + Environment.NewLine + SyncStrings.Chip_Tip);
+        }
+        else
+        {
+            ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + SyncStrings.Chip_Tip);
+        }
     }
 
     private async void OnSyncChip(object? sender, RoutedEventArgs e)

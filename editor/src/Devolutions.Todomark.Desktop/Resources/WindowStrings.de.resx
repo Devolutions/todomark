@@ -133,7 +133,7 @@
   <data name="Status_SectionMoved" xml:space="preserve"><value>Aus {0}: {1}. Speichern Sie es (Strg+S), um ihm eine Datei zu geben.</value></data>
   <data name="Sheet_Untitled" xml:space="preserve"><value>Unbenannt {0}</value></data>
   <data name="Sheet_Sample" xml:space="preserve"><value>Beispiel</value></data>
-  <data name="Sheet_NotSavedAnywhere" xml:space="preserve"><value>Nirgends gespeichert</value></data>
+  <data name="Sheet_NotSavedAnywhere" xml:space="preserve"><value>Neue Liste, noch nicht gespeichert</value></data>
   <data name="Sheet_Unsaved_Tip" xml:space="preserve"><value>Änderungen nicht gespeichert: Strg+S</value></data>
   <data name="Sheet_Kept_Status" xml:space="preserve"><value>Vom letzten Mal übernommen, noch nicht in einer Datei gespeichert: Mit Strg+S wählen Sie den Speicherort</value></data>
   <data name="Sheet_New_Status" xml:space="preserve"><value>Neues Blatt, noch nicht gespeichert: Mit Strg+S wählen Sie den Speicherort</value></data>
@@ -183,4 +183,9 @@
   <data name="Status_Readable" xml:space="preserve"><value>Diese Liste wird jetzt lesbar synchronisiert, für Personen und Agenten, die im Repository arbeiten.</value></data>
   <data name="Tab_NotSynced" xml:space="preserve"><value>Nicht synchronisiert: außerhalb des Sync-Ordners</value></data>
   <data name="Tab_MoveToSync" xml:space="preserve"><value>In den Sync-Ordner verschieben</value></data>
+  <data name="Tab_Tip_Synced" xml:space="preserve"><value>Synchronisiert mit {0}</value></data>
+  <data name="Tab_Tip_Encrypted" xml:space="preserve"><value>(verschlüsselt)</value></data>
+  <data name="Move_Text" xml:space="preserve"><value>{0} nach {1} verschieben oder dorthin kopieren und das Original behalten? Der Tab öffnet die synchronisierte.</value></data>
+  <data name="Move_Move" xml:space="preserve"><value>Verschieben</value></data>
+  <data name="Move_Copy" xml:space="preserve"><value>Kopieren</value></data>
 </root>

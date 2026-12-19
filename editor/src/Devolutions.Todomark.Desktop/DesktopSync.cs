@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Threading;
@@ -68,9 +69,9 @@ internal sealed class DesktopSync : IDisposable
         return Path.GetFullPath(path).StartsWith(root, OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
     }
 
-    // Moves a sheet, and its pasted images folder (name.assets), to the top of the sync folder under a free name.
-    // Returns the new path; the caller reopens the tab there.
-    public string MoveIntoLibrary(string path)
+    // Moves or copies a sheet, and its pasted images folder (name.assets), to the top of the sync folder under a free
+    // name. Returns the new path; the caller reopens the tab there. A copy leaves the original where it was.
+    public string MoveIntoLibrary(string path, bool copy = false)
     {
         Directory.CreateDirectory(Library);
         var stem = Path.GetFileNameWithoutExtension(path);
@@ -81,14 +82,56 @@ internal sealed class DesktopSync : IDisposable
             target = Path.Combine(Library, $"{stem} ({i}){extension}");
         }
 
-        File.Move(path, target);
         var assets = Path.Combine(Path.GetDirectoryName(path)!, stem + ".assets");
-        if (Directory.Exists(assets))
+        var assetsTarget = Path.Combine(Library, Path.GetFileNameWithoutExtension(target) + ".assets");
+        if (copy)
         {
-            Directory.Move(assets, Path.Combine(Library, Path.GetFileNameWithoutExtension(target) + ".assets"));
+            File.Copy(path, target);
+            if (Directory.Exists(assets))
+            {
+                foreach (var file in Directory.EnumerateFiles(assets, "*", SearchOption.AllDirectories))
+                {
+                    var to = Path.Combine(assetsTarget, Path.GetRelativePath(assets, file));
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    File.Copy(file, to);
+                }
+            }
+        }
+        else
+        {
+            File.Move(path, target);
+            if (Directory.Exists(assets))
+            {
+                Directory.Move(assets, assetsTarget);
+            }
         }
 
         return target;
+    }
+
+    // Where the sheets go, for tooltips: "GitHub (owner/repo)" or "the shared folder D:\Dropbox\Todomark".
+    public string Where => settings.SyncProvider == GitHubSyncProvider.Id
+        ? string.Format(CultureInfo.CurrentCulture, SyncStrings.Where_GitHub, settings.SyncOptions.GetValueOrDefault("owner") + "/" + settings.SyncOptions.GetValueOrDefault("repository"))
+        : string.Format(CultureInfo.CurrentCulture, SyncStrings.Where_Folder, settings.SyncOptions.GetValueOrDefault("path"));
+
+    // How many sheets the sync folder holds, subfolders included; hidden folders (.git, .todomark-removed) left out.
+    public int SheetCount()
+    {
+        if (!Directory.Exists(Library))
+        {
+            return 0;
+        }
+
+        try
+        {
+            return Directory.EnumerateFiles(Library, "*", SearchOption.AllDirectories)
+                .Select(f => Path.GetRelativePath(Library, f).Replace('\\', '/'))
+                .Count(r => SyncPaths.IsText(r) && SyncPaths.IsVisible(r));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return 0;
+        }
     }
 
     // For the tab lock: whether this sheet syncs encrypted, or null when it doesn't sync (sync off, or outside the library).

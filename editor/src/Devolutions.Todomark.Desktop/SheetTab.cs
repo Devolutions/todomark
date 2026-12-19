@@ -203,7 +203,37 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
     public string Title => this.IsNew ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Sheet_Untitled, this.UntitledNumber) : this.Store == null ? WindowStrings.Sheet_Sample : TrimExtension(Path.GetFileName(this.Store.Path));
 
-    public string ToolTip => (this.Store?.Path ?? WindowStrings.Sheet_NotSavedAnywhere) + (this.IsDirty ? "\n" + WindowStrings.Sheet_Unsaved_Tip : string.Empty);
+    // The name, its folder on a line of its own, whether it syncs (and encrypted), and unsaved changes.
+    public string ToolTip
+    {
+        get
+        {
+            System.Collections.Generic.List<string> lines = [];
+            if (this.Store?.Path is { } path)
+            {
+                lines.Add(Path.GetFileName(path));
+                lines.Add(Path.GetDirectoryName(path) ?? string.Empty);
+                if (SyncNote?.Invoke(path) is { } note)
+                {
+                    lines.Add(this.IsEncrypted ? note + " " + WindowStrings.Tab_Tip_Encrypted : note);
+                }
+            }
+            else
+            {
+                lines.Add(WindowStrings.Sheet_NotSavedAnywhere);
+            }
+
+            if (this.IsDirty)
+            {
+                lines.Add(WindowStrings.Sheet_Unsaved_Tip);
+            }
+
+            return string.Join("\n", lines);
+        }
+    }
+
+    // Set by the window while sync is on: a sheet's sync line for its tooltip ("Synced with GitHub (me/notes)", or not).
+    public static Func<string, string?>? SyncNote { get; set; }
 
     // The name Save offers: the file's own, else the sheet's first heading ("# Release 2027.2" gives
     // "Release 2027.2.todomark"), else tasks.todomark.
@@ -360,6 +390,8 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.isEncrypted = now;
             this.OnPropertyChanged(nameof(this.IsEncrypted));
         }
+
+        this.OnPropertyChanged(nameof(this.ToolTip));
     }
 
     public bool IsPinned

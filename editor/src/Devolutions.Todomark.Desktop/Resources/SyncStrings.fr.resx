@@ -33,7 +33,7 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Hors ligne</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>En pause</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Problème de synchro</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Cliquer pour synchroniser maintenant.</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Cliquez pour synchroniser maintenant, ou pour voir ce qui vous attend.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>État de la synchronisation</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>Le dossier partagé ne peut pas être le dossier de bibliothèque ni s&apos;y trouver.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Écrivez le dépôt sous la forme propriétaire/nom.</value></data>
@@ -88,4 +88,9 @@
   <data name="Connected_Encrypt_All" xml:space="preserve"><value>Activé</value></data>
   <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Seulement les feuilles marquées</value></data>
   <data name="Connected_Service" xml:space="preserve"><value>Changer de service</value></data>
+  <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
+  <data name="Where_Folder" xml:space="preserve"><value>le dossier partagé {0}</value></data>
+  <data name="Chip_Tip_None" xml:space="preserve"><value>Rien ne se synchronise encore : {0} ne contient aucune feuille. Déplacez-en une depuis le menu de son onglet.</value></data>
+  <data name="Chip_Tip_One" xml:space="preserve"><value>1 feuille se synchronise de {1} avec {2}.</value></data>
+  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} feuilles se synchronisent de {1} avec {2}.</value></data>
 </root>

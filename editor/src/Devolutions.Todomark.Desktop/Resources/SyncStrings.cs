@@ -176,6 +176,16 @@ public static class SyncStrings
 
     public static string Connected_Service => Get("Connected_Service");
 
+    public static string Where_GitHub => Get("Where_GitHub");
+
+    public static string Where_Folder => Get("Where_Folder");
+
+    public static string Chip_Tip_None => Get("Chip_Tip_None");
+
+    public static string Chip_Tip_One => Get("Chip_Tip_One");
+
+    public static string Chip_Tip_Many => Get("Chip_Tip_Many");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }
