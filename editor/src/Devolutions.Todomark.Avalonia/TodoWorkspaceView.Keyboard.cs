@@ -447,8 +447,9 @@ public partial class TodoWorkspaceView
     private void KeepFocusOutOfHiddenEditor()
     {
         // Back on the list with the focus on rows that are gone: the keys go to the text again.
+        // Not on a phone, where focusing the text brings up the soft keyboard: a tap in the text does that.
         IInputElement? focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
-        if (this.viewModel is { IsListView: true } && (focused is not Visual visual || !visual.IsEffectivelyVisible || !visual.IsAttachedToVisualTree()))
+        if (this.viewModel is { IsListView: true } && !this.IsCompact && (focused is not Visual visual || !visual.IsEffectivelyVisible || !visual.IsAttachedToVisualTree()))
         {
             this.Editor.TextArea.Focus();
             return;

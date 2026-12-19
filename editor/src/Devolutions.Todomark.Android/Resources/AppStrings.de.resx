@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu_Tip" xml:space="preserve"><value>Blätter und Dateien</value></data>
+  <data name="Menu_Sheets" xml:space="preserve"><value>BLÄTTER</value></data>
+  <data name="Menu_NewSheet" xml:space="preserve"><value>Neues Blatt</value></data>
+  <data name="Menu_OpenFile" xml:space="preserve"><value>Datei öffnen…</value></data>
+  <data name="Menu_SaveCopy" xml:space="preserve"><value>Kopie speichern…</value></data>
+  <data name="Menu_Import" xml:space="preserve"><value>Aus einer anderen App importieren…</value></data>
+  <data name="Menu_CloseFile" xml:space="preserve"><value>Diese Datei schließen</value></data>
+  <data name="Menu_DeleteSheet" xml:space="preserve"><value>Dieses Blatt löschen…</value></data>
+  <data name="Menu_Theme" xml:space="preserve"><value>Dunkles Design</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>Über Todomark</value></data>
+  <data name="Sheet_Default" xml:space="preserve"><value>Meine Aufgaben</value></data>
+  <data name="Sheet_NewName" xml:space="preserve"><value>Blatt {0}</value></data>
+  <data name="Sheet_File_Tip" xml:space="preserve"><value>Eine Datei aus einer anderen App: Änderungen werden dorthin gespeichert</value></data>
+  <data name="Status_Opened" xml:space="preserve"><value>{0} geöffnet</value></data>
+  <data name="Status_OpenFailed" xml:space="preserve"><value>Die Datei konnte nicht geöffnet werden: {0}</value></data>
+  <data name="Status_SaveFailed" xml:space="preserve"><value>Nicht gespeichert, neuer Versuch: {0}</value></data>
+  <data name="Status_ReadOnly" xml:space="preserve"><value>{0} kann hier nicht geändert werden: Speichern Sie eine Kopie, um Ihre Änderungen zu behalten</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Kopie als {0} gespeichert</value></data>
+  <data name="Status_Imported" xml:space="preserve"><value>{0} in ein neues Blatt importiert</value></data>
+  <data name="Status_ImportUnknown" xml:space="preserve"><value>Es ist nicht erkennbar, aus welcher App {0} stammt</value></data>
+  <data name="Status_Deleted" xml:space="preserve"><value>{0} gelöscht</value></data>
+  <data name="Status_ChangedOutside" xml:space="preserve"><value>{0} wurde in einer anderen App geändert: neu geladen</value></data>
+  <data name="Delete_Question" xml:space="preserve"><value>{0} löschen? Seine Aufgaben gehen verloren.</value></data>
+  <data name="Delete_Yes" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Delete_No" xml:space="preserve"><value>Behalten</value></data>
+  <data name="Picker_Open_Title" xml:space="preserve"><value>Ein Todomark-Blatt öffnen</value></data>
+  <data name="Picker_Import_Title" xml:space="preserve"><value>Datei zum Importieren wählen</value></data>
+  <data name="Picker_Save_Title" xml:space="preserve"><value>Kopie speichern</value></data>
+  <data name="Picker_Filter" xml:space="preserve"><value>Todomark-Blätter</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Todomark {0} für Android</value></data>
+  <data name="About_Note" xml:space="preserve"><value>Aufgabenlisten als reiner Text. Ihre Blätter bleiben auf diesem Gerät, außer Sie öffnen oder speichern sie anderswo.</value></data>
+  <data name="About_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Search_Tip" xml:space="preserve"><value>Dieses Blatt durchsuchen</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Suchen, z.&#160;B. sam oder @@website</value></data>
+  <data name="Search_Close" xml:space="preserve"><value>Suche schließen</value></data>
+  <data name="Status_NotASheet" xml:space="preserve"><value>{0} ist kein Blatt (.todomark, .txt, .md)</value></data>
+</root>

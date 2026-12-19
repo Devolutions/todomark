@@ -158,7 +158,7 @@
 
     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <!-- Views -->
-        <Border Grid.Column="0" Width="210" Background="{DynamicResource fill-300}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,1,0"
+        <Border x:Name="NavPane" Grid.Column="0" Width="210" Background="{DynamicResource fill-300}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,1,0"
                 IsVisible="{Binding ShowSidePanel}">
           <Grid RowDefinitions="Auto,Auto,*">
             <ListBox x:Name="NavList" Classes="nav" Background="Transparent" Margin="10,12,10,4"
@@ -222,9 +222,9 @@
 
         <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
             <!-- Title, quick add and the view toggles -->
-            <Border Grid.Row="0" Padding="20,14,16,12" Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,0,1">
-                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
-                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,18,0" MinWidth="90" VerticalAlignment="Center">
+            <Border x:Name="HeaderBar" Grid.Row="0" Padding="20,14,16,12" Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,0,1">
+                <Grid x:Name="HeaderGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel x:Name="HeaderTitle" Orientation="Horizontal" Spacing="6" Margin="0,0,18,0" MinWidth="90" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ViewTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource text-400}" />
                         <!-- The sections the board shows, and a new one -->
                         <Button x:Name="BoardSectionsButton" Classes="ghost" IsVisible="{Binding IsBoardView}" Click="OnBoardSections" VerticalAlignment="Center" Margin="8,0,0,0" Padding="8,4"
@@ -249,10 +249,10 @@
                             <KeyBinding Gesture="Enter" Command="{Binding QuickAddCommand}" />
                         </TextBox.KeyBindings>
                     </TextBox>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <StackPanel x:Name="HeaderTools" Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowSidePanel}"
                                       ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Views_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Views_Name}"><v:TodoIcon Kind="sidebar" /></ToggleButton>
-                        <Button Classes="ghost" Click="OnEditHeader" ToolTip.Tip="{Binding SettingsTip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Settings_Name}"><v:TodoIcon Kind="settings" /></Button>
+                        <Button x:Name="SettingsButton" Classes="ghost" Click="OnEditHeader" ToolTip.Tip="{Binding SettingsTip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Settings_Name}"><v:TodoIcon Kind="settings" /></Button>
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowRaw}"
                                       ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Raw_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Raw_Name}"><v:TodoIcon Kind="raw" /></ToggleButton>
                         <ToggleButton x:Name="PanelToggle" Classes="ghost" Click="OnPanelToggle"
@@ -260,9 +260,9 @@
                         <ToggleButton Classes="ghost" IsChecked="{Binding ShowGuide}"
                                       ToolTip.Tip="{x:Static res:WorkspaceStrings.Toolbar_Guide_Tip}" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Toolbar_Guide_Name}"><v:TodoIcon Kind="help" /></ToggleButton>
                     </StackPanel>
-                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding ViewDescription}" Foreground="{DynamicResource text-200}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="HeaderDescription" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding ViewDescription}" Foreground="{DynamicResource text-200}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" />
                     <!-- Today, Planned, Important and search over every open sheet; each row names its sheet -->
-                    <CheckBox Grid.Row="1" Grid.Column="2" IsVisible="{Binding CanShowAllSheets}" IsChecked="{Binding AllSheets}" Content="{x:Static res:WorkspaceStrings.AllSheets_Label}"
+                    <CheckBox x:Name="AllSheetsBox" Grid.Row="1" Grid.Column="2" IsVisible="{Binding CanShowAllSheets}" IsChecked="{Binding AllSheets}" Content="{x:Static res:WorkspaceStrings.AllSheets_Label}"
                               FontSize="12" Margin="12,4,0,0" HorizontalAlignment="Right" MinHeight="0" Padding="4,0,0,0"
                               ToolTip.Tip="{x:Static res:WorkspaceStrings.AllSheets_Tip}" />
 
@@ -615,7 +615,7 @@
         <Border x:Name="TaskPanelHost" Grid.Column="2" IsVisible="False" BorderThickness="1,0,0,0" />
 
         <!-- Guide: what the settings mean and how to write a task -->
-        <Border Grid.Column="3" Width="320" Background="{DynamicResource fill-200}" BorderBrush="{DynamicResource border-200}" BorderThickness="1,0,0,0"
+        <Border x:Name="GuidePane" Grid.Column="3" Width="320" Background="{DynamicResource fill-200}" BorderBrush="{DynamicResource border-200}" BorderThickness="1,0,0,0"
                 IsVisible="{Binding ShowGuide}">
             <Grid RowDefinitions="Auto,*">
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14,10,10">

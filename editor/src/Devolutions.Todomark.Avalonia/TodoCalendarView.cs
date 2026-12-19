@@ -43,6 +43,8 @@ public sealed class TodoCalendarView : UserControl
 
     private readonly StackPanel side = new() { Spacing = 16, Margin = new Thickness(14) };
 
+    private readonly Border sideFrame = new() { Width = 280, BorderThickness = new Thickness(1, 0, 0, 0) };
+
     private readonly ContentControl scheduleHost = new() { IsVisible = false };
 
     private readonly StackPanel trayList = new() { Spacing = 6 };
@@ -148,7 +150,9 @@ public sealed class TodoCalendarView : UserControl
         main.Children.Add(bar);
         main.Children.Add(this.weekOrMonth);
 
-        Border sideFrame = new() { IsVisible = TodoAppearance.TaskPanel, Width = 280, BorderThickness = new Thickness(1, 0, 0, 0), Child = new ScrollViewer { Content = this.side, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
+        Border sideFrame = this.sideFrame;
+        sideFrame.IsVisible = TodoAppearance.TaskPanel;
+        sideFrame.Child = new ScrollViewer { Content = this.side, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Res(sideFrame, Border.BorderBrushProperty, "border-200");
 
         Grid root = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -220,9 +224,14 @@ public sealed class TodoCalendarView : UserControl
 
     private bool Sunday => this.viewModel != null && TodoPlanning.WeekStartsSunday(this.viewModel.Document);
 
+    // On a phone seven days leave a card two letters: the week becomes three days from the one shown, today at first.
+    private bool Touch => this.viewModel?.Touch == true;
+
+    private int Days => this.Touch ? 3 : 7;
+
     private DateOnly Start => this.month
         ? TodoCalendar.MonthGridStart(this.shown ?? this.Today, this.Sunday)
-        : TodoCalendar.WeekStart(this.shown ?? this.Today, this.Sunday);
+        : this.Touch ? this.shown ?? this.Today : TodoCalendar.WeekStart(this.shown ?? this.Today, this.Sunday);
 
     private TodoTask? Selected => this.selectedLine is { } line && this.viewModel != null
         ? TodoEdits.AllTasks(this.viewModel.Document).FirstOrDefault(t => t.Line == line && !t.IsClosed && t.Title == this.selectedTitle)
@@ -234,6 +243,7 @@ public sealed class TodoCalendarView : UserControl
         if (this.viewModel != null)
         {
             this.viewModel.CalendarChanged -= this.OnCalendarChanged;
+            this.viewModel.PropertyChanged -= this.OnViewModelChanged;
         }
 
         this.viewModel = this.DataContext as TodoWorkspaceViewModel;
@@ -242,17 +252,48 @@ public sealed class TodoCalendarView : UserControl
         if (this.viewModel != null)
         {
             this.viewModel.CalendarChanged += this.OnCalendarChanged;
+            this.viewModel.PropertyChanged += this.OnViewModelChanged;
         }
 
+        this.ApplyTouch();
         this.Rebuild();
     }
 
     private void OnCalendarChanged(object? sender, EventArgs e) => this.Rebuild();
 
+    private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.Touch))
+        {
+            this.shown = null;
+            this.ApplyTouch();
+            this.Rebuild();
+        }
+    }
+
+    // The task panel beside the calendar would leave it no room on a phone: there it covers the calendar's right side.
+    private void ApplyTouch()
+    {
+        bool touch = this.Touch;
+        this.weekTab.Content = touch ? ViewStrings.Cal_Days : ViewStrings.Cal_Week;
+        Grid.SetColumn(this.sideFrame, touch ? 0 : 1);
+        Grid.SetColumnSpan(this.sideFrame, touch ? 2 : 1);
+        this.sideFrame.HorizontalAlignment = touch ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+        this.sideFrame.ZIndex = touch ? 5 : 0;
+        if (touch)
+        {
+            Res(this.sideFrame, Border.BackgroundProperty, "fill-100");
+        }
+        else
+        {
+            this.sideFrame.ClearValue(Border.BackgroundProperty);
+        }
+    }
+
     private void Move(int by)
     {
-        DateOnly from = this.shown ?? this.Today;
-        this.shown = this.month ? from.AddMonths(by) : from.AddDays(7 * by);
+        DateOnly from = this.month ? this.shown ?? this.Today : this.Start;
+        this.shown = this.month ? from.AddMonths(by) : from.AddDays(this.Days * by);
         this.Rebuild();
     }
 
@@ -304,7 +345,7 @@ public sealed class TodoCalendarView : UserControl
         }
         else
         {
-            DateOnly end = start.AddDays(6);
+            DateOnly end = start.AddDays(this.Days - 1);
             this.range.Text = start.ToString(start.Month == end.Month ? "%d" : "d MMM", Names) + " – " + end.ToString("d MMM yyyy", Names);
             this.BuildWeek(start);
         }
@@ -315,13 +356,17 @@ public sealed class TodoCalendarView : UserControl
     private void BuildWeek(DateOnly start)
     {
         TodoDocument doc = this.viewModel!.Document;
-        List<TodoCalendarItem> items = TodoCalendar.Between(doc, start, start.AddDays(6));
+        int days = this.Days;
+        List<TodoCalendarItem> items = TodoCalendar.Between(doc, start, start.AddDays(days - 1));
         DateOnly today = this.Today;
         CultureInfo culture = CultureInfo.CurrentCulture;
 
-        Grid head = new() { ColumnDefinitions = new ColumnDefinitions("52,*,*,*,*,*,*,*") };
-        Grid any = new() { ColumnDefinitions = new ColumnDefinitions("52,*,*,*,*,*,*,*") };
-        Grid hours = new() { ColumnDefinitions = new ColumnDefinitions("52,*,*,*,*,*,*,*"), Height = (LastHour - FirstHour) * HourHeight, VerticalAlignment = VerticalAlignment.Top };
+        // The hours' column: wider on a phone, whose font sets "10:00 AM" wider than the desktop's.
+        double gutter = this.Touch ? 62 : 52;
+        string columns = gutter.ToString(CultureInfo.InvariantCulture) + string.Concat(Enumerable.Repeat(",*", days));
+        Grid head = new() { ColumnDefinitions = new ColumnDefinitions(columns) };
+        Grid any = new() { ColumnDefinitions = new ColumnDefinitions(columns) };
+        Grid hours = new() { ColumnDefinitions = new ColumnDefinitions(columns), Height = (LastHour - FirstHour) * HourHeight, VerticalAlignment = VerticalAlignment.Top };
 
         TextBlock anyLabel = Small(ViewStrings.Cal_AnyTime);
         anyLabel.Margin = new Thickness(0, 8, 6, 0);
@@ -333,7 +378,7 @@ public sealed class TodoCalendarView : UserControl
         for (int h = FirstHour; h < LastHour; h++)
         {
             TextBlock label = Small(new TimeOnly(h, 0).ToString("t", culture));
-            label.Width = 46;
+            label.Width = gutter - 6;
             label.TextAlignment = TextAlignment.Right;
             Canvas.SetTop(label, ((h - FirstHour) * HourHeight) + 2);
             labels.Children.Add(label);
@@ -341,7 +386,7 @@ public sealed class TodoCalendarView : UserControl
 
         hours.Children.Add(labels);
 
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < days; i++)
         {
             DateOnly day = start.AddDays(i);
             bool isToday = day == today;

@@ -32,18 +32,26 @@ public partial class TodoWorkspaceView
 
     private bool cardPressed;
 
+    // A touch held on a card opens its menu before the finger lifts: that lift is not a click on the card.
+    private bool cardPressHeld;
+
     private void InitCardClicks()
     {
         this.BoardScroller.AddHandler(PointerPressedEvent, (_, e) =>
         {
             this.cardPressed = true;
+            this.cardPressHeld = false;
             Visual? source = e.Source as Visual;
             this.cardPressedOnText = source is TextBlock || (source as Control)?.GetSelfAndVisualAncestors().OfType<TextBlock>().Any() == true;
             this.cardPressedOnButton = source?.GetSelfAndVisualAncestors().OfType<Button>().Any() == true;
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         // After the click the release raises, so a later Enter is the keyboard's.
-        this.BoardScroller.AddHandler(PointerReleasedEvent, (_, _) => Dispatcher.UIThread.Post(() => this.cardPressed = false, DispatcherPriority.Background), RoutingStrategies.Tunnel, handledEventsToo: true);
+        this.BoardScroller.AddHandler(PointerReleasedEvent, (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            this.cardPressed = false;
+            this.cardPressHeld = false;
+        }, DispatcherPriority.Background), RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     // The card's title button holds the keyboard focus for the card: a click on the padding around it selects the card.

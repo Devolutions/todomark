@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- The Todomark app for Android phones and tablets: the shared editor and views (Devolutions.Todomark.Avalonia) in
+         one full-screen view, with its sheets kept in the app's own storage or opened from any document provider.
+         Needs the .NET Android workload (dotnet workload install android), so it is not in Todomark.slnx; build it
+         with packaging/android.ps1 or dotnet build on this project. -->
+    <Import Project="..\..\Todomark.props" />
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-android</TargetFramework>
+        <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>Todomark</AssemblyName>
+        <!-- Not Devolutions.Todomark.Android: inside that namespace "Android.App" would mean this app, not the platform. -->
+        <RootNamespace>Devolutions.Todomark.Mobile</RootNamespace>
+        <ApplicationId>com.devolutions.todomark</ApplicationId>
+        <ApplicationTitle>Todomark</ApplicationTitle>
+        <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+        <!-- Android resources live under Platform\Resources, so Resources\ holds the string tables as in the other projects. -->
+        <MonoAndroidResourcePrefix>Platform\Resources</MonoAndroidResourcePrefix>
+        <AndroidManifest>Platform\AndroidManifest.xml</AndroidManifest>
+        <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+        <!-- Built without one RuntimeIdentifier, the package holds both. Without this, the .NET SDK would add the build
+             machine's own (win-x64), for which there is no Android runtime. -->
+        <UseDefaultPublishRuntimeIdentifier>false</UseDefaultPublishRuntimeIdentifier>
+        <AndroidPackageFormat Condition="'$(AndroidPackageFormat)' == ''">apk</AndroidPackageFormat>
+        <!-- The app's languages. Without this, every package's translations (dozens of languages) would ship too. -->
+        <SatelliteResourceLanguages>en;fr;de</SatelliteResourceLanguages>
+        <AndroidEnableMultiDex>false</AndroidEnableMultiDex>
+    </PropertyGroup>
+
+    <!-- Android's versionCode is one whole number that must grow with every release: year.minor.patch (2027.1.9) becomes
+         27 0100 009 = 270100009. Minor below 100 and patch below 100000 keep it ordered; packaging/android.ps1 checks. -->
+    <PropertyGroup Condition="'$(ApplicationVersion)' == ''">
+        <_TodomarkYear>$([System.Version]::Parse('$(Version)').Major)</_TodomarkYear>
+        <_TodomarkMinor>$([System.Version]::Parse('$(Version)').Minor)</_TodomarkMinor>
+        <_TodomarkPatch>$([System.Version]::Parse('$(Version)').Build)</_TodomarkPatch>
+        <_TodomarkPatch Condition="'$(_TodomarkPatch)' == '-1'">0</_TodomarkPatch>
+        <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([MSBuild]::Subtract($(_TodomarkYear), 2000)), 10000000)), $([MSBuild]::Multiply($(_TodomarkMinor), 100000)))), $(_TodomarkPatch)))</ApplicationVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <!-- Trimmed to the SDK only: Avalonia and AvaloniaEdit bind by reflection. JIT, no AOT: the tested setup, and the
+             AOT compiler is one more workload pack every build machine would need. -->
+        <AndroidLinkMode>SdkOnly</AndroidLinkMode>
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+        <!-- Built for arm64 and x64 together, marshal methods leave Avalonia's AvaloniaAndroidApplication<App> without its
+             native onCreate, and the app stops at launch (UnsatisfiedLinkError). Registered at run time, it starts. -->
+        <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+        <DebugSymbols>false</DebugSymbols>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Android" />
+        <PackageReference Include="Avalonia.Themes.Fluent" />
+        <PackageReference Include="Avalonia.Fonts.Inter" />
+    </ItemGroup>
+
+    <!-- The desktop app's colours (the Devolutions design system and Todomark's "Paper" light look), shared as they are. -->
+    <ItemGroup>
+        <AvaloniaXaml Include="..\Devolutions.Todomark.Desktop\Theme\Colors.System.axaml" Link="Theme\Colors.System.axaml" />
+        <AvaloniaXaml Include="..\Devolutions.Todomark.Desktop\Theme\Colors.Paper.axaml" Link="Theme\Colors.Paper.axaml" />
+        <Compile Include="..\Devolutions.Todomark.Desktop\Theme\ThemeVariants.cs" Link="Theme\ThemeVariants.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Devolutions.Todomark.Avalonia\Devolutions.Todomark.Avalonia.csproj" />
+    </ItemGroup>
+
+</Project>

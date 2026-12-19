@@ -819,9 +819,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     public string ViewDescription => this.currentView switch
     {
         ListKey => ViewStrings.View_List_Desc,
-        CalendarKey => ViewStrings.View_Calendar_Desc,
-        BoardKey => ViewStrings.View_Board_Desc + this.SearchUnsupportedNotice(),
-        TodoViews.Today => ViewStrings.View_Today_Desc,
+        CalendarKey => this.touch ? ViewStrings.View_Calendar_Desc_Touch : ViewStrings.View_Calendar_Desc,
+        BoardKey => (this.touch ? ViewStrings.View_Board_Desc_Touch : ViewStrings.View_Board_Desc) + this.SearchUnsupportedNotice(),
+        TodoViews.Today => this.touch ? ViewStrings.View_Today_Desc_Touch : ViewStrings.View_Today_Desc,
         TodoViews.Planned => ViewStrings.View_Planned_Desc,
         TodoViews.Important => ViewStrings.View_Important_Desc,
         SearchKey => ViewStrings.View_Search_Desc + this.SearchUnsupportedNotice(),
@@ -962,7 +962,27 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private string QuickAddTarget => this.QuickAddSection?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
 
-    public string QuickAddPlaceholder => Fmt(ViewStrings.QuickAdd_Placeholder, this.QuickAddTarget, OperatingSystem.IsMacOS() ? "⌘N" : Fmt(ViewStrings.Guide_StatusKey, "N"));
+    public string QuickAddPlaceholder => this.touch
+        ? Fmt(ViewStrings.QuickAdd_Placeholder_Touch, this.QuickAddTarget)
+        : Fmt(ViewStrings.QuickAdd_Placeholder, this.QuickAddTarget, OperatingSystem.IsMacOS() ? "⌘N" : Fmt(ViewStrings.Guide_StatusKey, "N"));
+
+    private bool touch;
+
+    // On a phone: the hints speak of taps and holds instead of clicks, right-clicks and shortcut keys.
+    public bool Touch
+    {
+        get => this.touch;
+        set
+        {
+            if (this.touch != value)
+            {
+                this.touch = value;
+                this.OnPropertyChanged();
+                this.OnPropertyChanged(nameof(this.QuickAddPlaceholder));
+                this.OnPropertyChanged(nameof(this.ViewDescription));
+            }
+        }
+    }
 
     public string Status
     {

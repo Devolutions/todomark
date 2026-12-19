@@ -370,9 +370,63 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  android:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    # Manual runs on the default branch sign the APK with the release key of publish-prod. Android updates an installed
+    # app only from a package signed with the same key, so that key must never change. Other runs use a debug key.
+    environment:
+      name: ${{ needs.preflight.outputs.signing_environment }}
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+      SIGN: ${{ needs.preflight.outputs.signing_environment == 'publish-prod' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '17'
+      - name: Install the .NET Android workload and Android SDK platform
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet workload install android
+          dotnet build editor/src/Devolutions.Todomark.Android/Devolutions.Todomark.Android.csproj `
+            -t:InstallAndroidDependencies -f net10.0-android `
+            "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
+      - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS || 'todomark' }}
+        run: |
+          $signing = @{}
+          if ($env:SIGN -eq 'true') {
+            if (-not $env:ANDROID_KEYSTORE_BASE64) { throw 'publish-prod needs the ANDROID_KEYSTORE secret.' }
+            $keystore = Join-Path $env:RUNNER_TEMP todomark.keystore
+            [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
+            $signing = @{ Keystore = $keystore; KeyAlias = $env:ANDROID_KEY_ALIAS; RequireSigned = $true }
+          }
+          try {
+            ./packaging/android.ps1 -OutputDirectory dist -Version $env:VERSION @signing
+          } finally {
+            if ($keystore) { Remove-Item -LiteralPath $keystore -ErrorAction SilentlyContinue }
+          }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Devolutions.Todomark-${{ needs.preflight.outputs.version }}-android
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+
   release:
     if: github.event_name == 'workflow_dispatch' && !inputs.dry_run && needs.preflight.outputs.signing_environment == 'publish-prod'
-    needs: [preflight, test, package]
+    needs: [preflight, test, package, android]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -399,8 +453,8 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $assets = @(Get-ChildItem -File -Filter 'Devolutions.Todomark-*' | Sort-Object Name -CaseSensitive)
-          if ($assets.Count -ne 18) {
-            throw "Expected 18 release assets, found $($assets.Count)."
+          if ($assets.Count -ne 19) {
+            throw "Expected 19 release assets, found $($assets.Count)."
           }
           $assets | ForEach-Object {
             $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName

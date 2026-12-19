@@ -24,6 +24,12 @@ public partial class TodoWorkspaceView
 
     private (TodoRowViewModel Row, Border Card, Point Start)? boardPress;
 
+    // A finger that moves at once is scrolling the board; one that rests on a card this long first picks the card up.
+    private static readonly TimeSpan BoardTouchHold = TimeSpan.FromMilliseconds(350);
+
+    // When a finger pressed the card, or null for a mouse or a pen.
+    private DateTime? boardTouchStart;
+
     private bool boardDragging;
 
     private Border? boardTarget;
@@ -113,6 +119,7 @@ public partial class TodoWorkspaceView
             }
 
             this.boardPress = (row, card, e.GetPosition(this.BoardScroller));
+            this.boardTouchStart = e.Pointer.Type == PointerType.Touch ? DateTime.UtcNow : null;
         }
     }
 
@@ -131,6 +138,14 @@ public partial class TodoWorkspaceView
             Vector moved = at - press.Start;
             if (System.Math.Abs(moved.X) < BoardDragThreshold && System.Math.Abs(moved.Y) < BoardDragThreshold)
             {
+                return;
+            }
+
+            // A swipe: the board scrolls under the finger and the card stays where it is.
+            if (this.boardTouchStart is { } touched && DateTime.UtcNow - touched < BoardTouchHold)
+            {
+                this.boardPress = null;
+                this.boardTouchStart = null;
                 return;
             }
 
@@ -312,6 +327,7 @@ public partial class TodoWorkspaceView
 
         this.BoardDropLine.IsVisible = false;
         this.boardPress = null;
+        this.boardTouchStart = null;
         this.boardDragging = false;
         this.HighlightBoardTarget(null);
         this.BoardScroller.Cursor = null;

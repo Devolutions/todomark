@@ -52,7 +52,9 @@ public partial class TodoWorkspaceView
         area.TextView.ScrollOffsetChanged += (_, _) => this.HideSelectionBar();
         area.AddHandler(PointerReleasedEvent, (_, _) => this.ScheduleSelectionBar(), global::Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         area.TextView.AddHandler(PointerMovedEvent, this.OnDragMoved, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        area.TextView.AddHandler(PointerReleasedEvent, this.OnDragReleased, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        // On the text area, before the release reaches the text view: handled there, a touch release on a box does not
+        // focus the text (and bring up a phone's keyboard).
+        area.AddHandler(PointerReleasedEvent, this.OnDragReleased, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
         area.TextView.AddHandler(PointerCaptureLostEvent, (_, _) => this.EndDrag(), global::Avalonia.Interactivity.RoutingStrategies.Direct);
         area.TextView.BackgroundRenderers.Add(this.dropMarker);
 

@@ -1,0 +1,66 @@
+namespace Devolutions.Todomark.Mobile;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+// What the app keeps for itself, never in a sheet: the look, and which sheet was open. A JSON file in the app's storage.
+public sealed class MobileSettings
+{
+    // The app's private storage (/data/data/com.devolutions.todomark/files): nothing else can read it, and Android's
+    // backup (allowBackup) carries it to a new phone.
+    public static string Root { get; set; } = Android.App.Application.Context.FilesDir?.AbsolutePath ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    public static string SheetsFolder => Path.Combine(Root, "sheets");
+
+    private static string SettingsPath => Path.Combine(Root, "settings.json");
+
+    // "System", "Light" or "Dark".
+    public string Theme { get; set; } = "System";
+
+    public double FontSize { get; set; }
+
+    public bool WordWrap { get; set; } = true;
+
+    public Dictionary<string, string>? BadgeColors { get; set; }
+
+    // The sheet open at the last stop: a file name in SheetsFolder, or a content:// address.
+    public string? LastSheet { get; set; }
+
+    public string Me { get; set; } = "me";
+
+    public static MobileSettings Load()
+    {
+        try
+        {
+            return File.Exists(SettingsPath)
+                ? JsonSerializer.Deserialize(File.ReadAllText(SettingsPath), MobileSettingsContext.Default.MobileSettings) ?? new MobileSettings()
+                : new MobileSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new MobileSettings();
+        }
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Root);
+            TodoFileStore.WriteTextSafely(SettingsPath, JsonSerializer.Serialize(this, MobileSettingsContext.Default.MobileSettings));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Settings are a convenience: the sheets themselves are saved on their own.
+        }
+    }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSerializable(typeof(MobileSettings))]
+internal sealed partial class MobileSettingsContext : JsonSerializerContext
+{
+}
