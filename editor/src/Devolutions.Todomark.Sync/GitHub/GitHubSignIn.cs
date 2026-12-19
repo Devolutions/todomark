@@ -154,6 +154,12 @@ public static class GitHubSignIn
         var existing = await SendAsync(http, token, HttpMethod.Get, $"{Api}/repos/{login}/{name}", null, cancellationToken).ConfigureAwait(false);
         if (existing.Status == HttpStatusCode.OK)
         {
+            // A public one would show readable sheets to anyone: never used as it is.
+            if (existing.Json?["private"]?.GetValue<bool>() != true)
+            {
+                throw new SyncException($"{login}/{name} is public on GitHub. Make it private in its settings, or delete it so Todomark creates a private one.");
+            }
+
             return (login, name, false);
         }
 

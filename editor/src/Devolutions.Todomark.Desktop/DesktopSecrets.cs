@@ -78,10 +78,17 @@ internal sealed class DesktopSecrets : ISecretStore
         var bytes = OperatingSystem.IsWindows() ? Protect(plain, encrypt: true) : plain;
         // Through a temporary file, so a crash mid-write never leaves half a file.
         var temp = path + ".tmp";
-        File.WriteAllBytes(temp, bytes);
+        // Owner-only from its creation on macOS and Linux: never readable by another account, even for a moment.
+        File.Delete(temp);
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
         if (!OperatingSystem.IsWindows())
         {
-            File.SetUnixFileMode(temp, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        }
+
+        using (var stream = new FileStream(temp, options))
+        {
+            stream.Write(bytes);
         }
 
         File.Move(temp, path, overwrite: true);

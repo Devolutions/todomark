@@ -50,8 +50,8 @@ public sealed class FolderSyncProvider : ISyncProvider
         }
 
         var entries = List();
-        var revision = Fingerprint(entries);
-        return Task.FromResult<RemoteSnapshot?>(revision == knownRevision ? null : new RemoteSnapshot(entries.Count == 0 ? null : revision, entries));
+        var revision = Revision(entries);
+        return Task.FromResult<RemoteSnapshot?>(revision == knownRevision ? null : new RemoteSnapshot(revision, entries));
     }
 
     public Task<byte[]> ReadAsync(RemoteEntry entry, CancellationToken cancellationToken) => folder.ReadAsync(entry.Path, cancellationToken);
@@ -65,7 +65,7 @@ public sealed class FolderSyncProvider : ISyncProvider
 
         // Another device's client wrote in between: merge that first, like a moved git branch.
         var before = List();
-        var current = before.Count == 0 ? null : Fingerprint(before);
+        var current = Revision(before);
         if (current != baseRevision)
         {
             throw new SyncConflictException("The folder changed since it was read.");
@@ -92,9 +92,11 @@ public sealed class FolderSyncProvider : ISyncProvider
             }
         }
 
+        // The folder is a library now, even once every sheet is removed: other devices then see it emptied on purpose.
+        File.WriteAllText(Path.Combine(folder.Root, Marker), "Todomark library\n");
         var after = List();
         var versions = after.Where(e => changes.Any(c => c.Content is not null && c.Path == e.Path)).ToDictionary(e => e.Path, e => e.Version, StringComparer.Ordinal);
-        return new CommitResult(Fingerprint(after), versions);
+        return new CommitResult(Revision(after), versions);
     }
 
     private List<RemoteEntry> List()
@@ -110,6 +112,13 @@ public sealed class FolderSyncProvider : ISyncProvider
 
         return entries.OrderBy(e => e.Path, StringComparer.Ordinal).ToList();
     }
+
+    // Written by the first commit: a library emptied on purpose, unlike a folder never used or not reachable.
+    public const string Marker = ".todomark-library";
+
+    // Null for a folder no device synced to yet; an initialized one has a value even when empty.
+    private string? Revision(List<RemoteEntry> entries) =>
+        entries.Count > 0 ? Fingerprint(entries) : File.Exists(Path.Combine(folder.Root, Marker)) ? "empty" : null;
 
     // The folder's whole listing in one value: any file added, removed or rewritten changes it.
     private static string Fingerprint(List<RemoteEntry> entries)

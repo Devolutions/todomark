@@ -75,7 +75,7 @@ public static partial class TodoLinkRewriter
                 }
             }
 
-            if (target.StartsWith(from + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (target.StartsWith(from + Path.DirectorySeparatorChar, OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase))
             {
                 return to + target[from.Length..];
             }

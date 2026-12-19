@@ -143,6 +143,8 @@ public sealed class SyncEngine
         var pulled = new List<string>();
         var merged = new List<string>();
         var removed = new List<string>();
+        // A file saved while this sync ran was left for the next one.
+        var deferred = false;
         var skipped = new List<string>();
         var needPassphrase = new List<string>();
         var canEncrypt = provider.Capabilities.HasFlag(SyncCapabilities.Encryption);
@@ -237,6 +239,13 @@ public sealed class SyncEngine
                 {
                     if (here is not null)
                     {
+                        if (ChangedSince(path, here))
+                        {
+                            // Saved while this sync ran: kept, and the removal is settled next time.
+                            deferred = true;
+                            continue;
+                        }
+
                         await folder.RemoveAsync(path, cancellationToken).ConfigureAwait(false);
                         removed.Add(path);
                     }
@@ -249,6 +258,7 @@ public sealed class SyncEngine
                     if (ChangedSince(path, here))
                     {
                         // Saved while this sync ran: the next sync merges it instead of writing over it.
+                        deferred = true;
                         continue;
                     }
 
@@ -284,6 +294,7 @@ public sealed class SyncEngine
                 var result = TextMerge.Merge(baseContent, content, theirs, device);
                 if (ChangedSince(path, here))
                 {
+                    deferred = true;
                     continue;
                 }
 
@@ -296,6 +307,12 @@ public sealed class SyncEngine
             }
             else
             {
+                if (ChangedSince(path, here))
+                {
+                    deferred = true;
+                    continue;
+                }
+
                 // An image changed on both: theirs keeps the name, ours is kept beside it.
                 // A name nobody uses yet: an earlier conflict copy the user hasn't settled is never written over.
                 var copy = SyncPaths.ConflictCopy(path, device);
@@ -316,7 +333,7 @@ public sealed class SyncEngine
 
         // Encryption follows the sheets, so it can only change when one changed (or the library's default did).
         var stillReadable = new List<string>();
-        if (changes.Count > 0 || pulled.Count > 0 || state.EncryptByDefault != EncryptByDefault)
+        if (changes.Count > 0 || pulled.Count > 0 || agreed.Count > 0 || state.EncryptByDefault != EncryptByDefault)
         {
             await ApplySensitivityAsync(state, changes, agreed, remote, needPassphrase, stillReadable, cancellationToken).ConfigureAwait(false);
         }
@@ -369,7 +386,9 @@ public sealed class SyncEngine
             }
         }
 
-        state.Revision = revision;
+        // A file left for later: the next sync reads the whole remote again rather than trusting per-file versions, so the
+        // edit it kept is merged with what changed there, never pushed over it.
+        state.Revision = deferred ? null : revision;
         state.LastSync = DateTimeOffset.UtcNow;
         store.Save(state);
 
@@ -409,7 +428,7 @@ public sealed class SyncEngine
         {
             // Only files both sides already agree on (in the state), and within the size cap: an unrelated file that
             // happens to share a name is never pushed over the other side's.
-            if (pending.Contains(entry.Path) || !state.Files.ContainsKey(entry.Path) || entry.Size > SyncPaths.MaxBytes(entry.Path)
+            if (pending.Contains(entry.Path) || !(state.Files.ContainsKey(entry.Path) || agreed.TryGetValue(entry.Path, out var now) && now.Content is not null) || entry.Size > SyncPaths.MaxBytes(entry.Path)
                 || !remote.TryGetValue(entry.Path, out var there) || there.Encrypted == sensitive.Contains(entry.Path))
             {
                 continue;

@@ -156,7 +156,7 @@ public partial class MainWindow
                     List<(string Old, string New)> moves =
                     [
                         (outside, target),
-                        (Path.Combine(Path.GetDirectoryName(outside)!, Path.GetFileNameWithoutExtension(outside) + ".assets"), Path.Combine(Path.GetDirectoryName(target)!, Path.GetFileNameWithoutExtension(target) + ".assets")),
+                        (Path.Combine(Path.GetDirectoryName(outside)!, TodoImages.SheetStem(Path.GetFileName(outside)) + ".assets"), Path.Combine(Path.GetDirectoryName(target)!, TodoImages.SheetStem(Path.GetFileName(target)) + ".assets")),
                     ];
                     tab.AttachFile(target);
                     int others = this.FollowLinks(tab, outside, target, moves, copy);
@@ -216,8 +216,8 @@ public partial class MainWindow
         }
 
         string folder = Path.GetDirectoryName(path)!;
-        string extension = Path.GetExtension(path);
-        string stem = Path.GetFileNameWithoutExtension(path);
+        string stem = TodoImages.SheetStem(Path.GetFileName(path));
+        string extension = Path.GetFileName(path)[stem.Length..];
         if (await this.AskName(stem) is not { } name)
         {
             return;

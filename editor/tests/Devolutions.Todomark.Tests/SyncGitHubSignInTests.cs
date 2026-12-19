@@ -76,10 +76,18 @@ public sealed class SyncGitHubSignInTests
     [Fact]
     public async Task AnExistingLibraryRepositoryIsReused()
     {
-        var github = new Answers((HttpStatusCode.OK, """{"login":"me"}"""), (HttpStatusCode.OK, "{}"));
+        var github = new Answers((HttpStatusCode.OK, """{"login":"me"}"""), (HttpStatusCode.OK, """{"private":true}"""));
         var (_, _, created) = await GitHubSignIn.PrepareRepositoryAsync(new HttpClient(github), new GitHubToken("a"), GitHubSignIn.DefaultRepository, TestContext.Current.CancellationToken);
         Assert.False(created);
         Assert.Equal(2, github.Requests.Count);
+    }
+
+    [Fact]
+    public async Task APublicLibraryRepositoryIsRefused()
+    {
+        var github = new Answers((HttpStatusCode.OK, """{"login":"me"}"""), (HttpStatusCode.OK, """{"private":false}"""));
+        var error = await Assert.ThrowsAsync<SyncException>(() => GitHubSignIn.PrepareRepositoryAsync(new HttpClient(github), new GitHubToken("a"), GitHubSignIn.DefaultRepository, TestContext.Current.CancellationToken));
+        Assert.Contains("public", error.Message, StringComparison.Ordinal);
     }
 
     private sealed class Answers : HttpMessageHandler

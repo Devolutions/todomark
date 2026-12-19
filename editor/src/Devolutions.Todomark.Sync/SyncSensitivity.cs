@@ -14,6 +14,18 @@ public static partial class SyncSensitivity
 {
     public static HashSet<string> Compute(IReadOnlyDictionary<string, string> sheets, IEnumerable<string> paths, bool encryptByDefault)
     {
+        var listed = paths as IReadOnlyCollection<string> ?? paths.ToList();
+        paths = listed;
+        // A link names its file as the editor reads it: without the extension ([[plans]] for plans.todomark) and in any case.
+        var byName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var known in listed)
+        {
+            byName.TryAdd(known, known);
+        }
+
+        string Resolve(string link) =>
+            new[] { link }.Concat(TodoLinks.Extensions.Select(e => link + e)).Select(c => byName.GetValueOrDefault(c)).FirstOrDefault(c => c is not null) ?? link;
+
         var sensitive = new HashSet<string>(StringComparer.Ordinal);
         var assetFolders = new List<string>();
         var imageFolders = new List<string>();
@@ -26,7 +38,7 @@ public static partial class SyncSensitivity
             }
 
             sensitive.Add(path);
-            sensitive.UnionWith(SyncPaths.Links(path, text));
+            sensitive.UnionWith(SyncPaths.Links(path, text).Select(Resolve));
             var slash = path.LastIndexOf('/');
             var folder = slash < 0 ? "" : path[..(slash + 1)];
             assetFolders.Add(folder + TodoImages.SheetStem(path[(slash + 1)..]) + ".assets/");

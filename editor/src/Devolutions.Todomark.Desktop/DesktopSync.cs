@@ -74,16 +74,17 @@ internal sealed class DesktopSync : IDisposable
     public string MoveIntoLibrary(string path, bool copy = false)
     {
         Directory.CreateDirectory(Library);
-        var stem = Path.GetFileNameWithoutExtension(path);
-        var extension = Path.GetExtension(path);
+        // work.todo.txt has its images in work.assets: the stem the editor uses, and the rest kept as the extension.
+        var stem = TodoImages.SheetStem(Path.GetFileName(path));
+        var extension = Path.GetFileName(path)[stem.Length..];
         var target = Path.Combine(Library, stem + extension);
-        for (var i = 2; File.Exists(target) || Directory.Exists(Path.Combine(Library, Path.GetFileNameWithoutExtension(target) + ".assets")) && Directory.Exists(Path.Combine(Path.GetDirectoryName(path)!, stem + ".assets")); i++)
+        for (var i = 2; File.Exists(target) || Directory.Exists(Path.Combine(Library, TodoImages.SheetStem(Path.GetFileName(target)) + ".assets")) && Directory.Exists(Path.Combine(Path.GetDirectoryName(path)!, stem + ".assets")); i++)
         {
             target = Path.Combine(Library, $"{stem} ({i}){extension}");
         }
 
         var assets = Path.Combine(Path.GetDirectoryName(path)!, stem + ".assets");
-        var assetsTarget = Path.Combine(Library, Path.GetFileNameWithoutExtension(target) + ".assets");
+        var assetsTarget = Path.Combine(Library, TodoImages.SheetStem(Path.GetFileName(target)) + ".assets");
         if (copy)
         {
             File.Copy(path, target);
@@ -261,6 +262,14 @@ internal sealed class DesktopSync : IDisposable
                 if (full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || root.StartsWith(full, StringComparison.OrdinalIgnoreCase))
                 {
                     return SyncStrings.Error_SameFolder;
+                }
+
+                // A suggested Todomark folder inside a cloud drive: created now, as it was chosen. Later syncs still refuse a
+                // folder that went missing.
+                var parent = Path.GetDirectoryName(Path.GetFullPath(shared));
+                if (!Directory.Exists(shared) && parent is not null && Directory.Exists(parent))
+                {
+                    Directory.CreateDirectory(shared);
                 }
             }
         }

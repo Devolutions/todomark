@@ -86,6 +86,12 @@ public static partial class SyncPaths
         foreach (Match match in LinkPattern().Matches(text))
         {
             var target = match.Groups[1].Value.Trim().Replace('\\', '/');
+            // The short [[plans^r4k]] form: the id is not part of the file name.
+            if (ShortId().Match(target) is { Success: true } shortId)
+            {
+                target = shortId.Groups[1].Value;
+            }
+
             if (target.Length == 0 || target.Contains("://", StringComparison.Ordinal) || target.StartsWith('/') || (target.Length > 1 && target[1] == ':'))
             {
                 continue;
@@ -140,6 +146,9 @@ public static partial class SyncPaths
 
         return false;
     }
+
+    [GeneratedRegex(@"^(.+?)\^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$")]
+    private static partial Regex ShortId();
 
     [GeneratedRegex(@"\[\[([^\]\|#\r\n]+)")]
     private static partial Regex LinkPattern();

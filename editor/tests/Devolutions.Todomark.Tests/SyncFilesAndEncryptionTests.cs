@@ -305,7 +305,7 @@ public sealed class SyncFilesAndEncryptionTests : IDisposable
     private const string Passphrase = "correct horse battery staple";
 
     private static string[] Stored(string shared) =>
-        Directory.GetFiles(shared, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(shared, f).Replace('\\', '/')).Where(f => !f.StartsWith(".todomark-removed", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray();
+        Directory.GetFiles(shared, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(shared, f).Replace('\\', '/')).Where(f => !f.StartsWith(".todomark-removed", StringComparison.Ordinal) && f != FolderSyncProvider.Marker).Order(StringComparer.Ordinal).ToArray();
 
     private string Shared()
     {
