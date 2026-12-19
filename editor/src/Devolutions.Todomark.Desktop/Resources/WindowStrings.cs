@@ -392,6 +392,10 @@ public static class WindowStrings
 
     public static string Rename_Done => Get("Rename_Done");
 
+    public static string Rename_DoneLinks => Get("Rename_DoneLinks");
+
+    public static string Move_DoneLinks => Get("Move_DoneLinks");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

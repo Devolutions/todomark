@@ -196,4 +196,6 @@
   <data name="Rename_Invalid" xml:space="preserve"><value>Ein Dateiname darf diese Zeichen nicht enthalten: \ / : * ? &quot; &lt; &gt;</value></data>
   <data name="Rename_Taken" xml:space="preserve"><value>{0} gibt es in diesem Ordner schon. Wählen Sie einen anderen Namen.</value></data>
   <data name="Rename_Done" xml:space="preserve"><value>Umbenannt in {0}</value></data>
+  <data name="Rename_DoneLinks" xml:space="preserve"><value>Umbenannt in {0}; Links in {1} offenen Listen angepasst</value></data>
+  <data name="Move_DoneLinks" xml:space="preserve"><value>Links in {0} offenen Listen angepasst</value></data>
 </root>

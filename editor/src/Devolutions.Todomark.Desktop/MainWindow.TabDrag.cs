@@ -153,8 +153,20 @@ public partial class MainWindow
                     }
 
                     tab.SaveNow();
-                    tab.AttachFile(this.sync.MoveIntoLibrary(outside, copy));
+                    string target = this.sync.MoveIntoLibrary(outside, copy);
+                    List<(string Old, string New)> moves =
+                    [
+                        (outside, target),
+                        (Path.Combine(Path.GetDirectoryName(outside)!, Path.GetFileNameWithoutExtension(outside) + ".assets"), Path.Combine(Path.GetDirectoryName(target)!, Path.GetFileNameWithoutExtension(target) + ".assets")),
+                    ];
+                    tab.AttachFile(target);
+                    int others = this.FollowLinks(tab, outside, target, moves, copy);
                     this.PersistOpenSheets();
+                    if (others > 0)
+                    {
+                        tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Move_DoneLinks, others);
+                    }
+
                     this.sync.SyncNow();
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -222,20 +234,55 @@ public partial class MainWindow
             File.Move(path, target);
             string assets = Path.Combine(folder, stem + ".assets");
             string assetsTarget = Path.Combine(folder, name + ".assets");
+            List<(string Old, string New)> moves = [(path, target)];
             if (Directory.Exists(assets) && !Directory.Exists(assetsTarget))
             {
                 Directory.Move(assets, assetsTarget);
+                moves.Add((assets, assetsTarget));
             }
 
             tab.AttachFile(target);
+            int others = this.FollowLinks(tab, path, target, moves, copied: false);
             this.PersistOpenSheets();
             this.RefreshRecent();
-            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Rename_Done, name + extension);
+            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, others == 0 ? WindowStrings.Rename_Done : WindowStrings.Rename_DoneLinks, name + extension, others);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             this.ShowMessage(WindowStrings.Tab_Rename, ex.Message);
         }
+    }
+
+    // Links follow a sheet that was renamed or moved: its own (relative ones are measured from its new folder, its images
+    // folder follows it) and, when it moved rather than was copied, those of the other open sheets pointing at it. Sheets
+    // that aren't open keep their links as they are. Returns how many other sheets changed.
+    private int FollowLinks(SheetTab moved, string oldPath, string newPath, IReadOnlyList<(string Old, string New)> moves, bool copied)
+    {
+        string own = TodoLinkRewriter.Rewrite(moved.ViewModel.Text, oldPath, newPath, moves);
+        if (own != moved.ViewModel.Text)
+        {
+            moved.View.ReplaceText(own);
+            moved.SaveNow();
+        }
+
+        if (copied)
+        {
+            return 0;
+        }
+
+        int changed = 0;
+        foreach (SheetTab other in this.model.Tabs.Where(t => !ReferenceEquals(t, moved) && t.FilePath != null && !t.HasConflict))
+        {
+            string text = TodoLinkRewriter.Rewrite(other.ViewModel.Text, other.FilePath!, other.FilePath!, moves);
+            if (text != other.ViewModel.Text)
+            {
+                other.View.ReplaceText(text);
+                other.SaveIfAutosave();
+                changed++;
+            }
+        }
+
+        return changed;
     }
 
     // The new name, without the extension; null when cancelled or left empty.
