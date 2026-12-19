@@ -1048,7 +1048,8 @@ public partial class MainWindow : Window
             {
                 string path = this.sync.NewSheetPath(tab.SuggestedFileName);
                 SaveTextTo(path, tab.ViewModel.Text);
-                this.ReopenAsFile(tab, path);
+                tab.AttachFile(path);
+                this.PersistOpenSheets();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -2094,7 +2095,8 @@ public partial class MainWindow : Window
             SaveTextTo(path, tab.ViewModel.Text);
             if (tab.Store == null)
             {
-                this.ReopenAsFile(tab, path);
+                tab.AttachFile(path);
+                this.PersistOpenSheets();
             }
             else
             {

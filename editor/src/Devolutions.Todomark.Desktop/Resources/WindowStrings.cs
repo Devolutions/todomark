@@ -382,6 +382,16 @@ public static class WindowStrings
 
     public static string Tab_Tip_NewNotSynced => Get("Tab_Tip_NewNotSynced");
 
+    public static string Tab_Rename => Get("Tab_Rename");
+
+    public static string Rename_Name => Get("Rename_Name");
+
+    public static string Rename_Invalid => Get("Rename_Invalid");
+
+    public static string Rename_Taken => Get("Rename_Taken");
+
+    public static string Rename_Done => Get("Rename_Done");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

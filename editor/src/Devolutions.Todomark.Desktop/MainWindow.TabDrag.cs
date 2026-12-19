@@ -125,7 +125,8 @@ public partial class MainWindow
                 {
                     string path = this.sync.NewSheetPath(tab.SuggestedFileName);
                     SaveTextTo(path, tab.ViewModel.Text);
-                    this.ReopenAsFile(tab, path);
+                    tab.AttachFile(path);
+                    this.PersistOpenSheets();
                     this.sync.SyncNow();
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -152,7 +153,8 @@ public partial class MainWindow
                     }
 
                     tab.SaveNow();
-                    this.ReopenAsFile(tab, this.sync.MoveIntoLibrary(outside, copy));
+                    tab.AttachFile(this.sync.MoveIntoLibrary(outside, copy));
+                    this.PersistOpenSheets();
                     this.sync.SyncNow();
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -164,6 +166,9 @@ public partial class MainWindow
         }
 
         menu.Items.Add(new Separator());
+        MenuItem rename = new() { Header = WindowStrings.Tab_Rename, IsEnabled = tab.FilePath != null, Icon = new TodoIcon { Kind = "edit" } };
+        rename.Click += async (_, _) => await this.RenameSheet(tab);
+        menu.Items.Add(rename);
         MenuItem copyPath = new() { Header = WindowStrings.Tab_CopyPath, IsEnabled = tab.FilePath != null };
         copyPath.Click += async (_, _) =>
         {
@@ -178,6 +183,102 @@ public partial class MainWindow
         showInFolder.Click += (_, _) => this.ShowInFolder(tab.FilePath);
         menu.Items.Add(showInFolder);
         menu.ShowAt(target, showAtPointer: true);
+    }
+
+    // Renames the sheet's file in its folder, with its pasted images folder (name.assets), and keeps the tab as it is:
+    // caret, scroll and undo stay. A name already taken in the folder is refused rather than overwritten.
+    private async Task RenameSheet(SheetTab tab)
+    {
+        if (tab.FilePath is not { } path)
+        {
+            return;
+        }
+
+        string folder = Path.GetDirectoryName(path)!;
+        string extension = Path.GetExtension(path);
+        string stem = Path.GetFileNameWithoutExtension(path);
+        if (await this.AskName(stem) is not { } name || name == stem)
+        {
+            return;
+        }
+
+        string target = Path.Combine(folder, name + extension);
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            this.ShowMessage(WindowStrings.Tab_Rename, WindowStrings.Rename_Invalid);
+            return;
+        }
+
+        // A change of case only ("plans" to "Plans") is the same file on Windows and macOS, so it is not "taken".
+        if (File.Exists(target) && !string.Equals(target, path, StringComparison.OrdinalIgnoreCase))
+        {
+            this.ShowMessage(WindowStrings.Tab_Rename, string.Format(CultureInfo.CurrentCulture, WindowStrings.Rename_Taken, name + extension));
+            return;
+        }
+
+        try
+        {
+            tab.SaveNow();
+            File.Move(path, target);
+            string assets = Path.Combine(folder, stem + ".assets");
+            string assetsTarget = Path.Combine(folder, name + ".assets");
+            if (Directory.Exists(assets) && !Directory.Exists(assetsTarget))
+            {
+                Directory.Move(assets, assetsTarget);
+            }
+
+            tab.AttachFile(target);
+            this.PersistOpenSheets();
+            this.RefreshRecent();
+            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Rename_Done, name + extension);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            this.ShowMessage(WindowStrings.Tab_Rename, ex.Message);
+        }
+    }
+
+    // The new name, without the extension; null when cancelled or left empty.
+    private Task<string?> AskName(string current)
+    {
+        TaskCompletionSource<string?> result = new();
+        Window dialog = new()
+        {
+            Title = WindowStrings.Tab_Rename,
+            Width = 400,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        TextBox box = new() { Text = current, [AutomationProperties.NameProperty] = WindowStrings.Rename_Name };
+        Button ok = new() { Content = WindowStrings.Tab_Rename, IsDefault = true };
+        Button cancel = new() { Content = WindowStrings.Common_Cancel, IsCancel = true };
+        ok.Click += (_, _) =>
+        {
+            string name = (box.Text ?? string.Empty).Trim();
+            result.TrySetResult(name.Length == 0 ? null : name);
+            dialog.Close();
+        };
+        cancel.Click += (_, _) => dialog.Close();
+        dialog.Closed += (_, _) => result.TrySetResult(null);
+        dialog.Opened += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            box.Focus();
+            box.SelectAll();
+        }, DispatcherPriority.Input);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 12,
+            Children =
+            {
+                new TextBlock { Text = WindowStrings.Rename_Name },
+                box,
+                TodoDialogButtons.Row(ok, cancel),
+            },
+        };
+        _ = dialog.ShowDialog(this);
+        return result.Task;
     }
 
     // Pinned sheets sit together at the front, in the order they were pinned; unpinning puts the sheet right after them.

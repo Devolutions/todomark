@@ -63,7 +63,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         {
             this.Store = new TodoFileStore(path);
             this.ViewModel.FilePath = this.Store.Path;
-            this.Store.ChangedOnDisk += (_, text) => Dispatcher.UIThread.Post(() => this.OnChangedOnDisk(text));
+            this.Watch(this.Store);
             string loaded = this.Store.Load();
             this.View.LoadText(loaded);
             this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Sheet_Opened_Status, this.Store.Path);
@@ -187,7 +187,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
     }
 
-    public TodoFileStore? Store { get; }
+    public TodoFileStore? Store { get; private set; }
 
     public TodoWorkspaceViewModel ViewModel { get; }
 
@@ -196,7 +196,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
     public string? FilePath => this.Store?.Path;
 
     // A sheet made with New that has no file yet; Save asks where to put it.
-    public bool IsNew { get; }
+    public bool IsNew { get; private set; }
 
     // Untitled sheets are told apart by a number, like Notepad++'s "new 1"; the window gives the lowest one free.
     public int UntitledNumber { get; set; } = 1;
@@ -298,6 +298,35 @@ public sealed class SheetTab : ObservableObject, IDisposable
             this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Backup_Failed_Status, ex.Message);
         }
     }
+
+    // Points the tab at a file in place, keeping its view, caret, scroll and undo: a new sheet just written there, or this
+    // sheet's file after a rename. The file must already hold the text.
+    public void AttachFile(string path)
+    {
+        this.saveTimer.Stop();
+        this.WaitForBackgroundSave();
+        this.Store?.Dispose();
+        this.Store = new TodoFileStore(path);
+        this.Watch(this.Store);
+        this.Store.Load();
+        this.ViewModel.FilePath = this.Store.Path;
+        this.IsNew = false;
+        this.DiscardBackup();
+        this.OnPropertyChanged(nameof(this.Title));
+        this.OnPropertyChanged(nameof(this.FilePath));
+        this.RefreshDirty();
+        this.RefreshEncrypted();
+    }
+
+    // Changes on disk reach the tab only from its current file: after a move or rename, a late event from the old one
+    // (its file gone) is dropped instead of read as the sheet emptied.
+    private void Watch(TodoFileStore store) => store.ChangedOnDisk += (_, text) => Dispatcher.UIThread.Post(() =>
+    {
+        if (ReferenceEquals(store, this.Store))
+        {
+            this.OnChangedOnDisk(text);
+        }
+    });
 
     // The sheet was saved to a file or closed on purpose: its backup goes.
     public void DiscardBackup()
