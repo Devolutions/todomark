@@ -124,6 +124,8 @@ public static class SyncStrings
 
     public static string J => Get("J");
 
+    public static string Error_NoLibrary => Get("Error_NoLibrary");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

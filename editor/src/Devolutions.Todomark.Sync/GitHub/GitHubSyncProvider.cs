@@ -28,6 +28,7 @@ public sealed class GitHubSyncProvider : ISyncProvider
     private readonly string repository;
     private readonly string prefix;
     private string? branch;
+    private readonly string? configuredBranch;
     private string? refETag;
     private string? refSha;
     private readonly Dictionary<string, string> treeOfCommit = new(StringComparer.Ordinal);
@@ -39,6 +40,7 @@ public sealed class GitHubSyncProvider : ISyncProvider
         this.owner = owner;
         this.repository = repository;
         this.branch = branch;
+        configuredBranch = string.IsNullOrWhiteSpace(branch) ? null : branch;
         var trimmed = (folder ?? "").Trim('/');
         prefix = trimmed.Length == 0 ? "" : trimmed + "/";
     }
@@ -60,7 +62,9 @@ public sealed class GitHubSyncProvider : ISyncProvider
 
     public string ProviderId => Id;
 
-    public string AccountKey => $"{owner}/{repository}#{branch ?? "(default)"}:{prefix}".ToLowerInvariant();
+    // Owner and repository are case-insensitive on GitHub; branch and folder aren't. The branch is the one configured
+    // (or "(default)"), never the one resolved later, so the identity doesn't change after the first sync.
+    public string AccountKey => $"{owner.ToLowerInvariant()}/{repository.ToLowerInvariant()}#{configuredBranch ?? "(default)"}:{prefix}";
 
     public SyncCapabilities Capabilities => Descriptor.Capabilities;
 

@@ -260,6 +260,48 @@ public sealed class SyncFilesAndEncryptionTests : IDisposable
         Assert.False(File.Exists(Path.Combine(shared, EncryptedSyncProvider.KeyFile)));
     }
 
+    [Fact]
+    public async Task ALongPathKeepsEveryEncryptedNameShort()
+    {
+        var shared = Shared();
+        var (laptop, engine) = Device("laptop", shared, Passphrase);
+        var deep = string.Join("/", Enumerable.Repeat("a rather long folder name", 6)) + "/plans.todomark";
+        Write(laptop, deep, "---\nset sync-encrypt = on\n---\n[ ] x\n");
+        await engine.SyncAsync(TestContext.Current.CancellationToken);
+
+        var stored = Directory.GetFiles(shared, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(shared, f)).Where(f => !f.StartsWith(".todomark", StringComparison.Ordinal)).ToArray();
+        Assert.NotEmpty(stored);
+        Assert.All(stored.SelectMany(f => f.Split(Path.DirectorySeparatorChar)), part => Assert.True(part.Length <= 130, part));
+
+        var (phone, phoneEngine) = Device("phone", shared, Passphrase);
+        await phoneEngine.SyncAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("[ ] x", File.ReadAllText(Path.Combine(phone, deep)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnEncryptedSheetTakesItsImagesFolderAndItsConflictCopies()
+    {
+        var sheets = new System.Collections.Generic.Dictionary<string, string> { ["plans.todomark"] = "---\nset sync-encrypt = on\nset images = pictures\n---\n[ ] x [[contract.pdf]]\n" };
+        string[] paths = ["plans.todomark", "pictures/old.png", "contract.pdf", "contract (conflict laptop).pdf", "other.png"];
+        var sensitive = SyncSensitivity.Compute(sheets, paths, encryptByDefault: false);
+        Assert.Contains("pictures/old.png", sensitive);
+        Assert.Contains("contract (conflict laptop).pdf", sensitive);
+        Assert.DoesNotContain("other.png", sensitive);
+    }
+
+    [Fact]
+    public async Task AMissingLibraryFolderIsAnErrorNotAnEmptyLibrary()
+    {
+        var shared = Shared();
+        var (laptop, engine) = Device("laptop", shared);
+        Write(laptop, "a.todomark", "[ ] x\n");
+        await engine.SyncAsync(TestContext.Current.CancellationToken);
+        Directory.Move(laptop, laptop + "-moved");
+
+        await Assert.ThrowsAsync<SyncException>(() => engine.SyncAsync(TestContext.Current.CancellationToken));
+        Assert.True(File.Exists(Path.Combine(shared, "a.todomark")));
+    }
+
     private const string Passphrase = "correct horse battery staple";
 
     private static string[] Stored(string shared) =>

@@ -92,6 +92,14 @@ public sealed class SyncScheduler : IDisposable
     {
         lock (sync_lock)
         {
+            if (Paused())
+            {
+                // Asked during a rate-limit pause: it runs when the pause ends, not now.
+                editedAt ??= time.GetUtcNow();
+                Plan();
+                return;
+            }
+
             if (!busy)
             {
                 busy = true;
@@ -180,6 +188,13 @@ public sealed class SyncScheduler : IDisposable
             lock (sync_lock)
             {
                 lastSync = time.GetUtcNow();
+                if (again && Paused())
+                {
+                    // A run queued meanwhile waits for the pause to end too.
+                    editedAt ??= time.GetUtcNow();
+                    again = false;
+                }
+
                 if (!again)
                 {
                     busy = false;
@@ -189,6 +204,9 @@ public sealed class SyncScheduler : IDisposable
             }
         }
     }
+
+    // Must hold the lock.
+    private bool Paused() => pausedUntil is { } until && until > time.GetUtcNow();
 
     // Must hold the lock. One timer, set for the earliest thing due.
     private void Plan()

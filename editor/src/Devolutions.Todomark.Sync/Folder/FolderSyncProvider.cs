@@ -73,7 +73,16 @@ public sealed class FolderSyncProvider : ISyncProvider
 
         foreach (var change in changes)
         {
-            if (change.Content is null)
+            if (change.Content is null && change.Purge)
+            {
+                // Deleted outright: the recycle folder is shared, and this copy is readable.
+                var full = Path.GetFullPath(Path.Combine(folder.Root, change.Path));
+                if (full.StartsWith(Path.GetFullPath(folder.Root) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && File.Exists(full))
+                {
+                    File.Delete(full);
+                }
+            }
+            else if (change.Content is null)
             {
                 await folder.RemoveAsync(change.Path, cancellationToken).ConfigureAwait(false);
             }

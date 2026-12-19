@@ -40,7 +40,8 @@ public sealed class LocalLibraryFolder : ILibraryFolder
         var entries = new List<LocalEntry>();
         if (!Directory.Exists(root))
         {
-            return entries;
+            // Moved, renamed or on a drive not plugged in: never "empty", which would read as every file deleted here.
+            throw new SyncException($"The library folder {root} isn't there. Nothing was synced.");
         }
 
         foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))

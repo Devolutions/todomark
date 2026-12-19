@@ -197,7 +197,7 @@ public sealed class SyncEngineTests : IDisposable
 
         var dropbox = new MemoryProvider("dropbox", "/Todomark");
         dropbox.Seed("from-dropbox.todomark", "[ ] already there\n");
-        var result = await SyncMigration.MoveAsync(laptop.Engine, dropbox, laptop.Folder, laptop.Store, "laptop", TestContext.Current.CancellationToken);
+        var result = await SyncMigration.MoveAsync(laptop.Engine, dropbox, laptop.Folder, laptop.Store, "laptop", cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(["a.assets/p.png", "a.todomark"], result.Pushed.Order().ToArray());
         Assert.Equal(["from-dropbox.todomark"], result.Pulled);

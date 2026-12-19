@@ -16,7 +16,12 @@ public sealed record RemoteSnapshot(string? Revision, IReadOnlyList<RemoteEntry>
 // One file to write (Content set) or remove (Content null), path relative to the library, with '/' separators.
 // Sensitive: the engine found it must be stored encrypted (a sheet with "set sync-encrypt = on", its images, the files it
 // links to). A provider without SyncCapabilities.Encryption is never given one.
-public sealed record SyncChange(string Path, byte[]? Content, bool Sensitive = false);
+public sealed record SyncChange(string Path, byte[]? Content, bool Sensitive = false)
+{
+    // A removal that must not leave a copy behind (the readable form of a file now stored encrypted): a provider with
+    // a recycle folder deletes it outright.
+    public bool Purge { get; init; }
+}
 
 // What a commit left on the provider: its new revision and the version of every file it wrote.
 public sealed record CommitResult(string Revision, IReadOnlyDictionary<string, string> Versions);

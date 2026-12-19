@@ -100,7 +100,14 @@ internal sealed class DesktopSync : IDisposable
         try
         {
             var provider = CreateProvider(settings.SyncProvider, settings.SyncOptions);
-            Directory.CreateDirectory(Library);
+            // Gone since the last run (moved, a drive unplugged): said, and never recreated empty, which would read as every
+            // sheet deleted here. Connecting again creates it.
+            if (!Directory.Exists(Library))
+            {
+                SetStatus(SyncChipState.Error, string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_Error, string.Format(CultureInfo.CurrentCulture, SyncStrings.Error_NoLibrary, Library)));
+                return;
+            }
+
             engine = new SyncEngine(provider, new LocalLibraryFolder(Library, Path.Combine(DataFolder, "removed")), new FileSyncStateStore(Path.Combine(DataFolder, "state")), Device) { EncryptByDefault = settings.SyncOptions.GetValueOrDefault(SyncProviderRegistry.EncryptedOption) == "true", Gate = gate, LibraryKey = Path.GetFullPath(Library) };
             scheduler = new SyncScheduler(RunAsync, TimeProvider.System, SyncRhythm.Desktop);
             Watch();

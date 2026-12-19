@@ -62,4 +62,5 @@
   <data name="E" xml:space="preserve"><value>v</value></data>
   <data name="C" xml:space="preserve"><value>h</value></data>
   <data name="J" xml:space="preserve"><value>e</value></data>
+  <data name="Error_NoLibrary" xml:space="preserve"><value>The library folder {0} isn&apos;t there. Plug the drive back in, or pick the folder again in Settings &gt; Sync.</value></data>
 </root>

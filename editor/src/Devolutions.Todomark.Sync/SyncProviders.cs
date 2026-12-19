@@ -98,7 +98,7 @@ public static class SyncMigration
     // Moves the library to another provider: a last sync with the current one, so nothing waits on this device, then
     // a first sync with the new one, which uploads everything and merges whatever that library already held. The
     // app saves the new settings only once this returns; the old library is left as it was, as a backup.
-    public static async Task<SyncResult> MoveAsync(SyncEngine? current, ISyncProvider target, ILibraryFolder folder, ISyncStateStore store, string deviceName, CancellationToken cancellationToken = default)
+    public static async Task<SyncResult> MoveAsync(SyncEngine? current, ISyncProvider target, ILibraryFolder folder, ISyncStateStore store, string deviceName, bool? encryptByDefault = null, CancellationToken cancellationToken = default)
     {
         if (current is not null)
         {
@@ -107,7 +107,8 @@ public static class SyncMigration
 
         // A state recorded for the old provider would read as "everything was deleted there": start over instead.
         store.Reset();
-        var engine = new SyncEngine(target, folder, store, deviceName);
+        // The library's encryption default moves with it: sheets that don't say stay encrypted at the new place.
+        var engine = new SyncEngine(target, folder, store, deviceName) { EncryptByDefault = encryptByDefault ?? current?.EncryptByDefault ?? false };
         return await engine.SyncAsync(cancellationToken).ConfigureAwait(false);
     }
 }

@@ -62,4 +62,5 @@
   <data name="E" xml:space="preserve"><value>e</value></data>
   <data name="C" xml:space="preserve"><value>a</value></data>
   <data name="J" xml:space="preserve"><value>d</value></data>
+  <data name="Error_NoLibrary" xml:space="preserve"><value>Le dossier de la bibliothèque {0} est introuvable. Rebranchez le disque ou choisissez de nouveau le dossier dans Paramètres &gt; Synchronisation.</value></data>
 </root>

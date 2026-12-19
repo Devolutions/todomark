@@ -24,6 +24,19 @@ public sealed class SyncSchedulerTests
     }
 
     [Fact]
+    public async Task SyncNowWaitsForARateLimitPause()
+    {
+        var (time, runs, scheduler) = Create();
+        scheduler.PauseUntil(time.GetUtcNow() + TimeSpan.FromMinutes(10));
+        scheduler.Now();
+        await time.AdvanceAsync(TimeSpan.FromMinutes(5));
+        Assert.Equal(0, runs.Count);
+
+        await time.AdvanceAsync(TimeSpan.FromMinutes(6));
+        Assert.True(runs.Count >= 1);
+    }
+
+    [Fact]
     public async Task LeavingTheWindowPushesAtOnceAndComingBackPulls()
     {
         var (time, runs, scheduler) = Create();

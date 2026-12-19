@@ -106,7 +106,7 @@ public sealed class EncryptedSyncProvider : ISyncProvider
         var sealedCount = 0;
         foreach (var entry in snapshot.Entries)
         {
-            if (entry.Path.EndsWith(Suffix, StringComparison.Ordinal) && !entry.Path.Contains('/'))
+            if (IsSealedName(entry.Path))
             {
                 sealedCount++;
                 if (contentKey is null)
@@ -132,6 +132,13 @@ public sealed class EncryptedSyncProvider : ISyncProvider
         // A readable copy left beside an encrypted one (two devices switching at once) is hidden, and removed with the
         // next change to that file.
         entries.AddRange(snapshot.Entries.Where(e => plain.Contains(e.Path) && !sealedMap.ContainsKey(e.Path)));
+        // Ciphertext with no key file (deleted, or not synced yet on a shared folder): stop now. Going on would show the
+        // encrypted sheets as removed, or write more ciphertext under a key no other device can get.
+        if (!hasKeyFile && sealedCount > 0)
+        {
+            throw new SyncAuthException("This library holds encrypted sheets but its key file is missing. Nothing was changed; restore the .todomark-encryption file.");
+        }
+
         sealedByPath = sealedMap;
         hasSealedWithoutKey = !hasKeyFile && sealedCount > 0;
         readable = plain;
@@ -162,6 +169,12 @@ public sealed class EncryptedSyncProvider : ISyncProvider
         }
 
         var stored = new List<SyncChange>();
+        if (pendingKeyFile is not null)
+        {
+            // First, so a provider that writes one file at a time never holds ciphertext without the key to it.
+            stored.Add(new SyncChange(KeyFile, pendingKeyFile));
+        }
+
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var change in changes)
         {
@@ -189,7 +202,9 @@ public sealed class EncryptedSyncProvider : ISyncProvider
                 stored.Add(new SyncChange(name, Encrypt(change.Content, change.Path)));
                 if (readable.Contains(change.Path))
                 {
-                    stored.Add(new SyncChange(change.Path, null));
+                    // The readable copy goes for good, not into a recycle folder others can read (a provider with history
+                    // still keeps it: the engine says so).
+                    stored.Add(new SyncChange(change.Path, null) { Purge = true });
                 }
             }
             else
@@ -201,11 +216,6 @@ public sealed class EncryptedSyncProvider : ISyncProvider
                     stored.Add(new SyncChange(sealedEntry!.Path, null));
                 }
             }
-        }
-
-        if (pendingKeyFile is not null)
-        {
-            stored.Add(new SyncChange(KeyFile, pendingKeyFile));
         }
 
         var result = await inner.CommitAsync(baseRevision, stored, message, cancellationToken).ConfigureAwait(false);
@@ -508,18 +518,40 @@ public sealed class EncryptedSyncProvider : ISyncProvider
         return plain;
     }
 
+    // Split in folders of at most 120 characters: a long path stays within every file system's 255-character name limit.
     private string EncryptName(string path)
     {
         var bytes = Encoding.UTF8.GetBytes(path);
         var nonce = HMACSHA256.HashData(nameKey!, bytes)[..12];
-        return Base64Url(Seal(bytes, NameContext, nonce)) + Suffix;
+        var text = Base64Url(Seal(bytes, NameContext, nonce));
+        var parts = new List<string>();
+        for (var at = 0; at < text.Length; at += NameSegment)
+        {
+            parts.Add(text.Substring(at, Math.Min(NameSegment, text.Length - at)));
+        }
+
+        return string.Join('/', parts) + Suffix;
+    }
+
+    private const int NameSegment = 120;
+
+    private static bool IsSealedName(string path)
+    {
+        if (!path.EndsWith(Suffix, StringComparison.Ordinal) || path.Length == Suffix.Length)
+        {
+            return false;
+        }
+
+        var segments = path[..^Suffix.Length].Split('/');
+        return segments.All(static s => s.Length is > 0 and <= NameSegment && s.All(static c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
+            && segments[..^1].All(static s => s.Length == NameSegment);
     }
 
     private string? DecryptName(string name)
     {
         try
         {
-            return Encoding.UTF8.GetString(Open(Convert.FromBase64String(FromBase64Url(name[..^Suffix.Length])), NameContext));
+            return Encoding.UTF8.GetString(Open(Convert.FromBase64String(FromBase64Url(name[..^Suffix.Length].Replace("/", string.Empty, StringComparison.Ordinal))), NameContext));
         }
         catch (Exception ex) when (ex is CryptographicException or FormatException)
         {

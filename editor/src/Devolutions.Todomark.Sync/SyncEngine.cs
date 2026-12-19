@@ -152,6 +152,13 @@ public sealed class SyncEngine
                 continue;
             }
 
+            // The same cap for what comes down (a shared folder can hold anything); encryption adds a few bytes.
+            if (there is not null && there.Size > SyncPaths.MaxBytes(path) + 64)
+            {
+                skipped.Add(path);
+                continue;
+            }
+
             byte[]? content = null;
             string? hash = null;
             if (here is not null)
@@ -264,7 +271,13 @@ public sealed class SyncEngine
             else
             {
                 // An image changed on both: theirs keeps the name, ours is kept beside it.
+                // A name nobody uses yet: an earlier conflict copy the user hasn't settled is never written over.
                 var copy = SyncPaths.ConflictCopy(path, device);
+                for (var i = 2; local.ContainsKey(copy) || remote.ContainsKey(copy) || agreed.ContainsKey(copy) || folder.List().Any(e => e.Path == copy); i++)
+                {
+                    copy = SyncPaths.ConflictCopy(path, device + " " + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+
                 await folder.WriteAsync(copy, content, cancellationToken).ConfigureAwait(false);
                 await folder.WriteAsync(path, theirs, cancellationToken).ConfigureAwait(false);
                 changes.Add(new SyncChange(copy, content));
@@ -311,13 +324,17 @@ public sealed class SyncEngine
                 continue;
             }
 
+            // Edited again while the commit was in flight: no size and time for it, so the next sync reads it again
+            // instead of taking the newer file for the agreed one.
+            var hash = SyncPaths.Hash(content);
+            var stillAgreed = entry.Size == content.Length && SyncPaths.Hash(await folder.ReadAsync(path, cancellationToken).ConfigureAwait(false)) == hash;
             state.Files[path] = new SyncFileState
             {
-                LocalHash = SyncPaths.Hash(content),
+                LocalHash = hash,
                 RemoteVersion = version,
                 RemoteEncrypted = encrypted,
-                LocalSize = entry.Size,
-                LocalTicks = entry.LastWriteUtc.Ticks,
+                LocalSize = stillAgreed ? entry.Size : -1,
+                LocalTicks = stillAgreed ? entry.LastWriteUtc.Ticks : 0,
             };
 
             if (SyncPaths.IsText(path))
@@ -346,7 +363,7 @@ public sealed class SyncEngine
             var known = agreed.TryGetValue(sheet.Path, out var now) ? now.Content
                 : state.Files.TryGetValue(sheet.Path, out var last) && last.LocalSize == sheet.Size && last.LocalTicks == sheet.LastWriteUtc.Ticks ? store.ReadBase(sheet.Path)
                 : null;
-            sheets[sheet.Path] = Encoding.UTF8.GetString(known ?? await folder.ReadAsync(sheet.Path, cancellationToken).ConfigureAwait(false));
+            sheets[sheet.Path] = Decode(known ?? await folder.ReadAsync(sheet.Path, cancellationToken).ConfigureAwait(false));
         }
 
         var sensitive = SyncSensitivity.Compute(sheets, listed.Select(e => e.Path), EncryptByDefault);
@@ -410,7 +427,7 @@ public sealed class SyncEngine
         {
             foreach (var sheet in listed.Where(e => SyncPaths.IsText(e.Path) && e.Size <= SyncPaths.MaxFileBytes))
             {
-                var text = Encoding.UTF8.GetString(await folder.ReadAsync(sheet.Path, cancellationToken).ConfigureAwait(false));
+                var text = Decode(await folder.ReadAsync(sheet.Path, cancellationToken).ConfigureAwait(false));
                 linked.UnionWith(SyncPaths.Links(sheet.Path, text));
             }
         }
@@ -418,6 +435,14 @@ public sealed class SyncEngine
         return listed
             .Where(e => SyncPaths.IsSynced(e.Path) || (SyncPaths.IsDocument(e.Path) && (Known(e.Path) || linked.Contains(e.Path))))
             .ToDictionary(e => e.Path, StringComparer.Ordinal);
+    }
+
+    // A sheet as the editor reads it (UTF-8, UTF-16 with its mark, or the system code page): a UTF-16 sheet read as UTF-8
+    // would hide its "set sync-encrypt = on" and go out readable.
+    private static string Decode(byte[] bytes)
+    {
+        var (encoding, skip) = TodoFileStore.Detect(bytes);
+        return encoding.GetString(bytes, skip, bytes.Length - skip);
     }
 
     // A commit message people can read in the history: "Laptop: work.todomark +2 -1, added work.assets/paste.png".

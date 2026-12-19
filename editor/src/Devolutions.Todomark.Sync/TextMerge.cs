@@ -164,7 +164,9 @@ public static class TextMerge
             kept[line] = kept.GetValueOrDefault(line) + 1;
         }
 
-        var remoteEncrypts = remote.Any(static l => IsSetting(l, TodoSettings.SyncEncrypt) && l.Contains("= on", StringComparison.OrdinalIgnoreCase));
+        // Read as the header parser and the sync read it, failing closed: "on", "on=", a typo, even "default" (the library
+        // default isn't known here) all count as wanting encryption, so they win over this device's readable line.
+        var remoteEncrypts = remote.Any(static l => IsSetting(l, TodoSettings.SyncEncrypt) && SyncSensitivity.Decide(SettingValue(l), encryptByDefault: true));
         foreach (var line in local)
         {
             if (kept.GetValueOrDefault(line) > 0)
@@ -177,7 +179,7 @@ public static class TextMerge
             {
                 // A setting never takes a tag: it would become part of its value ("on @conflict=laptop"). This
                 // device's line comes last and wins, except that encryption asked for on the other device stays.
-                if (!(remoteEncrypts && IsSetting(line, TodoSettings.SyncEncrypt)))
+                if (!(remoteEncrypts && IsSetting(line, TodoSettings.SyncEncrypt) && !SyncSensitivity.Decide(SettingValue(line), encryptByDefault: false)))
                 {
                     output.Add(line);
                 }
@@ -213,6 +215,8 @@ public static class TextMerge
 
         return at == shorter.Count;
     }
+
+    private static string SettingValue(string line) => line.IndexOf('=') is var at and >= 0 ? line[(at + 1)..].Trim() : string.Empty;
 
     private static bool IsSetting(string line, string name)
     {
