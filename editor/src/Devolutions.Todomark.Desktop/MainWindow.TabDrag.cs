@@ -3,6 +3,7 @@ namespace Devolutions.Todomark.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -112,6 +113,27 @@ public partial class MainWindow
                 tab.ViewModel.Status = wanted ? WindowStrings.Status_Encrypted : WindowStrings.Status_Readable;
             };
             menu.Items.Add(encrypt);
+        }
+
+        // A sheet outside the sync folder says so, with the way in: moved with its pasted images, the tab follows it.
+        if (this.sync.IsOn && tab.FilePath is { } outside && !this.sync.InLibrary(outside))
+        {
+            menu.Items.Add(new MenuItem { Header = WindowStrings.Tab_NotSynced, IsEnabled = false, Icon = new TodoIcon { Kind = "reopen" } });
+            MenuItem move = new() { Header = WindowStrings.Tab_MoveToSync };
+            move.Click += (_, _) =>
+            {
+                try
+                {
+                    tab.SaveNow();
+                    this.ReopenAsFile(tab, this.sync.MoveIntoLibrary(outside));
+                    this.sync.SyncNow();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    this.ShowMessage(WindowStrings.Tab_MoveToSync, ex.Message);
+                }
+            };
+            menu.Items.Add(move);
         }
 
         menu.Items.Add(new Separator());

@@ -181,4 +181,6 @@
   <data name="Tab_Encrypt" xml:space="preserve"><value>Beim Synchronisieren verschlüsseln</value></data>
   <data name="Status_Encrypted" xml:space="preserve"><value>Diese Liste, ihre Bilder und die verlinkten Dateien werden jetzt verschlüsselt synchronisiert.</value></data>
   <data name="Status_Readable" xml:space="preserve"><value>Diese Liste wird jetzt lesbar synchronisiert, für Personen und Agenten, die im Repository arbeiten.</value></data>
+  <data name="Tab_NotSynced" xml:space="preserve"><value>Nicht synchronisiert: außerhalb des Sync-Ordners</value></data>
+  <data name="Tab_MoveToSync" xml:space="preserve"><value>In den Sync-Ordner verschieben</value></data>
 </root>

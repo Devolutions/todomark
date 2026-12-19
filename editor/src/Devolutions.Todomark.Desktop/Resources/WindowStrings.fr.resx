@@ -181,4 +181,6 @@
   <data name="Tab_Encrypt" xml:space="preserve"><value>Chiffrer à la synchronisation</value></data>
   <data name="Status_Encrypted" xml:space="preserve"><value>Cette feuille, ses images et les fichiers qu&apos;elle lie se synchronisent maintenant chiffrés.</value></data>
   <data name="Status_Readable" xml:space="preserve"><value>Cette feuille se synchronise maintenant lisible, pour les personnes et agents qui travaillent sur le dépôt.</value></data>
+  <data name="Tab_NotSynced" xml:space="preserve"><value>Non synchronisée : hors du dossier synchronisé</value></data>
+  <data name="Tab_MoveToSync" xml:space="preserve"><value>Déplacer dans le dossier synchronisé</value></data>
 </root>

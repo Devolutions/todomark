@@ -6,23 +6,15 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Page_Sync" xml:space="preserve"><value>Synchronisierung</value></data>
   <data name="Scope" xml:space="preserve"><value>Listen im Bibliotheksordner und ihre Bilder bleiben auf allen verbundenen Geräten gleich.</value></data>
-  <data name="Provider_Name" xml:space="preserve"><value>Synchronisieren mit</value></data>
-  <data name="Provider_Desc" xml:space="preserve"><value>Aus: Alles bleibt nur auf diesem Computer.</value></data>
-  <data name="Provider_Off" xml:space="preserve"><value>Aus</value></data>
   <data name="Provider_GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Provider_Folder" xml:space="preserve"><value>Ein Ordner</value></data>
   <data name="Library_Name" xml:space="preserve"><value>Bibliotheksordner</value></data>
-  <data name="Library_Desc" xml:space="preserve"><value>Die Listen in diesem Ordner und seinen Unterordnern werden mit ihren Bildern synchronisiert. Listen an anderen Orten bleiben auf diesem Computer.</value></data>
   <data name="Browse" xml:space="preserve"><value>Durchsuchen…</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Repo_Name" xml:space="preserve"><value>Repository</value></data>
-  <data name="Repo_Desc" xml:space="preserve"><value>Ein privates Repository, geschrieben als Besitzer/Name. Jede Synchronisierung ist ein Commit, sein Verlauf ist also der Verlauf Ihrer Bibliothek.</value></data>
   <data name="Token_Name" xml:space="preserve"><value>Zugriffstoken</value></data>
-  <data name="Token_Desc" xml:space="preserve"><value>Ein fein abgestuftes Token mit Lese- und Schreibzugriff nur auf den Inhalt dieses Repositorys. Verschlüsselt auf diesem Computer gespeichert, nie in der Einstellungsdatei.</value></data>
-  <data name="Token_Create" xml:space="preserve"><value>Token auf GitHub erstellen</value></data>
   <data name="Token_Kept" xml:space="preserve"><value>Ein Token ist gespeichert. Leer lassen, um es zu behalten.</value></data>
   <data name="Folder_Name" xml:space="preserve"><value>Freigegebener Ordner</value></data>
-  <data name="Folder_Desc" xml:space="preserve"><value>Ein Ordner, den OneDrive, Dropbox, Google Drive, iCloud oder eine Netzwerkfreigabe auf Ihren Computern gleich hält. Kein Konto nötig.</value></data>
   <data name="Device_Name" xml:space="preserve"><value>Name dieses Computers</value></data>
   <data name="Device_Desc" xml:space="preserve"><value>Kennzeichnet die Änderungen dieses Computers im Verlauf und in Konflikt-Tags.</value></data>
   <data name="Connect" xml:space="preserve"><value>Verbinden und synchronisieren</value></data>
@@ -50,7 +42,6 @@
   <data name="Error_Offline" xml:space="preserve"><value>Verbindung nicht möglich: {0}</value></data>
   <data name="Result_Done" xml:space="preserve"><value>Synchronisiert: {0} gesendet, {1} empfangen.</value></data>
   <data name="Encrypt_Name" xml:space="preserve"><value>Alle Listen verschlüsseln</value></data>
-  <data name="Encrypt_Desc" xml:space="preserve"><value>Listen, deren Kopfzeile nichts angibt, werden Ende-zu-Ende verschlüsselt, auch die Namen. Eine Liste entscheidet selbst in ihren Einstellungen (Beim Synchronisieren verschlüsseln), damit eine ohne Geheimnisse für einen Agenten im Repository lesbar bleiben kann.</value></data>
   <data name="Passphrase_Name" xml:space="preserve"><value>Passphrase für verschlüsselte Listen</value></data>
   <data name="Passphrase_Desc" xml:space="preserve"><value>Jedes Gerät braucht dieselbe. Niemand kann sie wiederherstellen, auch Devolutions nicht: Ohne sie sind die verschlüsselten Kopien unlesbar. Ihre Listen auf diesem Computer bleiben lesbar.</value></data>
   <data name="Passphrase_Kept" xml:space="preserve"><value>Eine Passphrase ist gespeichert. Leer lassen, um sie zu behalten.</value></data>
@@ -59,38 +50,42 @@
   <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} Datei(en) verschlüsselter Listen warten auf eine Passphrase auf diesem Computer.</value></data>
   <data name="Status_History" xml:space="preserve"><value>{0} gerade verschlüsselte Datei(en) haben noch lesbare Versionen im Verlauf des Repositorys; nur ein neues Repository entfernt sie.</value></data>
   <data name="Error_NoLibrary" xml:space="preserve"><value>Der Bibliotheksordner {0} ist nicht vorhanden. Schließen Sie das Laufwerk wieder an oder wählen Sie den Ordner unter Einstellungen &gt; Synchronisierung erneut.</value></data>
-  <data name="Guide_Where" xml:space="preserve"><value>Wo Ihre Listen liegen</value></data>
-  <data name="Guide_GitHub_Pick" xml:space="preserve"><value>Am besten für mehrere Geräte: ein privates Repository, das jede Änderung behält. Kostenlos.</value></data>
-  <data name="Guide_Folder_Pick" xml:space="preserve"><value>Ein Ordner, den OneDrive, Dropbox, Google Drive oder ein NAS schon abgleicht.</value></data>
-  <data name="Guide_Off_Pick" xml:space="preserve"><value>Die Listen bleiben nur auf diesem Computer.</value></data>
-  <data name="Guide_NoAccount" xml:space="preserve"><value>Kein GitHub-Konto? Kostenlos anlegen</value></data>
-  <data name="Guide_Connect" xml:space="preserve"><value>Verbinden</value></data>
-  <data name="SignIn_Button" xml:space="preserve"><value>Mit GitHub anmelden</value></data>
-  <data name="SignIn_WrongAccount" xml:space="preserve"><value>Auf github.com mit einem anderen Konto angemeldet? Dort zuerst abmelden</value></data>
-  <data name="SignIn_Scope" xml:space="preserve"><value>Todomark legt in Ihrem Konto ein privates Repository namens todomark-library an. GitHub fragt nach Zugriff auf Ihre Repositorys: Todomark nutzt nur dieses. Lieber Zugriff auf nur ein Repository? Verwenden Sie unten ein Token.</value></data>
-  <data name="SignIn_TypeCode" xml:space="preserve"><value>Geben Sie diesen Code auf GitHub ein:</value></data>
-  <data name="SignIn_CopyAndOpen" xml:space="preserve"><value>Code kopieren und GitHub öffnen</value></data>
   <data name="SignIn_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="SignIn_Waiting" xml:space="preserve"><value>Warten auf Ihre Bestätigung auf GitHub…</value></data>
-  <data name="SignIn_Created" xml:space="preserve"><value>Privates Repository {0} angelegt.</value></data>
-  <data name="SignIn_Found" xml:space="preserve"><value>Repository {0} gefunden.</value></data>
-  <data name="Guide_UseToken" xml:space="preserve"><value>Stattdessen ein Token verwenden</value></data>
   <data name="Guide_Found" xml:space="preserve"><value>Auf diesem Computer gefunden:</value></data>
   <data name="Guide_Private" xml:space="preserve"><value>Private Listen (optional)</value></data>
   <data name="Guide_Marked" xml:space="preserve"><value>Nur die Listen, die ich markiere</value></data>
   <data name="Guide_Marked_Desc" xml:space="preserve"><value>Verschlüsseln Sie eine Liste über das Menü ihres Tabs: Beim Synchronisieren verschlüsseln.</value></data>
-  <data name="Guide_More" xml:space="preserve"><value>Weitere Optionen</value></data>
-  <data name="Guide_Done" xml:space="preserve"><value>Die Synchronisierung ist aktiv</value></data>
-  <data name="Guide_Done_GitHub" xml:space="preserve"><value>Ihre Listen liegen in {0} auf GitHub.</value></data>
-  <data name="Guide_Done_Folder" xml:space="preserve"><value>Ihre Listen liegen in {0}.</value></data>
   <data name="Guide_SecondDevice" xml:space="preserve"><value>Auf einem anderen Gerät: Todomark installieren, Einstellungen &gt; Synchronisierung öffnen und genauso verbinden, mit derselben Passphrase, falls Sie eine verwenden.</value></data>
-  <data name="Strength_Short" xml:space="preserve"><value>Zu kurz</value></data>
-  <data name="Strength_Fair" xml:space="preserve"><value>Mittel: ein paar Wörter mehr helfen</value></data>
-  <data name="Strength_Good" xml:space="preserve"><value>Gut</value></data>
-  <data name="Guide_RepoStep" xml:space="preserve"><value>a. Ein privates Repository anlegen</value></data>
-  <data name="Guide_RepoHelp" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Formular: Klicken Sie auf Create repository und kopieren Sie den Namen hierher, etwa sie/todomark-library.</value></data>
   <data name="Guide_RepoButton" xml:space="preserve"><value>Repository auf GitHub anlegen</value></data>
-  <data name="Guide_TokenStep" xml:space="preserve"><value>b. Todomark einen Schlüssel dafür geben</value></data>
-  <data name="Guide_TokenHelp" xml:space="preserve"><value>GitHub öffnet sich mit vorausgefülltem Token. Wählen Sie unter Repository access Only select repositories und todomark-library, klicken Sie auf Generate token und fügen Sie es hier ein. Es gilt ein Jahr; Todomark sagt Ihnen, wann ein neues fällig ist.</value></data>
   <data name="Guide_TokenButton" xml:space="preserve"><value>Schlüssel auf GitHub erstellen</value></data>
+  <data name="Services_Intro" xml:space="preserve"><value>Halten Sie einen Ordner mit Listen auf all Ihren Geräten gleich. Wählen Sie, wo sie sich treffen:</value></data>
+  <data name="Services_GitHub" xml:space="preserve"><value>Kostenlos, behält jede Version. Am besten für mehrere Geräte.</value></data>
+  <data name="Services_Folder" xml:space="preserve"><value>Ein Ordner, den Dropbox, OneDrive, Google Drive oder ein NAS schon abgleicht.</value></data>
+  <data name="Services_Later" xml:space="preserve"><value>Weitere Dienste folgen.</value></data>
+  <data name="Services_SetUp" xml:space="preserve"><value>Einrichten</value></data>
+  <data name="Setup_GitHub_Title" xml:space="preserve"><value>Mit GitHub synchronisieren</value></data>
+  <data name="Setup_Folder_Title" xml:space="preserve"><value>Mit einem freigegebenen Ordner synchronisieren</value></data>
+  <data name="Setup_Step" xml:space="preserve"><value>Schritt {0} von {1}</value></data>
+  <data name="Setup_Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Setup_Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Setup_Repo_Title" xml:space="preserve"><value>Ein privates Repository anlegen</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Formular: Klicken Sie auf Create repository. Kopieren Sie dann den Namen hierher, etwa sie/todomark-library. Schon eines vorhanden? Geben Sie seinen Namen ein.</value></data>
+  <data name="Setup_Token_Title" xml:space="preserve"><value>Todomark einen Schlüssel dafür geben</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub öffnet sich mit vorausgefülltem Schlüssel. Wählen Sie unter Repository access Only select repositories und Ihr Repository, klicken Sie auf Generate token und fügen Sie ihn hier ein.</value></data>
+  <data name="Setup_Token_Kept" xml:space="preserve"><value>Er gilt ein Jahr und bleibt auf diesem Computer verschlüsselt. Todomark sagt Ihnen, wann ein neuer fällig ist.</value></data>
+  <data name="Setup_Shared_Title" xml:space="preserve"><value>Den freigegebenen Ordner wählen</value></data>
+  <data name="Setup_Shared_Help" xml:space="preserve"><value>Ein Ordner, den Ihr Cloud-Speicher oder NAS abgleicht, etwa Dropbox\Todomark. Jedes Gerät zeigt auf denselben.</value></data>
+  <data name="Setup_Local_Title" xml:space="preserve"><value>Wählen, was synchronisiert wird</value></data>
+  <data name="Setup_Local_Help" xml:space="preserve"><value>Listen in diesem Ordner und seinen Unterordnern werden synchronisiert. Andere bleiben auf diesem Computer; verschieben Sie eine über das Menü ihres Tabs.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Jede Liste wird Ende-zu-Ende verschlüsselt, Namen inklusive, sofern ihr Kopf nichts anderes sagt.</value></data>
+  <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Wählen Sie den Ordner dieses Computers, der synchronisiert wird.</value></data>
+  <data name="Connected_GitHub" xml:space="preserve"><value>GitHub: {0}</value></data>
+  <data name="Connected_Shared" xml:space="preserve"><value>Freigegebener Ordner: {0}</value></data>
+  <data name="Connected_Folder" xml:space="preserve"><value>Synchronisierter Ordner</value></data>
+  <data name="Connected_Folder_Desc" xml:space="preserve"><value>Nur Listen darin werden synchronisiert. Andere zeigen das im Menü ihres Tabs.</value></data>
+  <data name="Connected_Change" xml:space="preserve"><value>Ändern</value></data>
+  <data name="Connected_Encrypt_Desc" xml:space="preserve"><value>Oder pro Liste, über das Menü ihres Tabs.</value></data>
+  <data name="Connected_Encrypt_All" xml:space="preserve"><value>Ein</value></data>
+  <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Nur markierte Listen</value></data>
+  <data name="Connected_Service" xml:space="preserve"><value>Dienst wechseln</value></data>
 </root>

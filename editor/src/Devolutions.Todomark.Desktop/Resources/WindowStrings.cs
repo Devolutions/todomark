@@ -362,6 +362,10 @@ public static class WindowStrings
 
     public static string Status_Readable => Get("Status_Readable");
 
+    public static string Tab_NotSynced => Get("Tab_NotSynced");
+
+    public static string Tab_MoveToSync => Get("Tab_MoveToSync");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

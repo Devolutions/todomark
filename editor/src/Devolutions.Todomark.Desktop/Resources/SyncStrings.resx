@@ -6,23 +6,15 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Page_Sync" xml:space="preserve"><value>Sync</value></data>
   <data name="Scope" xml:space="preserve"><value>Sheets and their images in the library folder stay the same on every device you connect.</value></data>
-  <data name="Provider_Name" xml:space="preserve"><value>Sync with</value></data>
-  <data name="Provider_Desc" xml:space="preserve"><value>Off keeps everything on this computer only.</value></data>
-  <data name="Provider_Off" xml:space="preserve"><value>Off</value></data>
   <data name="Provider_GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Provider_Folder" xml:space="preserve"><value>A folder</value></data>
   <data name="Library_Name" xml:space="preserve"><value>Library folder</value></data>
-  <data name="Library_Desc" xml:space="preserve"><value>The sheets in this folder and its subfolders, with their images, are synced. Sheets elsewhere stay on this computer.</value></data>
   <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Open</value></data>
   <data name="Repo_Name" xml:space="preserve"><value>Repository</value></data>
-  <data name="Repo_Desc" xml:space="preserve"><value>A private repository of yours, written owner/name. Each sync is one commit, so its history is your library&apos;s history.</value></data>
   <data name="Token_Name" xml:space="preserve"><value>Access token</value></data>
-  <data name="Token_Desc" xml:space="preserve"><value>A fine-grained token with read and write access to the contents of that repository only. Kept encrypted on this computer, never in the settings file.</value></data>
-  <data name="Token_Create" xml:space="preserve"><value>Create a token on GitHub</value></data>
   <data name="Token_Kept" xml:space="preserve"><value>A token is saved. Leave empty to keep it.</value></data>
   <data name="Folder_Name" xml:space="preserve"><value>Shared folder</value></data>
-  <data name="Folder_Desc" xml:space="preserve"><value>A folder that OneDrive, Dropbox, Google Drive, iCloud or a network share keeps the same on your computers. No account needed.</value></data>
   <data name="Device_Name" xml:space="preserve"><value>This computer&apos;s name</value></data>
   <data name="Device_Desc" xml:space="preserve"><value>Signs this computer&apos;s changes in the history and in conflict tags.</value></data>
   <data name="Connect" xml:space="preserve"><value>Connect and sync</value></data>
@@ -50,7 +42,6 @@
   <data name="Error_Offline" xml:space="preserve"><value>Can&apos;t connect: {0}</value></data>
   <data name="Result_Done" xml:space="preserve"><value>Synced: {0} sent, {1} received.</value></data>
   <data name="Encrypt_Name" xml:space="preserve"><value>Encrypt every sheet</value></data>
-  <data name="Encrypt_Desc" xml:space="preserve"><value>Sheets whose header doesn&apos;t say are encrypted end to end, names included. A sheet decides for itself in its settings (Encrypt when synced), so one without secrets can stay readable for an agent working on the repository.</value></data>
   <data name="Passphrase_Name" xml:space="preserve"><value>Passphrase for encrypted sheets</value></data>
   <data name="Passphrase_Desc" xml:space="preserve"><value>Every device needs the same one. Nobody can recover it, not even Devolutions: without it the encrypted copies can&apos;t be read. Your sheets on this computer stay readable.</value></data>
   <data name="Passphrase_Kept" xml:space="preserve"><value>A passphrase is saved. Leave empty to keep it.</value></data>
@@ -59,38 +50,42 @@
   <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} file(s) of encrypted sheets wait for a passphrase on this computer.</value></data>
   <data name="Status_History" xml:space="preserve"><value>{0} file(s) just encrypted still have readable versions in the repository&apos;s history; only a new repository removes them.</value></data>
   <data name="Error_NoLibrary" xml:space="preserve"><value>The library folder {0} isn&apos;t there. Plug the drive back in, or pick the folder again in Settings &gt; Sync.</value></data>
-  <data name="Guide_Where" xml:space="preserve"><value>Where to keep your sheets</value></data>
-  <data name="Guide_GitHub_Pick" xml:space="preserve"><value>Best for several devices: a private repository with every change kept. Free.</value></data>
-  <data name="Guide_Folder_Pick" xml:space="preserve"><value>A folder OneDrive, Dropbox, Google Drive or a NAS already keeps in step.</value></data>
-  <data name="Guide_Off_Pick" xml:space="preserve"><value>Sheets stay on this computer only.</value></data>
-  <data name="Guide_NoAccount" xml:space="preserve"><value>No GitHub account? Create one free</value></data>
-  <data name="Guide_Connect" xml:space="preserve"><value>Connect</value></data>
-  <data name="SignIn_Button" xml:space="preserve"><value>Sign in with GitHub</value></data>
-  <data name="SignIn_WrongAccount" xml:space="preserve"><value>Signed in to another account on github.com? Sign out there first</value></data>
-  <data name="SignIn_Scope" xml:space="preserve"><value>Todomark creates a private repository named todomark-library in your account. GitHub asks for access to your repositories: Todomark only uses that one. Prefer access to one repository only? Use a token below.</value></data>
-  <data name="SignIn_TypeCode" xml:space="preserve"><value>Type this code on GitHub:</value></data>
-  <data name="SignIn_CopyAndOpen" xml:space="preserve"><value>Copy code and open GitHub</value></data>
   <data name="SignIn_Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="SignIn_Waiting" xml:space="preserve"><value>Waiting for you to approve on GitHub…</value></data>
-  <data name="SignIn_Created" xml:space="preserve"><value>Created the private repository {0}.</value></data>
-  <data name="SignIn_Found" xml:space="preserve"><value>Found your repository {0}.</value></data>
-  <data name="Guide_UseToken" xml:space="preserve"><value>Use a token instead</value></data>
   <data name="Guide_Found" xml:space="preserve"><value>Found on this computer:</value></data>
   <data name="Guide_Private" xml:space="preserve"><value>Private sheets (optional)</value></data>
   <data name="Guide_Marked" xml:space="preserve"><value>Only the sheets I mark</value></data>
   <data name="Guide_Marked_Desc" xml:space="preserve"><value>Encrypt a sheet from its tab menu: Encrypt when synced.</value></data>
-  <data name="Guide_More" xml:space="preserve"><value>More options</value></data>
-  <data name="Guide_Done" xml:space="preserve"><value>Sync is on</value></data>
-  <data name="Guide_Done_GitHub" xml:space="preserve"><value>Your sheets are kept in {0} on GitHub.</value></data>
-  <data name="Guide_Done_Folder" xml:space="preserve"><value>Your sheets are kept in {0}.</value></data>
   <data name="Guide_SecondDevice" xml:space="preserve"><value>On another device: install Todomark, open Settings &gt; Sync and connect the same way, with the same passphrase if you use one.</value></data>
-  <data name="Strength_Short" xml:space="preserve"><value>Too short</value></data>
-  <data name="Strength_Fair" xml:space="preserve"><value>Fair: a few more words help</value></data>
-  <data name="Strength_Good" xml:space="preserve"><value>Good</value></data>
-  <data name="Guide_RepoStep" xml:space="preserve"><value>a. Make a private repository</value></data>
-  <data name="Guide_RepoHelp" xml:space="preserve"><value>GitHub opens with the form filled in: click Create repository, then copy its name here, such as you/todomark-library.</value></data>
   <data name="Guide_RepoButton" xml:space="preserve"><value>Create the repository on GitHub</value></data>
-  <data name="Guide_TokenStep" xml:space="preserve"><value>b. Give Todomark a key to it</value></data>
-  <data name="Guide_TokenHelp" xml:space="preserve"><value>GitHub opens with the token filled in. Under Repository access choose Only select repositories and pick todomark-library, then click Generate token and paste it here. It lasts a year; Todomark tells you when to make a new one.</value></data>
   <data name="Guide_TokenButton" xml:space="preserve"><value>Create the key on GitHub</value></data>
+  <data name="Services_Intro" xml:space="preserve"><value>Keep one folder of sheets the same on all your devices. Pick where they meet:</value></data>
+  <data name="Services_GitHub" xml:space="preserve"><value>Free, keeps every version. Best for several devices.</value></data>
+  <data name="Services_Folder" xml:space="preserve"><value>A folder Dropbox, OneDrive, Google Drive or a NAS already keeps in step.</value></data>
+  <data name="Services_Later" xml:space="preserve"><value>More services to come.</value></data>
+  <data name="Services_SetUp" xml:space="preserve"><value>Set up</value></data>
+  <data name="Setup_GitHub_Title" xml:space="preserve"><value>Sync with GitHub</value></data>
+  <data name="Setup_Folder_Title" xml:space="preserve"><value>Sync with a shared folder</value></data>
+  <data name="Setup_Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Setup_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Setup_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Setup_Repo_Title" xml:space="preserve"><value>Make a private repository</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub opens with the form filled in: click Create repository. Then copy its name here, such as you/todomark-library. Already have one? Just type its name.</value></data>
+  <data name="Setup_Token_Title" xml:space="preserve"><value>Give Todomark a key to it</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub opens with the key filled in. Under Repository access choose Only select repositories and pick your repository, then click Generate token and paste it here.</value></data>
+  <data name="Setup_Token_Kept" xml:space="preserve"><value>It lasts a year and stays encrypted on this computer. Todomark tells you when to make a new one.</value></data>
+  <data name="Setup_Shared_Title" xml:space="preserve"><value>Pick the shared folder</value></data>
+  <data name="Setup_Shared_Help" xml:space="preserve"><value>A folder your cloud drive or NAS keeps in step, such as Dropbox\Todomark. Every device points to the same one.</value></data>
+  <data name="Setup_Local_Title" xml:space="preserve"><value>Choose what syncs</value></data>
+  <data name="Setup_Local_Help" xml:space="preserve"><value>Sheets in this folder sync, and those in its subfolders. Sheets elsewhere stay on this computer; move one in from its tab menu.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Every sheet is encrypted end to end, names included, unless its header says otherwise.</value></data>
+  <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Choose the folder of this computer that syncs.</value></data>
+  <data name="Connected_GitHub" xml:space="preserve"><value>GitHub: {0}</value></data>
+  <data name="Connected_Shared" xml:space="preserve"><value>Shared folder: {0}</value></data>
+  <data name="Connected_Folder" xml:space="preserve"><value>Folder that syncs</value></data>
+  <data name="Connected_Folder_Desc" xml:space="preserve"><value>Only sheets in it sync. Sheets elsewhere say so in their tab menu.</value></data>
+  <data name="Connected_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Connected_Encrypt_Desc" xml:space="preserve"><value>Or per sheet, from its tab menu.</value></data>
+  <data name="Connected_Encrypt_All" xml:space="preserve"><value>On</value></data>
+  <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Only marked sheets</value></data>
+  <data name="Connected_Service" xml:space="preserve"><value>Change service</value></data>
 </root>

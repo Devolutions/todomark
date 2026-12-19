@@ -61,6 +61,36 @@ internal sealed class DesktopSync : IDisposable
 
     public bool IsOn => engine is not null;
 
+    // Whether a sheet is in the folder that syncs; a sheet elsewhere stays on this computer only.
+    public bool InLibrary(string path)
+    {
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Library)) + Path.DirectorySeparatorChar;
+        return Path.GetFullPath(path).StartsWith(root, OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Moves a sheet, and its pasted images folder (name.assets), to the top of the sync folder under a free name.
+    // Returns the new path; the caller reopens the tab there.
+    public string MoveIntoLibrary(string path)
+    {
+        Directory.CreateDirectory(Library);
+        var stem = Path.GetFileNameWithoutExtension(path);
+        var extension = Path.GetExtension(path);
+        var target = Path.Combine(Library, stem + extension);
+        for (var i = 2; File.Exists(target) || Directory.Exists(Path.Combine(Library, Path.GetFileNameWithoutExtension(target) + ".assets")) && Directory.Exists(Path.Combine(Path.GetDirectoryName(path)!, stem + ".assets")); i++)
+        {
+            target = Path.Combine(Library, $"{stem} ({i}){extension}");
+        }
+
+        File.Move(path, target);
+        var assets = Path.Combine(Path.GetDirectoryName(path)!, stem + ".assets");
+        if (Directory.Exists(assets))
+        {
+            Directory.Move(assets, Path.Combine(Library, Path.GetFileNameWithoutExtension(target) + ".assets"));
+        }
+
+        return target;
+    }
+
     // For the tab lock: whether this sheet syncs encrypted, or null when it doesn't sync (sync off, or outside the library).
     public bool? WillEncrypt(string? path, string? value)
     {

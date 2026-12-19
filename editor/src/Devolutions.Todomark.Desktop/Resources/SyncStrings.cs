@@ -12,19 +12,11 @@ public static class SyncStrings
 
     public static string Scope => Get("Scope");
 
-    public static string Provider_Name => Get("Provider_Name");
-
-    public static string Provider_Desc => Get("Provider_Desc");
-
-    public static string Provider_Off => Get("Provider_Off");
-
     public static string Provider_GitHub => Get("Provider_GitHub");
 
     public static string Provider_Folder => Get("Provider_Folder");
 
     public static string Library_Name => Get("Library_Name");
-
-    public static string Library_Desc => Get("Library_Desc");
 
     public static string Browse => Get("Browse");
 
@@ -32,19 +24,11 @@ public static class SyncStrings
 
     public static string Repo_Name => Get("Repo_Name");
 
-    public static string Repo_Desc => Get("Repo_Desc");
-
     public static string Token_Name => Get("Token_Name");
-
-    public static string Token_Desc => Get("Token_Desc");
-
-    public static string Token_Create => Get("Token_Create");
 
     public static string Token_Kept => Get("Token_Kept");
 
     public static string Folder_Name => Get("Folder_Name");
-
-    public static string Folder_Desc => Get("Folder_Desc");
 
     public static string Device_Name => Get("Device_Name");
 
@@ -100,8 +84,6 @@ public static class SyncStrings
 
     public static string Encrypt_Name => Get("Encrypt_Name");
 
-    public static string Encrypt_Desc => Get("Encrypt_Desc");
-
     public static string Passphrase_Name => Get("Passphrase_Name");
 
     public static string Passphrase_Desc => Get("Passphrase_Desc");
@@ -118,37 +100,7 @@ public static class SyncStrings
 
     public static string Error_NoLibrary => Get("Error_NoLibrary");
 
-    public static string Guide_Where => Get("Guide_Where");
-
-    public static string Guide_GitHub_Pick => Get("Guide_GitHub_Pick");
-
-    public static string Guide_Folder_Pick => Get("Guide_Folder_Pick");
-
-    public static string Guide_Off_Pick => Get("Guide_Off_Pick");
-
-    public static string Guide_NoAccount => Get("Guide_NoAccount");
-
-    public static string Guide_Connect => Get("Guide_Connect");
-
-    public static string SignIn_Button => Get("SignIn_Button");
-
-    public static string SignIn_WrongAccount => Get("SignIn_WrongAccount");
-
-    public static string SignIn_Scope => Get("SignIn_Scope");
-
-    public static string SignIn_TypeCode => Get("SignIn_TypeCode");
-
-    public static string SignIn_CopyAndOpen => Get("SignIn_CopyAndOpen");
-
     public static string SignIn_Cancel => Get("SignIn_Cancel");
-
-    public static string SignIn_Waiting => Get("SignIn_Waiting");
-
-    public static string SignIn_Created => Get("SignIn_Created");
-
-    public static string SignIn_Found => Get("SignIn_Found");
-
-    public static string Guide_UseToken => Get("Guide_UseToken");
 
     public static string Guide_Found => Get("Guide_Found");
 
@@ -158,33 +110,71 @@ public static class SyncStrings
 
     public static string Guide_Marked_Desc => Get("Guide_Marked_Desc");
 
-    public static string Guide_More => Get("Guide_More");
-
-    public static string Guide_Done => Get("Guide_Done");
-
-    public static string Guide_Done_GitHub => Get("Guide_Done_GitHub");
-
-    public static string Guide_Done_Folder => Get("Guide_Done_Folder");
-
     public static string Guide_SecondDevice => Get("Guide_SecondDevice");
-
-    public static string Strength_Short => Get("Strength_Short");
-
-    public static string Strength_Fair => Get("Strength_Fair");
-
-    public static string Strength_Good => Get("Strength_Good");
-
-    public static string Guide_RepoStep => Get("Guide_RepoStep");
-
-    public static string Guide_RepoHelp => Get("Guide_RepoHelp");
 
     public static string Guide_RepoButton => Get("Guide_RepoButton");
 
-    public static string Guide_TokenStep => Get("Guide_TokenStep");
-
-    public static string Guide_TokenHelp => Get("Guide_TokenHelp");
-
     public static string Guide_TokenButton => Get("Guide_TokenButton");
+
+    public static string Services_Intro => Get("Services_Intro");
+
+    public static string Services_GitHub => Get("Services_GitHub");
+
+    public static string Services_Folder => Get("Services_Folder");
+
+    public static string Services_Later => Get("Services_Later");
+
+    public static string Services_SetUp => Get("Services_SetUp");
+
+    public static string Setup_GitHub_Title => Get("Setup_GitHub_Title");
+
+    public static string Setup_Folder_Title => Get("Setup_Folder_Title");
+
+    public static string Setup_Step => Get("Setup_Step");
+
+    public static string Setup_Back => Get("Setup_Back");
+
+    public static string Setup_Next => Get("Setup_Next");
+
+    public static string Setup_Repo_Title => Get("Setup_Repo_Title");
+
+    public static string Setup_Repo_Help => Get("Setup_Repo_Help");
+
+    public static string Setup_Token_Title => Get("Setup_Token_Title");
+
+    public static string Setup_Token_Help => Get("Setup_Token_Help");
+
+    public static string Setup_Token_Kept => Get("Setup_Token_Kept");
+
+    public static string Setup_Shared_Title => Get("Setup_Shared_Title");
+
+    public static string Setup_Shared_Help => Get("Setup_Shared_Help");
+
+    public static string Setup_Local_Title => Get("Setup_Local_Title");
+
+    public static string Setup_Local_Help => Get("Setup_Local_Help");
+
+    public static string Setup_Every_Desc => Get("Setup_Every_Desc");
+
+    public static string Error_NoLibraryChosen => Get("Error_NoLibraryChosen");
+
+    public static string Connected_GitHub => Get("Connected_GitHub");
+
+    public static string Connected_Shared => Get("Connected_Shared");
+
+    public static string Connected_Folder => Get("Connected_Folder");
+
+    public static string Connected_Folder_Desc => Get("Connected_Folder_Desc");
+
+    public static string Connected_Change => Get("Connected_Change");
+
+    public static string Connected_Encrypt_Desc => Get("Connected_Encrypt_Desc");
+
+    public static string Connected_Encrypt_All => Get("Connected_Encrypt_All");
+
+    public static string Connected_Encrypt_Marked => Get("Connected_Encrypt_Marked");
+
+    public static string Connected_Service => Get("Connected_Service");
 
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);

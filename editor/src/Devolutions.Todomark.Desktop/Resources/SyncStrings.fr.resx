@@ -6,23 +6,15 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Page_Sync" xml:space="preserve"><value>Synchronisation</value></data>
   <data name="Scope" xml:space="preserve"><value>Les feuilles du dossier de bibliothèque et leurs images restent les mêmes sur tous les appareils connectés.</value></data>
-  <data name="Provider_Name" xml:space="preserve"><value>Synchroniser avec</value></data>
-  <data name="Provider_Desc" xml:space="preserve"><value>Désactivé, tout reste sur cet ordinateur.</value></data>
-  <data name="Provider_Off" xml:space="preserve"><value>Désactivé</value></data>
   <data name="Provider_GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Provider_Folder" xml:space="preserve"><value>Un dossier</value></data>
   <data name="Library_Name" xml:space="preserve"><value>Dossier de bibliothèque</value></data>
-  <data name="Library_Desc" xml:space="preserve"><value>Les feuilles de ce dossier et de ses sous-dossiers, avec leurs images, sont synchronisées. Les autres restent sur cet ordinateur.</value></data>
   <data name="Browse" xml:space="preserve"><value>Parcourir…</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Ouvrir</value></data>
   <data name="Repo_Name" xml:space="preserve"><value>Dépôt</value></data>
-  <data name="Repo_Desc" xml:space="preserve"><value>Un dépôt privé à vous, écrit propriétaire/nom. Chaque synchronisation est un commit : son historique est celui de votre bibliothèque.</value></data>
   <data name="Token_Name" xml:space="preserve"><value>Jeton d&apos;accès</value></data>
-  <data name="Token_Desc" xml:space="preserve"><value>Un jeton à accès précis, en lecture et écriture sur le contenu de ce dépôt seulement. Gardé chiffré sur cet ordinateur, jamais dans le fichier de paramètres.</value></data>
-  <data name="Token_Create" xml:space="preserve"><value>Créer un jeton sur GitHub</value></data>
   <data name="Token_Kept" xml:space="preserve"><value>Un jeton est enregistré. Laissez vide pour le garder.</value></data>
   <data name="Folder_Name" xml:space="preserve"><value>Dossier partagé</value></data>
-  <data name="Folder_Desc" xml:space="preserve"><value>Un dossier que OneDrive, Dropbox, Google Drive, iCloud ou un partage réseau garde identique sur vos ordinateurs. Aucun compte requis.</value></data>
   <data name="Device_Name" xml:space="preserve"><value>Nom de cet ordinateur</value></data>
   <data name="Device_Desc" xml:space="preserve"><value>Signe les modifications de cet ordinateur dans l&apos;historique et les étiquettes de conflit.</value></data>
   <data name="Connect" xml:space="preserve"><value>Connecter et synchroniser</value></data>
@@ -50,7 +42,6 @@
   <data name="Error_Offline" xml:space="preserve"><value>Connexion impossible : {0}</value></data>
   <data name="Result_Done" xml:space="preserve"><value>Synchronisé : {0} envoyé(s), {1} reçu(s).</value></data>
   <data name="Encrypt_Name" xml:space="preserve"><value>Chiffrer toutes les feuilles</value></data>
-  <data name="Encrypt_Desc" xml:space="preserve"><value>Les feuilles dont l&apos;en-tête ne précise rien sont chiffrées de bout en bout, noms compris. Une feuille décide pour elle-même dans ses paramètres (Chiffrer à la synchronisation) : une feuille sans secret peut rester lisible pour un agent qui travaille sur le dépôt.</value></data>
   <data name="Passphrase_Name" xml:space="preserve"><value>Phrase secrète des feuilles chiffrées</value></data>
   <data name="Passphrase_Desc" xml:space="preserve"><value>Chaque appareil a besoin de la même. Personne ne peut la récupérer, pas même Devolutions : sans elle, les copies chiffrées sont illisibles. Vos feuilles sur cet ordinateur restent lisibles.</value></data>
   <data name="Passphrase_Kept" xml:space="preserve"><value>Une phrase secrète est enregistrée. Laissez vide pour la garder.</value></data>
@@ -59,38 +50,42 @@
   <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} fichier(s) de feuilles chiffrées attendent une phrase secrète sur cet ordinateur.</value></data>
   <data name="Status_History" xml:space="preserve"><value>{0} fichier(s) tout juste chiffrés ont encore des versions lisibles dans l&apos;historique du dépôt ; seul un nouveau dépôt les supprime.</value></data>
   <data name="Error_NoLibrary" xml:space="preserve"><value>Le dossier de la bibliothèque {0} est introuvable. Rebranchez le disque ou choisissez de nouveau le dossier dans Paramètres &gt; Synchronisation.</value></data>
-  <data name="Guide_Where" xml:space="preserve"><value>Où garder vos feuilles</value></data>
-  <data name="Guide_GitHub_Pick" xml:space="preserve"><value>Idéal pour plusieurs appareils : un dépôt privé qui garde chaque modification. Gratuit.</value></data>
-  <data name="Guide_Folder_Pick" xml:space="preserve"><value>Un dossier que OneDrive, Dropbox, Google Drive ou un NAS synchronise déjà.</value></data>
-  <data name="Guide_Off_Pick" xml:space="preserve"><value>Les feuilles restent sur cet ordinateur seulement.</value></data>
-  <data name="Guide_NoAccount" xml:space="preserve"><value>Pas de compte GitHub ? Créez-en un gratuitement</value></data>
-  <data name="Guide_Connect" xml:space="preserve"><value>Connecter</value></data>
-  <data name="SignIn_Button" xml:space="preserve"><value>Se connecter avec GitHub</value></data>
-  <data name="SignIn_WrongAccount" xml:space="preserve"><value>Connecté à un autre compte sur github.com ? Déconnectez-vous d&apos;abord</value></data>
-  <data name="SignIn_Scope" xml:space="preserve"><value>Todomark crée un dépôt privé nommé todomark-library dans votre compte. GitHub demande l&apos;accès à vos dépôts : Todomark n&apos;utilise que celui-là. Vous préférez limiter l&apos;accès à un seul dépôt ? Utilisez un jeton plus bas.</value></data>
-  <data name="SignIn_TypeCode" xml:space="preserve"><value>Tapez ce code sur GitHub :</value></data>
-  <data name="SignIn_CopyAndOpen" xml:space="preserve"><value>Copier le code et ouvrir GitHub</value></data>
   <data name="SignIn_Cancel" xml:space="preserve"><value>Annuler</value></data>
-  <data name="SignIn_Waiting" xml:space="preserve"><value>En attente de votre approbation sur GitHub…</value></data>
-  <data name="SignIn_Created" xml:space="preserve"><value>Dépôt privé {0} créé.</value></data>
-  <data name="SignIn_Found" xml:space="preserve"><value>Dépôt {0} trouvé.</value></data>
-  <data name="Guide_UseToken" xml:space="preserve"><value>Utiliser un jeton à la place</value></data>
   <data name="Guide_Found" xml:space="preserve"><value>Trouvé sur cet ordinateur :</value></data>
   <data name="Guide_Private" xml:space="preserve"><value>Feuilles privées (facultatif)</value></data>
   <data name="Guide_Marked" xml:space="preserve"><value>Seulement les feuilles que je marque</value></data>
   <data name="Guide_Marked_Desc" xml:space="preserve"><value>Chiffrez une feuille depuis le menu de son onglet : Chiffrer à la synchronisation.</value></data>
-  <data name="Guide_More" xml:space="preserve"><value>Plus d&apos;options</value></data>
-  <data name="Guide_Done" xml:space="preserve"><value>La synchronisation est active</value></data>
-  <data name="Guide_Done_GitHub" xml:space="preserve"><value>Vos feuilles sont gardées dans {0} sur GitHub.</value></data>
-  <data name="Guide_Done_Folder" xml:space="preserve"><value>Vos feuilles sont gardées dans {0}.</value></data>
   <data name="Guide_SecondDevice" xml:space="preserve"><value>Sur un autre appareil : installez Todomark, ouvrez Paramètres &gt; Synchronisation et connectez-vous de la même façon, avec la même phrase secrète si vous en utilisez une.</value></data>
-  <data name="Strength_Short" xml:space="preserve"><value>Trop courte</value></data>
-  <data name="Strength_Fair" xml:space="preserve"><value>Moyenne : quelques mots de plus aident</value></data>
-  <data name="Strength_Good" xml:space="preserve"><value>Bonne</value></data>
-  <data name="Guide_RepoStep" xml:space="preserve"><value>a. Créez un dépôt privé</value></data>
-  <data name="Guide_RepoHelp" xml:space="preserve"><value>GitHub s&apos;ouvre avec le formulaire rempli : cliquez sur Create repository, puis copiez son nom ici, par exemple vous/todomark-library.</value></data>
   <data name="Guide_RepoButton" xml:space="preserve"><value>Créer le dépôt sur GitHub</value></data>
-  <data name="Guide_TokenStep" xml:space="preserve"><value>b. Donnez à Todomark une clé pour ce dépôt</value></data>
-  <data name="Guide_TokenHelp" xml:space="preserve"><value>GitHub s&apos;ouvre avec le jeton prérempli. Sous Repository access, choisissez Only select repositories et sélectionnez todomark-library, puis cliquez sur Generate token et collez-le ici. Il dure un an ; Todomark vous dira quand en créer un nouveau.</value></data>
   <data name="Guide_TokenButton" xml:space="preserve"><value>Créer la clé sur GitHub</value></data>
+  <data name="Services_Intro" xml:space="preserve"><value>Gardez un même dossier de feuilles sur tous vos appareils. Choisissez où ils se retrouvent :</value></data>
+  <data name="Services_GitHub" xml:space="preserve"><value>Gratuit, garde chaque version. Idéal pour plusieurs appareils.</value></data>
+  <data name="Services_Folder" xml:space="preserve"><value>Un dossier que Dropbox, OneDrive, Google Drive ou un NAS synchronise déjà.</value></data>
+  <data name="Services_Later" xml:space="preserve"><value>D&apos;autres services viendront.</value></data>
+  <data name="Services_SetUp" xml:space="preserve"><value>Configurer</value></data>
+  <data name="Setup_GitHub_Title" xml:space="preserve"><value>Synchroniser avec GitHub</value></data>
+  <data name="Setup_Folder_Title" xml:space="preserve"><value>Synchroniser avec un dossier partagé</value></data>
+  <data name="Setup_Step" xml:space="preserve"><value>Étape {0} sur {1}</value></data>
+  <data name="Setup_Back" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Setup_Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Setup_Repo_Title" xml:space="preserve"><value>Créez un dépôt privé</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub s&apos;ouvre avec le formulaire rempli : cliquez sur Create repository. Copiez ensuite son nom ici, par exemple vous/todomark-library. Vous en avez déjà un ? Tapez son nom.</value></data>
+  <data name="Setup_Token_Title" xml:space="preserve"><value>Donnez à Todomark une clé pour ce dépôt</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub s&apos;ouvre avec la clé préremplie. Sous Repository access, choisissez Only select repositories et votre dépôt, puis cliquez sur Generate token et collez-la ici.</value></data>
+  <data name="Setup_Token_Kept" xml:space="preserve"><value>Elle dure un an et reste chiffrée sur cet ordinateur. Todomark vous dira quand en créer une nouvelle.</value></data>
+  <data name="Setup_Shared_Title" xml:space="preserve"><value>Choisissez le dossier partagé</value></data>
+  <data name="Setup_Shared_Help" xml:space="preserve"><value>Un dossier que votre stockage en ligne ou NAS synchronise, par exemple Dropbox\Todomark. Chaque appareil pointe vers le même.</value></data>
+  <data name="Setup_Local_Title" xml:space="preserve"><value>Choisissez ce qui se synchronise</value></data>
+  <data name="Setup_Local_Help" xml:space="preserve"><value>Les feuilles de ce dossier et de ses sous-dossiers se synchronisent. Les autres restent sur cet ordinateur ; déplacez-en une depuis le menu de son onglet.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Chaque feuille est chiffrée de bout en bout, noms compris, sauf si son en-tête dit autrement.</value></data>
+  <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Choisissez le dossier de cet ordinateur qui se synchronise.</value></data>
+  <data name="Connected_GitHub" xml:space="preserve"><value>GitHub : {0}</value></data>
+  <data name="Connected_Shared" xml:space="preserve"><value>Dossier partagé : {0}</value></data>
+  <data name="Connected_Folder" xml:space="preserve"><value>Dossier synchronisé</value></data>
+  <data name="Connected_Folder_Desc" xml:space="preserve"><value>Seules les feuilles qu&apos;il contient se synchronisent. Les autres l&apos;indiquent dans le menu de leur onglet.</value></data>
+  <data name="Connected_Change" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Connected_Encrypt_Desc" xml:space="preserve"><value>Ou feuille par feuille, depuis le menu de son onglet.</value></data>
+  <data name="Connected_Encrypt_All" xml:space="preserve"><value>Activé</value></data>
+  <data name="Connected_Encrypt_Marked" xml:space="preserve"><value>Seulement les feuilles marquées</value></data>
+  <data name="Connected_Service" xml:space="preserve"><value>Changer de service</value></data>
 </root>
