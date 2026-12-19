@@ -86,11 +86,17 @@ public partial class App : Application
         }
 
         // Quit (the menu, ⌘Q, the Dock) closes the windows by default, and closing only hides ours: it exits instead,
-        // asking about unsaved sheets first. ExitApp ends with Shutdown, which does not come back here.
+        // asking about unsaved sheets first. With nothing to ask, ExitApp has shut the app down by the time it returns,
+        // so a log-out is not held back; an exit already under way is left to finish.
         desktop.ShutdownRequested += (_, e) =>
         {
+            if (this.window is not { IsExiting: false } open)
+            {
+                return;
+            }
+
             e.Cancel = true;
-            this.window?.ExitApp();
+            open.ExitApp();
         };
     }
 

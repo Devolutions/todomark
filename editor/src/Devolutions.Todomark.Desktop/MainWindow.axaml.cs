@@ -672,6 +672,9 @@ public partial class MainWindow : Window
 
     public async void ExitApp() => await this.ExitAsync(null);
 
+    // The exit is under way: the sheets are saved and closed, and nothing more is to be asked.
+    public bool IsExiting => this.exiting;
+
     // With a package, the update is installed on the way out and the new copy starts. False when the app stays open:
     // a sheet's question was cancelled. An update that cannot be applied throws before anything is closed.
     private async Task<bool> ExitAsync(UpdatePackage? update)
