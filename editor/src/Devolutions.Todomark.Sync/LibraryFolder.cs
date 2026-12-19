@@ -20,6 +20,9 @@ public interface ILibraryFolder
 
     // A file removed on another device: put aside, never destroyed, so the user can get it back.
     Task RemoveAsync(string path, CancellationToken cancellationToken);
+
+    // The file as it is now, null when it's missing or the folder can't tell: checked again right before a write.
+    LocalEntry? Stat(string path) => null;
 }
 
 public sealed class LocalLibraryFolder : ILibraryFolder
@@ -61,6 +64,12 @@ public sealed class LocalLibraryFolder : ILibraryFolder
 
     public Task<byte[]> ReadAsync(string path, CancellationToken cancellationToken) => File.ReadAllBytesAsync(Full(path), cancellationToken);
 
+    public LocalEntry? Stat(string path)
+    {
+        var info = new FileInfo(Full(path));
+        return info.Exists ? new LocalEntry(path, info.Length, info.LastWriteTimeUtc) : null;
+    }
+
     public async Task WriteAsync(string path, byte[] content, CancellationToken cancellationToken)
     {
         var full = Full(path);
@@ -88,7 +97,9 @@ public sealed class LocalLibraryFolder : ILibraryFolder
     {
         var full = Path.GetFullPath(Path.Combine(root, path.Replace('/', Path.DirectorySeparatorChar)));
         // A path from the provider must never leave the library ("../").
-        if (!full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        // A drive root (D:\) already ends with the separator.
+        var prefix = root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
+        if (!full.StartsWith(prefix, StringComparison.Ordinal))
         {
             throw new SyncException($"The path {path} is outside the library.");
         }

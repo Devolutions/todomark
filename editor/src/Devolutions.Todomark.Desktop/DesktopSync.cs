@@ -225,6 +225,19 @@ internal sealed class DesktopSync : IDisposable
 
     public void SyncNow() => scheduler?.Now();
 
+    // Most of the library went missing at once and sync stopped; the user said it was on purpose.
+    public bool NeedsRemovalConfirm { get; private set; }
+
+    public void ConfirmRemovals()
+    {
+        if (engine is not null)
+        {
+            engine.AllowManyRemovals = true;
+        }
+
+        SyncNow();
+    }
+
     // Closing: send what waits, but never hold the exit more than a few seconds.
     public async Task FlushAsync()
     {
@@ -287,7 +300,12 @@ internal sealed class DesktopSync : IDisposable
                 rewrapped = await EncryptedSyncProvider.ChangePassphraseAsync(encrypted.Inner, previousPassphrase, passphrase, device + ": new passphrase", CancellationToken.None).ConfigureAwait(false);
             }
 
-            Directory.CreateDirectory(library);
+            // A folder recreated empty would read as every remembered file deleted here: it starts as a first sync, which merges.
+            if (!Directory.Exists(library))
+            {
+                Directory.CreateDirectory(library);
+                new FileSyncStateStore(Path.Combine(DataFolder, "state")).Reset();
+            }
             var first = new SyncEngine(provider, new LocalLibraryFolder(library, Path.Combine(DataFolder, "removed")), new FileSyncStateStore(Path.Combine(DataFolder, "state")), device) { EncryptByDefault = options.GetValueOrDefault(SyncProviderRegistry.EncryptedOption) == "true", Gate = gate, LibraryKey = library };
             syncing = true;
             var result = await first.SyncAsync().ConfigureAwait(false);
@@ -410,6 +428,11 @@ internal sealed class DesktopSync : IDisposable
         {
             Post(SyncChipState.Offline, SyncStrings.Status_Offline);
         }
+        catch (SyncException ex) when (ex.ManyRemovals)
+        {
+            NeedsRemovalConfirm = true;
+            Post(SyncChipState.Error, string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_Error, ex.Message));
+        }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             // Whatever it is (a damaged file included), the chip says so rather than spinning on "Syncing".
@@ -423,6 +446,12 @@ internal sealed class DesktopSync : IDisposable
 
     private void Done(SyncResult result)
     {
+        NeedsRemovalConfirm = false;
+        if (engine is not null)
+        {
+            engine.AllowManyRemovals = false;
+        }
+
         LastSync = DateTimeOffset.Now;
         var text = string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_UpToDate, LastSync.Value.ToString("t", CultureInfo.CurrentCulture));
         if (result.Conflicts > 0)

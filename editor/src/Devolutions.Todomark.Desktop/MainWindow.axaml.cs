@@ -103,6 +103,7 @@ public partial class MainWindow : Window
         if (!Devolutions.Todomark.Views.TodoSettingsWindow.ExtraAppPages.Exists(static p => p.Name == SyncSettingsPage.Name))
         {
             Devolutions.Todomark.Views.TodoSettingsWindow.ExtraAppPages.Add(SyncSettingsPage.Create(this.sync, this.settings));
+            Devolutions.Todomark.Views.TodoSettingsWindow.SyncOn = () => this.sync.IsOn;
         }
 
         this.sync.StatusChanged += this.ShowSyncStatus;
@@ -1048,8 +1049,7 @@ public partial class MainWindow : Window
             {
                 string path = this.sync.NewSheetPath(tab.SuggestedFileName);
                 SaveTextTo(path, tab.ViewModel.Text);
-                tab.AttachFile(path);
-                this.PersistOpenSheets();
+                this.GiveFile(tab, path);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -1111,6 +1111,23 @@ public partial class MainWindow : Window
         return true;
     }
 
+    // A new sheet now has its file: the tab follows it in place (caret, scroll and undo stay), unless that file is already
+    // open in another tab, which then takes over so two tabs never save over each other.
+    private void GiveFile(SheetTab tab, string path)
+    {
+        string full = Path.GetFullPath(path);
+        if (this.model.Tabs.Any(t => !ReferenceEquals(t, tab) && string.Equals(t.FilePath, full, StringComparison.OrdinalIgnoreCase)))
+        {
+            this.ReopenAsFile(tab, path);
+            return;
+        }
+
+        tab.AttachFile(path);
+        this.settings.AddRecent(full);
+        this.RefreshRecent();
+        this.PersistOpenSheets();
+    }
+
     // A sheet without a file saved to one: its tab is replaced by the file's, in the same place, pinned if it was.
     private void ReopenAsFile(SheetTab tab, string path)
     {
@@ -1162,6 +1179,37 @@ public partial class MainWindow : Window
             {
                 new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Move_Text, name, this.sync.Library), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
                 TodoDialogButtons.Row(move, copy, cancel),
+            },
+        };
+        _ = dialog.ShowDialog(this);
+        return result.Task;
+    }
+
+    // Most of the sync folder went missing at once: removing those sheets everywhere only on a clear yes.
+    private Task<bool> AskRemovals()
+    {
+        TaskCompletionSource<bool> result = new();
+        Window dialog = new()
+        {
+            Title = WindowStrings.Removals_Title,
+            Width = 460,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        Button keep = new() { Content = WindowStrings.Removals_Keep, IsDefault = true, IsCancel = true };
+        Button remove = new() { Content = WindowStrings.Removals_Remove };
+        keep.Click += (_, _) => dialog.Close();
+        remove.Click += (_, _) => { result.TrySetResult(true); dialog.Close(); };
+        dialog.Closed += (_, _) => result.TrySetResult(false);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 16,
+            Children =
+            {
+                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, WindowStrings.Removals_Text, this.sync.Library), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap },
+                TodoDialogButtons.Row(keep, remove),
             },
         };
         _ = dialog.ShowDialog(this);
@@ -2095,8 +2143,7 @@ public partial class MainWindow : Window
             SaveTextTo(path, tab.ViewModel.Text);
             if (tab.Store == null)
             {
-                tab.AttachFile(path);
-                this.PersistOpenSheets();
+                this.GiveFile(tab, path);
             }
             else
             {
@@ -2180,7 +2227,14 @@ public partial class MainWindow : Window
 
     private async void OnSyncChip(object? sender, RoutedEventArgs e)
     {
-        if (this.sync.State == SyncChipState.Error)
+        if (this.sync.NeedsRemovalConfirm)
+        {
+            if (await this.AskRemovals())
+            {
+                this.sync.ConfirmRemovals();
+            }
+        }
+        else if (this.sync.State == SyncChipState.Error)
         {
             await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this, SyncSettingsPage.Name);
         }

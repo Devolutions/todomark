@@ -69,6 +69,9 @@ public interface ISyncProvider
 public class SyncException : Exception
 {
     public SyncException(string message, Exception? inner = null) : base(message, inner) { }
+
+    // Most of the library missing locally: the user is asked before removals go out.
+    public bool ManyRemovals { get; init; }
 }
 
 // Another device wrote first.

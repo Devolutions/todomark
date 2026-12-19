@@ -145,6 +145,18 @@ public sealed class DesktopSettings
         }
     }
 
+    // A sheet renamed or moved: Recent files and its view settings follow it.
+    public void ReplacePath(string oldPath, string newPath)
+    {
+        int index = this.RecentFiles.FindIndex(p => string.Equals(p, oldPath, StringComparison.OrdinalIgnoreCase));
+        this.RecentFiles.RemoveAll(p => string.Equals(p, oldPath, StringComparison.OrdinalIgnoreCase) || string.Equals(p, newPath, StringComparison.OrdinalIgnoreCase));
+        this.RecentFiles.Insert(index >= 0 ? Math.Min(index, this.RecentFiles.Count) : 0, newPath);
+        if (this.Sheets.Remove(oldPath, out SheetState? state))
+        {
+            this.Sheets[newPath] = state;
+        }
+    }
+
     public void AddRecent(string path)
     {
         this.RecentFiles.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));

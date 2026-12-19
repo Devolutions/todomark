@@ -42,6 +42,15 @@ public sealed class TodoLinkRewriterTests
     }
 
     [Fact]
+    public void AFullPathLinkStaysAFullPathAndOddLinksAreLeftAlone()
+    {
+        string full = P("plans.todomark").Replace('\\', '/');
+        string text = "[[" + full + "]] [[bad\0name]]";
+        string result = TodoLinkRewriter.Rewrite(text, P("a.todomark"), P("a.todomark"), [(P("plans.todomark"), P("roadmap.todomark"))]);
+        Assert.Equal("[[" + P("roadmap.todomark").Replace('\\', '/') + "]] [[bad\0name]]", result);
+    }
+
+    [Fact]
     public void UnrelatedTextIsReturnedAsItWas()
     {
         string text = "[ ] nothing to see [[https://example.com]] [[#^id]]";

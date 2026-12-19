@@ -54,6 +54,13 @@ public sealed class SyncEngine
     // The local folder's identity (its full path): the state belongs to one folder, and another starts afresh.
     public string? LibraryKey { get; init; }
 
+    // The user confirmed that most of the library was removed on purpose.
+    public bool AllowManyRemovals { get; set; }
+
+    // The file was saved (or created) after the listing this sync works from.
+    private bool ChangedSince(string path, LocalEntry? seen) =>
+        folder.Stat(path) is { } now && (seen is null || now.Size != seen.Size || now.LastWriteUtc != seen.LastWriteUtc);
+
     // Shared by every engine over the same state and folder, so two never sync at once.
     public SemaphoreSlim Gate { get; init; } = new(1, 1);
 
@@ -116,6 +123,14 @@ public sealed class SyncEngine
         // A document on the provider got there because a sheet links to it on some device: it comes down too.
         var remote = snapshot.Entries.Where(e => SyncPaths.IsSynced(e.Path) || SyncPaths.IsDocument(e.Path)).ToDictionary(e => e.Path, StringComparer.Ordinal);
         var local = await LocalAsync(state, remote, cancellationToken).ConfigureAwait(false);
+        // Most of the library gone at once is far likelier a drive not mounted or a folder emptied by another app than
+        // a choice: nothing is removed anywhere on that ground.
+        var missing = state.Files.Keys.Count(k => !local.ContainsKey(k) && remote.ContainsKey(k));
+        if (missing >= 5 && missing * 2 > state.Files.Count && !AllowManyRemovals)
+        {
+            throw new SyncException($"{missing} of the {state.Files.Count} synced files are missing from the library folder. Nothing was removed; if you removed them on purpose, sync again from Settings and confirm.") { ManyRemovals = true };
+        }
+
         var paths = new SortedSet<string>(StringComparer.Ordinal);
         paths.UnionWith(remote.Keys);
         paths.UnionWith(local.Keys);
@@ -231,6 +246,12 @@ public sealed class SyncEngine
                 else
                 {
                     var incoming = await provider.ReadAsync(there, cancellationToken).ConfigureAwait(false);
+                    if (ChangedSince(path, here))
+                    {
+                        // Saved while this sync ran: the next sync merges it instead of writing over it.
+                        continue;
+                    }
+
                     await folder.WriteAsync(path, incoming, cancellationToken).ConfigureAwait(false);
                     pulled.Add(path);
                     agreed[path] = (incoming, there);
@@ -261,6 +282,11 @@ public sealed class SyncEngine
             {
                 var baseContent = store.ReadBase(path);
                 var result = TextMerge.Merge(baseContent, content, theirs, device);
+                if (ChangedSince(path, here))
+                {
+                    continue;
+                }
+
                 conflicts += result.Conflicts;
                 await folder.WriteAsync(path, result.Content, cancellationToken).ConfigureAwait(false);
                 changes.Add(new SyncChange(path, result.Content));

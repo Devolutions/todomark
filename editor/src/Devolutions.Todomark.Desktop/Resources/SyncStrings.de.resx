@@ -33,7 +33,7 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>Pausiert</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Sync-Problem</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Klicken, um jetzt zu synchronisieren oder zu sehen, was Sie erwartet.</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Klicken, um jetzt zu synchronisieren oder zu sehen, was Ihre Aufmerksamkeit braucht.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>Synchronisierungsstatus</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>Der freigegebene Ordner darf nicht der Bibliotheksordner sein oder darin liegen.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Schreiben Sie das Repository als Besitzer/Name.</value></data>
@@ -69,15 +69,15 @@
   <data name="Setup_Back" xml:space="preserve"><value>Zurück</value></data>
   <data name="Setup_Next" xml:space="preserve"><value>Weiter</value></data>
   <data name="Setup_Repo_Title" xml:space="preserve"><value>Ein privates Repository anlegen</value></data>
-  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Formular: Klicken Sie auf Create repository. Kopieren Sie dann den Namen hierher, etwa sie/todomark-library. Schon eines vorhanden? Geben Sie seinen Namen ein.</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Formular: Klicken Sie unten auf die grüne Schaltfläche (Create repository). Kopieren Sie dann den Namen hierher, etwa sie/todomark-library. Schon eines vorhanden? Geben Sie seinen Namen ein.</value></data>
   <data name="Setup_Token_Title" xml:space="preserve"><value>Todomark einen Schlüssel dafür geben</value></data>
-  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub öffnet sich mit vorausgefülltem Schlüssel. Wählen Sie unter Repository access Only select repositories und Ihr Repository, klicken Sie auf Generate token und fügen Sie ihn hier ein.</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub öffnet sich mit vorausgefülltem Schlüssel. Wählen Sie im Abschnitt zum Repository-Zugriff (Repository access) nur ausgewählte Repositorys und Ihres, klicken Sie dann unten auf die grüne Schaltfläche (Generate token) und fügen Sie den Schlüssel hier ein.</value></data>
   <data name="Setup_Token_Kept" xml:space="preserve"><value>Er gilt ein Jahr und bleibt auf diesem Computer verschlüsselt. Todomark sagt Ihnen, wann ein neuer fällig ist.</value></data>
   <data name="Setup_Shared_Title" xml:space="preserve"><value>Den freigegebenen Ordner wählen</value></data>
   <data name="Setup_Shared_Help" xml:space="preserve"><value>Ein Ordner, den Ihr Cloud-Speicher oder NAS abgleicht, etwa Dropbox\Todomark. Jedes Gerät zeigt auf denselben.</value></data>
   <data name="Setup_Local_Title" xml:space="preserve"><value>Wählen, was synchronisiert wird</value></data>
   <data name="Setup_Local_Help" xml:space="preserve"><value>Listen in diesem Ordner und seinen Unterordnern werden synchronisiert. Andere bleiben auf diesem Computer; verschieben Sie eine über das Menü ihres Tabs.</value></data>
-  <data name="Setup_Every_Desc" xml:space="preserve"><value>Jede Liste wird Ende-zu-Ende verschlüsselt, Namen inklusive, sofern ihr Kopf nichts anderes sagt.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Jede Liste wird Ende-zu-Ende verschlüsselt, Namen inklusive, sofern die Liste selbst nichts anderes festlegt.</value></data>
   <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Wählen Sie den Ordner dieses Computers, der synchronisiert wird.</value></data>
   <data name="Connected_GitHub" xml:space="preserve"><value>GitHub: {0}</value></data>
   <data name="Connected_Shared" xml:space="preserve"><value>Freigegebener Ordner: {0}</value></data>

@@ -234,7 +234,7 @@
   <data name="Font_Default" xml:space="preserve"><value>Monospace (default)</value></data>
   <data name="Page_Tray_Mac" xml:space="preserve"><value>Menu bar</value></data>
   <data name="Files_Encrypt_Name" xml:space="preserve"><value>Encrypt when synced</value></data>
-  <data name="Files_Encrypt_Desc" xml:space="preserve"><value>With sync on, an encrypted sheet, its images and the files it links to leave this computer only as ciphertext. Off keeps it readable on GitHub or in the shared folder, for an agent working there.</value></data>
+  <data name="Files_Encrypt_Desc" xml:space="preserve"><value>With sync on, an encrypted sheet, its images and the files it links to leave this device only encrypted. Off keeps it readable on GitHub or in the shared folder, for example for an AI assistant or a tool working there.</value></data>
   <data name="Files_Encrypt_Default" xml:space="preserve"><value>Library&apos;s choice</value></data>
   <data name="Files_Encrypt_On" xml:space="preserve"><value>Encrypt</value></data>
   <data name="Files_Encrypt_Off" xml:space="preserve"><value>Readable</value></data>

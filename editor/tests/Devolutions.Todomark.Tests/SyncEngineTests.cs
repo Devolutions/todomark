@@ -41,6 +41,31 @@ public sealed class SyncEngineTests : IDisposable
     }
 
     [Fact]
+    public async Task ALibraryThatEmptiedAtOnceRemovesNothingUntilConfirmed()
+    {
+        var remote = new MemoryProvider();
+        var laptop = NewDevice("laptop", remote);
+        for (var i = 0; i < 6; i++)
+        {
+            laptop.Write($"s{i}.todomark", $"[ ] task {i}\n");
+        }
+
+        await laptop.Engine.SyncAsync(TestContext.Current.CancellationToken);
+        for (var i = 0; i < 6; i++)
+        {
+            laptop.Delete($"s{i}.todomark");
+        }
+
+        var error = await Assert.ThrowsAsync<SyncException>(() => laptop.Engine.SyncAsync(TestContext.Current.CancellationToken));
+        Assert.True(error.ManyRemovals);
+        Assert.True(remote.Has("s0.todomark") && remote.Has("s5.todomark"));
+
+        laptop.Engine.AllowManyRemovals = true;
+        await laptop.Engine.SyncAsync(TestContext.Current.CancellationToken);
+        Assert.False(remote.Has("s0.todomark") || remote.Has("s5.todomark"));
+    }
+
+    [Fact]
     public async Task FirstSyncUploadsTheLibraryAndAnotherDevicePullsIt()
     {
         var remote = new MemoryProvider();

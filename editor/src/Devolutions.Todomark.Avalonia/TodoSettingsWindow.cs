@@ -69,6 +69,9 @@ public sealed class TodoSettingsWindow : Window
     // PageRow, PageScope and PageNote, so it looks like the other pages and its rows show up in the search.
     public static List<TodoSettingsPage> ExtraAppPages { get; } = [];
 
+    // Whether the host syncs sheets: the encryption choice is shown only then, as it means nothing otherwise.
+    public static Func<bool> SyncOn { get; set; } = static () => false;
+
     private static readonly FontFamily Mono = new(TodoAppearance.DefaultFont);
 
     private readonly List<string> original;
@@ -514,7 +517,11 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.ImagesRow());
         p.Children.Add(this.TextRow(TodoSettings.Archive, SettingsStrings.Files_Archive_Name, SettingsStrings.Files_Archive_Desc, mono: true, placeholder: SettingsStrings.Files_Archive_Placeholder));
         p.Children.Add(this.ChoiceRow(TodoSettings.ArchiveAfter, SettingsStrings.Files_After_Name, SettingsStrings.Files_After_Desc, ("off", SettingsStrings.Option_Off), ("7d", SettingsStrings.Files_After_7), ("30d", SettingsStrings.Files_After_30)));
-        p.Children.Add(this.ChoiceRow(TodoSettings.SyncEncrypt, SettingsStrings.Files_Encrypt_Name, SettingsStrings.Files_Encrypt_Desc, ("default", SettingsStrings.Files_Encrypt_Default), ("on", SettingsStrings.Files_Encrypt_On), ("off", SettingsStrings.Files_Encrypt_Off)));
+        if (SyncOn())
+        {
+            p.Children.Add(this.ChoiceRow(TodoSettings.SyncEncrypt, SettingsStrings.Files_Encrypt_Name, SettingsStrings.Files_Encrypt_Desc, ("default", SettingsStrings.Files_Encrypt_Default), ("on", SettingsStrings.Files_Encrypt_On), ("off", SettingsStrings.Files_Encrypt_Off)));
+        }
+
         return p;
     }
 

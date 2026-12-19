@@ -33,7 +33,7 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>Paused</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Sync problem</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Click to sync now, or to see what needs you.</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Click to sync now, or to see what needs your attention.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>Sync status</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>The shared folder can&apos;t be the library folder or inside it.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Write the repository as owner/name.</value></data>
@@ -69,15 +69,15 @@
   <data name="Setup_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Setup_Next" xml:space="preserve"><value>Next</value></data>
   <data name="Setup_Repo_Title" xml:space="preserve"><value>Make a private repository</value></data>
-  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub opens with the form filled in: click Create repository. Then copy its name here, such as you/todomark-library. Already have one? Just type its name.</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub opens with the form filled in: click the green button at the bottom (Create repository). Then copy its name here, such as you/todomark-library. Already have one? Just type its name.</value></data>
   <data name="Setup_Token_Title" xml:space="preserve"><value>Give Todomark a key to it</value></data>
-  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub opens with the key filled in. Under Repository access choose Only select repositories and pick your repository, then click Generate token and paste it here.</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub opens with the key filled in. In the repository access section, choose only selected repositories and pick yours, then click the green button at the bottom (Generate token) and paste the key here.</value></data>
   <data name="Setup_Token_Kept" xml:space="preserve"><value>It lasts a year and stays encrypted on this computer. Todomark tells you when to make a new one.</value></data>
   <data name="Setup_Shared_Title" xml:space="preserve"><value>Pick the shared folder</value></data>
   <data name="Setup_Shared_Help" xml:space="preserve"><value>A folder your cloud drive or NAS keeps in step, such as Dropbox\Todomark. Every device points to the same one.</value></data>
   <data name="Setup_Local_Title" xml:space="preserve"><value>Choose what syncs</value></data>
   <data name="Setup_Local_Help" xml:space="preserve"><value>Sheets in this folder sync, and those in its subfolders. Sheets elsewhere stay on this computer; move one in from its tab menu.</value></data>
-  <data name="Setup_Every_Desc" xml:space="preserve"><value>Every sheet is encrypted end to end, names included, unless its header says otherwise.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Every sheet is encrypted end to end, names included, unless the sheet itself says otherwise.</value></data>
   <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Choose the folder of this computer that syncs.</value></data>
   <data name="Connected_GitHub" xml:space="preserve"><value>GitHub: {0}</value></data>
   <data name="Connected_Shared" xml:space="preserve"><value>Shared folder: {0}</value></data>

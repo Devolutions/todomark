@@ -31,14 +31,25 @@ public static partial class TodoLinkRewriter
             }
 
             int start = inner.IndexOf(file, StringComparison.Ordinal);
-            string target = Path.GetFullPath(Path.Combine(oldFolder, file));
+            string target;
+            try
+            {
+                target = Path.GetFullPath(Path.Combine(oldFolder, file));
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                // Not a path this system can read: the link stays as written.
+                return match.Value;
+            }
+
             string? moved = Map(target, moves);
-            if (moved is null && !sheetMoved)
+            if (moved is null && (!sheetMoved || Path.IsPathRooted(file)))
             {
                 return match.Value;
             }
 
-            string reference = Path.GetRelativePath(newFolder, moved ?? target).Replace('\\', '/');
+            // A link written as a full path stays one.
+            string reference = (Path.IsPathRooted(file) ? moved ?? target : Path.GetRelativePath(newFolder, moved ?? target)).Replace('\\', '/');
             return "[[" + inner[..start] + reference + inner[(start + file.Length)..] + "]]";
         });
     }

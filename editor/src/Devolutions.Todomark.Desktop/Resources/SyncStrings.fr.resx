@@ -33,7 +33,7 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Hors ligne</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>En pause</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Problème de synchro</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Cliquez pour synchroniser maintenant, ou pour voir ce qui vous attend.</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Cliquez pour synchroniser maintenant, ou pour voir ce qui demande votre attention.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>État de la synchronisation</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>Le dossier partagé ne peut pas être le dossier de bibliothèque ni s&apos;y trouver.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Écrivez le dépôt sous la forme propriétaire/nom.</value></data>
@@ -69,15 +69,15 @@
   <data name="Setup_Back" xml:space="preserve"><value>Précédent</value></data>
   <data name="Setup_Next" xml:space="preserve"><value>Suivant</value></data>
   <data name="Setup_Repo_Title" xml:space="preserve"><value>Créez un dépôt privé</value></data>
-  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub s&apos;ouvre avec le formulaire rempli : cliquez sur Create repository. Copiez ensuite son nom ici, par exemple vous/todomark-library. Vous en avez déjà un ? Tapez son nom.</value></data>
+  <data name="Setup_Repo_Help" xml:space="preserve"><value>GitHub s&apos;ouvre avec le formulaire rempli : cliquez sur le bouton vert en bas (Create repository, ou Créer le dépôt). Copiez ensuite son nom ici, par exemple vous/todomark-library. Vous en avez déjà un ? Saisissez son nom.</value></data>
   <data name="Setup_Token_Title" xml:space="preserve"><value>Donnez à Todomark une clé pour ce dépôt</value></data>
-  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub s&apos;ouvre avec la clé préremplie. Sous Repository access, choisissez Only select repositories et votre dépôt, puis cliquez sur Generate token et collez-la ici.</value></data>
+  <data name="Setup_Token_Help" xml:space="preserve"><value>GitHub s&apos;ouvre avec la clé préremplie. Dans la section d&apos;accès aux dépôts (Repository access), choisissez uniquement certains dépôts et le vôtre, puis cliquez sur le bouton vert en bas (Generate token) et collez la clé ici.</value></data>
   <data name="Setup_Token_Kept" xml:space="preserve"><value>Elle dure un an et reste chiffrée sur cet ordinateur. Todomark vous dira quand en créer une nouvelle.</value></data>
   <data name="Setup_Shared_Title" xml:space="preserve"><value>Choisissez le dossier partagé</value></data>
   <data name="Setup_Shared_Help" xml:space="preserve"><value>Un dossier que votre stockage en ligne ou NAS synchronise, par exemple Dropbox\Todomark. Chaque appareil pointe vers le même.</value></data>
   <data name="Setup_Local_Title" xml:space="preserve"><value>Choisissez ce qui se synchronise</value></data>
   <data name="Setup_Local_Help" xml:space="preserve"><value>Les feuilles de ce dossier et de ses sous-dossiers se synchronisent. Les autres restent sur cet ordinateur ; déplacez-en une depuis le menu de son onglet.</value></data>
-  <data name="Setup_Every_Desc" xml:space="preserve"><value>Chaque feuille est chiffrée de bout en bout, noms compris, sauf si son en-tête dit autrement.</value></data>
+  <data name="Setup_Every_Desc" xml:space="preserve"><value>Chaque feuille est chiffrée de bout en bout, noms compris, sauf si la feuille elle-même dit autrement.</value></data>
   <data name="Error_NoLibraryChosen" xml:space="preserve"><value>Choisissez le dossier de cet ordinateur qui se synchronise.</value></data>
   <data name="Connected_GitHub" xml:space="preserve"><value>GitHub : {0}</value></data>
   <data name="Connected_Shared" xml:space="preserve"><value>Dossier partagé : {0}</value></data>

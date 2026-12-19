@@ -185,7 +185,7 @@
   <data name="Tab_MoveToSync" xml:space="preserve"><value>In den Sync-Ordner verschieben</value></data>
   <data name="Tab_Tip_Synced" xml:space="preserve"><value>Synchronisiert mit {0}</value></data>
   <data name="Tab_Tip_Encrypted" xml:space="preserve"><value>(verschlüsselt)</value></data>
-  <data name="Move_Text" xml:space="preserve"><value>{0} nach {1} verschieben oder dorthin kopieren und das Original behalten? Der Tab öffnet die synchronisierte.</value></data>
+  <data name="Move_Text" xml:space="preserve"><value>{0} nach {1} verschieben, oder dorthin kopieren und das Original behalten? In beiden Fällen öffnet der Tab danach die Datei im Sync-Ordner.</value></data>
   <data name="Move_Move" xml:space="preserve"><value>Verschieben</value></data>
   <data name="Move_Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="Tab_SaveToSync" xml:space="preserve"><value>Im Sync-Ordner speichern</value></data>
@@ -193,9 +193,15 @@
   <data name="Tab_Tip_NewNotSynced" xml:space="preserve"><value>Nicht synchronisiert, bis sie im Sync-Ordner gespeichert ist</value></data>
   <data name="Tab_Rename" xml:space="preserve"><value>Umbenennen</value></data>
   <data name="Rename_Name" xml:space="preserve"><value>Neuer Name</value></data>
-  <data name="Rename_Invalid" xml:space="preserve"><value>Ein Dateiname darf diese Zeichen nicht enthalten: \ / : * ? &quot; &lt; &gt;</value></data>
+  <data name="Rename_Invalid" xml:space="preserve"><value>Ein Listenname darf diese Zeichen nicht enthalten: \ / : * ? &quot; &lt; &gt; und nicht mit einem Punkt oder Leerzeichen enden.</value></data>
   <data name="Rename_Taken" xml:space="preserve"><value>{0} gibt es in diesem Ordner schon. Wählen Sie einen anderen Namen.</value></data>
   <data name="Rename_Done" xml:space="preserve"><value>Umbenannt in {0}</value></data>
   <data name="Rename_DoneLinks" xml:space="preserve"><value>Umbenannt in {0}; Links in {1} offenen Listen angepasst</value></data>
   <data name="Move_DoneLinks" xml:space="preserve"><value>Links in {0} offenen Listen angepasst</value></data>
+  <data name="Rename_DoneLinks_One" xml:space="preserve"><value>Umbenannt in {0}; Links in 1 offenen Liste angepasst</value></data>
+  <data name="Move_DoneLinks_One" xml:space="preserve"><value>Links in 1 offenen Liste angepasst</value></data>
+  <data name="Removals_Title" xml:space="preserve"><value>Listen fehlen im Sync-Ordner</value></data>
+  <data name="Removals_Text" xml:space="preserve"><value>Die meisten synchronisierten Listen fehlen in {0}. Meist ist ein Laufwerk nicht verbunden oder eine andere App hat den Ordner geleert, daher wurde nichts entfernt. Wenn Sie sie absichtlich gelöscht haben, können sie überall entfernt werden: auf GitHub oder im freigegebenen Ordner und auf Ihren anderen Geräten.</value></data>
+  <data name="Removals_Keep" xml:space="preserve"><value>Behalten</value></data>
+  <data name="Removals_Remove" xml:space="preserve"><value>Überall entfernen</value></data>
 </root>

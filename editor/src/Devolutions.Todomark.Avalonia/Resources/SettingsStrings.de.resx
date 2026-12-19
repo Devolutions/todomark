@@ -234,7 +234,7 @@
   <data name="Font_Default" xml:space="preserve"><value>Festbreite (Standard)</value></data>
   <data name="Page_Tray_Mac" xml:space="preserve"><value>Menüleiste</value></data>
   <data name="Files_Encrypt_Name" xml:space="preserve"><value>Beim Synchronisieren verschlüsseln</value></data>
-  <data name="Files_Encrypt_Desc" xml:space="preserve"><value>Mit Synchronisierung verlassen eine verschlüsselte Liste, ihre Bilder und die verlinkten Dateien diesen Computer nur verschlüsselt. Aus: Sie bleibt auf GitHub oder im freigegebenen Ordner lesbar, etwa für einen Agenten, der dort arbeitet.</value></data>
+  <data name="Files_Encrypt_Desc" xml:space="preserve"><value>Mit Synchronisierung verlassen eine verschlüsselte Liste, ihre Bilder und die verlinkten Dateien dieses Gerät nur verschlüsselt. Ist das Verschlüsseln aus, bleibt die Liste auf GitHub oder im freigegebenen Ordner lesbar, etwa für einen KI-Assistenten oder ein Tool, das dort arbeitet.</value></data>
   <data name="Files_Encrypt_Default" xml:space="preserve"><value>Wie die Bibliothek</value></data>
   <data name="Files_Encrypt_On" xml:space="preserve"><value>Verschlüsseln</value></data>
   <data name="Files_Encrypt_Off" xml:space="preserve"><value>Lesbar</value></data>

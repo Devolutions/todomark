@@ -125,8 +125,7 @@ public partial class MainWindow
                 {
                     string path = this.sync.NewSheetPath(tab.SuggestedFileName);
                     SaveTextTo(path, tab.ViewModel.Text);
-                    tab.AttachFile(path);
-                    this.PersistOpenSheets();
+                    this.GiveFile(tab, path);
                     this.sync.SyncNow();
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -161,10 +160,20 @@ public partial class MainWindow
                     ];
                     tab.AttachFile(target);
                     int others = this.FollowLinks(tab, outside, target, moves, copy);
+                    if (copy)
+                    {
+                        this.settings.AddRecent(target);
+                    }
+                    else
+                    {
+                        this.settings.ReplacePath(outside, target);
+                    }
+
+                    this.RefreshRecent();
                     this.PersistOpenSheets();
                     if (others > 0)
                     {
-                        tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, WindowStrings.Move_DoneLinks, others);
+                        tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, others == 1 ? WindowStrings.Move_DoneLinks_One : WindowStrings.Move_DoneLinks, others);
                     }
 
                     this.sync.SyncNow();
@@ -178,7 +187,7 @@ public partial class MainWindow
         }
 
         menu.Items.Add(new Separator());
-        MenuItem rename = new() { Header = WindowStrings.Tab_Rename, IsEnabled = tab.FilePath != null, Icon = new TodoIcon { Kind = "edit" } };
+        MenuItem rename = new() { Header = WindowStrings.Tab_Rename, IsEnabled = tab.FilePath != null && !tab.HasConflict, Icon = new TodoIcon { Kind = "edit" } };
         rename.Click += async (_, _) => await this.RenameSheet(tab);
         menu.Items.Add(rename);
         MenuItem copyPath = new() { Header = WindowStrings.Tab_CopyPath, IsEnabled = tab.FilePath != null };
@@ -201,7 +210,7 @@ public partial class MainWindow
     // caret, scroll and undo stay. A name already taken in the folder is refused rather than overwritten.
     private async Task RenameSheet(SheetTab tab)
     {
-        if (tab.FilePath is not { } path)
+        if (tab.FilePath is not { } path || tab.HasConflict)
         {
             return;
         }
@@ -209,13 +218,26 @@ public partial class MainWindow
         string folder = Path.GetDirectoryName(path)!;
         string extension = Path.GetExtension(path);
         string stem = Path.GetFileNameWithoutExtension(path);
-        if (await this.AskName(stem) is not { } name || name == stem)
+        if (await this.AskName(stem) is not { } name)
+        {
+            return;
+        }
+
+        // "roadmap.todomark" typed in full: the extension stays the sheet's own.
+        name = name.Trim();
+        if (TodoLinks.Extensions.FirstOrDefault(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase)) is { } typed)
+        {
+            name = name[..^typed.Length];
+        }
+
+        if (name.Length == 0 || name == stem)
         {
             return;
         }
 
         string target = Path.Combine(folder, name + extension);
-        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        // Windows drops a trailing dot or space without a word, which would give another name than the one asked.
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.EndsWith('.') || name.EndsWith(' '))
         {
             this.ShowMessage(WindowStrings.Tab_Rename, WindowStrings.Rename_Invalid);
             return;
@@ -230,22 +252,32 @@ public partial class MainWindow
 
         try
         {
-            tab.SaveNow();
+            // Unsaved edits stay unsaved when autosave is off: the file moves as it is on disk, the tab stays marked.
+            tab.SaveIfAutosave();
             File.Move(path, target);
             string assets = Path.Combine(folder, stem + ".assets");
             string assetsTarget = Path.Combine(folder, name + ".assets");
             List<(string Old, string New)> moves = [(path, target)];
-            if (Directory.Exists(assets) && !Directory.Exists(assetsTarget))
+            bool caseOnly = string.Equals(assets, assetsTarget, StringComparison.OrdinalIgnoreCase);
+            if (Directory.Exists(assets) && (caseOnly || !Directory.Exists(assetsTarget)))
             {
-                Directory.Move(assets, assetsTarget);
+                // A change of case alone goes through another name, or the file system sees nothing to do.
+                string through = caseOnly ? assets + ".renaming" : assets;
+                if (caseOnly)
+                {
+                    Directory.Move(assets, through);
+                }
+
+                Directory.Move(through, assetsTarget);
                 moves.Add((assets, assetsTarget));
             }
 
             tab.AttachFile(target);
             int others = this.FollowLinks(tab, path, target, moves, copied: false);
+            this.settings.ReplacePath(path, target);
             this.PersistOpenSheets();
             this.RefreshRecent();
-            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, others == 0 ? WindowStrings.Rename_Done : WindowStrings.Rename_DoneLinks, name + extension, others);
+            tab.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, others switch { 0 => WindowStrings.Rename_Done, 1 => WindowStrings.Rename_DoneLinks_One, _ => WindowStrings.Rename_DoneLinks }, name + extension, others);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -262,7 +294,7 @@ public partial class MainWindow
         if (own != moved.ViewModel.Text)
         {
             moved.View.ReplaceText(own);
-            moved.SaveNow();
+            moved.SaveIfAutosave();
         }
 
         if (copied)
