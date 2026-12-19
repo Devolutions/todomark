@@ -188,4 +188,7 @@
   <data name="Move_Text" xml:space="preserve"><value>Move {0} into {1}, or copy it there and keep the original where it is? The tab opens the synced one.</value></data>
   <data name="Move_Move" xml:space="preserve"><value>Move</value></data>
   <data name="Move_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Tab_SaveToSync" xml:space="preserve"><value>Save to sync folder</value></data>
+  <data name="Tab_Tip_NewSyncs" xml:space="preserve"><value>Saved to the sync folder when you leave it</value></data>
+  <data name="Tab_Tip_NewNotSynced" xml:space="preserve"><value>Not synced until saved in the sync folder</value></data>
 </root>

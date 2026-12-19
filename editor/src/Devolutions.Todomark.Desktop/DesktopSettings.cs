@@ -106,6 +106,10 @@ public sealed class DesktopSettings
 
     public string? SyncDevice { get; set; }
 
+    // While sync is on, a new sheet is saved into the sync folder (named from its first heading) once you leave it, so it
+    // syncs too; off keeps new sheets as unsaved backups on this computer.
+    public bool SyncNewSheets { get; set; } = true;
+
     // Where the window was, in screen pixels for the position and DIPs for the size, so a restart puts it back.
     public WindowPlacement? Window { get; set; }
 

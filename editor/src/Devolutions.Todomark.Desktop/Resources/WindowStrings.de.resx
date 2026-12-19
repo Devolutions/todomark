@@ -188,4 +188,7 @@
   <data name="Move_Text" xml:space="preserve"><value>{0} nach {1} verschieben oder dorthin kopieren und das Original behalten? Der Tab öffnet die synchronisierte.</value></data>
   <data name="Move_Move" xml:space="preserve"><value>Verschieben</value></data>
   <data name="Move_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Tab_SaveToSync" xml:space="preserve"><value>Im Sync-Ordner speichern</value></data>
+  <data name="Tab_Tip_NewSyncs" xml:space="preserve"><value>Wird im Sync-Ordner gespeichert, wenn Sie sie verlassen</value></data>
+  <data name="Tab_Tip_NewNotSynced" xml:space="preserve"><value>Nicht synchronisiert, bis sie im Sync-Ordner gespeichert ist</value></data>
 </root>

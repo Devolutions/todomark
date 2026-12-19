@@ -93,4 +93,6 @@
   <data name="Chip_Tip_None" xml:space="preserve"><value>Noch wird nichts synchronisiert: {0} enthält keine Listen. Verschieben Sie eine über das Menü ihres Tabs.</value></data>
   <data name="Chip_Tip_One" xml:space="preserve"><value>1 Liste wird aus {1} mit {2} synchronisiert.</value></data>
   <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} Listen werden aus {1} mit {2} synchronisiert.</value></data>
+  <data name="Connected_NewSheets" xml:space="preserve"><value>Neue Listen synchronisieren</value></data>
+  <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>Eine neue Liste wird im synchronisierten Ordner gespeichert, sobald Sie sie verlassen, benannt nach ihrer ersten Überschrift.</value></data>
 </root>

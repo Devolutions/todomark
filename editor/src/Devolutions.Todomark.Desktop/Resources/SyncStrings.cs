@@ -186,6 +186,10 @@ public static class SyncStrings
 
     public static string Chip_Tip_Many => Get("Chip_Tip_Many");
 
+    public static string Connected_NewSheets => Get("Connected_NewSheets");
+
+    public static string Connected_NewSheets_Desc => Get("Connected_NewSheets_Desc");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

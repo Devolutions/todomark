@@ -93,4 +93,6 @@
   <data name="Chip_Tip_None" xml:space="preserve"><value>Nothing syncs yet: {0} has no sheets. Move one in from its tab menu.</value></data>
   <data name="Chip_Tip_One" xml:space="preserve"><value>1 sheet syncs from {1} with {2}.</value></data>
   <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} sheets sync from {1} with {2}.</value></data>
+  <data name="Connected_NewSheets" xml:space="preserve"><value>Sync new sheets</value></data>
+  <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>A new sheet is saved in the folder that syncs once you leave it, named from its first heading.</value></data>
 </root>

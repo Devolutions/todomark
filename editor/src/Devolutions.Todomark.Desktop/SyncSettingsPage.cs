@@ -84,6 +84,13 @@ internal static class SyncSettingsPage
         encryptionControls.Children.Add(encryption);
         encryptionControls.Children.Add(changeEncryption);
         connected.Children.Add(window.PageRow(SyncStrings.Encrypt_Name, SyncStrings.Connected_Encrypt_Desc, encryptionControls));
+        ToggleSwitch newSheets = new() { IsChecked = settings.SyncNewSheets, OnContent = null, OffContent = null, [AutomationProperties.NameProperty] = SyncStrings.Connected_NewSheets };
+        newSheets.IsCheckedChanged += (_, _) =>
+        {
+            settings.SyncNewSheets = newSheets.IsChecked == true;
+            settings.Save();
+        };
+        connected.Children.Add(window.PageRow(SyncStrings.Connected_NewSheets, SyncStrings.Connected_NewSheets_Desc, newSheets));
         connected.Children.Add(window.PageRow(SyncStrings.Device_Name, SyncStrings.Device_Desc, new TextBlock { Text = sync.Device, VerticalAlignment = VerticalAlignment.Center }));
 
         Button changeService = new() { Content = SyncStrings.Connected_Service };

@@ -221,6 +221,10 @@ public sealed class SheetTab : ObservableObject, IDisposable
             else
             {
                 lines.Add(WindowStrings.Sheet_NotSavedAnywhere);
+                if (SyncNote?.Invoke(null) is { } note)
+                {
+                    lines.Add(note);
+                }
             }
 
             if (this.IsDirty)
@@ -232,8 +236,8 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
     }
 
-    // Set by the window while sync is on: a sheet's sync line for its tooltip ("Synced with GitHub (me/notes)", or not).
-    public static Func<string, string?>? SyncNote { get; set; }
+    // Set by the window while sync is on: a sheet's sync line for its tooltip, given its path (null for a new sheet).
+    public static Func<string?, string?>? SyncNote { get; set; }
 
     // The name Save offers: the file's own, else the sheet's first heading ("# Release 2027.2" gives
     // "Release 2027.2.todomark"), else tasks.todomark.

@@ -188,4 +188,7 @@
   <data name="Move_Text" xml:space="preserve"><value>Déplacer {0} dans {1}, ou l&apos;y copier en gardant l&apos;original où il est ? L&apos;onglet ouvre celle qui se synchronise.</value></data>
   <data name="Move_Move" xml:space="preserve"><value>Déplacer</value></data>
   <data name="Move_Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Tab_SaveToSync" xml:space="preserve"><value>Enregistrer dans le dossier synchronisé</value></data>
+  <data name="Tab_Tip_NewSyncs" xml:space="preserve"><value>Enregistrée dans le dossier synchronisé quand vous la quittez</value></data>
+  <data name="Tab_Tip_NewNotSynced" xml:space="preserve"><value>Non synchronisée tant qu&apos;elle n&apos;est pas dans le dossier synchronisé</value></data>
 </root>

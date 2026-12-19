@@ -109,6 +109,23 @@ internal sealed class DesktopSync : IDisposable
         return target;
     }
 
+    // A free path at the top of the sync folder for a new sheet: "Plans.todomark", else "Plans (2).todomark".
+    public string NewSheetPath(string suggested)
+    {
+        Directory.CreateDirectory(Library);
+        var stem = Path.GetFileNameWithoutExtension(suggested);
+        var extension = Path.GetExtension(suggested);
+        var target = Path.Combine(Library, suggested);
+        for (var i = 2; File.Exists(target); i++)
+        {
+            target = Path.Combine(Library, $"{stem} ({i}){extension}");
+        }
+
+        return target;
+    }
+
+    public bool SavesNewSheets => IsOn && settings.SyncNewSheets;
+
     // Where the sheets go, for tooltips: "GitHub (owner/repo)" or "the shared folder D:\Dropbox\Todomark".
     public string Where => settings.SyncProvider == GitHubSyncProvider.Id
         ? string.Format(CultureInfo.CurrentCulture, SyncStrings.Where_GitHub, settings.SyncOptions.GetValueOrDefault("owner") + "/" + settings.SyncOptions.GetValueOrDefault("repository"))

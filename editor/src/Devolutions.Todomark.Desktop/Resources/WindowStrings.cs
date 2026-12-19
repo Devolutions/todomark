@@ -376,6 +376,12 @@ public static class WindowStrings
 
     public static string Move_Copy => Get("Move_Copy");
 
+    public static string Tab_SaveToSync => Get("Tab_SaveToSync");
+
+    public static string Tab_Tip_NewSyncs => Get("Tab_Tip_NewSyncs");
+
+    public static string Tab_Tip_NewNotSynced => Get("Tab_Tip_NewNotSynced");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

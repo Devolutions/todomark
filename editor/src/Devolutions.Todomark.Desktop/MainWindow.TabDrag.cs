@@ -115,6 +115,27 @@ public partial class MainWindow
             menu.Items.Add(encrypt);
         }
 
+        // A new sheet with no file yet: saved into the sync folder now, under the name Save would offer.
+        if (this.sync.IsOn && tab.Store == null)
+        {
+            MenuItem saveToSync = new() { Header = WindowStrings.Tab_SaveToSync, Icon = new TodoIcon { Kind = "reopen" } };
+            saveToSync.Click += (_, _) =>
+            {
+                try
+                {
+                    string path = this.sync.NewSheetPath(tab.SuggestedFileName);
+                    SaveTextTo(path, tab.ViewModel.Text);
+                    this.ReopenAsFile(tab, path);
+                    this.sync.SyncNow();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    this.ShowMessage(WindowStrings.Tab_SaveToSync, ex.Message);
+                }
+            };
+            menu.Items.Add(saveToSync);
+        }
+
         // A sheet outside the sync folder says so, with the way in: moved or copied with its pasted images (asked each
         // time), and the tab follows to the synced one.
         if (this.sync.IsOn && tab.FilePath is { } outside && !this.sync.InLibrary(outside))

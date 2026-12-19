@@ -139,6 +139,7 @@ public partial class MainWindow : Window
         this.Deactivated += (_, _) =>
         {
             this.SaveAll();
+            this.SaveNewSheetsToSync(includeActive: true);
             this.PersistOpenSheets();
         };
         this.RecentMenu.SubmenuOpened += (_, _) => this.FillRecentMenu();
@@ -967,7 +968,13 @@ public partial class MainWindow : Window
     private void Activate(SheetTab? tab)
     {
         this.model.ActiveTab?.SaveIfAutosave();
+        SheetTab? left = this.model.ActiveTab;
         this.model.ActiveTab = tab;
+        if (left is { Store: null } && left != tab)
+        {
+            Dispatcher.UIThread.Post(() => this.SaveNewSheetsToSync(includeActive: false), DispatcherPriority.Background);
+        }
+
         foreach (SheetTab t in this.model.Tabs)
         {
             t.View.IsVisible = ReferenceEquals(t, tab);
@@ -1022,6 +1029,32 @@ public partial class MainWindow : Window
         {
             tab.SaveIfAutosave();
             tab.WriteBackup();
+        }
+    }
+
+    // While sync is on (and the setting allows it), each new sheet with something typed in is saved into the sync
+    // folder under the name Save would offer, and its tab moves to that file, so it syncs like the others. The sheet
+    // being typed in waits until it is left, so the caret never jumps.
+    private void SaveNewSheetsToSync(bool includeActive)
+    {
+        if (!this.sync.SavesNewSheets)
+        {
+            return;
+        }
+
+        foreach (SheetTab tab in this.model.Tabs.Where(t => t.Store == null && t.IsDirty && !string.IsNullOrWhiteSpace(t.ViewModel.Text) && (includeActive || !t.IsActive)).ToList())
+        {
+            try
+            {
+                string path = this.sync.NewSheetPath(tab.SuggestedFileName);
+                SaveTextTo(path, tab.ViewModel.Text);
+                this.ReopenAsFile(tab, path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Kept as an unsaved backup, as before; tried again the next time.
+                tab.ViewModel.Status = ex.Message;
+            }
         }
     }
 
@@ -2110,7 +2143,8 @@ public partial class MainWindow : Window
         SheetTab.EncryptionRule = this.sync.IsOn ? this.sync.WillEncrypt : null;
         string where = this.sync.Where;
         SheetTab.SyncNote = this.sync.IsOn
-            ? path => this.sync.InLibrary(path) ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Tab_Tip_Synced, where) : WindowStrings.Tab_NotSynced
+            ? path => path is null ? (this.sync.SavesNewSheets ? WindowStrings.Tab_Tip_NewSyncs : WindowStrings.Tab_Tip_NewNotSynced)
+                : this.sync.InLibrary(path) ? string.Format(CultureInfo.CurrentCulture, WindowStrings.Tab_Tip_Synced, where) : WindowStrings.Tab_NotSynced
             : null;
         foreach (SheetTab tab in this.model.Tabs)
         {

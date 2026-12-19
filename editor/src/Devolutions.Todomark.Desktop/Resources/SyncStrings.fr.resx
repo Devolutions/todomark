@@ -93,4 +93,6 @@
   <data name="Chip_Tip_None" xml:space="preserve"><value>Rien ne se synchronise encore : {0} ne contient aucune feuille. Déplacez-en une depuis le menu de son onglet.</value></data>
   <data name="Chip_Tip_One" xml:space="preserve"><value>1 feuille se synchronise de {1} avec {2}.</value></data>
   <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} feuilles se synchronisent de {1} avec {2}.</value></data>
+  <data name="Connected_NewSheets" xml:space="preserve"><value>Synchroniser les nouvelles feuilles</value></data>
+  <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>Une nouvelle feuille est enregistrée dans le dossier synchronisé dès que vous la quittez, nommée d&apos;après son premier titre.</value></data>
 </root>
