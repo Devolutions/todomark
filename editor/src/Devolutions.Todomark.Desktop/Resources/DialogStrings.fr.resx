@@ -24,7 +24,7 @@
   <data name="Import_Format_Trello_Hint" xml:space="preserve"><value>Export JSON du tableau</value></data>
   <data name="Import_Format_ICal" xml:space="preserve"><value>Tâches iCalendar</value></data>
   <data name="Import_Format_Plain" xml:space="preserve"><value>Liste simple</value></data>
-  <data name="Import_Format_Plain_Hint" xml:space="preserve"><value>Copiée depuis Microsoft To Do, Rappels d'Apple, Things...</value></data>
+  <data name="Import_Format_Plain_Hint" xml:space="preserve"><value>Copiée depuis Microsoft To Do, Rappels d'Apple, Things…</value></data>
   <data name="Import_Picker_Title" xml:space="preserve"><value>Choisir un fichier à importer</value></data>
   <data name="Import_Picker_Filter" xml:space="preserve"><value>Tâches d'une autre application</value></data>
   <data name="Import_ReadError" xml:space="preserve"><value>Impossible de lire ce fichier&#160;: {0}</value></data>

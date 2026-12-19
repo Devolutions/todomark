@@ -35,9 +35,9 @@
   <data name="Update_Restart" xml:space="preserve"><value>Mettre à jour</value></data>
   <data name="Update_Download" xml:space="preserve"><value>Télécharger</value></data>
   <data name="Update_Restart_Tip" xml:space="preserve"><value>Télécharge et vérifie la nouvelle version, enregistre vos feuilles, puis redémarre Todomark</value></data>
-  <data name="Update_Downloading" xml:space="preserve"><value>Téléchargement de Todomark {0}...</value></data>
-  <data name="Update_DownloadingPercent" xml:space="preserve"><value>Téléchargement de Todomark {0}... {1}&#160;%</value></data>
-  <data name="Update_Installing" xml:space="preserve"><value>Installation de Todomark {0}...</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Téléchargement de Todomark {0}…</value></data>
+  <data name="Update_DownloadingPercent" xml:space="preserve"><value>Téléchargement de Todomark {0}… {1}&#160;%</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Installation de Todomark {0}…</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>Todomark {0} n'a pas pu être installé d'ici : {1}. Téléchargez-le plutôt.</value></data>
   <data name="Update_Failed_Unexpected" xml:space="preserve"><value>erreur inattendue</value></data>
   <data name="Tab_Pinned_Status" xml:space="preserve"><value>Cette feuille est épinglée : faites un clic droit sur son onglet et choisissez Détacher pour la fermer</value></data>

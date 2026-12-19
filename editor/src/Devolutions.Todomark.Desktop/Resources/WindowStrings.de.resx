@@ -35,9 +35,9 @@
   <data name="Update_Restart" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Update_Download" xml:space="preserve"><value>Herunterladen</value></data>
   <data name="Update_Restart_Tip" xml:space="preserve"><value>Lädt die neue Version herunter und prüft sie, speichert Ihre Blätter und startet Todomark dann neu</value></data>
-  <data name="Update_Downloading" xml:space="preserve"><value>Todomark {0} wird heruntergeladen...</value></data>
-  <data name="Update_DownloadingPercent" xml:space="preserve"><value>Todomark {0} wird heruntergeladen... {1} %</value></data>
-  <data name="Update_Installing" xml:space="preserve"><value>Todomark {0} wird installiert...</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Todomark {0} wird heruntergeladen…</value></data>
+  <data name="Update_DownloadingPercent" xml:space="preserve"><value>Todomark {0} wird heruntergeladen… {1} %</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Todomark {0} wird installiert…</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>Todomark {0} konnte von hier aus nicht installiert werden: {1}. Laden Sie es stattdessen herunter.</value></data>
   <data name="Update_Failed_Unexpected" xml:space="preserve"><value>ein unerwarteter Fehler</value></data>
   <data name="Tab_Pinned_Status" xml:space="preserve"><value>Dieses Blatt ist angeheftet: Rechtsklick auf die Registerkarte und „Lösen“ wählen, um es zu schließen</value></data>

@@ -9,6 +9,20 @@
                 <ResourceInclude Source="avares://Todomark/Theme/Colors.System.axaml" />
                 <ResourceInclude Source="avares://Todomark/Theme/Colors.Paper.axaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Assets/logo.svg as shapes: a picture scaled down blurs, these stay sharp at any size. -->
+            <DrawingImage x:Key="Logo">
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#146EF5" Geometry="M94,64 H220 A30,30 0 0 1 250,94 V220 A30,30 0 0 1 220,250 H94 A30,30 0 0 1 64,220 V94 A30,30 0 0 1 94,64 Z" />
+                    <GeometryDrawing Brush="#146EF5" Geometry="M40,6 H174 A34,34 0 0 1 208,40 V174 A34,34 0 0 1 174,208 H40 A34,34 0 0 1 6,174 V40 A34,34 0 0 1 40,6 Z" />
+                    <GeometryDrawing Brush="#FFFFFF" Geometry="M40,28 H174 A12,12 0 0 1 186,40 V174 A12,12 0 0 1 174,186 H40 A12,12 0 0 1 28,174 V40 A12,12 0 0 1 40,28 Z" />
+                    <GeometryDrawing Geometry="M58,110 L93,145 L156,76">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#146EF5" Thickness="26" LineCap="Round" LineJoin="Round" />
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -22,6 +36,11 @@
         </FluentTheme>
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
         <StyleInclude Source="avares://Devolutions.Todomark.Avalonia/Theme/Todomark.axaml" />
+
+        <!-- Every window, ours or the toolkit's, shows Todomark's icon in its title bar and in the window switcher. -->
+        <Style Selector=":is(Window)">
+            <Setter Property="Icon" Value="/Assets/todo.ico" />
+        </Style>
     </Application.Styles>
 
     <TrayIcon.Icons>

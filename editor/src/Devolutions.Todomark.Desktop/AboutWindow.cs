@@ -70,7 +70,7 @@ public sealed class AboutWindow : Window
         Grid header = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(24, 24, 24, 20) };
         Image logo = new()
         {
-            Source = new Bitmap(AssetLoader.Open(new Uri("avares://Todomark/Assets/logo-64.png"))),
+            Source = Application.Current?.FindResource("Logo") as IImage,
             Width = 56,
             Height = 56,
             VerticalAlignment = VerticalAlignment.Top,

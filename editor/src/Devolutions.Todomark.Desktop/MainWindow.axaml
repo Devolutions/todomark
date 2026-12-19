@@ -89,7 +89,7 @@
                 <Button x:Name="AppMenuButton" Classes="ghost appmenu" Margin="8,0,4,0" Padding="8,6" VerticalAlignment="Center"
                         ToolTip.Tip="{x:Static res:MainStrings.Menu_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Menu_Automation}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Image Source="/Assets/logo-64.png" Width="20" Height="20" />
+                        <Image Source="{StaticResource Logo}" Width="20" Height="20" />
                         <TextBlock Text="Todomark" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource text-400}" VerticalAlignment="Center" />
                         <v:TodoIcon Kind="chevron" Width="12" Height="12" VerticalAlignment="Center" />
                     </StackPanel>
@@ -293,7 +293,7 @@
                     <StackPanel Spacing="22">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource fill-100}" BoxShadow="0 1 3 0 #14000000">
-                                <Image Source="/Assets/logo-64.png" Width="28" Height="28" />
+                                <Image Source="{StaticResource Logo}" Width="28" Height="28" />
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Todomark" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource text-brand}" />
