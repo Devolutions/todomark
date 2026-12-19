@@ -15,6 +15,7 @@ public class TodoKeyTextTests
     [InlineData("Strg+Mausrad", "⌘-Mausrad")]
     [InlineData("Ctrl+Enter", "⌘Enter")]
     [InlineData("Ctrl+Tab", "⌃Tab")]
+    [InlineData("Strg+H", "⌥⌘F")]
     [InlineData("Ctrl+Shift+1…6", "⇧⌘1…6")]
     public void ShortcutsTakeTheMacSigns(string text, string expected) => Assert.Equal(expected, TodoKeyText.ForMac(text));
 

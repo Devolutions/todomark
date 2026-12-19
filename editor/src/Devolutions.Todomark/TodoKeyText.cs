@@ -42,6 +42,12 @@ public static partial class TodoKeyText
             }
         }
 
+        // ⌘H hides the app on a Mac: Replace is on ⌥⌘F there.
+        if (key == "H" && command && !option && !shift)
+        {
+            return "⌥⌘F";
+        }
+
         // The order macOS writes them in its own menus.
         StringBuilder signs = new();
         signs.Append(control ? "⌃" : string.Empty).Append(option ? "⌥" : string.Empty).Append(shift ? "⇧" : string.Empty).Append(command ? "⌘" : string.Empty);

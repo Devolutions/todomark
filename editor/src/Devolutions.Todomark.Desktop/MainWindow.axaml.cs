@@ -347,11 +347,12 @@ public partial class MainWindow : Window
             e.Cancel = true;
             this.Hide();
         }
-        else if (!this.exiting && this.model.Tabs.Any(static t => t.NeedsSaveBeforeExit))
+        else if (!this.exiting)
         {
-            // Really quitting with edits that would be lost: ask first, then exit.
+            // Not kept in the tray: closing the window quits, asking first about edits that would be lost. Left running
+            // with no window, the app would have nothing to bring it back where no tray icon shows.
             e.Cancel = true;
-            this.ExitApp();
+            Dispatcher.UIThread.Post(this.ExitApp);
         }
 
         base.OnClosing(e);
@@ -1435,9 +1436,18 @@ public partial class MainWindow : Window
     {
         RoutedEventArgs args = new();
         NativeMenuItem about = new(WindowStrings.Menu_About);
-        about.Click += (_, _) => this.OnAbout(null, args);
+        // The menu stays while the window is hidden in the menu bar, and a dialog needs a window that shows to open over.
+        about.Click += (_, _) =>
+        {
+            this.ShowFromTray();
+            this.OnAbout(null, args);
+        };
         NativeMenuItem settings = new(MainStrings.Menu_Settings) { Gesture = new KeyGesture(Avalonia.Input.Key.OemComma, KeyModifiers.Meta) };
-        settings.Click += (_, _) => this.OpenAppSettings();
+        settings.Click += (_, _) =>
+        {
+            this.ShowFromTray();
+            this.OpenAppSettings();
+        };
         return [about, new NativeMenuItemSeparator(), settings];
     }
 
@@ -1491,7 +1501,12 @@ public partial class MainWindow : Window
         if (change.Property == WindowStateProperty && this.MaximizeButton != null)
         {
             bool maximized = this.WindowState == WindowState.Maximized;
-            this.MaximizeButton.Content = maximized ? "" : "";
+            // Linux draws its own buttons: the glyph font is Windows'.
+            if (!OperatingSystem.IsLinux())
+            {
+                this.MaximizeButton.Content = maximized ? "" : "";
+            }
+
             global::Avalonia.Automation.AutomationProperties.SetName(this.MaximizeButton, maximized ? WindowStrings.Window_Restore : WindowStrings.Window_Maximize);
         }
     }
