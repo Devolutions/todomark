@@ -1,0 +1,357 @@
+namespace Devolutions.Todomark.Desktop;
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net.Http;
+using System.Net.NetworkInformation;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia.Threading;
+using Devolutions.Todomark.Desktop.Resources;
+using Devolutions.Todomark.Sync;
+using Devolutions.Todomark.Sync.Encryption;
+using Devolutions.Todomark.Sync.Folder;
+using Devolutions.Todomark.Sync.GitHub;
+
+internal enum SyncChipState
+{
+    Off,
+    Syncing,
+    UpToDate,
+    Offline,
+    Paused,
+    Error,
+}
+
+// The optional sync of the library folder, for the desktop app: builds the chosen provider from the settings, runs
+// the engine on the scheduler's rhythm, watches the folder for saves, and reports a status for the title bar chip and
+// the settings page. Sheets that change on disk reload by themselves (TodoFileStore watches its file), so a pull needs
+// nothing more here.
+internal sealed class DesktopSync : IDisposable
+{
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+
+    private readonly DesktopSettings settings;
+    private SyncEngine? engine;
+    private SyncScheduler? scheduler;
+    private FileSystemWatcher? watcher;
+    private volatile bool syncing;
+
+    public DesktopSync(DesktopSettings settings)
+    {
+        this.settings = settings;
+        Secrets = new DesktopSecrets(DataFolder);
+        NetworkChange.NetworkAvailabilityChanged += OnNetwork;
+    }
+
+    public static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Devolutions", "Todomark", "sync");
+
+    public static string DefaultLibrary => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Todomark");
+
+    public DesktopSecrets Secrets { get; }
+
+    // One for every engine this app makes over the same state and folder: a connect waits for a sync in flight.
+    private readonly SemaphoreSlim gate = new(1, 1);
+
+    public string Library => string.IsNullOrWhiteSpace(settings.SyncLibrary) ? DefaultLibrary : settings.SyncLibrary;
+
+    public string Device => string.IsNullOrWhiteSpace(settings.SyncDevice) ? Environment.MachineName : settings.SyncDevice;
+
+    public bool IsOn => engine is not null;
+
+    // For the tab lock: whether this sheet syncs encrypted, or null when it doesn't sync (sync off, or outside the library).
+    public bool? WillEncrypt(string? path, string? value)
+    {
+        if (engine is null || path is null)
+        {
+            return null;
+        }
+
+        var root = Library.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (!Path.GetFullPath(path).StartsWith(root, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return SyncSensitivity.Decide(value, engine.EncryptByDefault);
+    }
+
+    public SyncChipState State { get; private set; } = SyncChipState.Off;
+
+    public string StatusText { get; private set; } = SyncStrings.Status_Off;
+
+    public DateTimeOffset? LastSync { get; private set; }
+
+    // Raised on the UI thread.
+    public event Action? StatusChanged;
+
+    // From the settings; quiet when sync is off.
+    public void Start()
+    {
+        Stop();
+        if (string.IsNullOrEmpty(settings.SyncProvider))
+        {
+            SetStatus(SyncChipState.Off, SyncStrings.Status_Off);
+            return;
+        }
+
+        try
+        {
+            var provider = CreateProvider(settings.SyncProvider, settings.SyncOptions);
+            Directory.CreateDirectory(Library);
+            engine = new SyncEngine(provider, new LocalLibraryFolder(Library, Path.Combine(DataFolder, "removed")), new FileSyncStateStore(Path.Combine(DataFolder, "state")), Device) { EncryptByDefault = settings.SyncOptions.GetValueOrDefault(SyncProviderRegistry.EncryptedOption) == "true", Gate = gate, LibraryKey = Path.GetFullPath(Library) };
+            scheduler = new SyncScheduler(RunAsync, TimeProvider.System, SyncRhythm.Desktop);
+            Watch();
+            SetStatus(SyncChipState.Syncing, SyncStrings.Status_Never);
+            scheduler.Start();
+        }
+        catch (Exception ex)
+        {
+            // Any failure (a secret file that can't be read, a bad path): shown on the chip, never a crash at start.
+            engine = null;
+            SetStatus(SyncChipState.Error, string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_Error, ex.Message));
+        }
+    }
+
+    public void Stop()
+    {
+        watcher?.Dispose();
+        watcher = null;
+        scheduler?.Dispose();
+        scheduler = null;
+        engine = null;
+    }
+
+    public void SetActivity(SyncActivity activity) => scheduler?.SetActivity(activity);
+
+    public void SyncNow() => scheduler?.Now();
+
+    // Closing: send what waits, but never hold the exit more than a few seconds.
+    public async Task FlushAsync()
+    {
+        if (scheduler is { } running)
+        {
+            await Task.WhenAny(running.FlushAsync(), Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false);
+        }
+    }
+
+    // Settings > Sync: checks the choice with a first sync before saving it. A different provider or library gets a
+    // last sync with the current one first, so the move loses nothing. Returns an error to show, or null.
+    public async Task<string?> ConnectAsync(string providerId, Dictionary<string, string> options, string? token, string? passphrase, string library, string device)
+    {
+        try
+        {
+            library = Path.GetFullPath(library);
+            if (providerId == FolderSyncProvider.Id && options.GetValueOrDefault("path") is { Length: > 0 } shared)
+            {
+                var full = Path.GetFullPath(shared).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                var root = library.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                if (full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || root.StartsWith(full, StringComparison.OrdinalIgnoreCase))
+                {
+                    return SyncStrings.Error_SameFolder;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            // A folder name Windows refuses (a | or a ?): said, not a crash.
+            return ex.Message;
+        }
+
+        var previousToken = Secrets.TryGet(GitHubSyncProvider.TokenSecret);
+        var previousPassphrase = Secrets.TryGet(EncryptedSyncProvider.PassphraseSecret);
+        var rewrapped = false;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                Secrets.Set(GitHubSyncProvider.TokenSecret, token.Trim());
+            }
+
+            if (!string.IsNullOrEmpty(passphrase))
+            {
+                Secrets.Set(EncryptedSyncProvider.PassphraseSecret, passphrase);
+            }
+
+            var provider = CreateProvider(providerId, options);
+            var current = engine;
+            Stop();
+            if (current is not null && current.Provider.AccountKey != provider.AccountKey)
+            {
+                await current.SyncAsync().ConfigureAwait(false);
+            }
+
+            // A new passphrase while one is saved: the library's key is wrapped again, and no sheet is encrypted again.
+            // Other devices are then asked for the new one.
+            if (provider is EncryptedSyncProvider encrypted && !string.IsNullOrEmpty(passphrase) && !string.IsNullOrEmpty(previousPassphrase) && passphrase != previousPassphrase)
+            {
+                rewrapped = await EncryptedSyncProvider.ChangePassphraseAsync(encrypted.Inner, previousPassphrase, passphrase, device + ": new passphrase", CancellationToken.None).ConfigureAwait(false);
+            }
+
+            Directory.CreateDirectory(library);
+            var first = new SyncEngine(provider, new LocalLibraryFolder(library, Path.Combine(DataFolder, "removed")), new FileSyncStateStore(Path.Combine(DataFolder, "state")), device) { EncryptByDefault = options.GetValueOrDefault(SyncProviderRegistry.EncryptedOption) == "true", Gate = gate, LibraryKey = library };
+            syncing = true;
+            var result = await first.SyncAsync().ConfigureAwait(false);
+
+            settings.SyncProvider = providerId;
+            settings.SyncOptions = new Dictionary<string, string>(options, StringComparer.Ordinal);
+            settings.SyncLibrary = library;
+            settings.SyncDevice = device;
+            settings.Save();
+            Dispatcher.UIThread.Post(() =>
+            {
+                Start();
+                Done(result);
+            });
+            return null;
+        }
+        catch (Exception ex)
+        {
+            // Nothing saved: put the token and the sync as they were. A passphrase the library already took stays: the
+            // old one no longer opens it.
+            Secrets.Set(GitHubSyncProvider.TokenSecret, previousToken);
+            if (!rewrapped)
+            {
+                Secrets.Set(EncryptedSyncProvider.PassphraseSecret, previousPassphrase);
+            }
+
+            Dispatcher.UIThread.Post(Start);
+            return ex is HttpRequestException or TaskCanceledException ? string.Format(CultureInfo.CurrentCulture, SyncStrings.Error_Offline, ex.Message) : ex.Message;
+        }
+        finally
+        {
+            syncing = false;
+        }
+    }
+
+    // The library stays on this computer and on the provider; only the link between them goes.
+    public void TurnOff()
+    {
+        Stop();
+        settings.SyncProvider = string.Empty;
+        settings.Save();
+        Secrets.Set(GitHubSyncProvider.TokenSecret, null);
+        Secrets.Set(EncryptedSyncProvider.PassphraseSecret, null);
+        SetStatus(SyncChipState.Off, SyncStrings.Status_Off);
+    }
+
+    public void Dispose()
+    {
+        NetworkChange.NetworkAvailabilityChanged -= OnNetwork;
+        Stop();
+    }
+
+    private ISyncProvider CreateProvider(string providerId, Dictionary<string, string> options)
+    {
+        var syncSettings = new SyncSettings { ProviderId = providerId, DeviceName = Device };
+        foreach (var (key, value) in options)
+        {
+            syncSettings.Options[key] = value;
+        }
+
+        return SyncProviderRegistry.Default.Create(syncSettings, Secrets, Http);
+    }
+
+    private async Task RunAsync(CancellationToken cancellationToken)
+    {
+        if (engine is not { } current)
+        {
+            return;
+        }
+
+        syncing = true;
+        Post(SyncChipState.Syncing, SyncStrings.Status_Syncing);
+        try
+        {
+            var result = await current.SyncAsync(cancellationToken).ConfigureAwait(false);
+            Dispatcher.UIThread.Post(() => Done(result));
+        }
+        catch (SyncRateLimitException limit)
+        {
+            Post(SyncChipState.Paused, string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_Paused, limit.RetryAfter.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)));
+            // The scheduler waits until then.
+            throw;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            Post(SyncChipState.Offline, SyncStrings.Status_Offline);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // Whatever it is (a damaged file included), the chip says so rather than spinning on "Syncing".
+            Post(SyncChipState.Error, string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_Error, ex.Message));
+        }
+        finally
+        {
+            syncing = false;
+        }
+    }
+
+    private void Done(SyncResult result)
+    {
+        LastSync = DateTimeOffset.Now;
+        var text = string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_UpToDate, LastSync.Value.ToString("t", CultureInfo.CurrentCulture));
+        if (result.Conflicts > 0)
+        {
+            text += " " + SyncStrings.Status_Conflicts;
+        }
+
+        if (result.NeedPassphrase.Count > 0)
+        {
+            text += " " + string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_NeedPassphrase, result.NeedPassphrase.Count);
+        }
+
+        if (result.StillReadableInHistory.Count > 0)
+        {
+            text += " " + string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_History, result.StillReadableInHistory.Count);
+        }
+
+        SetStatus(SyncChipState.UpToDate, text);
+    }
+
+    // A save anywhere in the library (this app, another editor, an agent) asks for a push after a quiet moment.
+    // The engine's own writes come while syncing and are left out.
+    private void Watch()
+    {
+        watcher = new FileSystemWatcher(Library) { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size };
+        FileSystemEventHandler changed = (_, e) => OnDisk(e.FullPath);
+        watcher.Changed += changed;
+        watcher.Created += changed;
+        watcher.Deleted += changed;
+        watcher.Renamed += (_, e) => OnDisk(e.FullPath);
+        watcher.EnableRaisingEvents = true;
+    }
+
+    private void OnDisk(string path)
+    {
+        if (syncing)
+        {
+            return;
+        }
+
+        var relative = Path.GetRelativePath(Library, path).Replace('\\', '/');
+        if (SyncPaths.IsSynced(relative) || SyncPaths.IsDocument(relative))
+        {
+            scheduler?.Edited();
+        }
+    }
+
+    private void OnNetwork(object? sender, NetworkAvailabilityEventArgs e)
+    {
+        if (e.IsAvailable)
+        {
+            scheduler?.Now();
+        }
+    }
+
+    private void Post(SyncChipState state, string text) => Dispatcher.UIThread.Post(() => SetStatus(state, text));
+
+    private void SetStatus(SyncChipState state, string text)
+    {
+        State = state;
+        StatusText = text;
+        StatusChanged?.Invoke();
+    }
+}

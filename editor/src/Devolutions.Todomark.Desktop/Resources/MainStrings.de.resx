@@ -89,4 +89,5 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
   <data name="Tabs_More_Tip" xml:space="preserve"><value>Ein Blatt öffnen oder importieren</value></data>
   <data name="Tabs_More_Name" xml:space="preserve"><value>Öffnen oder importieren</value></data>
+  <data name="Tab_Encrypted_Tip" xml:space="preserve"><value>Wird verschlüsselt synchronisiert: Rechtsklick auf die Registerkarte zum Ändern</value></data>
 </root>

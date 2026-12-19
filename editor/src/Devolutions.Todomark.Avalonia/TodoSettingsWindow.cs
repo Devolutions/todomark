@@ -65,6 +65,10 @@ public sealed class TodoSettingsWindow : Window
     // Set by the host at startup; without it the window shows only the sheet's settings.
     public static ITodoAppSettings? App { get; set; }
 
+    // Pages the host adds to the app settings, before Advanced (the desktop app's Sync). Each builds its controls with
+    // PageRow, PageScope and PageNote, so it looks like the other pages and its rows show up in the search.
+    public static List<TodoSettingsPage> ExtraAppPages { get; } = [];
+
     private static readonly FontFamily Mono = new(TodoAppearance.DefaultFont);
 
     private readonly List<string> original;
@@ -268,7 +272,7 @@ public sealed class TodoSettingsWindow : Window
 
     // The app's settings, one window at a time whichever way it is asked for: each Save writes every app setting, so a
     // second window would put back what the first one changed. Asked again, the open one comes forward.
-    public static async Task ShowApp(Window owner)
+    public static async Task ShowApp(Window owner, string? startPage = null)
     {
         if (openApp != null)
         {
@@ -276,7 +280,7 @@ public sealed class TodoSettingsWindow : Window
             return;
         }
 
-        openApp = ForApp();
+        openApp = ForApp(startPage);
         try
         {
             await openApp.ShowDialog(owner);
@@ -325,6 +329,11 @@ public sealed class TodoSettingsWindow : Window
             this.AddNavPage(new Page("Tasks", SettingsStrings.Page_Tasks, "check", this.TasksPage));
             this.AddNavPage(new Page("Display", SettingsStrings.Page_Display, "board", this.DisplayPage));
             this.AddNavPage(new Page("Tray", OperatingSystem.IsMacOS() ? SettingsStrings.Page_Tray_Mac : SettingsStrings.Page_Tray, "pin", this.TrayPage));
+            foreach (TodoSettingsPage extra in ExtraAppPages)
+            {
+                this.AddNavPage(new Page(extra.Name, extra.Title, extra.Icon, () => extra.Build(this)));
+            }
+
             this.AddNavPage(new Page("Advanced", SettingsStrings.Page_Advanced, "raw", this.AdvancedPage));
         }
 
@@ -505,6 +514,7 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.ImagesRow());
         p.Children.Add(this.TextRow(TodoSettings.Archive, SettingsStrings.Files_Archive_Name, SettingsStrings.Files_Archive_Desc, mono: true, placeholder: SettingsStrings.Files_Archive_Placeholder));
         p.Children.Add(this.ChoiceRow(TodoSettings.ArchiveAfter, SettingsStrings.Files_After_Name, SettingsStrings.Files_After_Desc, ("off", SettingsStrings.Option_Off), ("7d", SettingsStrings.Files_After_7), ("30d", SettingsStrings.Files_After_30)));
+        p.Children.Add(this.ChoiceRow(TodoSettings.SyncEncrypt, SettingsStrings.Files_Encrypt_Name, SettingsStrings.Files_Encrypt_Desc, ("default", SettingsStrings.Files_Encrypt_Default), ("on", SettingsStrings.Files_Encrypt_On), ("off", SettingsStrings.Files_Encrypt_Off)));
         return p;
     }
 
@@ -1154,6 +1164,12 @@ public sealed class TodoSettingsWindow : Window
         return this.Row(name, description, toggle, null);
     }
 
+    public Control PageRow(string name, string? description, Control? control, Control? below = null) => this.Row(name, description, control, null, below);
+
+    public static Control PageScope(string text) => AppScope(text);
+
+    public static Control PageNote(string text) => Note(text);
+
     // A setting: name and description on the left, its control on the right, and for a sheet setting the header line it
     // writes underneath: muted and marked Default while nothing is written, solid with a Reset link once it is.
     private Control Row(string name, string? description, Control? control, string? setting, Control? below = null, Action? reset = null)
@@ -1374,3 +1390,6 @@ public sealed class TodoSettingsWindow : Window
         }
     }
 }
+
+// A page of the app settings that the host supplies; Name is its identity for StartPage.
+public sealed record TodoSettingsPage(string Name, string Title, string Icon, Func<TodoSettingsWindow, Control> Build);

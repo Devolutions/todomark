@@ -178,4 +178,7 @@
   <data name="Menu_Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Menu_Window" xml:space="preserve"><value>Fenster</value></data>
   <data name="Window_Zoom" xml:space="preserve"><value>Zoomen</value></data>
+  <data name="Tab_Encrypt" xml:space="preserve"><value>Beim Synchronisieren verschlüsseln</value></data>
+  <data name="Status_Encrypted" xml:space="preserve"><value>Diese Liste, ihre Bilder und die verlinkten Dateien werden jetzt verschlüsselt synchronisiert.</value></data>
+  <data name="Status_Readable" xml:space="preserve"><value>Diese Liste wird jetzt lesbar synchronisiert, für Personen und Agenten, die im Repository arbeiten.</value></data>
 </root>

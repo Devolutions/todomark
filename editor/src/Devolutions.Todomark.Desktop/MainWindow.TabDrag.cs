@@ -100,6 +100,20 @@ public partial class MainWindow
         MenuItem pin = new() { Header = tab.IsPinned ? WindowStrings.Tab_Unpin : WindowStrings.Tab_Pin, Icon = new TodoIcon { Kind = "pin" } };
         pin.Click += (_, _) => this.SetPinned(tab, !tab.IsPinned);
         menu.Items.Add(pin);
+        if (SheetTab.EncryptionRule?.Invoke(tab.FilePath, null) is bool libraryChoice)
+        {
+            // Written in the sheet's header, so every device decides the same; a value equal to the library's choice
+            // comes out again, leaving the header as it was.
+            MenuItem encrypt = new() { Header = WindowStrings.Tab_Encrypt, ToggleType = MenuItemToggleType.CheckBox, IsChecked = tab.IsEncrypted, Icon = new TodoIcon { Kind = "lock" } };
+            encrypt.Click += (_, _) =>
+            {
+                bool wanted = !tab.IsEncrypted;
+                tab.View.SetHeaderSetting(TodoSettings.SyncEncrypt, libraryChoice == wanted ? null : wanted ? "on" : "off");
+                tab.ViewModel.Status = wanted ? WindowStrings.Status_Encrypted : WindowStrings.Status_Readable;
+            };
+            menu.Items.Add(encrypt);
+        }
+
         menu.Items.Add(new Separator());
         MenuItem copyPath = new() { Header = WindowStrings.Tab_CopyPath, IsEnabled = tab.FilePath != null };
         copyPath.Click += async (_, _) =>

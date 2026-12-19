@@ -84,6 +84,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
 
         this.startText = this.ViewModel.Text;
         this.ViewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+        this.RefreshEncrypted();
         this.RefreshSaveState();
         if (this.Store == null)
         {
@@ -340,6 +341,27 @@ public sealed class SheetTab : ObservableObject, IDisposable
     }
 
     // A pinned tab stays first and has no close button, so it can't be closed by accident.
+    // Set by the sync: whether the sheet at this path, with this sync-encrypt value, leaves encrypted; null when it
+    // isn't synced (sync off, or a sheet outside the library).
+    public static Func<string?, string?, bool?>? EncryptionRule { get; set; }
+
+    // The sheet syncs encrypted: a lock on its tab.
+    public bool IsEncrypted => this.isEncrypted;
+
+    private bool isEncrypted;
+
+    public string? SyncEncryptValue => this.ViewModel.Document.Header.Settings.TryGetValue(TodoSettings.SyncEncrypt, out string? value) ? value : null;
+
+    public void RefreshEncrypted()
+    {
+        bool now = EncryptionRule?.Invoke(this.FilePath, this.SyncEncryptValue) == true;
+        if (now != this.isEncrypted)
+        {
+            this.isEncrypted = now;
+            this.OnPropertyChanged(nameof(this.IsEncrypted));
+        }
+    }
+
     public bool IsPinned
     {
         get => this.isPinned;
@@ -640,6 +662,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
 
         this.RefreshDirty();
+        this.RefreshEncrypted();
         if (this.BackupId != null)
         {
             this.backupTimer.Stop();

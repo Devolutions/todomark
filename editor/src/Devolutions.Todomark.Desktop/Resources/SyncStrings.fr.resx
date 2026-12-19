@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Page_Sync" xml:space="preserve"><value>Synchronisation</value></data>
+  <data name="Scope" xml:space="preserve"><value>Les feuilles du dossier de bibliothèque et leurs images restent les mêmes sur tous les appareils connectés.</value></data>
+  <data name="Provider_Name" xml:space="preserve"><value>Synchroniser avec</value></data>
+  <data name="Provider_Desc" xml:space="preserve"><value>Désactivé, tout reste sur cet ordinateur.</value></data>
+  <data name="Provider_Off" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="Provider_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Provider_Folder" xml:space="preserve"><value>Un dossier</value></data>
+  <data name="Library_Name" xml:space="preserve"><value>Dossier de bibliothèque</value></data>
+  <data name="Library_Desc" xml:space="preserve"><value>Les feuilles de ce dossier et de ses sous-dossiers, avec leurs images, sont synchronisées. Les autres restent sur cet ordinateur.</value></data>
+  <data name="Browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Repo_Name" xml:space="preserve"><value>Dépôt</value></data>
+  <data name="Repo_Desc" xml:space="preserve"><value>Un dépôt privé à vous, écrit propriétaire/nom. Chaque synchronisation est un commit : son historique est celui de votre bibliothèque.</value></data>
+  <data name="Token_Name" xml:space="preserve"><value>Jeton d&apos;accès</value></data>
+  <data name="Token_Desc" xml:space="preserve"><value>Un jeton à accès précis, en lecture et écriture sur le contenu de ce dépôt seulement. Gardé chiffré sur cet ordinateur, jamais dans le fichier de paramètres.</value></data>
+  <data name="Token_Create" xml:space="preserve"><value>Créer un jeton sur GitHub</value></data>
+  <data name="Token_Kept" xml:space="preserve"><value>Un jeton est enregistré. Laissez vide pour le garder.</value></data>
+  <data name="Folder_Name" xml:space="preserve"><value>Dossier partagé</value></data>
+  <data name="Folder_Desc" xml:space="preserve"><value>Un dossier que OneDrive, Dropbox, Google Drive, iCloud ou un partage réseau garde identique sur vos ordinateurs. Aucun compte requis.</value></data>
+  <data name="Device_Name" xml:space="preserve"><value>Nom de cet ordinateur</value></data>
+  <data name="Device_Desc" xml:space="preserve"><value>Signe les modifications de cet ordinateur dans l&apos;historique et les étiquettes de conflit.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connecter et synchroniser</value></data>
+  <data name="SyncNow" xml:space="preserve"><value>Synchroniser</value></data>
+  <data name="TurnOff" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="Status_Off" xml:space="preserve"><value>La synchronisation est désactivée.</value></data>
+  <data name="Status_Syncing" xml:space="preserve"><value>Synchronisation…</value></data>
+  <data name="Status_UpToDate" xml:space="preserve"><value>À jour, synchronisé à {0}</value></data>
+  <data name="Status_Never" xml:space="preserve"><value>Pas encore synchronisé.</value></data>
+  <data name="Status_Offline" xml:space="preserve"><value>Hors ligne : les modifications sont gardées et envoyées au retour de la connexion.</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>En pause jusqu&apos;à {0} : GitHub a demandé d&apos;attendre.</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>La synchronisation demande votre attention : {0}</value></data>
+  <data name="Status_Conflicts" xml:space="preserve"><value>Les lignes modifiées sur deux appareils sont gardées toutes les deux, avec l&apos;étiquette @conflict.</value></data>
+  <data name="Chip_UpToDate" xml:space="preserve"><value>Synchronisé</value></data>
+  <data name="Chip_Syncing" xml:space="preserve"><value>Synchro…</value></data>
+  <data name="Chip_Offline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="Chip_Paused" xml:space="preserve"><value>En pause</value></data>
+  <data name="Chip_Error" xml:space="preserve"><value>Problème de synchro</value></data>
+  <data name="Chip_Tip" xml:space="preserve"><value>Cliquer pour synchroniser maintenant.</value></data>
+  <data name="Chip_Name" xml:space="preserve"><value>État de la synchronisation</value></data>
+  <data name="Error_SameFolder" xml:space="preserve"><value>Le dossier partagé ne peut pas être le dossier de bibliothèque ni s&apos;y trouver.</value></data>
+  <data name="Error_NoRepo" xml:space="preserve"><value>Écrivez le dépôt sous la forme propriétaire/nom.</value></data>
+  <data name="Error_NoToken" xml:space="preserve"><value>Collez un jeton d&apos;accès.</value></data>
+  <data name="Error_NoFolder" xml:space="preserve"><value>Choisissez le dossier partagé.</value></data>
+  <data name="Error_Offline" xml:space="preserve"><value>Connexion impossible : {0}</value></data>
+  <data name="Result_Done" xml:space="preserve"><value>Synchronisé : {0} envoyé(s), {1} reçu(s).</value></data>
+  <data name="Encrypt_Name" xml:space="preserve"><value>Chiffrer toutes les feuilles</value></data>
+  <data name="Encrypt_Desc" xml:space="preserve"><value>Les feuilles dont l&apos;en-tête ne précise rien sont chiffrées de bout en bout, noms compris. Une feuille décide pour elle-même dans ses paramètres (Chiffrer à la synchronisation) : une feuille sans secret peut rester lisible pour un agent qui travaille sur le dépôt.</value></data>
+  <data name="Passphrase_Name" xml:space="preserve"><value>Phrase secrète des feuilles chiffrées</value></data>
+  <data name="Passphrase_Desc" xml:space="preserve"><value>Chaque appareil a besoin de la même. Personne ne peut la récupérer, pas même Devolutions : sans elle, les copies chiffrées sont illisibles. Vos feuilles sur cet ordinateur restent lisibles.</value></data>
+  <data name="Passphrase_Kept" xml:space="preserve"><value>Une phrase secrète est enregistrée. Laissez vide pour la garder.</value></data>
+  <data name="Error_NoPassphrase" xml:space="preserve"><value>Tapez une phrase secrète d&apos;au moins 12 caractères.</value></data>
+  <data name="Note_Move" xml:space="preserve"><value>Choisir un autre fournisseur, dépôt ou dossier y déplace la bibliothèque : une dernière synchronisation avec l&apos;actuel, puis tout est envoyé et fusionné avec ce que le nouveau contient déjà. L&apos;ancien reste tel quel. Marquez une feuille sensible comme chiffrée avant sa première synchronisation : GitHub garde toutes les versions précédentes.</value></data>
+  <data name="Status_NeedPassphrase" xml:space="preserve"><value>{0} fichier(s) de feuilles chiffrées attendent une phrase secrète sur cet ordinateur.</value></data>
+  <data name="Status_History" xml:space="preserve"><value>{0} fichier(s) tout juste chiffrés ont encore des versions lisibles dans l&apos;historique du dépôt ; seul un nouveau dépôt les supprime.</value></data>
+  <data name="P" xml:space="preserve"><value>s</value></data>
+  <data name="E" xml:space="preserve"><value>e</value></data>
+  <data name="C" xml:space="preserve"><value>a</value></data>
+  <data name="J" xml:space="preserve"><value>d</value></data>
+</root>

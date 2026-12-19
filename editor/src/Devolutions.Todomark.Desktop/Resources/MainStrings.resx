@@ -89,4 +89,5 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value></data>
   <data name="Tabs_More_Tip" xml:space="preserve"><value>Open a sheet or import one</value></data>
   <data name="Tabs_More_Name" xml:space="preserve"><value>Open or import</value></data>
+  <data name="Tab_Encrypted_Tip" xml:space="preserve"><value>Syncs encrypted: right-click the tab to change it</value></data>
 </root>

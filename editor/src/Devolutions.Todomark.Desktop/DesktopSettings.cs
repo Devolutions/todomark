@@ -96,6 +96,16 @@ public sealed class DesktopSettings
 
     public string? SkippedVersion { get; set; }
 
+    // Optional sync of the library folder: empty for off, or a provider id ("github", "folder"), its options (never the
+    // token, which DesktopSecrets keeps), the folder that is synced, and the name this computer signs its changes with.
+    public string SyncProvider { get; set; } = string.Empty;
+
+    public Dictionary<string, string> SyncOptions { get; set; } = new(StringComparer.Ordinal);
+
+    public string? SyncLibrary { get; set; }
+
+    public string? SyncDevice { get; set; }
+
     // Where the window was, in screen pixels for the position and DIPs for the size, so a restart puts it back.
     public WindowPlacement? Window { get; set; }
 

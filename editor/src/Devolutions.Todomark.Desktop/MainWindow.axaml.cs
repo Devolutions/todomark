@@ -29,6 +29,9 @@ public partial class MainWindow : Window
 
     private readonly MainWindowViewModel model = new();
 
+    // Optional sync of the library folder (Settings > Sync); off until the user connects a provider.
+    private readonly DesktopSync sync;
+
     private readonly DispatcherTimer reminderTimer = new() { Interval = TimeSpan.FromSeconds(20) };
 
     private readonly Stack<string> closed = new();
@@ -96,6 +99,16 @@ public partial class MainWindow : Window
         };
 
         Devolutions.Todomark.Views.TodoSettingsWindow.App = new AppSettings(this);
+        this.sync = new DesktopSync(this.settings);
+        if (!Devolutions.Todomark.Views.TodoSettingsWindow.ExtraAppPages.Exists(static p => p.Name == SyncSettingsPage.Name))
+        {
+            Devolutions.Todomark.Views.TodoSettingsWindow.ExtraAppPages.Add(SyncSettingsPage.Create(this.sync, this.settings));
+        }
+
+        this.sync.StatusChanged += this.ShowSyncStatus;
+        this.Activated += (_, _) => this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Active);
+        this.Deactivated += (_, _) => this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Background);
+        this.sync.Start();
         // Switching to another program is not a tray click: only a deactivation that lands on the taskbar counts.
         this.Deactivated += (_, _) => Dispatcher.UIThread.Post(() =>
         {
@@ -596,6 +609,7 @@ public partial class MainWindow : Window
     // time of the call, so everything its first opening sets up (the shortcut, reminders, the update check) is in place.
     public void StartInTray()
     {
+        this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Background);
         this.ShowActivated = false;
         this.ShowInTaskbar = false;
         this.WindowState = WindowState.Minimized;
@@ -737,6 +751,9 @@ public partial class MainWindow : Window
         this.hotKey?.Dispose();
         this.SaveAll();
         this.PersistOpenSheets();
+        // What was just saved goes out before the app does, a few seconds at most.
+        await this.sync.FlushAsync();
+        this.sync.Dispose();
         foreach (SheetTab tab in this.model.Tabs)
         {
             tab.Dispose();
@@ -2052,6 +2069,40 @@ public partial class MainWindow : Window
 
     // The app's settings, with or without a sheet open; ShowApp keeps it to one window.
     public async void OpenAppSettings() => await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this);
+
+    // The title bar chip: hidden while sync is off; a click syncs now, or opens Settings > Sync when it needs the user.
+    private void ShowSyncStatus()
+    {
+        SheetTab.EncryptionRule = this.sync.IsOn ? this.sync.WillEncrypt : null;
+        foreach (SheetTab tab in this.model.Tabs)
+        {
+            tab.RefreshEncrypted();
+        }
+
+        this.SyncChip.IsVisible = this.sync.State != SyncChipState.Off;
+        this.SyncChipText.Text = this.sync.State switch
+        {
+            SyncChipState.Syncing => SyncStrings.Chip_Syncing,
+            SyncChipState.Offline => SyncStrings.Chip_Offline,
+            SyncChipState.Paused => SyncStrings.Chip_Paused,
+            SyncChipState.Error => SyncStrings.Chip_Error,
+            _ => SyncStrings.Chip_UpToDate,
+        };
+        this.SyncChipIcon.Kind = this.sync.State == SyncChipState.Error ? "warning" : this.sync.State == SyncChipState.UpToDate ? "check" : "reopen";
+        ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + SyncStrings.Chip_Tip);
+    }
+
+    private async void OnSyncChip(object? sender, RoutedEventArgs e)
+    {
+        if (this.sync.State == SyncChipState.Error)
+        {
+            await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this, SyncSettingsPage.Name);
+        }
+        else
+        {
+            this.sync.SyncNow();
+        }
+    }
 
     // A new unsaved sheet each time, so trying the examples never changes a file.
     private void OnWalkthrough(object? sender, RoutedEventArgs e) => this.OpenSheet(null, newText: TodoWalkthrough.Create(DateTime.Now));

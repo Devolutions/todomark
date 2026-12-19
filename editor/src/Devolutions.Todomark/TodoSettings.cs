@@ -40,6 +40,8 @@ public static class TodoSettings
 
     public const string Images = "images";
 
+    public const string SyncEncrypt = "sync-encrypt";
+
     public static IReadOnlyList<TodoSettingInfo> Known { get; } =
     [
         new(Inbox, "Inbox", "Where quick add and agents append new tasks"),
@@ -57,6 +59,7 @@ public static class TodoSettings
         new(WeekStart, "monday", "First day of the week: monday or sunday"),
         new(CleanDay, "off", "Remove @day tags older than today when the sheet opens"),
         new(Images, string.Empty, "Where pasted images are saved: . for the sheet's folder, or a folder (default: the sheet's name with .assets)"),
+        new(SyncEncrypt, "default", "When synced, encrypt this sheet, its images and the files it links to: on, off, or default (the library's choice)"),
     ];
 
     // "set name = value" lines, plus the older bare lanes, archive and weekstart lines under those names.

@@ -356,6 +356,12 @@ public static class WindowStrings
 
     public static string Window_Zoom => Get("Window_Zoom");
 
+    public static string Tab_Encrypt => Get("Tab_Encrypt");
+
+    public static string Status_Encrypted => Get("Status_Encrypted");
+
+    public static string Status_Readable => Get("Status_Readable");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

@@ -5,3 +5,4 @@ comment) once the release is out.
 -->
 ## Highlights
 - **Todomark for Android**: the editor, Board, Today and Calendar on phones and tablets, with your own sheets on the device or any file opened from Files or another app and saved back in place.
+- **Sync across your devices**: keep a folder of sheets, their images and the files they link to in step through a private GitHub repository or any shared folder (OneDrive, Dropbox, a NAS), merged line by line. A sheet can be encrypted end to end with `set sync-encrypt = on` (Argon2id and AES-256-GCM), so a lock shows on its tab, while the others stay readable for people and agents.

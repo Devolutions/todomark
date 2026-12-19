@@ -178,4 +178,7 @@
   <data name="Menu_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Menu_Window" xml:space="preserve"><value>Window</value></data>
   <data name="Window_Zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="Tab_Encrypt" xml:space="preserve"><value>Encrypt when synced</value></data>
+  <data name="Status_Encrypted" xml:space="preserve"><value>This sheet, its images and the files it links to now sync encrypted.</value></data>
+  <data name="Status_Readable" xml:space="preserve"><value>This sheet now syncs readable, for people and agents working on the repository.</value></data>
 </root>

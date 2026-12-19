@@ -178,4 +178,7 @@
   <data name="Menu_Edit" xml:space="preserve"><value>Édition</value></data>
   <data name="Menu_Window" xml:space="preserve"><value>Fenêtre</value></data>
   <data name="Window_Zoom" xml:space="preserve"><value>Réduire/agrandir</value></data>
+  <data name="Tab_Encrypt" xml:space="preserve"><value>Chiffrer à la synchronisation</value></data>
+  <data name="Status_Encrypted" xml:space="preserve"><value>Cette feuille, ses images et les fichiers qu&apos;elle lie se synchronisent maintenant chiffrés.</value></data>
+  <data name="Status_Readable" xml:space="preserve"><value>Cette feuille se synchronise maintenant lisible, pour les personnes et agents qui travaillent sur le dépôt.</value></data>
 </root>

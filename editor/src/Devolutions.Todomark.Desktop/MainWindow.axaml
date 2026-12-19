@@ -155,7 +155,22 @@
                                         AutomationProperties.Name="{Binding Title}" PointerReleased="OnTabPointerReleased">
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                         <v:TodoIcon Kind="warning" Width="13" Height="13" Foreground="{DynamicResource accent-warning-500}" IsVisible="{Binding HasConflict}" VerticalAlignment="Center" />
-                                        <v:TodoIcon Kind="file" Width="14" Height="14" IsVisible="{Binding !HasConflict}" VerticalAlignment="Center" />
+                                        <v:TodoIcon Kind="lock" Width="14" Height="14" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:MainStrings.Tab_Encrypted_Tip}">
+                                            <v:TodoIcon.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="IsEncrypted" />
+                                                    <Binding Path="!HasConflict" />
+                                                </MultiBinding>
+                                            </v:TodoIcon.IsVisible>
+                                        </v:TodoIcon>
+                                        <v:TodoIcon Kind="file" Width="14" Height="14" VerticalAlignment="Center">
+                                            <v:TodoIcon.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="!IsEncrypted" />
+                                                    <Binding Path="!HasConflict" />
+                                                </MultiBinding>
+                                            </v:TodoIcon.IsVisible>
+                                        </v:TodoIcon>
                                         <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
                                         <Ellipse Grid.Column="2" Width="7" Height="7" Margin="0,0,8,0" Fill="{DynamicResource accent-brand-500}" VerticalAlignment="Center" IsVisible="{Binding IsDirty}" ToolTip.Tip="{x:Static res:MainStrings.Tab_Unsaved_Tip}" />
                                         <Button Grid.Column="3" Classes="tabclose" Click="OnTabClose" ToolTip.Tip="{x:Static res:MainStrings.Tab_Close_Tip}" AutomationProperties.Name="{x:Static res:MainStrings.Menu_CloseSheet}" IsVisible="{Binding !IsPinned}">
@@ -190,7 +205,16 @@
 
                 <!-- One box for search and the command palette: a click, Ctrl+K or Ctrl+F opens the palette, whose first row filters
                      the sheet. While a filter is on, the box shows it, with Pin and a clear button. -->
-                <Border x:Name="SearchBar" Grid.Column="3" Width="300" MinHeight="32" VerticalAlignment="Center" Margin="8,0" Cursor="Hand"
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Sync status: hidden while sync is off (Settings > Sync). -->
+                <Button x:Name="SyncChip" Classes="ghost" IsVisible="False" Padding="8,4" MinHeight="28" VerticalAlignment="Center" Click="OnSyncChip"
+                        AutomationProperties.Name="{x:Static res:SyncStrings.Chip_Name}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <v:TodoIcon x:Name="SyncChipIcon" Kind="reopen" Width="14" Height="14" Foreground="{DynamicResource text-300}" />
+                        <TextBlock x:Name="SyncChipText" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource text-300}" />
+                    </StackPanel>
+                </Button>
+                <Border x:Name="SearchBar" Width="300" MinHeight="32" VerticalAlignment="Center" Margin="8,0" Cursor="Hand"
                         Background="{DynamicResource fill-100}" BorderBrush="{DynamicResource border-200}" BorderThickness="1" CornerRadius="6"
                         IsVisible="{Binding HasTabs}" PointerReleased="OnSearchBarClick"
                         ToolTip.Tip="{x:Static res:MainStrings.Search_Tip}"
@@ -215,6 +239,7 @@
                         </Border>
                     </Grid>
                 </Border>
+                </StackPanel>
                 <!-- Windows draws these three; macOS keeps its own traffic lights and Linux shows close only (ApplyPlatformChrome). -->
                 <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
                     <Button x:Name="MinimizeButton" Classes="caption" Content="&#xE921;" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton" AutomationProperties.Name="{x:Static res:MainStrings.Caption_Minimize}" />
