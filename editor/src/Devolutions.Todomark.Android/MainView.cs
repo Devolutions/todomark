@@ -24,7 +24,7 @@ using Devolutions.Todomark.Views;
 
 // The whole app on one screen: a bar with the sheet's name and the menu of sheets and files, the shared editor and its
 // views below it, in the layout for small screens. One sheet is open at a time.
-public sealed class MainView : UserControl
+public sealed partial class MainView : UserControl
 {
     // The sheet every start begins with until another is chosen; created from the sample sheet on the first start.
     public const string DefaultSheet = "tasks.todomark";
@@ -139,16 +139,13 @@ public sealed class MainView : UserControl
             // panel, a filtered view. With nothing left, Android takes the app to the background as usual.
             top.BackRequested += this.OnBackRequested;
             top.AddHandler(KeyDownEvent, this.OnWindowKeyDown, RoutingStrategies.Tunnel);
+            this.OnAttachedTo(top);
         }
 
         // A menu that took the focus (the sheets menu) gets its keys from its own popup host, not through the window.
         this.popupKeys = KeyDownEvent.AddClassHandler<OverlayPopupHost>((_, e) => this.OnWindowKeyDown(this, e), RoutingStrategies.Tunnel);
 
-        if (App.PendingOpen is { } uri)
-        {
-            App.PendingOpen = null;
-            Dispatcher.UIThread.Post(() => this.OpenUri(uri, keepAccess: false));
-        }
+        this.OpenPending();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -237,24 +234,14 @@ public sealed class MainView : UserControl
     {
         Directory.CreateDirectory(MobileSettings.SheetsFolder);
         string? last = this.settings.LastSheet;
-        if (last != null && last.StartsWith("content:", StringComparison.Ordinal))
+        if (last != null && this.TryOpenLastDocument(last))
         {
-            try
-            {
-                this.Show(MobileSheet.OpenDocument(ContentDocument.Open(Context, Android.Net.Uri.Parse(last)!, keepAccess: false), this.settings.Me));
-                return;
-            }
-            catch (Exception ex) when (ex is Java.Lang.Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
-            {
-                // Its access was taken back, or it was deleted: the app's own sheet opens instead.
-            }
+            return;
         }
 
         string name = last != null && !last.Contains(':') && File.Exists(Path.Combine(MobileSettings.SheetsFolder, last)) ? last : DefaultSheet;
         this.OpenLocal(name);
     }
-
-    private static Android.Content.Context Context => Android.App.Application.Context;
 
     private void OpenLocal(string fileName)
     {
@@ -270,26 +257,21 @@ public sealed class MainView : UserControl
         this.settings.Save();
     }
 
-    public void OpenUri(Android.Net.Uri uri, bool keepAccess)
-    {
-        try
-        {
-            ContentDocument document = ContentDocument.Open(Context, uri, keepAccess);
-            if (!document.IsSheet)
-            {
-                this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_NotASheet, document.Name));
-                return;
-            }
+    // The platform's part (MainView.Android.cs, MainView.iOS.cs): a file handed over before the view was on screen, the
+    // document open at the last stop, and the documents behind what the system's pickers return.
+    private partial void OpenPending();
 
-            this.Show(MobileSheet.OpenDocument(document, this.settings.Me));
-            this.settings.LastSheet = keepAccess ? document.Uri : this.settings.LastSheet;
-            this.settings.Save();
-        }
-        catch (Exception ex) when (ex is Java.Lang.Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_OpenFailed, ex.Message));
-        }
-    }
+    // What the platform sets up on the window the view is shown in: on iOS, room for the keyboard.
+    partial void OnAttachedTo(TopLevel top);
+
+    private partial bool TryOpenLastDocument(string last);
+
+    private partial void OpenPicked(IStorageFile file);
+
+    private partial ISheetDocument DocumentOf(IStorageFile file);
+
+    // Writes a copy where the user picked, and returns the name it got.
+    private partial string WriteCopy(IStorageFile target, string text);
 
     private void Show(MobileSheet next)
     {
@@ -481,13 +463,11 @@ public sealed class MainView : UserControl
         return files.Count > 0 ? files[0] : null;
     }
 
-    private static Android.Net.Uri ToAndroid(IStorageItem item) => Android.Net.Uri.Parse(item.Path.AbsoluteUri)!;
-
     private async Task PickAndOpen()
     {
         if (await this.PickFile(AppStrings.Picker_Open_Title, sheetsOnly: true) is { } file)
         {
-            this.OpenUri(ToAndroid(file), keepAccess: true);
+            this.OpenPicked(file);
         }
     }
 
@@ -501,7 +481,7 @@ public sealed class MainView : UserControl
 
         try
         {
-            ContentDocument source = ContentDocument.Open(Context, ToAndroid(file), keepAccess: false);
+            ISheetDocument source = this.DocumentOf(file);
             string text = source.Read();
             if (TodoImporters.Guess(source.Name, text) is not { } importer)
             {
@@ -522,7 +502,7 @@ public sealed class MainView : UserControl
             this.OpenLocal(name);
             this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Imported, source.Name));
         }
-        catch (Exception ex) when (ex is Java.Lang.Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException || MobilePlatform.IsError(ex))
         {
             this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_OpenFailed, ex.Message));
         }
@@ -551,10 +531,10 @@ public sealed class MainView : UserControl
 
         try
         {
-            ContentDocument.WriteCopy(Context, ToAndroid(target), open.ViewModel.Text);
-            this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Copied, ContentDocument.NameOf(Context, ToAndroid(target))));
+            string name = this.WriteCopy(target, open.ViewModel.Text);
+            this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Copied, name));
         }
-        catch (Exception ex) when (ex is Java.Lang.Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException || MobilePlatform.IsError(ex))
         {
             this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_SaveFailed, ex.Message));
         }
@@ -603,7 +583,7 @@ public sealed class MainView : UserControl
             Spacing = 8,
             Children =
             {
-                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, AppStrings.About_Text, version), FontSize = 18, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, AppStrings.About_Text, version, MobilePlatform.Name), FontSize = 18, FontWeight = FontWeight.SemiBold },
                 new TextBlock { Text = AppStrings.About_Note, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = "© Devolutions inc. · MIT", Opacity = 0.7, FontSize = 12 },
             },

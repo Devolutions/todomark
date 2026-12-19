@@ -10,12 +10,13 @@ using Devolutions.Todomark.Mobile.Resources;
 using Devolutions.Todomark.Views;
 
 // Where a sheet's text is kept: a file in the app's own storage, or a document another app or the system picker handed
-// over (a content:// address), read and written through Android's content resolver.
+// over: on Android a content:// address read and written through the content resolver, on iOS a file reached with
+// the access the system granted to it.
 public interface ISheetDocument
 {
     string Name { get; }
 
-    // The content:// address, kept to reopen it at the next start; null for a sheet in the app's storage.
+    // What reopens it at the next start (Android's content:// address, an iOS bookmark); null when nothing can.
     string? Uri { get; }
 
     bool CanWrite { get; }
@@ -178,7 +179,7 @@ public sealed class MobileSheet : IDisposable
                 this.RefreshSaveState();
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Java.Lang.Exception)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || MobilePlatform.IsError(ex))
         {
             // Gone or no longer readable: the text here stays, and its next save reports why it fails.
         }
@@ -281,7 +282,7 @@ public sealed class MobileSheet : IDisposable
                 this.TakeTheirs();
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Java.Lang.Exception)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || MobilePlatform.IsError(ex))
         {
             this.saveFailed = true;
             this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, AppStrings.Status_SaveFailed, ex.Message);

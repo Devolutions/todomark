@@ -33,7 +33,7 @@
   <data name="Picker_Import_Title" xml:space="preserve"><value>Choisir un fichier à importer</value></data>
   <data name="Picker_Save_Title" xml:space="preserve"><value>Enregistrer une copie</value></data>
   <data name="Picker_Filter" xml:space="preserve"><value>Feuilles Todomark</value></data>
-  <data name="About_Text" xml:space="preserve"><value>Todomark {0} pour Android</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Todomark {0} pour {1}</value></data>
   <data name="About_Note" xml:space="preserve"><value>Des listes de tâches en texte brut. Vos feuilles restent sur cet appareil, sauf si vous les ouvrez ou les enregistrez ailleurs.</value></data>
   <data name="About_Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="Search_Tip" xml:space="preserve"><value>Chercher dans cette feuille</value></data>

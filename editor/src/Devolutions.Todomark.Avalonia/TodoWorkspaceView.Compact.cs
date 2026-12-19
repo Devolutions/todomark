@@ -8,7 +8,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 
 // The layout for a phone or a narrow window: the views list slides over the sheet instead of standing beside it, the
-// task panel and the guide cover it, and the title, tools and quick add stack in the header. Set by the Android app.
+// task panel and the guide cover it, and the title, tools and quick add stack in the header. Set by the Android and
+// iOS apps.
 public partial class TodoWorkspaceView
 {
     public static readonly StyledProperty<bool> IsCompactProperty = AvaloniaProperty.Register<TodoWorkspaceView, bool>(nameof(IsCompact));
@@ -26,7 +27,7 @@ public partial class TodoWorkspaceView
     {
         base.OnAttachedToVisualTree(e);
 
-        // The sheet's settings open in a dialog window, which a host without windows (Android) cannot show.
+        // The sheet's settings open in a dialog window, which a host without windows (Android, iOS) cannot show.
         this.SettingsButton.IsVisible = TopLevel.GetTopLevel(this) is Window;
     }
 

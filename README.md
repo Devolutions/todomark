@@ -159,6 +159,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`
 | `editor/src/Devolutions.Todomark.Avalonia` | Reusable Avalonia editor and views. |
 | `editor/src/Devolutions.Todomark.Desktop` | Desktop application (`Todomark.exe` / `Todomark`). |
 | `editor/src/Devolutions.Todomark.Android` | Android app on the same editor and views. Needs the Android workload, so it is not in `Todomark.slnx`. |
+| `editor/src/Devolutions.Todomark.iOS` | iPhone and iPad app: the Android app's screens on the same editor and views. Needs the iOS workload and Xcode, so it is not in `Todomark.slnx`. |
 | `editor/tests/Devolutions.Todomark.Tests` | Unit tests and every fixture in `spec/conformance`. |
 
 Run the test suite:
@@ -193,6 +194,17 @@ dotnet workload install android
 ./packaging/android.ps1 -OutputDirectory dist -Version 2027.1.0
 adb install dist\Devolutions.Todomark-2027.1.0-android.apk
 ```
+
+To build the **iOS** app, on a Mac with Xcode, install the workload and build the project; without a runtime identifier it builds for the simulator on an Apple silicon Mac. Then install and start it on a booted simulator:
+
+```powershell
+dotnet workload install ios
+dotnet build editor/src/Devolutions.Todomark.iOS/Devolutions.Todomark.iOS.csproj -c Debug
+xcrun simctl install booted editor/artifacts/bin/Devolutions.Todomark.iOS/debug_iossimulator-arm64/Todomark.app
+xcrun simctl launch booted net.devolutions.todomark
+```
+
+The iOS app keeps its own sheets in its Documents folder, which the Files app shows under **On My iPhone > Todomark**, and edits any `.todomark`, `.todo`, `.txt` or `.md` file in place, opened with **Open a file…** or from Files. It is not published yet: an App Store build needs a signing certificate and a provisioning profile for `net.devolutions.todomark` (the iOS app's identifier; the Mac and Android apps are `com.devolutions.todomark`).
 
 <details>
 <summary>Maintainer guide: publishing a GitHub release</summary>
