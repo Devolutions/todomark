@@ -25,4 +25,5 @@ cp -a "%{payload}/opt" "%{payload}/usr" "%{buildroot}/"
 /opt/todomark/*.so*
 /usr/bin/todomark
 /usr/share/applications/todomark.desktop
+/usr/share/mime/packages/todomark.xml
 /usr/share/icons/hicolor/256x256/apps/todomark.png

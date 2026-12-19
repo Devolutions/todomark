@@ -227,4 +227,10 @@
   <data name="Search_Title" xml:space="preserve"><value>Search</value></data>
   <data name="Search_None" xml:space="preserve"><value>No setting matches &quot;{0}&quot;.</value></data>
   <data name="Search_Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Behaviour_Startup_Login_Desc" xml:space="preserve"><value>Todomark starts when you sign in, so reminders are there without opening it.</value></data>
+  <data name="Behaviour_Startup_Login_Name" xml:space="preserve"><value>Start at login</value></data>
+  <data name="Behaviour_Tray_Desc_Mac" xml:space="preserve"><value>Closing the window keeps Todomark in the menu bar, so quick add stays available. Click its Dock icon to bring the window back.</value></data>
+  <data name="Behaviour_Tray_Name_Mac" xml:space="preserve"><value>Keep running in the menu bar</value></data>
+  <data name="Font_Default" xml:space="preserve"><value>Monospace (default)</value></data>
+  <data name="Page_Tray_Mac" xml:space="preserve"><value>Menu bar</value></data>
 </root>

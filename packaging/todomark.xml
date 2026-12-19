@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-todomark">
+    <comment>Todomark sheet</comment>
+    <comment xml:lang="fr">Feuille Todomark</comment>
+    <comment xml:lang="de">Todomark-Blatt</comment>
+    <sub-class-of type="text/plain"/>
+    <icon name="todomark"/>
+    <glob pattern="*.todomark"/>
+  </mime-type>
+</mime-info>

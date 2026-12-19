@@ -22,6 +22,8 @@
     <StreamGeometry x:Key="icon.save">M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8</StreamGeometry>
     <StreamGeometry x:Key="icon.panel">M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 3v18</StreamGeometry>
     <StreamGeometry x:Key="icon.close">M18 6L6 18M6 6l12 12</StreamGeometry>
+    <StreamGeometry x:Key="icon.minimize">M5 12h14</StreamGeometry>
+    <StreamGeometry x:Key="icon.maximize">M5 5h14v14H5z</StreamGeometry>
     <StreamGeometry x:Key="icon.pin">M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z</StreamGeometry>
     <StreamGeometry x:Key="icon.chevron">M6 9l6 6l6-6</StreamGeometry>
     <StreamGeometry x:Key="icon.theme">M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z</StreamGeometry>

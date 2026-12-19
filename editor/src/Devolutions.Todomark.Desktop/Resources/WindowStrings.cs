@@ -338,6 +338,24 @@ public static class WindowStrings
 
     public static string Palette_AppSettings => Get("Palette_AppSettings");
 
+    public static string Edit_Copy => Get("Edit_Copy");
+
+    public static string Edit_Cut => Get("Edit_Cut");
+
+    public static string Edit_Paste => Get("Edit_Paste");
+
+    public static string Edit_Redo => Get("Edit_Redo");
+
+    public static string Edit_SelectAll => Get("Edit_SelectAll");
+
+    public static string Edit_Undo => Get("Edit_Undo");
+
+    public static string Menu_Edit => Get("Menu_Edit");
+
+    public static string Menu_Window => Get("Menu_Window");
+
+    public static string Window_Zoom => Get("Window_Zoom");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
-    private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+    private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

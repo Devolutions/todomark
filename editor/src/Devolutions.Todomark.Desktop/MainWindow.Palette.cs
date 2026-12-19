@@ -171,7 +171,7 @@ public partial class MainWindow
     private IEnumerable<TodoPaletteItem> PaletteCommands()
     {
         static TodoPaletteItem Command(string title, Action action, string? shortcut = null) =>
-            new(TodoPaletteKind.Command, title, string.Empty, shortcut == null ? null : shortcut.Replace("Ctrl", WindowStrings.Key_Ctrl).Replace("Shift", WindowStrings.Key_Shift)) { Tag = action };
+            new(TodoPaletteKind.Command, title, string.Empty, shortcut == null ? null : TodoKeyText.Here(shortcut.Replace("Ctrl", WindowStrings.Key_Ctrl).Replace("Shift", WindowStrings.Key_Shift))) { Tag = action };
 
         RoutedEventArgs args = new();
         SheetTab? tab = this.model.ActiveTab;

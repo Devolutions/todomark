@@ -23,6 +23,7 @@ try {
   ln -s ../../opt/todomark/Todomark "$root/usr/bin/todomark"
   install -Dm644 "$PSScriptRoot/todomark.desktop" "$root/usr/share/applications/todomark.desktop"
   desktop-file-validate "$root/usr/share/applications/todomark.desktop"
+  install -Dm644 "$PSScriptRoot/todomark.xml" "$root/usr/share/mime/packages/todomark.xml"
   $logo = Join-Path $PSScriptRoot '../editor/src/Devolutions.Todomark.Desktop/Assets/logo-256.png'
   install -Dm644 $logo "$root/usr/share/icons/hicolor/256x256/apps/todomark.png"
   tar -czf "$outputPath/$name.tar.gz" -C "$root/opt" todomark

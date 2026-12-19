@@ -1319,12 +1319,17 @@ public partial class MainWindow : Window
             }
 
             NativeMenu.SetMenu(this, this.BuildMacMenu());
+            NativeMenu.SetMenu(Application.Current!, this.BuildMacAppMenu());
         }
         else if (OperatingSystem.IsLinux())
         {
-            // GNOME shows close only by default; the Windows glyph font is missing there, so close is drawn.
-            this.MinimizeButton.IsVisible = false;
-            this.MaximizeButton.IsVisible = false;
+            // GNOME shows close only by default; the other desktops (KDE, Xfce, Cinnamon...) have all three. The Windows
+            // glyph font is missing there, so the buttons are drawn.
+            bool gnome = (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? string.Empty).Contains("GNOME", StringComparison.OrdinalIgnoreCase);
+            this.MinimizeButton.IsVisible = !gnome;
+            this.MaximizeButton.IsVisible = !gnome;
+            this.MinimizeButton.Content = new TodoIcon { Kind = "minimize", Width = 12, Height = 12, Thickness = 1.5 };
+            this.MaximizeButton.Content = new TodoIcon { Kind = "maximize", Width = 12, Height = 12, Thickness = 1.5 };
             this.CloseButton.Content = new TodoIcon { Kind = "close", Width = 12, Height = 12, Thickness = 1.5 };
         }
 
@@ -1358,8 +1363,47 @@ public partial class MainWindow : Window
             Item(WindowStrings.Menu_ShowInFinder, () => this.OnShowInFolder(null, args)),
             new NativeMenuItemSeparator(),
             Item(WindowStrings.Menu_CloseSheet, () => this.OnCloseActive(null, args), "Meta+W"),
+        };
+
+        // Edit sends the key to whatever has the keyboard, which already knows it: the sheet, a card, any text box.
+        NativeMenuItem Key(string header, Key key, KeyModifiers modifiers = KeyModifiers.Meta)
+        {
+            NativeMenuItem item = new(header) { Gesture = new KeyGesture(key, modifiers) };
+            item.Click += (_, _) => (this.FocusManager?.GetFocusedElement() as Interactive ?? this).RaiseEvent(new KeyEventArgs { RoutedEvent = KeyDownEvent, Key = key, KeyModifiers = modifiers });
+            return item;
+        }
+
+        NativeMenu edit = new()
+        {
+            Key(WindowStrings.Edit_Undo, Avalonia.Input.Key.Z),
+            Key(WindowStrings.Edit_Redo, Avalonia.Input.Key.Z, KeyModifiers.Meta | KeyModifiers.Shift),
             new NativeMenuItemSeparator(),
-            Item(WindowStrings.Palette_AppSettings, this.OpenAppSettings, "Meta+OemComma"),
+            Key(WindowStrings.Edit_Cut, Avalonia.Input.Key.X),
+            Key(WindowStrings.Edit_Copy, Avalonia.Input.Key.C),
+            Key(WindowStrings.Edit_Paste, Avalonia.Input.Key.V),
+            Key(WindowStrings.Edit_SelectAll, Avalonia.Input.Key.A),
+            new NativeMenuItemSeparator(),
+            Item(WindowStrings.Palette_FindReplace, () => this.model.ActiveTab?.View.OpenFindReplace()),
+        };
+
+        // The switches carry no shortcut here: the sheet handles those keys itself, and a second run would undo the first.
+        void Show(string view) => this.model.ActiveSheet?.SelectViewCommand.Execute(view);
+        NativeMenu view = new()
+        {
+            Item(MainStrings.Menu_View_List, () => Show("list")),
+            Item(MainStrings.Menu_View_Board, () => Show("board")),
+            Item(Devolutions.Todomark.Views.Resources.Strings.Nav_Calendar, () => Show("calendar")),
+            Item(MainStrings.Menu_View_Today, () => Show("Today")),
+            new NativeMenuItemSeparator(),
+            Item(MainStrings.Menu_CommandPalette, this.TogglePalette),
+            Item(MainStrings.Menu_View_Panel, () => { if (this.model.ActiveSheet is { } sheet) { sheet.ShowSidePanel = !sheet.ShowSidePanel; } }),
+            Item(MainStrings.Menu_View_Raw, () => { if (this.model.ActiveSheet is { } sheet) { sheet.ShowRaw = !sheet.ShowRaw; } }),
+            Item(MainStrings.Menu_View_Guide, () => { if (this.model.ActiveSheet is { } sheet) { sheet.ShowGuide = !sheet.ShowGuide; } }),
+        };
+        NativeMenu windowMenu = new()
+        {
+            Item(MainStrings.Caption_Minimize, () => this.WindowState = WindowState.Minimized, "Meta+M"),
+            Item(WindowStrings.Window_Zoom, () => this.OnMaximize(null, args)),
         };
         NativeMenu appearance = new()
         {
@@ -1370,14 +1414,28 @@ public partial class MainWindow : Window
         NativeMenu help = new()
         {
             Item(WindowStrings.Menu_OpenSample, () => this.OnSample(null, args)),
-            Item(WindowStrings.Menu_About, () => this.OnAbout(null, args)),
+            Item(WindowStrings.Palette_Walkthrough, () => this.OnWalkthrough(null, args)),
         };
         return
         [
             new NativeMenuItem(WindowStrings.Menu_File) { Menu = file },
+            new NativeMenuItem(WindowStrings.Menu_Edit) { Menu = edit },
+            new NativeMenuItem(MainStrings.Menu_View) { Menu = view },
             new NativeMenuItem(WindowStrings.Menu_Appearance) { Menu = appearance },
+            new NativeMenuItem(WindowStrings.Menu_Window) { Menu = windowMenu },
             new NativeMenuItem(WindowStrings.Menu_Help) { Menu = help },
         ];
+    }
+
+    // The menu named after the app: About and Settings are looked for there on a Mac. macOS adds Hide and Quit itself.
+    private NativeMenu BuildMacAppMenu()
+    {
+        RoutedEventArgs args = new();
+        NativeMenuItem about = new(WindowStrings.Menu_About);
+        about.Click += (_, _) => this.OnAbout(null, args);
+        NativeMenuItem settings = new(MainStrings.Menu_Settings) { Gesture = new KeyGesture(Avalonia.Input.Key.OemComma, KeyModifiers.Meta) };
+        settings.Click += (_, _) => this.OpenAppSettings();
+        return [about, new NativeMenuItemSeparator(), settings];
     }
 
     private void SetTheme(string theme)

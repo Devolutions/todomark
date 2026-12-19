@@ -31,17 +31,45 @@ public static class TodoAppearance
     public const string DefaultFont = "Cascadia Mono,Consolas,Menlo,monospace";
 
     // Monospace first: the file is plain text and columns line up. Proportional fonts read more like a note.
-    public static readonly (string Name, string Family)[] Fonts =
-    [
-        (SettingsStrings.Font_CascadiaDefault, DefaultFont),
-        ("Consolas", "Consolas,Menlo,monospace"),
-        ("JetBrains Mono", "JetBrains Mono,Cascadia Mono,Consolas,monospace"),
-        ("Fira Code", "Fira Code,Cascadia Mono,Consolas,monospace"),
-        ("Courier New", "Courier New,monospace"),
-        ("Segoe UI", "Segoe UI,Inter,Helvetica,Arial,sans-serif"),
-        ("Inter", "Inter,Segoe UI,Helvetica,sans-serif"),
-        ("Georgia", "Georgia,Times New Roman,serif"),
-    ];
+    // The first entry is the same everywhere, so a sheet set to the default reads the same on every system; the rest
+    // are fonts the system has, or common ones people install.
+    public static readonly (string Name, string Family)[] Fonts = OperatingSystem.IsWindows()
+        ?
+        [
+            (SettingsStrings.Font_CascadiaDefault, DefaultFont),
+            ("Consolas", "Consolas,Menlo,monospace"),
+            ("JetBrains Mono", "JetBrains Mono,Cascadia Mono,Consolas,monospace"),
+            ("Fira Code", "Fira Code,Cascadia Mono,Consolas,monospace"),
+            ("Courier New", "Courier New,monospace"),
+            ("Segoe UI", "Segoe UI,Inter,Helvetica,Arial,sans-serif"),
+            ("Inter", "Inter,Segoe UI,Helvetica,sans-serif"),
+            ("Georgia", "Georgia,Times New Roman,serif"),
+        ]
+        : OperatingSystem.IsMacOS()
+        ?
+        [
+            (SettingsStrings.Font_Default, DefaultFont),
+            ("SF Mono", "SF Mono,Menlo,monospace"),
+            ("Monaco", "Monaco,Menlo,monospace"),
+            ("JetBrains Mono", "JetBrains Mono,Menlo,monospace"),
+            ("Fira Code", "Fira Code,Menlo,monospace"),
+            ("Courier New", "Courier New,monospace"),
+            ("Helvetica Neue", "Helvetica Neue,Inter,sans-serif"),
+            ("Inter", "Inter,Helvetica Neue,sans-serif"),
+            ("Georgia", "Georgia,Times New Roman,serif"),
+        ]
+        :
+        [
+            (SettingsStrings.Font_Default, DefaultFont),
+            ("DejaVu Sans Mono", "DejaVu Sans Mono,monospace"),
+            ("Liberation Mono", "Liberation Mono,monospace"),
+            ("Noto Sans Mono", "Noto Sans Mono,monospace"),
+            ("Ubuntu Mono", "Ubuntu Mono,monospace"),
+            ("JetBrains Mono", "JetBrains Mono,monospace"),
+            ("Fira Code", "Fira Code,monospace"),
+            ("Inter", "Inter,sans-serif"),
+            ("DejaVu Serif", "DejaVu Serif,serif"),
+        ];
 
     public static string Font { get; private set; } = DefaultFont;
 

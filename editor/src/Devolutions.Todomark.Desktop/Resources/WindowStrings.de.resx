@@ -169,4 +169,13 @@
   <data name="Palette_PanelShow" xml:space="preserve"><value>Aufgabenbereich einblenden</value></data>
   <data name="Palette_PanelHide" xml:space="preserve"><value>Aufgabenbereich ausblenden</value></data>
   <data name="Palette_AppSettings" xml:space="preserve"><value>App-Einstellungen…</value></data>
+  <data name="Edit_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Edit_Cut" xml:space="preserve"><value>Ausschneiden</value></data>
+  <data name="Edit_Paste" xml:space="preserve"><value>Einsetzen</value></data>
+  <data name="Edit_Redo" xml:space="preserve"><value>Wiederholen</value></data>
+  <data name="Edit_SelectAll" xml:space="preserve"><value>Alles auswählen</value></data>
+  <data name="Edit_Undo" xml:space="preserve"><value>Widerrufen</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="Menu_Window" xml:space="preserve"><value>Fenster</value></data>
+  <data name="Window_Zoom" xml:space="preserve"><value>Zoomen</value></data>
 </root>

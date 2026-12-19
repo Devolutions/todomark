@@ -454,6 +454,18 @@ public static class SettingsStrings
 
     public static string Search_Open => Get("Search_Open");
 
+    public static string Behaviour_Startup_Login_Desc => Get("Behaviour_Startup_Login_Desc");
+
+    public static string Behaviour_Startup_Login_Name => Get("Behaviour_Startup_Login_Name");
+
+    public static string Behaviour_Tray_Desc_Mac => Get("Behaviour_Tray_Desc_Mac");
+
+    public static string Behaviour_Tray_Name_Mac => Get("Behaviour_Tray_Name_Mac");
+
+    public static string Font_Default => Get("Font_Default");
+
+    public static string Page_Tray_Mac => Get("Page_Tray_Mac");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
-    private static string Get(string key) => Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+    private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }
