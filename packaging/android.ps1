@@ -44,7 +44,7 @@ if ($Keystore) {
 }
 
 # The Android SDK (ANDROID_HOME, or where Android Studio puts it) and its newest build tools, to build and check the APK.
-$sdk = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, (Join-Path ($env:LOCALAPPDATA ?? '') 'Android/Sdk')) |
+$sdk = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, ($env:LOCALAPPDATA ? (Join-Path $env:LOCALAPPDATA 'Android/Sdk') : $null)) |
   Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $_ build-tools)) } | Select-Object -First 1
 if (-not $sdk) { throw 'Set ANDROID_HOME to the Android SDK.' }
 $sdkArgs = @("-p:AndroidSdkDirectory=$sdk")
