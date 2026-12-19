@@ -29,14 +29,23 @@ public sealed class TodoFileStore : IDisposable
         string? folder = System.IO.Path.GetDirectoryName(this.Path);
         if (folder != null && Directory.Exists(folder))
         {
-            this.watcher = new FileSystemWatcher(folder, System.IO.Path.GetFileName(this.Path))
+            try
             {
-                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
-            };
-            this.watcher.Changed += this.OnDiskEvent;
-            this.watcher.Created += this.OnDiskEvent;
-            this.watcher.Renamed += this.OnDiskEvent;
-            this.watcher.EnableRaisingEvents = true;
+                FileSystemWatcher watching = new(folder, System.IO.Path.GetFileName(this.Path))
+                {
+                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
+                };
+                watching.Changed += this.OnDiskEvent;
+                watching.Created += this.OnDiskEvent;
+                watching.Renamed += this.OnDiskEvent;
+                watching.EnableRaisingEvents = true;
+                this.watcher = watching;
+            }
+            catch (PlatformNotSupportedException)
+            {
+                // iOS has no file watcher. A save still finds a version written by someone else before it writes
+                // (Save returns false), so nothing is overwritten unseen; it is only noticed later.
+            }
         }
     }
 

@@ -33,7 +33,7 @@
   <data name="Picker_Import_Title" xml:space="preserve"><value>Choose a file to import</value></data>
   <data name="Picker_Save_Title" xml:space="preserve"><value>Save a copy</value></data>
   <data name="Picker_Filter" xml:space="preserve"><value>Todomark sheets</value></data>
-  <data name="About_Text" xml:space="preserve"><value>Todomark {0} for Android</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Todomark {0} for {1}</value></data>
   <data name="About_Note" xml:space="preserve"><value>Plain-text to-do lists. Your sheets stay on this device unless you open or save them elsewhere.</value></data>
   <data name="About_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Search_Tip" xml:space="preserve"><value>Search this sheet</value></data>

@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- The Todomark app for iPhone and iPad: the shared editor and views (Devolutions.Todomark.Avalonia) in one
+         full-screen view, like the Android app, whose screens it compiles as they are (MainView, MobileSheet,
+         MobileSettings and the strings, linked below). Its own sheets are in the app's Documents folder, which the Files
+         app shows; any other file comes through the system's picker or "Open with" and is edited in place.
+         Needs the .NET iOS workload (dotnet workload install ios) and Xcode, so it is not in Todomark.slnx; build it
+         with dotnet build on this project. -->
+    <Import Project="..\..\Todomark.props" />
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-ios</TargetFramework>
+        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>Todomark</AssemblyName>
+        <!-- The Android app's namespace: the two apps share their screens. -->
+        <RootNamespace>Devolutions.Todomark.Mobile</RootNamespace>
+        <ApplicationId>com.devolutions.todomark</ApplicationId>
+        <ApplicationTitle>Todomark</ApplicationTitle>
+        <!-- The simulator on an Apple silicon Mac unless a build names another (ios-arm64 for a device). -->
+        <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">iossimulator-arm64</RuntimeIdentifier>
+        <!-- The app's languages. Without this, every package's translations (dozens of languages) would ship too. -->
+        <SatelliteResourceLanguages>en;fr;de</SatelliteResourceLanguages>
+    </PropertyGroup>
+
+    <!-- The App Store wants versions of three numbers: 2027.1.9.0 is written 2027.1.9, as both the version shown and the
+         build number. -->
+    <PropertyGroup Condition="'$(ApplicationDisplayVersion)' == ''">
+        <_TodomarkPatch>$([System.Version]::Parse('$(Version)').Build)</_TodomarkPatch>
+        <_TodomarkPatch Condition="'$(_TodomarkPatch)' == '-1'">0</_TodomarkPatch>
+        <ApplicationDisplayVersion>$([System.Version]::Parse('$(Version)').Major).$([System.Version]::Parse('$(Version)').Minor).$(_TodomarkPatch)</ApplicationDisplayVersion>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(ApplicationVersion)' == ''">
+        <ApplicationVersion>$(ApplicationDisplayVersion)</ApplicationVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.iOS" />
+        <PackageReference Include="Avalonia.Themes.Fluent" />
+        <PackageReference Include="Avalonia.Fonts.Inter" />
+    </ItemGroup>
+
+    <!-- The Android app's screens, shared as they are. What differs between the two is in each project's own
+         MobilePlatform.cs, MainView.<platform>.cs and App.<platform>.cs. -->
+    <ItemGroup>
+        <AvaloniaXaml Include="..\Devolutions.Todomark.Android\App.axaml" Link="App.axaml" />
+        <Compile Include="..\Devolutions.Todomark.Android\App.axaml.cs" Link="App.axaml.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\MainView.cs" Link="MainView.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\MobileSheet.cs" Link="MobileSheet.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\MobileSettings.cs" Link="MobileSettings.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\Resources\AppStrings.cs" Link="Resources\AppStrings.cs" />
+        <EmbeddedResource Include="..\Devolutions.Todomark.Android\Resources\AppStrings.resx" Link="Resources\AppStrings.resx" />
+        <EmbeddedResource Include="..\Devolutions.Todomark.Android\Resources\AppStrings.fr.resx" Link="Resources\AppStrings.fr.resx" />
+        <EmbeddedResource Include="..\Devolutions.Todomark.Android\Resources\AppStrings.de.resx" Link="Resources\AppStrings.de.resx" />
+    </ItemGroup>
+
+    <!-- The desktop app's colours (the Devolutions design system and Todomark's "Paper" light look), shared as they are. -->
+    <ItemGroup>
+        <AvaloniaXaml Include="..\Devolutions.Todomark.Desktop\Theme\Colors.System.axaml" Link="Theme\Colors.System.axaml" />
+        <AvaloniaXaml Include="..\Devolutions.Todomark.Desktop\Theme\Colors.Paper.axaml" Link="Theme\Colors.Paper.axaml" />
+        <Compile Include="..\Devolutions.Todomark.Desktop\Theme\ThemeVariants.cs" Link="Theme\ThemeVariants.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Devolutions.Todomark.Avalonia\Devolutions.Todomark.Avalonia.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -28,14 +28,18 @@ public partial class App : Application
             activation.Deactivated += (_, _) => this.MainView?.SaveAll();
 
             // Back on screen: a document another app or device changed meanwhile is read again.
-            activation.Activated += (_, _) => this.MainView?.Sheet?.Refresh();
+            activation.Activated += (_, e) =>
+            {
+                this.MainView?.Sheet?.Refresh();
+                this.OnActivated(e);
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
-    // Set by MainActivity when it is started with a file ("Open with", a tap in a file manager) before the view exists.
-    public static global::Android.Net.Uri? PendingOpen { get; set; }
+    // What else brings the app to the front on this platform: on iOS, a file handed over by "Open with".
+    partial void OnActivated(ActivatedEventArgs e);
 
     public static void Log(Exception? ex)
     {
@@ -48,6 +52,6 @@ public partial class App : Application
         {
         }
 
-        global::Android.Util.Log.Error("Todomark", ex?.ToString() ?? "unknown error");
+        MobilePlatform.Log(ex?.ToString() ?? "unknown error");
     }
 }
