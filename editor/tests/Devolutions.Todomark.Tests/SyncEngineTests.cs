@@ -22,6 +22,25 @@ public sealed class SyncEngineTests : IDisposable
     }
 
     [Fact]
+    public async Task ARenamedSheetIsCalledARenameInTheHistory()
+    {
+        var remote = new MemoryProvider();
+        var laptop = NewDevice("laptop", remote);
+        laptop.Write("plans.todomark", "# Plans\n[ ] one\n[ ] two\n[ ] three\n[ ] four\n[ ] five\n");
+        laptop.Write("notes.todomark", "[ ] see [[plans]]\n");
+        await laptop.Engine.SyncAsync(TestContext.Current.CancellationToken);
+
+        laptop.Delete("plans.todomark");
+        laptop.Write("roadmap.todomark", "# Plans\n[ ] one\n[ ] two\n[ ] three\n[ ] four\n[ ] five\n");
+        laptop.Write("notes.todomark", "[ ] see [[roadmap]]\n");
+        await laptop.Engine.SyncAsync(TestContext.Current.CancellationToken);
+
+        Assert.Contains("renamed plans.todomark to roadmap.todomark", remote.LastMessage, StringComparison.Ordinal);
+        Assert.Contains("notes.todomark +1 -1", remote.LastMessage, StringComparison.Ordinal);
+        Assert.DoesNotContain("removed", remote.LastMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task FirstSyncUploadsTheLibraryAndAnotherDevicePullsIt()
     {
         var remote = new MemoryProvider();

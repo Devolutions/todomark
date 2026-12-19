@@ -445,12 +445,31 @@ public sealed class SyncEngine
         return encoding.GetString(bytes, skip, bytes.Length - skip);
     }
 
-    // A commit message people can read in the history: "Laptop: work.todomark +2 -1, added work.assets/paste.png".
+    // A commit message people can read in the history: "Laptop: work.todomark +2 -1, added work.assets/paste.png", and
+    // "renamed plans.todomark to roadmap.todomark" for a file removed and added with the same (or nearly the same) text.
     private string Describe(List<SyncChange> changes, Dictionary<string, (byte[]? Before, byte[]? After)> text)
     {
         var parts = new List<string>();
         var hidden = 0;
-        foreach (var change in changes)
+        var renamed = new HashSet<SyncChange>();
+        foreach (var gone in changes.Where(c => c.Content is null && !c.Sensitive))
+        {
+            if (!text.TryGetValue(gone.Path, out var old) || old.Before is null)
+            {
+                continue;
+            }
+
+            var match = changes.FirstOrDefault(c => c.Content is not null && !c.Sensitive && !renamed.Contains(c) && !(text.TryGetValue(c.Path, out var p) && p.Before is not null) && IsRename(old.Before, c.Content, c.Path));
+            if (match is not null)
+            {
+                renamed.Add(gone);
+                renamed.Add(match);
+                var (added, removed) = SyncPaths.IsText(match.Path) ? CountLines(old.Before, match.Content!) : (0, 0);
+                parts.Add(added + removed == 0 ? $"renamed {gone.Path} to {match.Path}" : $"renamed {gone.Path} to {match.Path} +{added} -{removed}");
+            }
+        }
+
+        foreach (var change in changes.Where(c => !renamed.Contains(c)))
         {
             if (change.Sensitive)
             {
@@ -486,6 +505,24 @@ public sealed class SyncEngine
 
         var summary = parts.Count <= 4 ? string.Join(", ", parts) : string.Join(", ", parts.Take(3)) + $" and {parts.Count - 3} more";
         return $"{device}: {summary}";
+    }
+
+    // The same bytes, or a text whose few changed lines are its links following it: at most a tenth of its lines, or 2.
+    private static bool IsRename(byte[] before, byte[] after, string path)
+    {
+        if (before.AsSpan().SequenceEqual(after))
+        {
+            return true;
+        }
+
+        if (!SyncPaths.IsText(path))
+        {
+            return false;
+        }
+
+        var (added, removed) = CountLines(before, after);
+        var lines = Math.Max(1, Decode(before).Split('\n').Length);
+        return added + removed <= Math.Max(2, lines / 5);
     }
 
     private static (int Added, int Removed) CountLines(byte[] before, byte[] after)
