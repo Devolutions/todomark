@@ -18,6 +18,16 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
 
         // The Win+Alt+N quick-add shortcut is registered on Windows only.
+        if (OperatingSystem.IsWindows())
+        {
+            // White on a dark taskbar, black on a light one, like the system's own icons; again when the theme changes.
+            this.UseTaskbarTrayIcon();
+            if (this.PlatformSettings is { } platform)
+            {
+                platform.ColorValuesChanged += (_, _) => this.UseTaskbarTrayIcon();
+            }
+        }
+
         if (!OperatingSystem.IsWindows() && TrayIcon.GetIcons(this) is { Count: > 0 } icons)
         {
             icons[0].ToolTipText = DialogStrings.Tray_Tip;
@@ -28,6 +38,36 @@ public partial class App : Application
                 icons[0].Icon = new WindowIcon(picture);
                 MacOSProperties.SetIsTemplateIcon(icons[0], true);
             }
+        }
+    }
+
+    private bool? trayOnLightTaskbar;
+
+    private void UseTaskbarTrayIcon()
+    {
+        bool light = TaskbarIsLight();
+        if (light == this.trayOnLightTaskbar || TrayIcon.GetIcons(this) is not { Count: > 0 } icons)
+        {
+            return;
+        }
+
+        this.trayOnLightTaskbar = light;
+        using System.IO.Stream picture = Avalonia.Platform.AssetLoader.Open(new Uri(light ? "avares://Todomark/Assets/tray-black.ico" : "avares://Todomark/Assets/tray-white.ico"));
+        icons[0].Icon = new WindowIcon(picture);
+    }
+
+    // The taskbar follows "Windows mode", not "app mode": a light app theme can sit on a dark taskbar.
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static bool TaskbarIsLight()
+    {
+        try
+        {
+            using Microsoft.Win32.RegistryKey? key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return key?.GetValue("SystemUsesLightTheme") is int value && value != 0;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
+        {
+            return false;
         }
     }
 
