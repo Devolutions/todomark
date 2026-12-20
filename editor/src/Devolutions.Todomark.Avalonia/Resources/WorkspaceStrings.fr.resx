@@ -110,7 +110,7 @@
   <data name="Shortcut_Today" xml:space="preserve"><value>Ajouter à Aujourd'hui / retirer d'Aujourd'hui</value></data>
   <data name="Shortcut_Indent_Keys" xml:space="preserve"><value>Tab, Maj+Tab</value></data>
   <data name="Shortcut_Indent" xml:space="preserve"><value>Créer une sous-tâche / annuler</value></data>
-  <data name="Shortcut_MoveTask" xml:space="preserve"><value>Déplacer la tâche</value></data>
+  <data name="Shortcut_MoveTask" xml:space="preserve"><value>Déplacer la tâche, la section sur un titre, ou la ligne</value></data>
   <data name="Shortcut_Undo_Keys" xml:space="preserve"><value>Ctrl+Z</value></data>
   <data name="Shortcut_Undo" xml:space="preserve"><value>Tout annuler</value></data>
   <data name="Shortcut_QuickAdd_Keys" xml:space="preserve"><value>Ctrl+N</value></data>
@@ -189,4 +189,22 @@
   <data name="Toolbar_Panel_Name" xml:space="preserve"><value>Panneau de tâche</value></data>
   <data name="Shortcut_AppSettings" xml:space="preserve"><value>Paramètres de l'application</value></data>
   <data name="Shortcut_AppSettings_Keys" xml:space="preserve"><value>Ctrl+,</value></data>
+  <data name="Nav_Compact" xml:space="preserve"><value>Afficher le panneau en icônes seulement</value></data>
+  <data name="Nav_Expand" xml:space="preserve"><value>Afficher le panneau en entier</value></data>
+  <data name="Menu_Due_Today" xml:space="preserve"><value>Aujourd&apos;hui</value></data>
+  <data name="Menu_Due_Tomorrow" xml:space="preserve"><value>Demain</value></data>
+  <data name="Menu_Due_NextWeek" xml:space="preserve"><value>Semaine prochaine</value></data>
+  <data name="Menu_Due_Pick" xml:space="preserve"><value>Choisir une date…</value></data>
+  <data name="Menu_Due_Clear" xml:space="preserve"><value>Retirer l&apos;échéance</value></data>
+  <data name="Menu_Row_Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Menu_Row_Due" xml:space="preserve"><value>Échéance</value></data>
+  <data name="Menu_Row_Priority" xml:space="preserve"><value>Priorité</value></data>
+  <data name="Menu_PriorityLevel" xml:space="preserve"><value>Priorité {0}</value></data>
+  <data name="Menu_Section" xml:space="preserve"><value>Section : {0}</value></data>
+  <data name="Menu_CopyLink" xml:space="preserve"><value>Copier le lien</value></data>
+  <data name="Menu_CopySectionLink" xml:space="preserve"><value>Copier le lien vers cette section</value></data>
+  <data name="Menu_CopyLinkAddress" xml:space="preserve"><value>Copier l&apos;adresse du lien</value></data>
+  <data name="Menu_FoldSection" xml:space="preserve"><value>Replier ou déplier la section</value></data>
+  <data name="Shortcut_Duplicate_Keys" xml:space="preserve"><value>Ctrl+D</value></data>
+  <data name="Shortcut_Duplicate" xml:space="preserve"><value>Dupliquer la tâche avec ses sous-tâches, rouverte</value></data>
 </root>

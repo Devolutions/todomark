@@ -137,6 +137,33 @@
             <Setter Property="Background" Value="{DynamicResource accent-danger-100}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource accent-danger-500}" />
         </Style>
+        <!-- The compact panel: icons only, centred in the rail -->
+        <Style Selector="Border.compact :is(Control).navlabel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="v|TodoIcon.navicon">
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style Selector="Border.compact v|TodoIcon.navicon">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.compact ListBox#NavList > ListBoxItem">
+            <Setter Property="Padding" Value="0,7" />
+        </Style>
+        <Style Selector="Border.compact Border.navsep">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Margin" Value="0,6" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.compact ListBox#NavList ListBoxItem">
+            <Setter Property="ToolTip.Tip" Value="{ReflectionBinding Name}" />
+            <Setter Property="ToolTip.Placement" Value="Right" />
+        </Style>
+        <Style Selector="Border.compact ListBox#NavList">
+            <Setter Property="Margin" Value="4,12,4,4" />
+        </Style>
         <Style Selector="Border.avatar">
             <Setter Property="Width" Value="22" />
             <Setter Property="Height" Value="22" />
@@ -158,9 +185,9 @@
 
     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <!-- Views -->
-        <Border x:Name="NavPane" Grid.Column="0" Width="210" Background="{DynamicResource fill-300}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,1,0"
+        <Border x:Name="NavPane" Grid.Column="0" Width="{Binding NavWidth}" Classes.compact="{Binding CompactNav}" Background="{DynamicResource fill-300}" BorderBrush="{DynamicResource border-200}" BorderThickness="0,0,1,0"
                 IsVisible="{Binding ShowSidePanel}">
-          <Grid RowDefinitions="Auto,Auto,*">
+          <Grid RowDefinitions="Auto,Auto,*,Auto">
             <ListBox x:Name="NavList" Classes="nav" Background="Transparent" Margin="10,12,10,4"
                      ItemsSource="{Binding NavItems}" SelectionChanged="OnNavSelectionChanged"
                      AutomationProperties.Name="{x:Static res:WorkspaceStrings.Nav_Views}">
@@ -172,10 +199,10 @@
                                     <MenuItem Header="{x:Static res:WorkspaceStrings.Nav_Unpin}" Click="OnUnpinView" />
                                 </ContextMenu>
                             </Grid.ContextMenu>
-                            <Border Grid.ColumnSpan="3" IsVisible="{Binding IsSeparator}" Height="1" Margin="4,6" Background="{DynamicResource border-200}" />
-                            <v:TodoIcon Kind="{Binding Icon}" IsVisible="{Binding IsItem}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Binding Name}" IsVisible="{Binding IsItem}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Border Grid.ColumnSpan="3" Classes="navsep" IsVisible="{Binding IsSeparator}" Height="1" Margin="4,6" Background="{DynamicResource border-200}" />
+                            <v:TodoIcon Kind="{Binding Icon}" IsVisible="{Binding IsItem}" Classes="navicon" VerticalAlignment="Center" />
+                            <Panel Grid.Column="1" Classes="navlabel"><TextBlock Text="{Binding Name}" IsVisible="{Binding IsItem}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" /></Panel>
+                            <StackPanel Grid.Column="2" Classes="navlabel" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                 <Border IsVisible="{Binding CountText.Length}" Background="{DynamicResource fill-100}" CornerRadius="9" Padding="7,1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding CountText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource text-300}" />
                                 </Border>
@@ -190,7 +217,7 @@
             </ListBox>
 
             <!-- Sections: the sheet's headings and titles, to jump to one; collapses to its header -->
-            <Border Grid.Row="1" IsVisible="{Binding HasSections}" Margin="10,4,10,0" Padding="0,8,0,0"
+            <Border Grid.Row="1" IsVisible="{Binding ShowSectionsHeader}" Margin="10,4,10,0" Padding="0,8,0,0"
                     BorderBrush="{DynamicResource border-200}" BorderThickness="0,1,0,0">
                 <Button Classes="link" Click="OnToggleSections" Padding="10,4" Cursor="Hand"
                         ToolTip.Tip="{x:Static res:Strings.Sections_Tip}"
@@ -214,6 +241,18 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            <!-- Compact: a rail of icons, or the full panel -->
+            <Button x:Name="CompactNavToggle" Grid.Row="3" Classes="ghost" Click="OnToggleCompactNav" HorizontalAlignment="{Binding CompactNavAlign}" Margin="10,4,10,10" Padding="8,2"
+                    ToolTip.Tip="{Binding CompactNavTip}" AutomationProperties.Name="{Binding CompactNavTip}">
+                <TextBlock Text="{Binding CompactNavGlyph}" FontSize="14" Foreground="{DynamicResource text-300}" />
+            </Button>
+            <!-- Compact: the sections as a flyout, from an icon under the views -->
+            <Border Grid.Row="1" IsVisible="{Binding ShowSectionsButton}" Width="22" Height="1" VerticalAlignment="Top" HorizontalAlignment="Center" Background="{DynamicResource border-200}" />
+            <Button x:Name="CompactSectionsButton" Grid.Row="1" Classes="ghost" IsVisible="{Binding ShowSectionsButton}" Click="OnCompactSections"
+                    HorizontalAlignment="Center" Margin="0,8,0,0" Padding="10,7" ToolTip.Tip="{x:Static res:Strings.Sections_Header}"
+                    AutomationProperties.Name="{x:Static res:WorkspaceStrings.Sections_Name}">
+                <v:TodoIcon Kind="sections" />
+            </Button>
             <!-- Where a dragged section lands -->
             <Border x:Name="SectionDropLine" Grid.Row="2" Height="2" CornerRadius="1" VerticalAlignment="Top" IsVisible="False"
                     IsHitTestVisible="False" Background="{DynamicResource text-brand}" Margin="14,0" />

@@ -96,7 +96,19 @@ public static class TodoAppearance
 
     public static string DeleteKey { get; set; } = DeleteKeyDrop;
 
+    // The panel on the left as a narrow rail of icons: views only, no names, counts or sections.
+    public static bool CompactNav { get; private set; }
+
     public static event EventHandler? ViewsChanged;
+
+    public static void SetCompactNav(bool compact)
+    {
+        if (compact != CompactNav)
+        {
+            CompactNav = compact;
+            ViewsChanged?.Invoke(null, EventArgs.Empty);
+        }
+    }
 
     public static void LoadHiddenViews(bool board, bool sections)
     {

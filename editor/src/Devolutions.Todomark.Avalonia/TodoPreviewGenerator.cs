@@ -26,6 +26,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         Box,
         Hide,
         HeadingGap,
+        NoteGap,
         Pill,
         Badge,
     }
@@ -84,6 +85,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             SpanKind.Box => new InlineObjectElement(s.Length, this.BoxFor(s.Task!)),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null)),
+            SpanKind.NoteGap => new InlineObjectElement(s.Length, this.NoteGap(this.CurrentContext.Document.GetText(s.Offset, 1))),
             SpanKind.Badge => new InlineObjectElement(s.Length, this.BadgeFor(s.Badge!)),
             _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!, s.Task)),
         };
@@ -92,6 +94,13 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     // Hangs below the baseline, which makes the heading's line taller at the bottom only.
     // Set when a line was drawn as plain text because the parse had not caught up; the view redraws once it has.
     public bool SkippedStaleLine { get; set; }
+
+    // A note under a task ("    > ...") keeps a little room below it: the next task's pills overhang their line, and touched it.
+    private Control NoteGap(string shown)
+    {
+        double gap = Math.Round(fontSize() * 0.3);
+        return new TextBlock { Text = shown, Padding = new Thickness(0, 0, 0, gap) };
+    }
 
     private Control HeadingGap(string? shown)
     {
@@ -146,6 +155,12 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null));
             }
 
+            // A note keeps its room below too, for the same reason.
+            if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
+            {
+                spans.Add(new Span(line.Offset, 1, SpanKind.NoteGap, null, null));
+            }
+
             // The box stays drawn while its text is edited: raw brackets made the line jump and look lopsided.
             if (text == doc.Lines[index] && doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } editing })
             {
@@ -178,6 +193,10 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         {
             // A plain title line ("OUTILS INTERNES" above its tasks) gets the same breathing room as a # heading.
             spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null));
+        }
+        else if (info.Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
+        {
+            spans.Add(new Span(line.Offset, 1, SpanKind.NoteGap, null, null));
         }
         else if (info is { Kind: TodoLineKind.Task, Task: { } task })
         {

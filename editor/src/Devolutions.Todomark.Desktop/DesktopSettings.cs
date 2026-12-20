@@ -43,6 +43,9 @@ public sealed class DesktopSettings
 
     public bool HideSections { get; set; }
 
+    // The panel on the left shown as a narrow rail of icons.
+    public bool CompactNav { get; set; }
+
     // What Delete does to a board card: "drop" (keeps the line) or "delete".
     public string DeleteKey { get; set; } = "drop";
 

@@ -180,6 +180,8 @@ public static class MainStrings
 
     public static string Tab_Encrypted_Tip => Get("Tab_Encrypted_Tip");
 
+    public static string Menu_Sheet => Get("Menu_Sheet");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

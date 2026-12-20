@@ -110,7 +110,7 @@
   <data name="Shortcut_Today" xml:space="preserve"><value>Zu Heute hinzufügen / aus Heute entfernen</value></data>
   <data name="Shortcut_Indent_Keys" xml:space="preserve"><value>Tab, Umschalt+Tab</value></data>
   <data name="Shortcut_Indent" xml:space="preserve"><value>Zur Unteraufgabe machen / rückgängig</value></data>
-  <data name="Shortcut_MoveTask" xml:space="preserve"><value>Aufgabe verschieben</value></data>
+  <data name="Shortcut_MoveTask" xml:space="preserve"><value>Aufgabe, auf einer Überschrift den Abschnitt, oder die Zeile verschieben</value></data>
   <data name="Shortcut_Undo_Keys" xml:space="preserve"><value>Strg+Z</value></data>
   <data name="Shortcut_Undo" xml:space="preserve"><value>Alles rückgängig machen</value></data>
   <data name="Shortcut_QuickAdd_Keys" xml:space="preserve"><value>Strg+N</value></data>
@@ -189,4 +189,22 @@
   <data name="Toolbar_Panel_Name" xml:space="preserve"><value>Aufgabenbereich</value></data>
   <data name="Shortcut_AppSettings" xml:space="preserve"><value>App-Einstellungen</value></data>
   <data name="Shortcut_AppSettings_Keys" xml:space="preserve"><value>Strg+,</value></data>
+  <data name="Nav_Compact" xml:space="preserve"><value>Bereich nur als Symbole anzeigen</value></data>
+  <data name="Nav_Expand" xml:space="preserve"><value>Bereich vollständig anzeigen</value></data>
+  <data name="Menu_Due_Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="Menu_Due_Tomorrow" xml:space="preserve"><value>Morgen</value></data>
+  <data name="Menu_Due_NextWeek" xml:space="preserve"><value>Nächste Woche</value></data>
+  <data name="Menu_Due_Pick" xml:space="preserve"><value>Datum wählen…</value></data>
+  <data name="Menu_Due_Clear" xml:space="preserve"><value>Fälligkeit entfernen</value></data>
+  <data name="Menu_Row_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Menu_Row_Due" xml:space="preserve"><value>Fällig</value></data>
+  <data name="Menu_Row_Priority" xml:space="preserve"><value>Priorität</value></data>
+  <data name="Menu_PriorityLevel" xml:space="preserve"><value>Priorität {0}</value></data>
+  <data name="Menu_Section" xml:space="preserve"><value>Abschnitt: {0}</value></data>
+  <data name="Menu_CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="Menu_CopySectionLink" xml:space="preserve"><value>Link zu diesem Abschnitt kopieren</value></data>
+  <data name="Menu_CopyLinkAddress" xml:space="preserve"><value>Linkadresse kopieren</value></data>
+  <data name="Menu_FoldSection" xml:space="preserve"><value>Abschnitt ein- oder ausklappen</value></data>
+  <data name="Shortcut_Duplicate_Keys" xml:space="preserve"><value>Strg+D</value></data>
+  <data name="Shortcut_Duplicate" xml:space="preserve"><value>Aufgabe mit Unteraufgaben duplizieren, wieder offen</value></data>
 </root>

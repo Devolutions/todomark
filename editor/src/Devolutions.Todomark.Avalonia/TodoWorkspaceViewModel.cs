@@ -1374,7 +1374,26 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public bool HasSections => !TodoAppearance.HideSections && this.Sections.Count > 0;
 
-    public bool ShowSectionList => this.sectionsExpanded && this.HasSections;
+    // The list in the full panel; the compact one has a button that opens it as a flyout.
+    public bool ShowSectionsHeader => this.HasSections && !TodoAppearance.CompactNav;
+
+    public bool ShowSectionsButton => this.HasSections && TodoAppearance.CompactNav;
+
+    public bool CompactNav
+    {
+        get => TodoAppearance.CompactNav;
+        set => TodoAppearance.SetCompactNav(value);
+    }
+
+    public double NavWidth => TodoAppearance.CompactNav ? 52 : 210;
+
+    public string CompactNavTip => TodoAppearance.CompactNav ? WorkspaceStrings.Nav_Expand : WorkspaceStrings.Nav_Compact;
+
+    public global::Avalonia.Layout.HorizontalAlignment CompactNavAlign => TodoAppearance.CompactNav ? global::Avalonia.Layout.HorizontalAlignment.Center : global::Avalonia.Layout.HorizontalAlignment.Left;
+
+    public string CompactNavGlyph => TodoAppearance.CompactNav ? "»" : "«";
+
+    public bool ShowSectionList => this.sectionsExpanded && this.ShowSectionsHeader;
 
     // The user turned the board or the sections list off or on in the app settings.
     public void RefreshHiddenViews()
@@ -1385,7 +1404,16 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
 
         this.RefreshNav();
+        this.OnPropertyChanged(nameof(this.CompactNav));
+        this.OnPropertyChanged(nameof(this.ShowSectionsHeader));
+        this.OnPropertyChanged(nameof(this.ShowSectionsButton));
+        this.OnPropertyChanged(nameof(this.NavWidth));
+        this.OnPropertyChanged(nameof(this.CompactNavTip));
+        this.OnPropertyChanged(nameof(this.CompactNavGlyph));
+        this.OnPropertyChanged(nameof(this.CompactNavAlign));
         this.OnPropertyChanged(nameof(this.HasSections));
+        this.OnPropertyChanged(nameof(this.ShowSectionsHeader));
+        this.OnPropertyChanged(nameof(this.ShowSectionsButton));
         this.OnPropertyChanged(nameof(this.ShowSectionList));
     }
 
@@ -1408,6 +1436,10 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.Sections.AddRange(outline.Skip(at).Select(static e => new TodoSectionItem(e)));
 
         this.OnPropertyChanged(nameof(this.HasSections));
+
+        this.OnPropertyChanged(nameof(this.ShowSectionsHeader));
+
+        this.OnPropertyChanged(nameof(this.ShowSectionsButton));
         this.OnPropertyChanged(nameof(this.BoardSectionsLabel));
         this.OnPropertyChanged(nameof(this.ShowSectionList));
         this.SectionsChanged?.Invoke(this, EventArgs.Empty);

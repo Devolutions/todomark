@@ -102,6 +102,7 @@ public partial class TodoWorkspaceView : UserControl
         (WorkspaceStrings.Shortcut_Today_Keys, WorkspaceStrings.Shortcut_Today),
         (WorkspaceStrings.Shortcut_Indent_Keys, WorkspaceStrings.Shortcut_Indent),
         ("Alt+↑ ↓", WorkspaceStrings.Shortcut_MoveTask),
+        (WorkspaceStrings.Shortcut_Duplicate_Keys, WorkspaceStrings.Shortcut_Duplicate),
         (WorkspaceStrings.Shortcut_Undo_Keys, WorkspaceStrings.Shortcut_Undo),
         (WorkspaceStrings.Shortcut_QuickAdd_Keys, WorkspaceStrings.Shortcut_QuickAdd),
         (WorkspaceStrings.Shortcut_SearchSheet_Keys, WorkspaceStrings.Shortcut_SearchSheet),
@@ -1071,11 +1072,11 @@ public partial class TodoWorkspaceView : UserControl
             this.ApplyLines(TodoActions.ToggleDone(doc, task, this.viewModel.Me, now), index, this.ColumnInLine());
             e.Handled = true;
         }
-        else if (task != null && ((e.Key == Key.F10 && mods == KeyModifiers.Shift) || (e.Key == Key.Apps && mods == KeyModifiers.None)))
+        else if ((e.Key == Key.F10 && mods == KeyModifiers.Shift) || (e.Key == Key.Apps && mods == KeyModifiers.None))
         {
-            // The keyboard's right-click on a task line: the same status list as right-clicking its box.
+            // The keyboard's right-click: the same menu as right-clicking the line, under the caret.
             e.Handled = true;
-            this.ShowLineStatusMenu(index, task, this.ColumnInLine(), atPointer: false, this.CaretPoint());
+            this.ShowLineMenu(doc, index, this.ColumnInLine(), this.CaretPoint());
         }
         else if (e.Key == Key.T && mods == TodoKeys.Command && task != null)
         {
@@ -1107,9 +1108,23 @@ public partial class TodoWorkspaceView : UserControl
                 this.ApplyLines(lines, index);
             }
         }
-        else if ((e.Key == Key.Up || e.Key == Key.Down) && mods == KeyModifiers.Alt && task != null)
+        else if ((e.Key == Key.Up || e.Key == Key.Down) && mods == KeyModifiers.Alt)
         {
-            this.MoveTask(doc, task, e.Key == Key.Up);
+            bool up = e.Key == Key.Up;
+            if (task != null)
+            {
+                this.MoveTask(doc, task, up);
+            }
+            else if (!this.MoveSection(doc, index, up) && text.Trim().Length > 0)
+            {
+                this.MoveLine(doc, index, up);
+            }
+
+            e.Handled = true;
+        }
+        else if (e.Key == Key.D && mods == TodoKeys.Command && text.Trim().Length > 0)
+        {
+            this.DuplicateAt(doc, index, task);
             e.Handled = true;
         }
     }
@@ -1648,133 +1663,6 @@ public partial class TodoWorkspaceView : UserControl
             },
         };
         flyout.ShowAt(this.Editor);
-    }
-
-    private void ShowLineMenu(TodoDocument doc, int index, int column)
-    {
-        MenuFlyout menu = new() { Placement = PlacementMode.Pointer };
-        List<(int Start, int End, TodoMarker? Marker)> links = this.LinksOn(doc, index);
-
-        // The link under the pointer comes first, so the usual right-click lands on it.
-        foreach ((int start, int end, TodoMarker? marker) in links.OrderBy(l => column >= l.Start && column <= l.End ? 0 : 1))
-        {
-            string label = marker!.Type == TodoMarkerType.SheetLink ? TodoLinks.Parse(marker.Value!).DisplayLabel : TodoUrls.ShortLabel(marker.Value!);
-            MenuItem open = new() { Header = string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_OpenLink, label.Length > 48 ? label[..47] + "…" : label) };
-            open.Click += (_, _) => this.Follow(marker);
-            menu.Items.Add(open);
-        }
-
-        // Then the badge, tag or category under the pointer.
-        List<MenuItem> labelItems = this.LabelItems(doc, index, column);
-        foreach (MenuItem item in labelItems)
-        {
-            menu.Items.Add(item);
-        }
-
-        if (links.Count > 0 || labelItems.Count > 0)
-        {
-            menu.Items.Add(new Separator());
-        }
-
-        if (doc.LineInfo[index].Kind is not (TodoLineKind.Header or TodoLineKind.Blank))
-        {
-            MenuItem copyLine = new() { Header = WorkspaceStrings.Menu_CopyLineLink };
-            copyLine.Click += (_, _) => this.CopyLinkTo(index);
-            menu.Items.Add(copyLine);
-        }
-
-        MenuItem copySheet = new() { Header = WorkspaceStrings.Menu_CopySheetLink, IsEnabled = this.viewModel?.FilePath != null };
-        copySheet.Click += (_, _) => this.CopyText("[[" + this.SheetReference() + "]]");
-        menu.Items.Add(copySheet);
-        if (doc.LineInfo[index] is { Kind: TodoLineKind.Task })
-        {
-            MenuItem due = new() { Header = WorkspaceStrings.Menu_DueDate };
-            due.Click += (_, _) => this.ShowDuePicker(index);
-            menu.Items.Add(due);
-
-            List<int> TargetLines() => this.SelectionSpan() is { } span && span.EndLine > span.Line && index >= span.Line && index <= span.EndLine ? this.SelectedTaskLines() : [index];
-            MenuItem color = new() { Header = WorkspaceStrings.Menu_Color };
-            foreach (Control item in this.ColorItems(TargetLines))
-            {
-                color.Items.Add(item);
-            }
-
-            MenuItem progress = new() { Header = WorkspaceStrings.Menu_Progress };
-            foreach (Control item in this.ProgressItems(TargetLines))
-            {
-                progress.Items.Add(item);
-            }
-
-            menu.Items.Add(color);
-            menu.Items.Add(progress);
-        }
-
-        if (this.MoveToSectionItem(doc, index) is { } move)
-        {
-            menu.Items.Add(move);
-        }
-
-        if (this.MoveSectionOutItem(doc, index) is { } moveOut)
-        {
-            menu.Items.Add(moveOut);
-        }
-
-        if (TodoSort.RunAt(doc, index) is { } run)
-        {
-            MenuItem sort = new() { Header = string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_Sort, run.Count) };
-            foreach ((string label, TodoSortKey key, string sorted) in new[]
-            {
-                (WorkspaceStrings.Menu_SortByStatus, TodoSortKey.Status, WorkspaceStrings.Message_SortedByStatus),
-                (WorkspaceStrings.Menu_SortByPriority, TodoSortKey.Priority, WorkspaceStrings.Message_SortedByPriority),
-                (WorkspaceStrings.Menu_SortByDue, TodoSortKey.Due, WorkspaceStrings.Message_SortedByDue),
-                (WorkspaceStrings.Menu_SortByCategory, TodoSortKey.Category, WorkspaceStrings.Message_SortedByCategory),
-                (WorkspaceStrings.Menu_SortByName, TodoSortKey.Title, WorkspaceStrings.Message_SortedByName),
-            })
-            {
-                MenuItem item = new() { Header = label };
-                item.Click += (_, _) =>
-                {
-                    this.ApplyLines(TodoSort.Sort(doc, index, key), run.Start, 0);
-                    if (this.viewModel != null)
-                    {
-                        this.viewModel.Status = string.Format(CultureInfo.CurrentCulture, sorted, run.Count);
-                    }
-                };
-                sort.Items.Add(item);
-            }
-
-            menu.Items.Add(sort);
-        }
-
-        // Several tasks selected: their labels; otherwise the sheet's badges and categories.
-        List<int> selected = this.SelectionSpan() is { } span && span.EndLine > span.Line ? this.SelectedTaskLines() : [];
-        MenuItem? moves = selected.Count > 1
-            ? this.LabelMovesMenu(doc, selected, wholeSheet: false, string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_ConvertSelected, selected.Count))
-            : this.LabelMovesMenu(doc, [.. TaskLines(doc)], wholeSheet: true, WorkspaceStrings.Menu_ConvertSheet);
-        if (moves != null)
-        {
-            menu.Items.Add(moves);
-        }
-
-        if (this.MoveClosedItem(doc, selected.Count > 1 ? selected : null) is { } toDone)
-        {
-            menu.Items.Add(toDone);
-        }
-
-        menu.Items.Add(new Separator());
-        MenuItem cut = new() { Header = WorkspaceStrings.Menu_Cut, InputGesture = new KeyGesture(Key.X, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
-        cut.Click += (_, _) => this.Editor.Cut();
-        menu.Items.Add(cut);
-        MenuItem copy = new() { Header = WorkspaceStrings.Menu_Copy, InputGesture = new KeyGesture(Key.C, TodoKeys.Command), IsEnabled = this.Editor.SelectionLength > 0 };
-        copy.Click += (_, _) => this.Editor.Copy();
-        menu.Items.Add(copy);
-        MenuItem paste = new() { Header = WorkspaceStrings.Menu_Paste, InputGesture = new KeyGesture(Key.V, TodoKeys.Command) };
-        paste.Click += (_, _) => this.PasteConverted();
-        menu.Items.Add(paste);
-        MenuItem pasteRaw = new() { Header = WorkspaceStrings.Menu_PasteAsText, InputGesture = new KeyGesture(Key.V, TodoKeys.Command | KeyModifiers.Shift) };
-        pasteRaw.Click += (_, _) => this.Editor.Paste();
-        menu.Items.Add(pasteRaw);
-        menu.ShowAt(this.Editor);
     }
 
     // Lines copied from Markdown, Logseq, Org, TaskPaper, todo.txt or a Todoist export arrive as Todomark lines.
