@@ -1277,10 +1277,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     {
         List<TodoOutlineEntry> outline = TodoOutline.Build(this.document);
         TodoOutlineEntry? section = sectionIndex is int i && i >= 0 && i < outline.Count ? outline[i] : null;
-        string target = section?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
+        // A sheet without sections offers only its default: the top, or the inbox it sets (made then, as on the phone).
+        string? inbox = outline.Count == 0 ? TodoOutline.DefaultAddSection(this.document, outline) : null;
+        string target = section?.Name.Trim() is { Length: > 0 } name ? name : inbox ?? TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
         this.Apply(section != null
             ? TodoActions.QuickAdd(this.document, text.Trim(), this.Now, section.Line)
-            : TodoActions.AddTo(this.document, null, text, this.Now).Lines);
+            : TodoActions.AddTo(this.document, inbox, text, this.Now).Lines);
         this.Status = Fmt(ViewStrings.Status_AddedTo, target);
         return target;
     }

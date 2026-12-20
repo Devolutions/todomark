@@ -305,10 +305,21 @@ public sealed class SheetTab : ObservableObject, IDisposable
     {
         this.saveTimer.Stop();
         this.WaitForBackgroundSave();
+        // Read before the tab takes it: a file that cannot be read leaves the tab on the one it had.
+        TodoFileStore next = new(path);
+        try
+        {
+            next.Load();
+        }
+        catch
+        {
+            next.Dispose();
+            throw;
+        }
+
         this.Store?.Dispose();
-        this.Store = new TodoFileStore(path);
-        this.Watch(this.Store);
-        this.Store.Load();
+        this.Store = next;
+        this.Watch(next);
         this.ViewModel.FilePath = this.Store.Path;
         this.IsNew = false;
         this.DiscardBackup();

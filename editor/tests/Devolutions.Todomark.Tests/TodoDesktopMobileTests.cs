@@ -66,6 +66,31 @@ public sealed class TodoDesktopMobileTests
         Assert.Equal(TodoActions.AddTo(doc, phone, "Milk", new DateTime(2026, 12, 20)).Lines, TodoActions.QuickAdd(doc, "Milk", new DateTime(2026, 12, 20)));
     }
 
+    // Two sections of one name, a title line first: both apps pick the first in the sheet's order.
+    [Fact]
+    public void ANameSharedByATitleAndAHeadingTakesTheFirst()
+    {
+        TodoDocument doc = TodoParser.Parse("Work\n[ ] A\n\n# Work\n[ ] B\n");
+
+        (List<string> lines, int line) = TodoActions.AddTo(doc, "Work", "Milk", new DateTime(2026, 12, 20));
+
+        Assert.Equal(2, line);
+        Assert.Equal(lines, TodoActions.QuickAdd(doc, "Milk", new DateTime(2026, 12, 20)));
+    }
+
+    // A sheet without sections that sets its inbox: the tray box makes it, as the phone does, rather than adding at the top.
+    [Fact]
+    public void TheTrayBoxMakesTheInboxASectionlessSheetSets()
+    {
+        TodoWorkspaceViewModel desk = new(() => new DateTime(2026, 12, 20));
+        desk.SetText("---\nset inbox = Later\n---\n[ ] A\n");
+
+        string target = desk.AddFromOutside("Milk", null);
+
+        Assert.Equal("Later", target);
+        Assert.EndsWith("# Later\n[ ] Milk\n", desk.Text, StringComparison.Ordinal);
+    }
+
     // Today on the phone (Home's badge, the list's Today chip) is the desktop's Today view: a scheduled day reached and a
     // week due in its last day count; a task not started yet does not.
     [Theory]

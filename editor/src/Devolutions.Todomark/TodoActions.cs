@@ -394,16 +394,18 @@ public static partial class TodoActions
         string name = (sectionName ?? TodoSettings.Get(doc, TodoSettings.Inbox)).Trim();
         TodoHeading? section = doc.Sections.FirstOrDefault(s => string.Equals(s.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
         List<TodoOutlineEntry> outline = titles ? TodoOutline.Build(doc) : [];
-        if (section != null || (inbox && (titles ? outline.Count == 0 : doc.Sections.Count == 0)))
+
+        // With titles, the first section of that name in the sheet's order, heading or plain title line, as the side panel,
+        // the tray box and the phone's default all pick it.
+        if (titles && outline.Find(e => string.Equals(e.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)) is { } first)
         {
-            int point = titles && section != null ? OwnInsertPoint(doc, section, outline) : TodoEdits.SectionInsertPoint(doc, section);
+            int point = doc.Sections.FirstOrDefault(s => s.Line == first.Line) is { } heading ? OwnInsertPoint(doc, heading, outline) : TitleInsertPoint(doc, outline, first.Line);
             return (TodoEdits.Insert(doc.Lines, point, "[ ] " + body), point);
         }
 
-        // A plain title line of that name ("Inbox" without #) is the section: no second "# Inbox".
-        if (titles && outline.Find(e => string.Equals(e.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)) is { } title)
+        if (section != null || (inbox && (titles ? outline.Count == 0 : doc.Sections.Count == 0)))
         {
-            int point = TitleInsertPoint(doc, outline, title.Line);
+            int point = titles && section != null ? OwnInsertPoint(doc, section, outline) : TodoEdits.SectionInsertPoint(doc, section);
             return (TodoEdits.Insert(doc.Lines, point, "[ ] " + body), point);
         }
 

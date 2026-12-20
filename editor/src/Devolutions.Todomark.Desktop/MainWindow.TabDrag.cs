@@ -245,17 +245,17 @@ public partial class MainWindow
 
         // A change of case only ("plans" to "Plans") is the same file on Windows and macOS, so it is not "taken"; on a
         // file system that tells them apart, another file with exactly that name is.
-        bool caseOnly = string.Equals(target, path, StringComparison.OrdinalIgnoreCase);
-        if (File.Exists(target) && (!caseOnly || Directory.EnumerateFiles(folder).Any(f => Path.GetFileName(f) == name + extension)))
-        {
-            this.ShowMessage(WindowStrings.Tab_Rename, string.Format(CultureInfo.CurrentCulture, WindowStrings.Rename_Taken, name + extension));
-            return;
-        }
-
         // Each move done, undone in reverse when a later one fails: the sheet keeps its name, its photos and its tab.
         List<(string Done, string Back, bool IsFolder)> undo = [];
         try
         {
+            bool caseOnly = string.Equals(target, path, StringComparison.OrdinalIgnoreCase);
+            if (File.Exists(target) && (!caseOnly || Directory.EnumerateFiles(folder).Any(f => Path.GetFileName(f) == name + extension)))
+            {
+                this.ShowMessage(WindowStrings.Tab_Rename, string.Format(CultureInfo.CurrentCulture, WindowStrings.Rename_Taken, name + extension));
+                return;
+            }
+
             // Unsaved edits stay unsaved when autosave is off: the file moves as it is on disk, the tab stays marked.
             tab.SaveIfAutosave();
             File.Move(path, target);

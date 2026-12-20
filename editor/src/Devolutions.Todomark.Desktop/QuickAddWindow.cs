@@ -63,7 +63,9 @@ public sealed class QuickAddWindow : Window
             hasInbox |= string.Equals(name.Trim(), inbox, StringComparison.OrdinalIgnoreCase);
         }
 
-        ComboBoxItem inboxItem = new() { Content = sections.Count == 0 ? DialogStrings.QuickAdd_TopOfSheet : string.Format(CultureInfo.CurrentCulture, hasInbox ? DialogStrings.QuickAdd_Inbox : DialogStrings.QuickAdd_NewSection, inbox), Tag = (int?)null };
+        // A sheet without sections that sets its inbox gets it made, as the phone does: the item says so.
+        bool topOfSheet = sections.Count == 0 && !string.Equals(lastSection?.Trim(), inbox, StringComparison.OrdinalIgnoreCase);
+        ComboBoxItem inboxItem = new() { Content = topOfSheet ? DialogStrings.QuickAdd_TopOfSheet : string.Format(CultureInfo.CurrentCulture, hasInbox ? DialogStrings.QuickAdd_Inbox : DialogStrings.QuickAdd_NewSection, inbox), Tag = (int?)null };
         if (hasInbox || sections.Count == 0)
         {
             this.section.Items.Add(inboxItem);
