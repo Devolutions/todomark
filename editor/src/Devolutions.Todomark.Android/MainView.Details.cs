@@ -27,22 +27,46 @@ public sealed partial class MainView
         }
 
         int line = t.Line;
+        string raw = doc.Lines[line];
         string me = this.sheet.ViewModel.Me;
 
-        // After a change in place the task is still on its line: the sheet is drawn again from the new parse.
+        // The task shown, in the newest parse: still on its line with the same words, or, after a sync moved it, the
+        // only line that reads the same. Anything else is another task: nothing is done to it.
+        TodoTask? Find(TodoDocument now)
+        {
+            if (line < now.Lines.Count && now.Lines[line] == raw && now.AllTasks().FirstOrDefault(x => x.Line == line) is { } same)
+            {
+                return same;
+            }
+
+            List<TodoTask> twins = now.AllTasks().Where(x => now.Lines[x.Line] == raw).ToList();
+            return twins.Count == 1 ? twins[0] : null;
+        }
+
+        // After a change in place the task is still on its line: the sheet is drawn again from the new parse. A change
+        // that moved it (done, with "done = bottom") closes the sheet instead of showing the task that took its line.
         void Change(Func<TodoDocument, TodoTask, List<string>> edit)
         {
-            if (this.sheet?.ViewModel.Document is { } now && now.AllTasks().FirstOrDefault(x => x.Line == line) is { } current)
+            if (this.sheet?.ViewModel.Document is not { } now || Find(now) is not { } current)
             {
-                this.list.Apply(edit(now, current));
-                if (this.sheet.ViewModel.Document.AllTasks().FirstOrDefault(x => x.Line == line) is { } after)
-                {
-                    this.ShowDetails(after);
-                }
-                else
-                {
-                    this.CloseSheet();
-                }
+                this.CloseSheet();
+                return;
+            }
+
+            List<string> lines = edit(now, current);
+            int tail = now.Lines.Count - current.End;
+            bool inPlace = tail >= 0 && lines.Count >= current.Line + tail
+                && lines.Take(current.Line).SequenceEqual(now.Lines.Take(current.Line))
+                && lines.Skip(lines.Count - tail).SequenceEqual(now.Lines.Skip(current.End));
+            int at = current.Line;
+            this.list.Apply(lines);
+            if (inPlace && this.sheet.ViewModel.Document.AllTasks().FirstOrDefault(x => x.Line == at) is { } after)
+            {
+                this.ShowDetails(after);
+            }
+            else
+            {
+                this.CloseSheet();
             }
         }
 
@@ -55,16 +79,23 @@ public sealed partial class MainView
         Border circle = MobileTaskList.Circle(t, 28);
         circle.Margin = new Thickness(0, 6, 12, 0);
         Border circleHit = new() { Child = circle, Background = Brushes.Transparent };
-        circleHit.Tapped += (_, _) => Change((d, x) => TodoActions.ToggleDone(d, x, me, DateTime.Now));
+        void Toggle() => Change((d, x) => TodoActions.ToggleDone(d, x, me, DateTime.Now));
+        circleHit.Tapped += (_, _) => Toggle();
+        MobileTaskList.AsCheckBox(circleHit, t, Toggle);
         head.Children.Add(circleHit);
         TextBox titleBox = new() { Text = t.Text, FontSize = 19, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, AcceptsReturn = false, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0, 4) };
         titleBox.Flat();
         void SaveTitle()
         {
             string text = (titleBox.Text ?? string.Empty).Trim();
-            if (text.Length > 0 && this.sheet?.ViewModel.Document is { } now && now.AllTasks().FirstOrDefault(x => x.Line == line) is { } current && current.Text != text)
+            if (text.Length > 0 && this.sheet?.ViewModel.Document is { } now && Find(now) is { } current && current.Text != text)
             {
+                line = current.Line;
                 this.list.Apply(SetText(now, current, text));
+                if (this.sheet?.ViewModel.Document is { } saved && line < saved.Lines.Count)
+                {
+                    raw = saved.Lines[line];
+                }
             }
         }
 
@@ -124,7 +155,7 @@ public sealed partial class MainView
             body.Children.Add(Field(AppStrings.Details_Estimate, "~" + (t.Estimate >= 60 ? (t.Estimate / 60.0).ToString("0.#", CultureInfo.CurrentCulture) + "h" : t.Estimate + "m")));
         }
 
-        string tags = string.Join("  ", t.NonTwinTags.Where(static x => x.Name != null).Select(static x => "#" + x.Name).Concat(t.People.Where(static p => p.Name != null).Select(static p => "@" + p.Name)));
+        string tags = string.Join("  ", t.NonTwinTags.Where(static x => x.Name != null).Select(static x => x.Raw).Concat(t.People.Where(static p => p.Name != null).Select(static p => p.Raw)));
         if (tags.Length > 0)
         {
             body.Children.Add(Field(AppStrings.Details_Tags, tags));
@@ -141,7 +172,7 @@ public sealed partial class MainView
                 string name = section.Name;
                 Button chip = MobileUi.Chip(name, t.Section?.Line == section.Line, () =>
                 {
-                    if (this.sheet?.ViewModel.Document is { } now && now.AllTasks().FirstOrDefault(x => x.Line == line) is { } current && current.Section?.Line != target)
+                    if (this.sheet?.ViewModel.Document is { } now && Find(now) is { } current && current.Section?.Line != target)
                     {
                         (List<string> lines, _) = TodoEdits.MoveToSection(now, current.Line, current.End, target, null);
                         this.list.Apply(lines);
@@ -205,7 +236,7 @@ public sealed partial class MainView
         }, "text-brand"));
         body.Children.Add(MobileUi.ListRow("close", AppStrings.Details_Delete, null, () =>
         {
-            if (this.sheet?.ViewModel.Document is { } now && now.AllTasks().FirstOrDefault(x => x.Line == line) is { } current)
+            if (this.sheet?.ViewModel.Document is { } now && Find(now) is { } current)
             {
                 this.list.Apply(TodoActions.DeleteTasks(now, [current.Line]));
                 this.CloseSheet();
@@ -258,7 +289,7 @@ public sealed partial class MainView
             {
             }
 
-            string state = this.sync.IsSetUp ? (this.sync.IsOn ? AppStrings.Sheets_Synced : AppStrings.Sheets_Pending) : AppStrings.Sheets_Local;
+            string state = this.sync.IsSetUp ? (this.sync.IsSynced ? AppStrings.Sheets_Synced : AppStrings.Sheets_Pending) : AppStrings.Sheets_Local;
             body.Children.Add(this.SheetRow(title, string.Format(CultureInfo.CurrentCulture, AppStrings.Sheets_OpenCount, openCount) + " · " + state, colors[i++ % colors.Length], name == current, () =>
             {
                 this.OpenLocal(name);
@@ -302,11 +333,7 @@ public sealed partial class MainView
         }
 
         body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_More));
-        body.Children.Add(MobileUi.ListRow("theme", AppStrings.Menu_Theme, null, () =>
-        {
-            this.ApplyTheme(this.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? "Dark" : "Light");
-            this.settings.Save();
-        }));
+        body.Children.Add(MobileUi.ListRow("theme", AppStrings.Menu_Theme, null, this.ToggleTheme));
         body.Children.Add(MobileUi.ListRow("help", AppStrings.Menu_About, null, this.ShowAbout));
 
         // Pull down to sync, as on the list screens of both platforms.

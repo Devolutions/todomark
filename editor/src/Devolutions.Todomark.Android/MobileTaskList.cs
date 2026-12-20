@@ -86,7 +86,7 @@ public sealed class MobileTaskList : UserControl
 
         this.CloseEditor();
         this.sheet = next;
-        this.undoText = null;
+        this.DropUndo();
         this.folded.Clear();
         if (next != null)
         {
@@ -110,6 +110,12 @@ public sealed class MobileTaskList : UserControl
 
     public void SetSearch(string text)
     {
+        if (this.Search == text.Trim())
+        {
+            return;
+        }
+
+        this.CommitEdit();
         this.Search = text.Trim();
         this.Refresh();
     }
@@ -122,7 +128,7 @@ public sealed class MobileTaskList : UserControl
         }
 
         // Undo would put back a copy from before this change, losing it.
-        this.undoText = null;
+        this.DropUndo();
         if (this.editor != null)
         {
             this.sheetMoved = true;
@@ -310,11 +316,13 @@ public sealed class MobileTaskList : UserControl
 
     private void ScrollTo(TodoHeading section)
     {
+        // While typing: the line is written first, and the heading found again by its name if that moved it.
+        this.CommitEdit();
         this.folded.Remove(section.Name);
         this.Refresh();
         Dispatcher.UIThread.Post(() =>
         {
-            if (this.headers.FirstOrDefault(h => h.Section?.Line == section.Line).Header is { } header && header.TranslatePoint(default, this.rows) is { } at)
+            if (this.headers.FirstOrDefault(h => h.Section?.Name == section.Name).Header is { } header && header.TranslatePoint(default, this.rows) is { } at)
             {
                 this.scroll.Offset = new Vector(0, Math.Max(0, at.Y - 8));
             }
@@ -358,7 +366,7 @@ public sealed class MobileTaskList : UserControl
             e.Handled = true;
             this.ToggleDone(task);
         };
-        Avalonia.Automation.AutomationProperties.SetName(hit, task.IsClosed ? AppStrings.Toast_Reopened : AppStrings.Swipe_Done);
+        AsCheckBox(hit, task, () => this.ToggleDone(task));
         grid.Children.Add(hit);
 
         StackPanel words = new() { Spacing = 2, Margin = new Thickness(4, 13, 0, 13), VerticalAlignment = VerticalAlignment.Center };
@@ -404,6 +412,22 @@ public sealed class MobileTaskList : UserControl
         content.Children.Add(MobileUi.Text(label, 15, "fill-100", FontWeight.Bold));
         Border behind = new() { Child = content, IsVisible = false };
         return behind.Res(Border.BackgroundProperty, brush);
+    }
+
+    // The circle is drawn, not a CheckBox: it says so itself, with the task's name, and takes the focus and Space.
+    public static void AsCheckBox(Border hit, TodoTask task, Action toggle)
+    {
+        hit.Focusable = true;
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(hit, Avalonia.Automation.Peers.AutomationControlType.CheckBox);
+        Avalonia.Automation.AutomationProperties.SetName(hit, (task.IsClosed ? AppStrings.Swipe_Done + ": " : string.Empty) + TaskRowText.Title(task));
+        hit.KeyDown += (_, e) =>
+        {
+            if (e.Key is Key.Space or Key.Enter)
+            {
+                e.Handled = true;
+                toggle();
+            }
+        };
     }
 
     // The status as a round box: blue and ticked when done, amber while it is under way, red or amber for priority.
@@ -649,6 +673,7 @@ public sealed class MobileTaskList : UserControl
         this.committing = true;
         try
         {
+            this.DropUndo();
             this.undoText = doc.Text;
             this.sheet.View.ReplaceText(string.Join(doc.Eol, lines));
         }
@@ -661,6 +686,15 @@ public sealed class MobileTaskList : UserControl
     }
 
     private string? undoText;
+
+    // The toast's Undo is for the change it names: another change, or typing, takes it away.
+    public event Action? UndoGone;
+
+    private void DropUndo()
+    {
+        this.undoText = null;
+        this.UndoGone?.Invoke();
+    }
 
     // Puts back the text from before the last change made here: the toast's Undo.
     public bool Undo()
@@ -685,9 +719,12 @@ public sealed class MobileTaskList : UserControl
         return true;
     }
 
-    // The task at this line in the newest parse: a row's task is from the parse it was drawn from.
-    public TodoTask? Current(TodoTask task) => this.Doc?.AllTasks().FirstOrDefault(t => t.Line == task.Line && t.Text == task.Text)
-        ?? this.Doc?.AllTasks().FirstOrDefault(t => t.Line == task.Line);
+    // This task in the newest parse: a row's task is from the parse it was drawn from, and a commit just before may
+    // have shifted the lines. Found by its words, the nearest to its old line; never whatever now sits on that line.
+    public TodoTask? Current(TodoTask task) => this.Doc?.AllTasks()
+        .Where(t => t.Text == task.Text && t.Char == task.Char)
+        .OrderBy(t => Math.Abs(t.Line - task.Line))
+        .FirstOrDefault();
 
     public void ToggleDone(TodoTask task) => this.SetDone(task, !task.IsClosed);
 
@@ -1006,6 +1043,7 @@ public sealed class MobileTaskList : UserControl
 
     private void RememberEdit()
     {
+        this.DropUndo();
         this.sheetMoved = false;
         if (this.editing is not { } open || this.Doc is not { } doc)
         {
@@ -1026,15 +1064,29 @@ public sealed class MobileTaskList : UserControl
         }
 
         this.sheetMoved = false;
-        int Find(string? raw) => raw == null ? -1 : doc.Lines.ToList().IndexOf(raw);
+        // Of several lines that read the same, the nearest to where it was: one that never moved is itself.
+        int Find(string? raw, int near)
+        {
+            int best = -1;
+            for (int i = 0; raw != null && i < doc.Lines.Count; i++)
+            {
+                if (doc.Lines[i] == raw && (best < 0 || Math.Abs(i - near) < Math.Abs(best - near)))
+                {
+                    best = i;
+                }
+            }
+
+            return best;
+        }
+
         int? section = this.remembered.Section is { } name ? doc.Sections.FirstOrDefault(h => h.Name == name)?.Line : null;
         if (!open.IsNew)
         {
-            int line = Find(this.remembered.Line);
+            int line = Find(this.remembered.Line, open.Line);
             return line >= 0 ? (line, false, section, -1, open.Indent) : (-1, true, section, -1, 0);
         }
 
-        int before = open.InsertAt > 0 ? Find(this.remembered.Before) : -1;
+        int before = open.InsertAt > 0 ? Find(this.remembered.Before, open.InsertAt - 1) : -1;
         return (-1, true, section, before >= 0 ? before + 1 : -1, before >= 0 ? open.Indent : 0);
     }
 

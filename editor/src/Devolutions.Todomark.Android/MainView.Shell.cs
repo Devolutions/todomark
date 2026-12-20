@@ -223,7 +223,7 @@ public sealed partial class MainView
             (AppStrings.Priority_Low, () => this.list.EditText(t => TodoEdits.SetPriority(t, 1))),
             (AppStrings.Details_None, () => this.list.EditText(t => TodoEdits.SetPriority(t, 0))),
         ]));
-        Key("tag", AppStrings.Acc_Tag, _ => this.list.EditText(t => t.TrimEnd() + " #"));
+        Key("tag", AppStrings.Acc_Tag, _ => this.list.EditText(t => t.TrimEnd() + " @"));
         Key("sections", AppStrings.Acc_Section, b =>
         {
             if (this.sheet?.ViewModel.Document is { } doc)
@@ -287,7 +287,6 @@ public sealed partial class MainView
         {
             this.toast.IsVisible = false;
             this.toastTimer.Stop();
-            this.list.CommitEdit();
             this.list.Undo();
         };
         Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -339,6 +338,15 @@ public sealed partial class MainView
         this.accessory = this.BuildAccessory();
         this.BuildToast();
         this.list.DetailsRequested += task => this.ShowDetails(task);
+        // A toast's Undo is for the change it names: once another change or typing follows, it goes away with it.
+        this.list.UndoGone += () =>
+        {
+            if (this.toast.IsVisible && this.toastUndo.IsVisible)
+            {
+                this.toastTimer.Stop();
+                this.toast.IsVisible = false;
+            }
+        };
         this.list.Toast += this.ShowToast;
         this.list.EditingChanged += editing =>
         {
@@ -385,6 +393,9 @@ public sealed partial class MainView
             };
         }
 
+        // The board fills the screen and scrolls on its own: it ends above the bar, where the list and the sheets page
+        // scroll under it with room at their end.
+        this.sheetHost.Margin = new Thickness(0, 0, 0, next == Screen.Board ? (MobileUi.IsApple ? 96 : 80) : 0);
         this.sheetHost.Content = next switch
         {
             Screen.Sheets => this.SheetsPage(),

@@ -364,6 +364,7 @@ public sealed partial class MainView : UserControl
         if (!open)
         {
             this.searchBox.Text = string.Empty;
+            this.list.SetSearch(string.Empty);
             if (this.sheet != null)
             {
                 this.sheet.ViewModel.SearchText = string.Empty;
@@ -470,6 +471,16 @@ public sealed partial class MainView : UserControl
 
     private bool followingSystem;
 
+    // The Theme row: the other of light and dark. Picking what the phone already shows means following it again; a
+    // theme saved earlier is kept as it was chosen.
+    private void ToggleTheme()
+    {
+        string theme = this.ActualThemeVariant == ThemeVariant.Light ? "Dark" : "Light";
+        bool phoneDark = Avalonia.Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
+        this.ApplyTheme((theme == "Dark") == phoneDark ? "System" : theme);
+        this.settings.Save();
+    }
+
     private void ApplyTheme(string theme)
     {
         this.settings.Theme = theme;
@@ -486,14 +497,6 @@ public sealed partial class MainView : UserControl
                         this.ApplyTheme(this.settings.Theme);
                     }
                 });
-            }
-
-            // Picking what the phone already shows means following it again.
-            bool phoneDark = app.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
-            if ((theme == "Dark" && phoneDark) || (theme == "Light" && !phoneDark))
-            {
-                theme = "System";
-                this.settings.Theme = theme;
             }
 
             app.RequestedThemeVariant = theme switch

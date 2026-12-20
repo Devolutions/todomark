@@ -44,6 +44,9 @@ public sealed class MobileSync : IDisposable
 
     public bool IsOn => this.engine is not null;
 
+    // The last sync went through: false while offline, paused or failed, and before the first one ends.
+    public bool IsSynced => this.IsOn && this.lastSyncOk;
+
     // Set up, even if it could not start this time.
     public bool IsSetUp => !string.IsNullOrEmpty(this.settings.SyncProvider);
 
@@ -238,15 +241,18 @@ public sealed class MobileSync : IDisposable
         }
         catch (SyncRateLimitException limit)
         {
+            this.lastSyncOk = false;
             this.Post(string.Format(CultureInfo.CurrentCulture, AppStrings.Sync_Status_Paused, limit.RetryAfter.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)));
             throw;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
+            this.lastSyncOk = false;
             this.Post(AppStrings.Sync_Status_Offline);
         }
         catch (SyncException ex) when (ex.ManyRemovals)
         {
+            this.lastSyncOk = false;
             Dispatcher.UIThread.Post(() =>
             {
                 this.NeedsRemovalConfirm = true;
@@ -255,12 +261,16 @@ public sealed class MobileSync : IDisposable
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
+            this.lastSyncOk = false;
             this.Post(string.Format(CultureInfo.CurrentCulture, AppStrings.Sync_Status_Error, ex.Message));
         }
     }
 
+    private volatile bool lastSyncOk;
+
     private void Done(SyncResult result)
     {
+        this.lastSyncOk = true;
         this.NeedsRemovalConfirm = false;
         if (this.engine is not null)
         {
