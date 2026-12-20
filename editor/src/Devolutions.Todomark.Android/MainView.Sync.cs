@@ -26,6 +26,12 @@ public sealed partial class MainView
     // After each sync: the open sheet takes in what came, or, gone from the library, gives way to the first sheet.
     private void OnSyncStatus()
     {
+        this.UpdateSyncLine();
+        if (this.screen == Screen.Sheets)
+        {
+            this.sheetHost.Content = this.SheetsPage();
+        }
+
         if (this.sheet?.Store is { } store)
         {
             if (!File.Exists(store.Path))

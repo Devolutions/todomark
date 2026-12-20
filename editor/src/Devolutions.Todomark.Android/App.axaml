@@ -9,6 +9,8 @@
                 <ResourceInclude Source="avares://Todomark/Theme/Colors.System.axaml" />
                 <ResourceInclude Source="avares://Todomark/Theme/Colors.Paper.axaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- The phone's own font: Roboto on Android, San Francisco on iOS. Fluent would otherwise use Inter, as the desktop does. -->
+            <FontFamily x:Key="ContentControlThemeFontFamily">$Default</FontFamily>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -22,5 +24,9 @@
         </FluentTheme>
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
         <StyleInclude Source="avares://Devolutions.Todomark.Avalonia/Theme/Todomark.axaml" />
+        <!-- A text box typed in place (a task's words, the details title): the surface it sits on, never a solid fill. -->
+        <Style Selector="TextBox.flat /template/ Border#PART_BorderElement, TextBox.flat:pointerover /template/ Border#PART_BorderElement, TextBox.flat:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
     </Application.Styles>
 </Application>

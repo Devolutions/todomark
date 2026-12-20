@@ -997,6 +997,18 @@ public partial class TodoWorkspaceView : UserControl
         this.ApplyText(string.Join(this.viewModel?.Document.Eol ?? "\n", lines));
     }
 
+    // The last change undone, for a host that edits the sheet without the editor on screen (the phone's task list).
+    public bool UndoLast()
+    {
+        if (!this.Editor.CanUndo)
+        {
+            return false;
+        }
+
+        this.Editor.Undo();
+        return true;
+    }
+
     // Replaces the text with the smallest change, keeping undo, the caret and the folding: used for merged versions.
     public void ReplaceText(string text)
     {

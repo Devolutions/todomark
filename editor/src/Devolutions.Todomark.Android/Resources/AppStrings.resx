@@ -73,4 +73,64 @@
   <data name="Sync_Status_Error" xml:space="preserve"><value>Sync stopped: {0}</value></data>
   <data name="Sync_Status_Conflicts" xml:space="preserve"><value>Some lines changed on two devices: search for @conflict.</value></data>
   <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} encrypted sheet(s) need the passphrase.</value></data>
+  <data name="Tab_Sheets" xml:space="preserve"><value>Sheets</value></data>
+  <data name="Tab_List" xml:space="preserve"><value>List</value></data>
+  <data name="Tab_Board" xml:space="preserve"><value>Board</value></data>
+  <data name="Add_Tip" xml:space="preserve"><value>Add a task</value></data>
+  <data name="More_Tip" xml:space="preserve"><value>More</value></data>
+  <data name="Section_All" xml:space="preserve"><value>All</value></data>
+  <data name="Section_Count" xml:space="preserve"><value>{0} of {1} done</value></data>
+  <data name="Section_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="Section_Add" xml:space="preserve"><value>Add a task to {0}</value></data>
+  <data name="Swipe_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Swipe_Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Toast_Done" xml:space="preserve"><value>Done: {0}</value></data>
+  <data name="Toast_Reopened" xml:space="preserve"><value>Reopened: {0}</value></data>
+  <data name="Toast_Snoozed" xml:space="preserve"><value>Moved to tomorrow: {0}</value></data>
+  <data name="Toast_Deleted" xml:space="preserve"><value>Deleted: {0}</value></data>
+  <data name="Toast_Moved" xml:space="preserve"><value>Moved to {0}</value></data>
+  <data name="Toast_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="New_Placeholder" xml:space="preserve"><value>New task</value></data>
+  <data name="Acc_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Acc_Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Acc_Tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="Acc_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Acc_Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Acc_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Details_Due" xml:space="preserve"><value>Due</value></data>
+  <data name="Details_Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Details_Estimate" xml:space="preserve"><value>Estimate</value></data>
+  <data name="Details_Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Details_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Details_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Details_AddNote" xml:space="preserve"><value>Add a note…</value></data>
+  <data name="Details_None" xml:space="preserve"><value>None</value></data>
+  <data name="Details_Delete" xml:space="preserve"><value>Delete task</value></data>
+  <data name="Details_AsText" xml:space="preserve"><value>Edit this line as text</value></data>
+  <data name="Date_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Date_Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Date_NextWeek" xml:space="preserve"><value>Next week</value></data>
+  <data name="Date_Clear" xml:space="preserve"><value>No date</value></data>
+  <data name="Date_Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="Priority_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Priority_Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Priority_High" xml:space="preserve"><value>High</value></data>
+  <data name="Filter_Title" xml:space="preserve"><value>Show only</value></data>
+  <data name="Filter_All" xml:space="preserve"><value>Everything</value></data>
+  <data name="Filter_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Filter_Important" xml:space="preserve"><value>Important</value></data>
+  <data name="Filter_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Title_More" xml:space="preserve"><value>More</value></data>
+  <data name="Title_Calendar" xml:space="preserve"><value>Calendar view</value></data>
+  <data name="Title_PlainText" xml:space="preserve"><value>Edit as plain text</value></data>
+  <data name="Title_BackToList" xml:space="preserve"><value>Back to the list</value></data>
+  <data name="Sheets_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Sheets_Sync" xml:space="preserve"><value>Sync</value></data>
+  <data name="Sheets_More" xml:space="preserve"><value>More</value></data>
+  <data name="Sheets_Local" xml:space="preserve"><value>On this phone only</value></data>
+  <data name="Sheets_Synced" xml:space="preserve"><value>Synced</value></data>
+  <data name="Sheets_OpenCount" xml:space="preserve"><value>{0} open</value></data>
+  <data name="Sheets_Pending" xml:space="preserve"><value>Changes to sync</value></data>
+  <data name="Empty_Section" xml:space="preserve"><value>Nothing here yet</value></data>
+  <data name="Empty_Filter" xml:space="preserve"><value>No task matches</value></data>
 </root>
