@@ -77,6 +77,15 @@ public partial class MainWindow : Window
         Devolutions.Todomark.Views.TodoAppearance.Load(this.settings.FontSize, this.settings.BadgeColors, this.settings.EditorFont, this.settings.WordWrap);
         Devolutions.Todomark.Views.TodoAppearance.LoadHiddenStatusParts(this.settings.HiddenStatusParts);
         Devolutions.Todomark.Views.TodoAppearance.LoadHiddenViews(this.settings.HideBoard, this.settings.HideSections);
+        Devolutions.Todomark.Views.TodoAppearance.SetCompactNav(this.settings.CompactNav);
+        Devolutions.Todomark.Views.TodoAppearance.ViewsChanged += (_, _) =>
+        {
+            if (this.settings.CompactNav != Devolutions.Todomark.Views.TodoAppearance.CompactNav)
+            {
+                this.settings.CompactNav = Devolutions.Todomark.Views.TodoAppearance.CompactNav;
+                this.settings.Save();
+            }
+        };
         Devolutions.Todomark.Views.TodoAppearance.DeleteKey = this.settings.DeleteKey;
         Devolutions.Todomark.TodoSettings.AppDefaults = this.settings.SheetDefaults;
         Devolutions.Todomark.Views.TodoAppearance.LoadTaskPanel(this.settings.TaskPanel, this.settings.TaskPanelWidth);

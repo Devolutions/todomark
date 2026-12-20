@@ -163,4 +163,11 @@
         <Setter Property="LetterSpacing" Value="0.6" />
         <Setter Property="Foreground" Value="{DynamicResource text-200}" />
     </Style>
+    <!-- The editor's right-click menu: its rows of buttons are no choice of their own, so they never light up -->
+    <Style Selector="MenuItem.controlrow:pointerover /template/ Border#PART_LayoutRoot, MenuItem.controlrow:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.menurow.on">
+        <Setter Property="Background" Value="{DynamicResource selection-fill}" />
+    </Style>
 </Styles>

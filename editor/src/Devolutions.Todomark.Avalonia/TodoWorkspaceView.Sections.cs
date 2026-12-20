@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Views;
 
 using System;
 using System.Linq;
+using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
 using global::Avalonia.Interactivity;
@@ -13,6 +14,39 @@ using global::Avalonia.VisualTree;
 public partial class TodoWorkspaceView
 {
     private bool markingSection;
+
+    // The left panel as a rail of icons or in full; every open sheet follows, and the app keeps the choice.
+    private void OnToggleCompactNav(object? sender, RoutedEventArgs e) => TodoAppearance.SetCompactNav(!TodoAppearance.CompactNav);
+
+    private void OnCompactSections(object? sender, RoutedEventArgs e) => this.ShowSectionsFlyout();
+
+    // The compact panel's sections: the same list as a flyout beside the rail, the current one checked.
+    private void ShowSectionsFlyout()
+    {
+        if (this.viewModel is not { HasSections: true } vm)
+        {
+            return;
+        }
+
+        MenuFlyout menu = new() { Placement = PlacementMode.RightEdgeAlignedTop };
+        // The section holding the caret, worked out here: the hidden list beside it doesn't follow the caret.
+        int caret = vm.IsCalendarView || vm.IsTaskView ? -1 : this.Editor.TextArea.Caret.Line - 1;
+        TodoSectionItem? current = vm.Sections.LastOrDefault(s => s.Entry.Line <= caret);
+        foreach (TodoSectionItem item in vm.Sections)
+        {
+            MenuItem entry = new()
+            {
+                Header = item.CountText.Length > 0 ? item.Name + "   " + item.CountText : item.Name,
+                Padding = new Thickness(10 + item.Indent.Left, 4, 10, 4),
+                ToggleType = MenuItemToggleType.CheckBox,
+                IsChecked = ReferenceEquals(item, current),
+            };
+            entry.Click += (_, _) => this.GoToSection(item);
+            menu.Items.Add(entry);
+        }
+
+        menu.ShowAt(this.CompactSectionsButton);
+    }
 
     private void OnToggleSections(object? sender, RoutedEventArgs e)
     {
@@ -64,6 +98,13 @@ public partial class TodoWorkspaceView
     {
         if (this.viewModel is not { HasSections: true })
         {
+            return;
+        }
+
+        if (TodoAppearance.CompactNav)
+        {
+            this.viewModel.ShowSidePanel = true;
+            Dispatcher.UIThread.Post(this.ShowSectionsFlyout, DispatcherPriority.Loaded);
             return;
         }
 

@@ -378,6 +378,42 @@ public static class WorkspaceStrings
 
     public static string Shortcut_AppSettings_Keys => Get("Shortcut_AppSettings_Keys");
 
+    public static string Nav_Compact => Get("Nav_Compact");
+
+    public static string Nav_Expand => Get("Nav_Expand");
+
+    public static string Menu_Due_Today => Get("Menu_Due_Today");
+
+    public static string Menu_Due_Tomorrow => Get("Menu_Due_Tomorrow");
+
+    public static string Menu_Due_NextWeek => Get("Menu_Due_NextWeek");
+
+    public static string Menu_Due_Pick => Get("Menu_Due_Pick");
+
+    public static string Menu_Due_Clear => Get("Menu_Due_Clear");
+
+    public static string Menu_Row_Status => Get("Menu_Row_Status");
+
+    public static string Menu_Row_Due => Get("Menu_Row_Due");
+
+    public static string Menu_Row_Priority => Get("Menu_Row_Priority");
+
+    public static string Menu_PriorityLevel => Get("Menu_PriorityLevel");
+
+    public static string Menu_Section => Get("Menu_Section");
+
+    public static string Menu_CopyLink => Get("Menu_CopyLink");
+
+    public static string Menu_CopySectionLink => Get("Menu_CopySectionLink");
+
+    public static string Menu_CopyLinkAddress => Get("Menu_CopyLinkAddress");
+
+    public static string Menu_FoldSection => Get("Menu_FoldSection");
+
+    public static string Shortcut_Duplicate_Keys => Get("Shortcut_Duplicate_Keys");
+
+    public static string Shortcut_Duplicate => Get("Shortcut_Duplicate");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }
