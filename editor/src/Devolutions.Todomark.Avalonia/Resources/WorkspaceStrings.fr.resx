@@ -16,6 +16,7 @@
   <data name="Toolbar_Views_Name" xml:space="preserve"><value>Panneau des vues</value></data>
   <data name="Toolbar_Settings_Name" xml:space="preserve"><value>Paramètres de la liste</value></data>
   <data name="Toolbar_Raw_Tip" xml:space="preserve"><value>Texte brut&#160;: le fichier tel qu'il est enregistré (Ctrl+R)</value></data>
+  <data name="Toolbar_Raw_ListOnly" xml:space="preserve"><value>Le texte brut s'affiche dans la vue Liste (Ctrl+R)</value></data>
   <data name="Toolbar_Raw_Name" xml:space="preserve"><value>Texte brut</value></data>
   <data name="Toolbar_Guide_Tip" xml:space="preserve"><value>Comment fonctionne cette liste (F1)</value></data>
   <data name="Toolbar_Guide_Name" xml:space="preserve"><value>Guide</value></data>
@@ -208,4 +209,11 @@
   <data name="Menu_FoldSection" xml:space="preserve"><value>Replier ou déplier la section</value></data>
   <data name="Shortcut_Duplicate_Keys" xml:space="preserve"><value>Ctrl+D</value></data>
   <data name="Shortcut_Duplicate" xml:space="preserve"><value>Dupliquer la tâche avec ses sous-tâches, rouverte</value></data>
+  <data name="Nav_Archive" xml:space="preserve"><value>Archive · {0}</value></data>
+  <data name="Nav_Archive_Tip" xml:space="preserve"><value>{0} : les tâches fermées déplacées hors de cette feuille. L'ouvrir</value></data>
+  <data name="Closed_Hidden_One" xml:space="preserve"><value>{0} tâche fermée masquée</value></data>
+  <data name="Closed_Hidden_Other" xml:space="preserve"><value>{0} tâches fermées masquées</value></data>
+  <data name="Closed_Hidden_Tip" xml:space="preserve"><value>Afficher les tâches fermées (Ctrl+Maj+H)</value></data>
+  <data name="Status_ClosedShown" xml:space="preserve"><value>Tâches fermées affichées · Ctrl+Maj+H les masque de nouveau</value></data>
+  <data name="Status_ClosedHidden" xml:space="preserve"><value>Tâches fermées masquées · Ctrl+Maj+H les affiche</value></data>
 </root>

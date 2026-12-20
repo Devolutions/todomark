@@ -63,6 +63,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         {
             this.Store = new TodoFileStore(path);
             this.ViewModel.FilePath = this.Store.Path;
+            _ = this.ViewModel.RefreshArchive();
             this.Watch(this.Store);
             string loaded = this.Store.Load();
             this.View.LoadText(loaded);
@@ -321,6 +322,7 @@ public sealed class SheetTab : ObservableObject, IDisposable
         this.Store = next;
         this.Watch(next);
         this.ViewModel.FilePath = this.Store.Path;
+        _ = this.ViewModel.RefreshArchive();
         this.IsNew = false;
         this.DiscardBackup();
         this.OnPropertyChanged(nameof(this.Title));

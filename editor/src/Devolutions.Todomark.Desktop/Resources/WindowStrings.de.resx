@@ -204,4 +204,6 @@
   <data name="Removals_Text" xml:space="preserve"><value>Die meisten synchronisierten Listen fehlen in {0}. Meist ist ein Laufwerk nicht verbunden oder eine andere App hat den Ordner geleert, daher wurde nichts entfernt. Wenn Sie sie absichtlich gelöscht haben, können sie überall entfernt werden: auf GitHub oder im freigegebenen Ordner und auf Ihren anderen Geräten.</value></data>
   <data name="Removals_Keep" xml:space="preserve"><value>Behalten</value></data>
   <data name="Removals_Remove" xml:space="preserve"><value>Überall entfernen</value></data>
+  <data name="Palette_ClosedHide" xml:space="preserve"><value>Geschlossene Aufgaben ausblenden</value></data>
+  <data name="Palette_ClosedShow" xml:space="preserve"><value>Geschlossene Aufgaben anzeigen</value></data>
 </root>

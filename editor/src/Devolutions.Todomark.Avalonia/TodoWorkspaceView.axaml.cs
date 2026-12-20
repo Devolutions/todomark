@@ -164,6 +164,8 @@ public partial class TodoWorkspaceView : UserControl
 
     private TodoHeaderHider? headerHider;
 
+    private TodoClosedHider? closedHider;
+
     private TodoColorizer? colorizer;
 
     private TodoPreviewGenerator? preview;
@@ -263,6 +265,13 @@ public partial class TodoWorkspaceView : UserControl
                 this.headerHider = null;
             }
 
+            if (this.closedHider != null)
+            {
+                this.closedHider.Release();
+                textView.ElementGenerators.Remove(this.closedHider);
+                this.closedHider = null;
+            }
+
             textView.Redraw();
         }
         else if (!raw && this.colorizer == null)
@@ -284,10 +293,30 @@ public partial class TodoWorkspaceView : UserControl
             textView.ElementGenerators.Add(this.preview);
             this.headerHider = new TodoHeaderHider(() => vm.Document, () => vm.ShowRaw);
             textView.ElementGenerators.Insert(0, this.headerHider);
+            this.closedHider = new TodoClosedHider(() => vm.Document, () => vm.HideClosed && !vm.ShowRaw, this.FindBrush, () => this.SetHideClosed(false));
+            textView.ElementGenerators.Insert(1, this.closedHider);
+            this.closedHider.Refresh();
+            textView.Redraw();
+        }
+        else if (this.closedHider?.Refresh() == true)
+        {
             textView.Redraw();
         }
 
         this.KeepCaretOutOfHeader();
+    }
+
+    // Ctrl+Shift+H, the View menu or a click on a folded run: the closed tasks of the list, hidden or shown, for as long
+    // as the sheet is open.
+    public void SetHideClosed(bool hide)
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.viewModel.HideClosed = hide;
+        this.viewModel.Status = hide ? WorkspaceStrings.Status_ClosedHidden : WorkspaceStrings.Status_ClosedShown;
     }
 
     // Typing inside the hidden header would change settings unseen, so the caret stays below it.
@@ -492,6 +521,8 @@ public partial class TodoWorkspaceView : UserControl
         }, DispatcherPriority.Input);
     }
 
+    private void OnOpenArchive(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => this.viewModel?.OpenArchive();
+
     private void OnEditorTextChanged(object? sender, EventArgs e)
     {
         if (this.applying || this.viewModel == null)
@@ -522,6 +553,13 @@ public partial class TodoWorkspaceView : UserControl
         {
             this.headerHider.Release();
         }
+
+        // Typing on a folded run would change tasks no one sees: they show first.
+        if (this.closedHider != null && this.viewModel is { HideClosed: true } && this.closedHider.Covers(this.Editor.Document, e.Offset, e.RemovalLength))
+        {
+            this.closedHider.Release();
+            Dispatcher.UIThread.Post(() => this.SetHideClosed(false));
+        }
     }
 
     private bool parsePending;
@@ -551,7 +589,14 @@ public partial class TodoWorkspaceView : UserControl
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(TodoWorkspaceViewModel.SearchText) && this.viewModel?.IsBoardView == true)
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.HideClosed))
+        {
+            if (this.closedHider?.Refresh() == true)
+            {
+                this.Editor.TextArea.TextView.Redraw();
+            }
+        }
+        else if (e.PropertyName == nameof(TodoWorkspaceViewModel.SearchText) && this.viewModel?.IsBoardView == true)
         {
             this.panelBoardLine = -1;
             this.ClearBoardSelection();
@@ -951,7 +996,12 @@ public partial class TodoWorkspaceView : UserControl
 
             e.Handled = true;
         }
-        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.R && this.viewModel != null)
+        else if (e.KeyModifiers == (TodoKeys.Command | KeyModifiers.Shift) && e.Key == Key.H && this.viewModel is { IsListView: true } vm)
+        {
+            this.SetHideClosed(!vm.HideClosed);
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == TodoKeys.Command && e.Key == Key.R && this.viewModel is { IsListView: true })
         {
             this.viewModel.ShowRaw = !this.viewModel.ShowRaw;
             e.Handled = true;
@@ -1053,12 +1103,49 @@ public partial class TodoWorkspaceView : UserControl
             return;
         }
 
-        using (this.Editor.Document.RunUpdate())
+        this.keepBoardSelection = this.boardSelection.Count > 0 && this.ChangesSelectedCardsOnly(lines);
+        try
         {
-            this.ApplyText(string.Join(this.viewModel!.Document.Eol, lines));
+            using (this.Editor.Document.RunUpdate())
+            {
+                this.ApplyText(string.Join(this.viewModel!.Document.Eol, lines));
+            }
+        }
+        finally
+        {
+            if (this.keepBoardSelection)
+            {
+                // The changed cards are new ones: they take the selection's look once drawn.
+                Dispatcher.UIThread.Post(this.RefreshBoardSelection, DispatcherPriority.Background);
+            }
+
+            this.keepBoardSelection = false;
         }
 
         this.MoveCaret(caretLineIndex, caretColumn);
+    }
+
+    private bool keepBoardSelection;
+
+    // Every changed line belongs to a selected card (its line, notes or subtasks), and no line comes or goes.
+    private bool ChangesSelectedCardsOnly(List<string> lines)
+    {
+        TodoDocument doc = this.viewModel!.Document;
+        if (doc.Lines.Count != lines.Count)
+        {
+            return false;
+        }
+
+        List<TodoTask> selected = [.. this.boardSelection.Where(i => i >= 0 && i < doc.LineInfo.Count).Select(i => doc.LineInfo[i].Task).OfType<TodoTask>()];
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (!string.Equals(doc.Lines[i].TrimEnd('\r'), lines[i].TrimEnd('\r'), StringComparison.Ordinal) && !selected.Exists(t => i >= t.Line && i < t.End))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void MoveCaret(int lineIndex, int column = int.MaxValue)

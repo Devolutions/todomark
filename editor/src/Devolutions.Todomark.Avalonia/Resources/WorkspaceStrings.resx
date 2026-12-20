@@ -16,6 +16,7 @@
   <data name="Toolbar_Views_Name" xml:space="preserve"><value>Views panel</value></data>
   <data name="Toolbar_Settings_Name" xml:space="preserve"><value>List settings</value></data>
   <data name="Toolbar_Raw_Tip" xml:space="preserve"><value>Raw text: the file exactly as saved (Ctrl+R)</value></data>
+  <data name="Toolbar_Raw_ListOnly" xml:space="preserve"><value>Raw text is shown in the List view (Ctrl+R)</value></data>
   <data name="Toolbar_Raw_Name" xml:space="preserve"><value>Raw text</value></data>
   <data name="Toolbar_Guide_Tip" xml:space="preserve"><value>How this list works (F1)</value></data>
   <data name="Toolbar_Guide_Name" xml:space="preserve"><value>Guide</value></data>
@@ -208,4 +209,11 @@
   <data name="Menu_FoldSection" xml:space="preserve"><value>Fold or unfold the section</value></data>
   <data name="Shortcut_Duplicate_Keys" xml:space="preserve"><value>Ctrl+D</value></data>
   <data name="Shortcut_Duplicate" xml:space="preserve"><value>Duplicate the task with its subtasks, open again</value></data>
+  <data name="Nav_Archive" xml:space="preserve"><value>Archive · {0}</value></data>
+  <data name="Nav_Archive_Tip" xml:space="preserve"><value>{0}: the closed tasks moved out of this sheet. Open it</value></data>
+  <data name="Closed_Hidden_One" xml:space="preserve"><value>{0} closed task hidden</value></data>
+  <data name="Closed_Hidden_Other" xml:space="preserve"><value>{0} closed tasks hidden</value></data>
+  <data name="Closed_Hidden_Tip" xml:space="preserve"><value>Show the closed tasks (Ctrl+Shift+H)</value></data>
+  <data name="Status_ClosedShown" xml:space="preserve"><value>Closed tasks shown · Ctrl+Shift+H hides them again</value></data>
+  <data name="Status_ClosedHidden" xml:space="preserve"><value>Closed tasks hidden · Ctrl+Shift+H shows them</value></data>
 </root>

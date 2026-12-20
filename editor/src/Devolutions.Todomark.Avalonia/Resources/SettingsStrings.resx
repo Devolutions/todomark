@@ -52,7 +52,7 @@
   <data name="Closed_Section_Name" xml:space="preserve"><value>Done section</value></data>
   <data name="Closed_Section_Desc" xml:space="preserve"><value>The section closed tasks move to.</value></data>
   <data name="Closed_Hide_Name" xml:space="preserve"><value>Hide closed tasks</value></data>
-  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Closed tasks stay in the file but are hidden in lists.</value></data>
+  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Closed tasks stay in the file; in the list, each run of them folds into one line that says how many it hides. Ctrl+Shift+H shows or hides them for a while.</value></data>
   <data name="Closed_Note_Name" xml:space="preserve"><value>Add a done note</value></data>
   <data name="Closed_Note_Desc" xml:space="preserve"><value>Writes a dated note under a task when it is closed, signed with your name (This app › Behaviour).</value></data>
   <data name="Closed_CleanDay_Name" xml:space="preserve"><value>Clean old @day tags</value></data>

@@ -32,6 +32,8 @@ public static class WorkspaceStrings
 
     public static string Toolbar_Raw_Tip => Get("Toolbar_Raw_Tip");
 
+    public static string Toolbar_Raw_ListOnly => Get("Toolbar_Raw_ListOnly");
+
     public static string Toolbar_Raw_Name => Get("Toolbar_Raw_Name");
 
     public static string Toolbar_Guide_Tip => Get("Toolbar_Guide_Tip");
@@ -415,6 +417,20 @@ public static class WorkspaceStrings
     public static string Shortcut_Duplicate_Keys => Get("Shortcut_Duplicate_Keys");
 
     public static string Shortcut_Duplicate => Get("Shortcut_Duplicate");
+
+    public static string Nav_Archive => Get("Nav_Archive");
+
+    public static string Nav_Archive_Tip => Get("Nav_Archive_Tip");
+
+    public static string Closed_Hidden_One => Get("Closed_Hidden_One");
+
+    public static string Closed_Hidden_Other => Get("Closed_Hidden_Other");
+
+    public static string Closed_Hidden_Tip => Get("Closed_Hidden_Tip");
+
+    public static string Status_ClosedShown => Get("Status_ClosedShown");
+
+    public static string Status_ClosedHidden => Get("Status_ClosedHidden");
 
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);

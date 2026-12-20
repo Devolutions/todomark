@@ -976,7 +976,10 @@ public partial class MainWindow : Window
     {
         this.OpenSheet(path);
         SheetTab? tab = this.model.Tabs.FirstOrDefault(t => string.Equals(t.FilePath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
-        tab?.ViewModel.RevealLink(link);
+        if (link.Heading != null || link.Id != null)
+        {
+            tab?.ViewModel.RevealLink(link);
+        }
     }
 
     private void Activate(SheetTab? tab)
@@ -1547,7 +1550,7 @@ public partial class MainWindow : Window
             new NativeMenuItemSeparator(),
             Item(MainStrings.Menu_CommandPalette, this.TogglePalette),
             Item(MainStrings.Menu_View_Panel, () => { if (this.model.ActiveSheet is { } sheet) { sheet.ShowSidePanel = !sheet.ShowSidePanel; } }),
-            Item(MainStrings.Menu_View_Raw, () => { if (this.model.ActiveSheet is { } sheet) { sheet.ShowRaw = !sheet.ShowRaw; } }),
+            Item(MainStrings.Menu_View_Raw, () => { if (this.model.ActiveSheet is { IsListView: true } sheet) { sheet.ShowRaw = !sheet.ShowRaw; } }),
             Item(MainStrings.Menu_View_Guide, () => { if (this.model.ActiveSheet is { } sheet) { sheet.ShowGuide = !sheet.ShowGuide; } }),
         };
         NativeMenu windowMenu = new()

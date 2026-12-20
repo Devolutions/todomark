@@ -221,7 +221,11 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     private string editText = string.Empty;
 
-    public TodoTask Task { get; } = task;
+    public TodoTask Task { get; private set; } = task;
+
+    // The same task in the sheet's new version, for a card the board keeps after an edit that left it unchanged
+    // (PatchBoard): drags and edits then work on the current document, and nothing is drawn again.
+    public void Rebind(TodoTask same) => this.Task = same;
 
     // Edited in place in a filtered view: the text after the box, as written in the file.
     public bool IsEditing
@@ -323,6 +327,8 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public bool IsBlocked { get; } = blocked;
 
+    public string? BlockedBy { get; } = blockedBy;
+
     public double RowOpacity => this.IsBlocked || this.IsClosed ? 0.55 : 1;
 
     public string? Why { get; } = why;
@@ -410,7 +416,8 @@ public sealed class TodoBoardColumnViewModel : ObservableObject
 
     public string StatusName { get; }
 
-    public List<TodoRowViewModel> Rows { get; }
+    // Observable so an edit that changes cards in place swaps those cards alone (TodoWorkspaceViewModel.PatchBoard).
+    public System.Collections.ObjectModel.ObservableCollection<TodoRowViewModel> Rows { get; }
 
     public int Total { get; }
 
@@ -760,6 +767,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     public bool IsBoardView => this.currentView == BoardKey;
 
+    // Raw text is the List's editor showing the file as saved: the other views have nothing it could change.
+    public string RawTip => this.IsListView ? WorkspaceStrings.Toolbar_Raw_Tip : WorkspaceStrings.Toolbar_Raw_ListOnly;
+
     public bool IsCalendarView => this.currentView == CalendarKey;
 
     public bool IsTaskView => !this.IsListView && !this.IsBoardView && !this.IsCalendarView;
@@ -866,6 +876,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             if (this.SetProperty(ref this.currentView, value))
             {
                 this.OnPropertyChanged(nameof(this.IsListView));
+                this.OnPropertyChanged(nameof(this.RawTip));
                 this.OnPropertyChanged(nameof(this.IsTaskView));
                 this.OnPropertyChanged(nameof(this.IsBoardView));
                 this.OnPropertyChanged(nameof(this.IsCalendarView));
@@ -1004,6 +1015,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
 
         this.document = TodoParser.Parse(text);
+        this.FollowHideClosedSetting();
         this.OnPropertyChanged(nameof(this.Text));
         this.OnPropertyChanged(nameof(this.HasHeader));
         this.OnPropertyChanged(nameof(this.ShowHeaderBar));
@@ -1472,6 +1484,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     {
         this.countsPending = false;
         this.RefreshSections();
+        _ = this.RefreshArchive();
         DateTime now = this.Now;
         int todayMinutes = 0;
         int todayTasks = 0;
@@ -1494,6 +1507,97 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
 
         this.RefreshProgress(todayMinutes, todayTasks);
+    }
+
+    // `set hide-done` (or the app's default) folds closed tasks in the list; the toggle (Ctrl+Shift+H, the View menu, the
+    // folded line itself) overrides it for as long as the sheet is open, never writing the file. A change of the setting
+    // itself wins over the toggle.
+    private bool? hideClosedToggle;
+
+    private bool hideClosedSetting;
+
+    public bool HideClosed
+    {
+        get => this.hideClosedToggle ?? this.hideClosedSetting;
+        set
+        {
+            if (value == this.HideClosed)
+            {
+                return;
+            }
+
+            this.hideClosedToggle = value == this.hideClosedSetting ? null : value;
+            this.OnPropertyChanged();
+        }
+    }
+
+    private void FollowHideClosedSetting()
+    {
+        bool setting = TodoSettings.Get(this.document, TodoSettings.HideDone).Trim().Equals("on", StringComparison.OrdinalIgnoreCase);
+        if (setting != this.hideClosedSetting)
+        {
+            this.hideClosedSetting = setting;
+            this.hideClosedToggle = null;
+            this.OnPropertyChanged(nameof(this.HideClosed));
+        }
+    }
+
+    // The archive file beside the sheet, where `set archive-after` and "move closed tasks" put closed tasks: the side
+    // panel names it with its count, so tasks moved out of the sheet never drop out of sight. Read again only when the
+    // file changed.
+    private (string Path, DateTime Written, int Count)? archive;
+
+    public bool HasArchive => this.archive != null;
+
+    public string ArchiveText => this.archive is { } a ? Fmt(WorkspaceStrings.Nav_Archive, a.Count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)) : string.Empty;
+
+    public string ArchiveTip => this.archive is { } a ? Fmt(WorkspaceStrings.Nav_Archive_Tip, System.IO.Path.GetFileName(a.Path)) : string.Empty;
+
+    // The file is read off the UI thread: an archive in a sync folder may have to be downloaded first.
+    public System.Threading.Tasks.Task RefreshArchive()
+    {
+        string? path = this.FilePath is { } sheet ? TodoArchive.ArchivePath(this.document, sheet) : null;
+        (string Path, DateTime Written, int Count)? known = this.archive;
+        return System.Threading.Tasks.Task.Run(() =>
+        {
+            try
+            {
+                if (path == null || !System.IO.File.Exists(path))
+                {
+                    return ((string Path, DateTime Written, int Count)?)null;
+                }
+
+                DateTime written = System.IO.File.GetLastWriteTimeUtc(path);
+                return known is { } k && k.Path == path && k.Written == written
+                    ? k
+                    : (path, written, TodoParser.Parse(System.IO.File.ReadAllText(path)).AllTasks().Count(static t => t.IsClosed));
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                return known;
+            }
+        }).ContinueWith(
+            done =>
+            {
+                if (done.Result != this.archive)
+                {
+                    this.archive = done.Result;
+                    this.OnPropertyChanged(nameof(this.HasArchive));
+                    this.OnPropertyChanged(nameof(this.ArchiveText));
+                    this.OnPropertyChanged(nameof(this.ArchiveTip));
+                }
+            },
+            System.Threading.CancellationToken.None,
+            System.Threading.Tasks.TaskContinuationOptions.None,
+            System.Threading.SynchronizationContext.Current != null ? System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext() : System.Threading.Tasks.TaskScheduler.Default);
+    }
+
+    public void OpenArchive()
+    {
+        if (this.archive is { } a)
+        {
+            this.OpenSheetRequested?.Invoke(this, (a.Path, new TodoSheetLink(System.IO.Path.GetFileName(a.Path), null, null, null)));
+        }
     }
 
     // How many cards each closed column shows, by lane and status, kept for as long as the sheet is open; a column not in
@@ -1639,7 +1743,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     {
         this.refreshAfterEdit = false;
         this.Groups.Clear();
-        this.Lanes.Clear();
+        if (!this.IsBoardView)
+        {
+            this.Lanes.Clear();
+            this.boardLines = null;
+        }
+
         if (this.IsListView)
         {
             return;
@@ -1668,6 +1777,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                 return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image, WeekStartsSunday = sunday };
             }
 
+            List<TodoBoardLaneViewModel> fresh = [];
             foreach (TodoBoardLane lane in TodoBoard.Build(this.document, this.hiddenBoardSections))
             {
                 if (match != null && !lane.Columns.Any(c => c.Tasks.Any(Matches)))
@@ -1675,7 +1785,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                     continue;
                 }
 
-                this.Lanes.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>
+                fresh.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>
                 {
                     string key = lane.Name + "\n" + c.Status.Char;
                     int shown = this.closedShown.GetValueOrDefault(key, TodoBoardColumnViewModel.ClosedLimit);
@@ -1690,6 +1800,16 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                 })));
             }
 
+            if (!this.PatchBoard(fresh))
+            {
+                this.Lanes.Clear();
+                foreach (TodoBoardLaneViewModel lane in fresh)
+                {
+                    this.Lanes.Add(lane);
+                }
+            }
+
+            this.boardLines = this.document.Lines;
             return;
         }
 
@@ -1709,6 +1829,69 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             }))
             { EmptyText = this.EmptyTextFor(group) });
         }
+    }
+
+    // The sheet's lines when the board was last built, to tell an edit that only changed cards in place.
+    private IReadOnlyList<string>? boardLines;
+
+    // An edit that changes cards where they stand (a colour, a tag, a date) swaps those cards alone: rebuilding a board of
+    // hundreds of cards draws every one again, which takes a second or more on a big sheet, and loses the focused card.
+    // Anything else (a card that changes column, a line added or removed, the header, a heading) rebuilds the board.
+    private bool PatchBoard(List<TodoBoardLaneViewModel> fresh)
+    {
+        IReadOnlyList<string>? before = this.boardLines;
+        IReadOnlyList<string> after = this.document.Lines;
+        if (before == null || before.Count != after.Count || fresh.Count != this.Lanes.Count)
+        {
+            return false;
+        }
+
+        List<int> changed = [.. Enumerable.Range(0, after.Count).Where(i => !string.Equals(before[i], after[i], StringComparison.Ordinal))];
+        if (changed.Exists(i => i < this.document.Header.End || this.document.LineInfo[i].Kind != TodoLineKind.Task && !this.document.AllTasks().Any(t => i > t.Line && i < t.End)))
+        {
+            return false;
+        }
+
+        for (int l = 0; l < fresh.Count; l++)
+        {
+            TodoBoardLaneViewModel old = this.Lanes[l];
+            TodoBoardLaneViewModel now = fresh[l];
+            if (old.Name != now.Name || old.Columns.Count != now.Columns.Count)
+            {
+                return false;
+            }
+
+            for (int c = 0; c < now.Columns.Count; c++)
+            {
+                TodoBoardColumnViewModel oc = old.Columns[c];
+                TodoBoardColumnViewModel nc = now.Columns[c];
+                if (oc.Key != nc.Key || oc.Name != nc.Name || oc.Total != nc.Total || oc.IsAdding != nc.IsAdding || oc.Rows.Count != nc.Rows.Count
+                    || !oc.Rows.Select(static r => r.Line).SequenceEqual(nc.Rows.Select(static r => r.Line)))
+                {
+                    return false;
+                }
+            }
+        }
+
+        foreach ((TodoBoardColumnViewModel oc, TodoBoardColumnViewModel nc) in this.Lanes.SelectMany(static l => l.Columns).Zip(fresh.SelectMany(static l => l.Columns)))
+        {
+            for (int r = 0; r < nc.Rows.Count; r++)
+            {
+                TodoRowViewModel o = oc.Rows[r];
+                TodoRowViewModel n = nc.Rows[r];
+                bool dirty = changed.Exists(i => i >= n.Task.Line && i < n.Task.End) || o.IsBlocked != n.IsBlocked || o.BlockedBy != n.BlockedBy || o.ImageFile != n.ImageFile;
+                if (dirty)
+                {
+                    oc.Rows[r] = n;
+                }
+                else
+                {
+                    o.Rebind(n.Task);
+                }
+            }
+        }
+
+        return true;
     }
 
     // This sheet first, then the other open sheets: groups of the same name merge, in this sheet's order, and every row

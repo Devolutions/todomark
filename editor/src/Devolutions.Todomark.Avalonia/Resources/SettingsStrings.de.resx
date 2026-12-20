@@ -52,7 +52,7 @@
   <data name="Closed_Section_Name" xml:space="preserve"><value>Abschnitt „Done“</value></data>
   <data name="Closed_Section_Desc" xml:space="preserve"><value>Der Abschnitt, in den geschlossene Aufgaben verschoben werden.</value></data>
   <data name="Closed_Hide_Name" xml:space="preserve"><value>Geschlossene Aufgaben ausblenden</value></data>
-  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Geschlossene Aufgaben bleiben in der Datei, werden in Listen aber ausgeblendet.</value></data>
+  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Geschlossene Aufgaben bleiben in der Datei; in der Liste wird jede Gruppe zu einer Zeile, die sagt, wie viele sie ausblendet. Strg+Umschalt+H zeigt oder verbirgt sie vorübergehend.</value></data>
   <data name="Closed_Note_Name" xml:space="preserve"><value>Erledigt-Notiz hinzufügen</value></data>
   <data name="Closed_Note_Desc" xml:space="preserve"><value>Schreibt beim Schließen eine datierte Notiz unter die Aufgabe, mit Namen versehen (Diese App › Verhalten).</value></data>
   <data name="Closed_CleanDay_Name" xml:space="preserve"><value>Alte @day-Tags entfernen</value></data>

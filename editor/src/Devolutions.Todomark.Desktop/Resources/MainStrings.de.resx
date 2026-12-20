@@ -91,4 +91,5 @@
   <data name="Tabs_More_Name" xml:space="preserve"><value>Öffnen oder importieren</value></data>
   <data name="Tab_Encrypted_Tip" xml:space="preserve"><value>Beim Synchronisieren Ende-zu-Ende verschlüsselt. Rechtsklick auf den Tab, um das zu ändern.</value></data>
   <data name="Menu_Sheet" xml:space="preserve"><value>Diese Liste</value></data>
+  <data name="Menu_View_HideClosed" xml:space="preserve"><value>Geschlossene Aufgaben ausblenden</value></data>
 </root>

@@ -106,19 +106,19 @@
                             <MenuItem Header="{x:Static res:MainStrings.Menu_Save}" InputGesture="Ctrl+S" Click="OnSave" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="save" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{x:Static res:MainStrings.Menu_SaveAs}" InputGesture="Ctrl+Shift+S" Click="OnSaveAs" IsEnabled="{Binding HasTabs}" />
                         <MenuItem x:Name="AutosaveItem" Header="{x:Static res:MainStrings.Menu_Autosave}" ToggleType="CheckBox" Click="OnAutosave" />
-                            <MenuItem Header="{x:Static res:MainStrings.Menu_Sheet}" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="file" /></MenuItem.Icon>
-                                <MenuItem Header="{x:Static res:MainStrings.Menu_View}" IsEnabled="{Binding HasTabs}">
-                                    <MenuItem.Icon><v:TodoIcon Kind="sidebar" /></MenuItem.Icon>
-                                    <MenuItem Header="{x:Static res:MainStrings.Menu_View_List}" InputGesture="Ctrl+L" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="list"><MenuItem.Icon><v:TodoIcon Kind="list" /></MenuItem.Icon></MenuItem>
-                                    <MenuItem Header="{x:Static res:MainStrings.Menu_View_Board}" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="board"><MenuItem.Icon><v:TodoIcon Kind="board" /></MenuItem.Icon></MenuItem>
-                                    <MenuItem Header="{x:Static res:MainStrings.Menu_View_Today}" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="Today"><MenuItem.Icon><v:TodoIcon Kind="today" /></MenuItem.Icon></MenuItem>
-                                    <Separator />
-                                    <MenuItem Header="{x:Static res:MainStrings.Menu_View_Panel}" InputGesture="Ctrl+B" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowSidePanel, Mode=TwoWay, FallbackValue=False}" />
-                                    <MenuItem Header="{x:Static res:MainStrings.Menu_View_Raw}" InputGesture="Ctrl+R" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowRaw, Mode=TwoWay, FallbackValue=False}" />
-                                    <MenuItem x:Name="WordWrapItem" Header="{x:Static res:MainStrings.Menu_View_WordWrap}" InputGesture="Alt+Z" ToggleType="CheckBox" Click="OnWordWrap" />
-                                    <MenuItem Header="{x:Static res:MainStrings.Menu_View_Guide}" InputGesture="F1" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowGuide, Mode=TwoWay, FallbackValue=False}" />
-                                </MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_View}" IsEnabled="{Binding HasTabs}">
+                                <MenuItem.Icon><v:TodoIcon Kind="sidebar" /></MenuItem.Icon>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_List}" InputGesture="Ctrl+L" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="list"><MenuItem.Icon><v:TodoIcon Kind="list" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Board}" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="board"><MenuItem.Icon><v:TodoIcon Kind="board" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Today}" Command="{Binding ActiveSheet.SelectViewCommand}" CommandParameter="Today"><MenuItem.Icon><v:TodoIcon Kind="today" /></MenuItem.Icon></MenuItem>
                                 <Separator />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Panel}" InputGesture="Ctrl+B" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowSidePanel, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Raw}" InputGesture="Ctrl+R" ToggleType="CheckBox" IsEnabled="{Binding ActiveSheet.IsListView, FallbackValue=False}" IsChecked="{Binding ActiveSheet.ShowRaw, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_HideClosed}" InputGesture="Ctrl+Shift+H" ToggleType="CheckBox" IsEnabled="{Binding ActiveSheet.IsListView, FallbackValue=False}" IsChecked="{Binding ActiveSheet.HideClosed, Mode=TwoWay, FallbackValue=False}" />
+                                <MenuItem x:Name="WordWrapItem" Header="{x:Static res:MainStrings.Menu_View_WordWrap}" InputGesture="Alt+Z" ToggleType="CheckBox" Click="OnWordWrap" />
+                                <MenuItem Header="{x:Static res:MainStrings.Menu_View_Guide}" InputGesture="F1" ToggleType="CheckBox" IsChecked="{Binding ActiveSheet.ShowGuide, Mode=TwoWay, FallbackValue=False}" />
+                            </MenuItem>
+                            <MenuItem Header="{x:Static res:MainStrings.Menu_Sheet}" IsEnabled="{Binding HasTabs}"><MenuItem.Icon><v:TodoIcon Kind="file" /></MenuItem.Icon>
                                 <MenuItem Header="{x:Static res:MainStrings.Menu_ShowInFolder}" Click="OnShowInFolder" IsEnabled="{Binding ActiveTab.FilePath, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"><MenuItem.Icon><v:TodoIcon Kind="open" /></MenuItem.Icon></MenuItem>
                                 <MenuItem Header="{x:Static res:MainStrings.Menu_ShowBackups}" Click="OnShowBackups" IsEnabled="{Binding HasTabs}" />
                             </MenuItem>
