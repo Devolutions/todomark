@@ -80,6 +80,72 @@ public static class AppStrings
 
     public static string Status_NotASheet => Get("Status_NotASheet");
 
+    public static string Sync_Menu_Setup => Get("Sync_Menu_Setup");
+
+    public static string Sync_Menu_Where => Get("Sync_Menu_Where");
+
+    public static string Sync_Menu_Now => Get("Sync_Menu_Now");
+
+    public static string Sync_Menu_Off => Get("Sync_Menu_Off");
+
+    public static string Sync_Menu_ConfirmRemovals => Get("Sync_Menu_ConfirmRemovals");
+
+    public static string Sync_Off_Question => Get("Sync_Off_Question");
+
+    public static string Sync_Off_Yes => Get("Sync_Off_Yes");
+
+    public static string Sync_Setup_Title => Get("Sync_Setup_Title");
+
+    public static string Sync_Setup_Intro => Get("Sync_Setup_Intro");
+
+    public static string Sync_Repo_Name => Get("Sync_Repo_Name");
+
+    public static string Sync_Repo_Help => Get("Sync_Repo_Help");
+
+    public static string Sync_Repo_Button => Get("Sync_Repo_Button");
+
+    public static string Sync_Token_Name => Get("Sync_Token_Name");
+
+    public static string Sync_Token_Help => Get("Sync_Token_Help");
+
+    public static string Sync_Token_Button => Get("Sync_Token_Button");
+
+    public static string Sync_Token_Kept => Get("Sync_Token_Kept");
+
+    public static string Sync_Passphrase_Name => Get("Sync_Passphrase_Name");
+
+    public static string Sync_Passphrase_Help => Get("Sync_Passphrase_Help");
+
+    public static string Sync_Passphrase_Optional => Get("Sync_Passphrase_Optional");
+
+    public static string Sync_Connect => Get("Sync_Connect");
+
+    public static string Sync_Connected => Get("Sync_Connected");
+
+    public static string Sync_Error_Repo => Get("Sync_Error_Repo");
+
+    public static string Sync_Error_Token => Get("Sync_Error_Token");
+
+    public static string Sync_Error_Passphrase => Get("Sync_Error_Passphrase");
+
+    public static string Sync_Error_Offline => Get("Sync_Error_Offline");
+
+    public static string Sync_Status_Off => Get("Sync_Status_Off");
+
+    public static string Sync_Status_Syncing => Get("Sync_Status_Syncing");
+
+    public static string Sync_Status_UpToDate => Get("Sync_Status_UpToDate");
+
+    public static string Sync_Status_Offline => Get("Sync_Status_Offline");
+
+    public static string Sync_Status_Paused => Get("Sync_Status_Paused");
+
+    public static string Sync_Status_Error => Get("Sync_Status_Error");
+
+    public static string Sync_Status_Conflicts => Get("Sync_Status_Conflicts");
+
+    public static string Sync_Status_NeedPassphrase => Get("Sync_Status_NeedPassphrase");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

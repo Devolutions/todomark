@@ -40,4 +40,37 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>Search, e.g. sam or @@website</value></data>
   <data name="Search_Close" xml:space="preserve"><value>Close the search</value></data>
   <data name="Status_NotASheet" xml:space="preserve"><value>{0} is not a sheet (.todomark, .txt, .md)</value></data>
+  <data name="Sync_Menu_Setup" xml:space="preserve"><value>Sync with GitHub…</value></data>
+  <data name="Sync_Menu_Where" xml:space="preserve"><value>Synced with {0}</value></data>
+  <data name="Sync_Menu_Now" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Sync_Menu_Off" xml:space="preserve"><value>Turn off sync</value></data>
+  <data name="Sync_Menu_ConfirmRemovals" xml:space="preserve"><value>Yes, those sheets were removed on purpose</value></data>
+  <data name="Sync_Off_Question" xml:space="preserve"><value>Stop syncing? Your sheets stay on this phone and in the repository; only the link between them goes, and the key is forgotten.</value></data>
+  <data name="Sync_Off_Yes" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Sync_Setup_Title" xml:space="preserve"><value>Sync with GitHub</value></data>
+  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Your sheets go to a private GitHub repository, the same one the desktop app syncs with. Already set up on a computer? Use the same repository here, with a new key.</value></data>
+  <data name="Sync_Repo_Name" xml:space="preserve"><value>Repository</value></data>
+  <data name="Sync_Repo_Help" xml:space="preserve"><value>GitHub opens with the form filled in: tap Create repository at the bottom, then type its name here, such as you/todomark-library.</value></data>
+  <data name="Sync_Repo_Button" xml:space="preserve"><value>Create the repository on GitHub</value></data>
+  <data name="Sync_Token_Name" xml:space="preserve"><value>Key</value></data>
+  <data name="Sync_Token_Help" xml:space="preserve"><value>GitHub opens with the key filled in. Under repository access, pick only your repository, tap Generate token at the bottom, then copy the key and paste it here.</value></data>
+  <data name="Sync_Token_Button" xml:space="preserve"><value>Create the key on GitHub</value></data>
+  <data name="Sync_Token_Kept" xml:space="preserve"><value>Kept on this phone</value></data>
+  <data name="Sync_Passphrase_Name" xml:space="preserve"><value>Passphrase for encrypted sheets</value></data>
+  <data name="Sync_Passphrase_Help" xml:space="preserve"><value>Only if you encrypt sheets on your computer: the same passphrase, so this phone can read them.</value></data>
+  <data name="Sync_Passphrase_Optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="Sync_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Sync_Connected" xml:space="preserve"><value>Sync is on: your sheets are up to date with GitHub.</value></data>
+  <data name="Sync_Error_Repo" xml:space="preserve"><value>Type the repository as owner/name, such as you/todomark-library.</value></data>
+  <data name="Sync_Error_Token" xml:space="preserve"><value>Paste the key GitHub gave you.</value></data>
+  <data name="Sync_Error_Passphrase" xml:space="preserve"><value>A passphrase needs at least 12 characters.</value></data>
+  <data name="Sync_Error_Offline" xml:space="preserve"><value>GitHub can&apos;t be reached: {0}</value></data>
+  <data name="Sync_Status_Off" xml:space="preserve"><value>Sync is off</value></data>
+  <data name="Sync_Status_Syncing" xml:space="preserve"><value>Syncing…</value></data>
+  <data name="Sync_Status_UpToDate" xml:space="preserve"><value>Up to date at {0}.</value></data>
+  <data name="Sync_Status_Offline" xml:space="preserve"><value>Offline: changes wait on this phone.</value></data>
+  <data name="Sync_Status_Paused" xml:space="preserve"><value>GitHub asked to wait: back at {0}.</value></data>
+  <data name="Sync_Status_Error" xml:space="preserve"><value>Sync stopped: {0}</value></data>
+  <data name="Sync_Status_Conflicts" xml:space="preserve"><value>Some lines changed on two devices: search for @conflict.</value></data>
+  <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} encrypted sheet(s) need the passphrase.</value></data>
 </root>

@@ -19,4 +19,10 @@ internal static class MobilePlatform
     public static bool IsError(Exception ex) => ex is Java.Lang.Exception;
 
     public static void Log(string text) => Android.Util.Log.Error("Todomark", text);
+
+    // Private like DataRoot, but left out of the system's backup: for the sync key.
+    public static string PrivateRoot => Android.App.Application.Context.NoBackupFilesDir?.AbsolutePath ?? DataRoot;
+
+    // How the phone is named in the sync's history: "Google Pixel 7".
+    public static string DeviceName => (Android.OS.Build.Manufacturer + " " + Android.OS.Build.Model).Trim();
 }

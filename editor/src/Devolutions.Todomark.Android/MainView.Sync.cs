@@ -1,0 +1,181 @@
+namespace Devolutions.Todomark.Mobile;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Devolutions.Todomark.Views;
+using Devolutions.Todomark.Mobile.Resources;
+using Devolutions.Todomark.Sync.Encryption;
+using Devolutions.Todomark.Sync.GitHub;
+
+// Sync with GitHub, in the sheets menu: set up once on its own screen, then a status line, Sync now and Turn off.
+public sealed partial class MainView
+{
+    // GitHub's forms, filled in from the link, as in the desktop app's setup: a private repository named
+    // todomark-library, and a fine-grained key with Contents read and write for a year.
+    private const string RepoPage = "https://github.com/new?name=todomark-library&visibility=private&description=Todomark+sheets";
+    private const string TokenPage = "https://github.com/settings/personal-access-tokens/new?name=Todomark&description=Todomark+sync&expires_in=366&contents=write";
+
+    // Back on screen, or leaving it (App calls this).
+    public void SetSyncActive(bool active) => this.sync.SetActive(active);
+
+    // After each sync: the open sheet takes in what came, or, gone from the library, gives way to the first sheet.
+    private void OnSyncStatus()
+    {
+        if (this.sheet?.Store is { } store)
+        {
+            if (!File.Exists(store.Path))
+            {
+                this.sheet.Removed();
+                this.OpenLocal(FirstSheet());
+            }
+            else
+            {
+                this.sheet.TakeDisk();
+            }
+        }
+    }
+
+    private void AddSyncItems(List<object> items)
+    {
+        if (!this.sync.IsOn)
+        {
+            items.Add(this.Item(AppStrings.Sync_Menu_Setup, "reopen", this.ShowSyncSetup));
+            return;
+        }
+
+        items.Add(new MenuItem { Header = string.Format(System.Globalization.CultureInfo.CurrentCulture, AppStrings.Sync_Menu_Where, this.sync.Where), IsEnabled = false, FontSize = 11, FontWeight = FontWeight.Bold });
+        items.Add(new MenuItem { Header = new TextBlock { Text = this.sync.StatusText, TextWrapping = TextWrapping.Wrap, MaxWidth = 260, FontSize = 12 }, IsEnabled = false });
+        if (this.sync.NeedsRemovalConfirm)
+        {
+            items.Add(this.Item(AppStrings.Sync_Menu_ConfirmRemovals, "close", this.sync.ConfirmRemovals));
+        }
+
+        items.Add(this.Item(AppStrings.Sync_Menu_Now, "reopen", this.sync.SyncNow));
+        items.Add(this.Item(AppStrings.Sync_Menu_Off, "close", this.AskSyncOff));
+    }
+
+    private void AskSyncOff()
+    {
+        Button yes = new() { Content = AppStrings.Sync_Off_Yes, Classes = { "accent" } };
+        Button no = new() { Content = AppStrings.Delete_No };
+        yes.Click += (_, _) =>
+        {
+            this.CloseOverlay();
+            this.sync.TurnOff();
+        };
+        no.Click += (_, _) => this.CloseOverlay();
+        this.ShowOverlay(
+            new TextBlock { Text = AppStrings.Sync_Off_Question, TextWrapping = TextWrapping.Wrap, FontSize = 15 },
+            TodoDialogButtons.ActionFirst ? [yes, no] : [no, yes]);
+    }
+
+    // One screen: the repository, its key, an optional passphrase for encrypted sheets. Connecting runs a first sync,
+    // which merges what the phone has with what the repository has; nothing is kept if it fails.
+    private void ShowSyncSetup()
+    {
+        TextBox repo = new() { PlaceholderText = "you/todomark-library", Text = this.sync.IsOn ? this.sync.Where : null };
+        TextBox token = new() { PasswordChar = '•', PlaceholderText = this.sync.Secrets.Has(GitHubSyncProvider.TokenSecret) ? AppStrings.Sync_Token_Kept : "github_pat_…" };
+        TextBox passphrase = new() { PasswordChar = '•', PlaceholderText = this.sync.Secrets.Has(EncryptedSyncProvider.PassphraseSecret) ? AppStrings.Sync_Token_Kept : AppStrings.Sync_Passphrase_Optional };
+        TextBlock problem = new() { TextWrapping = TextWrapping.Wrap, FontSize = 12, IsVisible = false, Foreground = Brushes.IndianRed };
+        Avalonia.Automation.AutomationProperties.SetName(repo, AppStrings.Sync_Repo_Name);
+        Avalonia.Automation.AutomationProperties.SetName(token, AppStrings.Sync_Token_Name);
+        Avalonia.Automation.AutomationProperties.SetName(passphrase, AppStrings.Sync_Passphrase_Name);
+
+        StackPanel body = new()
+        {
+            Spacing = 6,
+            Margin = new Thickness(0, 0, 14, 0),
+            Children =
+            {
+                new TextBlock { Text = AppStrings.Sync_Setup_Title, FontSize = 18, FontWeight = FontWeight.SemiBold },
+                new TextBlock { Text = AppStrings.Sync_Setup_Intro, TextWrapping = TextWrapping.Wrap },
+                Label(AppStrings.Sync_Repo_Name),
+                new TextBlock { Text = AppStrings.Sync_Repo_Help, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.8 },
+                this.OpenButton(AppStrings.Sync_Repo_Button, RepoPage),
+                repo,
+                Label(AppStrings.Sync_Token_Name),
+                new TextBlock { Text = AppStrings.Sync_Token_Help, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.8 },
+                this.OpenButton(AppStrings.Sync_Token_Button, TokenPage),
+                token,
+                Label(AppStrings.Sync_Passphrase_Name),
+                new TextBlock { Text = AppStrings.Sync_Passphrase_Help, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.8 },
+                passphrase,
+            },
+        };
+
+        Button connect = new() { Content = AppStrings.Sync_Connect, Classes = { "accent" } };
+        Button cancel = new() { Content = AppStrings.About_Close };
+        cancel.Click += (_, _) => this.CloseOverlay();
+        connect.Click += async (_, _) =>
+        {
+            void Problem(string text)
+            {
+                problem.Text = text;
+                problem.IsVisible = true;
+            }
+
+            // "you/todomark-library", or the repository's address pasted from the browser.
+            string[] parts = (repo.Text ?? string.Empty).Trim().Replace("https://github.com/", string.Empty, StringComparison.OrdinalIgnoreCase).TrimEnd('/').Split('/');
+            if (parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0)
+            {
+                Problem(AppStrings.Sync_Error_Repo);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(token.Text) && !this.sync.Secrets.Has(GitHubSyncProvider.TokenSecret))
+            {
+                Problem(AppStrings.Sync_Error_Token);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(passphrase.Text) && passphrase.Text.Length < 12)
+            {
+                Problem(AppStrings.Sync_Error_Passphrase);
+                return;
+            }
+
+            this.sheet?.SaveNow();
+            connect.IsEnabled = cancel.IsEnabled = false;
+            connect.Content = AppStrings.Sync_Status_Syncing;
+            problem.IsVisible = false;
+            string? failed;
+            try
+            {
+                failed = await this.sync.ConnectAsync(parts[0], parts[1].EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? parts[1][..^4] : parts[1], token.Text ?? string.Empty, passphrase.Text);
+            }
+            catch (Exception ex)
+            {
+                // An async click handler that throws takes the app down: the message goes on the screen instead.
+                failed = ex.Message;
+            }
+
+            if (failed is null)
+            {
+                this.CloseOverlay();
+                this.Status(AppStrings.Sync_Connected);
+                return;
+            }
+
+            connect.IsEnabled = cancel.IsEnabled = true;
+            connect.Content = AppStrings.Sync_Connect;
+            Problem(failed);
+        };
+
+        // Taller than the screen once the keyboard is up: the whole form scrolls.
+        this.ShowOverlay(new StackPanel { Spacing = 8, Children = { new ScrollViewer { Content = body, MaxHeight = 480 }, problem } }, TodoDialogButtons.ActionFirst ? [connect, cancel] : [cancel, connect]);
+    }
+
+    private static TextBlock Label(string text) => new() { Text = text, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 10, 0, 0) };
+
+    private Button OpenButton(string text, string url)
+    {
+        Button button = new() { Content = text, Margin = new Thickness(0, 2, 0, 2), HorizontalAlignment = HorizontalAlignment.Left };
+        button.Click += (_, _) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(url));
+        return button;
+    }
+}

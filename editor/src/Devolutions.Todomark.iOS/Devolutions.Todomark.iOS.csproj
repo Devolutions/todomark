@@ -48,8 +48,10 @@
         <AvaloniaXaml Include="..\Devolutions.Todomark.Android\App.axaml" Link="App.axaml" />
         <Compile Include="..\Devolutions.Todomark.Android\App.axaml.cs" Link="App.axaml.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MainView.cs" Link="MainView.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\MainView.Sync.cs" Link="MainView.Sync.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MobileSheet.cs" Link="MobileSheet.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MobileSettings.cs" Link="MobileSettings.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\MobileSync.cs" Link="MobileSync.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\Resources\AppStrings.cs" Link="Resources\AppStrings.cs" />
         <EmbeddedResource Include="..\Devolutions.Todomark.Android\Resources\AppStrings.resx" Link="Resources\AppStrings.resx" />
         <EmbeddedResource Include="..\Devolutions.Todomark.Android\Resources\AppStrings.fr.resx" Link="Resources\AppStrings.fr.resx" />
@@ -65,6 +67,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Devolutions.Todomark.Avalonia\Devolutions.Todomark.Avalonia.csproj" />
+        <ProjectReference Include="..\Devolutions.Todomark.Sync\Devolutions.Todomark.Sync.csproj" />
     </ItemGroup>
 
 </Project>

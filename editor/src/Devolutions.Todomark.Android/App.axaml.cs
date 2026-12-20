@@ -25,12 +25,17 @@ public partial class App : Application
         // Android may end a backgrounded app without warning: everything is written the moment it leaves the screen.
         if (this.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activation)
         {
-            activation.Deactivated += (_, _) => this.MainView?.SaveAll();
+            activation.Deactivated += (_, _) =>
+            {
+                this.MainView?.SaveAll();
+                this.MainView?.SetSyncActive(false);
+            };
 
             // Back on screen: a document another app or device changed meanwhile is read again.
             activation.Activated += (_, e) =>
             {
                 this.MainView?.Sheet?.Refresh();
+                this.MainView?.SetSyncActive(true);
                 this.OnActivated(e);
             };
         }

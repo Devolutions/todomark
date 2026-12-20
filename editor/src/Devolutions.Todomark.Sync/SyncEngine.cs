@@ -415,11 +415,28 @@ public sealed class SyncEngine
         var canEncrypt = provider.Capabilities.HasFlag(SyncCapabilities.Encryption);
         var history = provider.Capabilities.HasFlag(SyncCapabilities.History);
 
+        // A file already stored encrypted stays encrypted unless a sheet here says why it may not be: its own
+        // "sync-encrypt = off", or a "sync-encrypt = on" that was there at the last sync and is gone now. A device whose
+        // library default differs (a phone set up without "encrypt every sheet") must never send it back readable.
+        var before = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var path in sheets.Keys)
+        {
+            if (store.ReadBase(path) is { } previous)
+            {
+                before[path] = Decode(previous);
+            }
+        }
+
+        var markedBefore = SyncSensitivity.Compute(before, listed.Select(e => e.Path), encryptByDefault: false);
+        var markedOff = new HashSet<string>(sheets.Where(s => !SyncSensitivity.IsSensitive(s.Value, encryptByDefault: true)).Select(s => s.Key), StringComparer.Ordinal);
+        bool Wanted(string path) => sensitive.Contains(path)
+            || (remote.TryGetValue(path, out var stored) && stored.Encrypted && !markedBefore.Contains(path) && !markedOff.Contains(path));
+
         for (var i = 0; i < changes.Count; i++)
         {
             var change = changes[i];
             // A removal is sensitive when the file was stored encrypted: its name stays out of the history too.
-            changes[i] = change with { Sensitive = change.Content is null ? remote.TryGetValue(change.Path, out var gone) && gone.Encrypted : sensitive.Contains(change.Path) };
+            changes[i] = change with { Sensitive = change.Content is null ? remote.TryGetValue(change.Path, out var gone) && gone.Encrypted : Wanted(change.Path) };
         }
 
         // Unchanged files stored in the other form.
@@ -429,13 +446,13 @@ public sealed class SyncEngine
             // Only files both sides already agree on (in the state), and within the size cap: an unrelated file that
             // happens to share a name is never pushed over the other side's.
             if (pending.Contains(entry.Path) || !(state.Files.ContainsKey(entry.Path) || agreed.TryGetValue(entry.Path, out var now) && now.Content is not null) || entry.Size > SyncPaths.MaxBytes(entry.Path)
-                || !remote.TryGetValue(entry.Path, out var there) || there.Encrypted == sensitive.Contains(entry.Path))
+                || !remote.TryGetValue(entry.Path, out var there) || there.Encrypted == Wanted(entry.Path))
             {
                 continue;
             }
 
             var content = await folder.ReadAsync(entry.Path, cancellationToken).ConfigureAwait(false);
-            changes.Add(new SyncChange(entry.Path, content, sensitive.Contains(entry.Path)));
+            changes.Add(new SyncChange(entry.Path, content, Wanted(entry.Path)));
             agreed[entry.Path] = (content, null);
         }
 
