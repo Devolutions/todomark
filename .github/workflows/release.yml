@@ -375,8 +375,12 @@ jobs:
     runs-on: ubuntu-24.04
     # Manual runs on the default branch sign the APK with the release key of publish-prod. Android updates an installed
     # app only from a package signed with the same key, so that key must never change. Other runs use a debug key.
+    # Until publish-prod holds the ANDROID_KEYSTORE secret, a release goes out without the APK: the job says so in a
+    # warning instead of failing, and the release expects one asset fewer.
     environment:
       name: ${{ needs.preflight.outputs.signing_environment }}
+    outputs:
+      apk: ${{ steps.apk.outputs.built }}
     env:
       VERSION: ${{ needs.preflight.outputs.version }}
       SIGN: ${{ needs.preflight.outputs.signing_environment == 'publish-prod' }}
@@ -399,6 +403,7 @@ jobs:
             -t:InstallAndroidDependencies -f net10.0-android `
             "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
       - name: Build Android APK
+        id: apk
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -407,17 +412,23 @@ jobs:
         run: |
           $signing = @{}
           if ($env:SIGN -eq 'true') {
-            if (-not $env:ANDROID_KEYSTORE_BASE64) { throw 'publish-prod needs the ANDROID_KEYSTORE secret.' }
+            if (-not $env:ANDROID_KEYSTORE_BASE64) {
+              Write-Output '::warning title=No APK::publish-prod has no ANDROID_KEYSTORE secret, so this release ships without the Android APK.'
+              'built=false' >> $env:GITHUB_OUTPUT
+              return
+            }
             $keystore = Join-Path $env:RUNNER_TEMP todomark.keystore
             [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
             $signing = @{ Keystore = $keystore; KeyAlias = $env:ANDROID_KEY_ALIAS; RequireSigned = $true }
           }
           try {
             ./packaging/android.ps1 -OutputDirectory dist -Version $env:VERSION @signing
+            'built=true' >> $env:GITHUB_OUTPUT
           } finally {
             if ($keystore) { Remove-Item -LiteralPath $keystore -ErrorAction SilentlyContinue }
           }
-      - uses: actions/upload-artifact@v6
+      - if: steps.apk.outputs.built == 'true'
+        uses: actions/upload-artifact@v6
         with:
           name: Devolutions.Todomark-${{ needs.preflight.outputs.version }}-android
           path: dist/*
@@ -450,11 +461,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.preflight.outputs.version }}
+          APK: ${{ needs.android.outputs.apk }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $assets = @(Get-ChildItem -File -Filter 'Devolutions.Todomark-*' | Sort-Object Name -CaseSensitive)
-          if ($assets.Count -ne 19) {
-            throw "Expected 19 release assets, found $($assets.Count)."
+          $expected = $env:APK -eq 'true' ? 19 : 18
+          if ($assets.Count -ne $expected) {
+            throw "Expected $expected release assets, found $($assets.Count)."
           }
           $assets | ForEach-Object {
             $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName
