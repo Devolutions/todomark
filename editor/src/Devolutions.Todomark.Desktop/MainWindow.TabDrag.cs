@@ -243,36 +243,52 @@ public partial class MainWindow
             return;
         }
 
-        // A change of case only ("plans" to "Plans") is the same file on Windows and macOS, so it is not "taken".
-        if (File.Exists(target) && !string.Equals(target, path, StringComparison.OrdinalIgnoreCase))
+        // A change of case only ("plans" to "Plans") is the same file on Windows and macOS, so it is not "taken"; on a
+        // file system that tells them apart, another file with exactly that name is.
+        bool caseOnly = string.Equals(target, path, StringComparison.OrdinalIgnoreCase);
+        if (File.Exists(target) && (!caseOnly || Directory.EnumerateFiles(folder).Any(f => Path.GetFileName(f) == name + extension)))
         {
             this.ShowMessage(WindowStrings.Tab_Rename, string.Format(CultureInfo.CurrentCulture, WindowStrings.Rename_Taken, name + extension));
             return;
         }
 
+        // Each move done, undone in reverse when a later one fails: the sheet keeps its name, its photos and its tab.
+        List<(string Done, string Back, bool IsFolder)> undo = [];
         try
         {
             // Unsaved edits stay unsaved when autosave is off: the file moves as it is on disk, the tab stays marked.
             tab.SaveIfAutosave();
             File.Move(path, target);
+            undo.Add((target, path, false));
             string assets = Path.Combine(folder, stem + ".assets");
             string assetsTarget = Path.Combine(folder, name + ".assets");
             List<(string Old, string New)> moves = [(path, target)];
-            bool caseOnly = string.Equals(assets, assetsTarget, StringComparison.OrdinalIgnoreCase);
-            if (Directory.Exists(assets) && (caseOnly || !Directory.Exists(assetsTarget)))
+            bool assetsCaseOnly = string.Equals(assets, assetsTarget, StringComparison.OrdinalIgnoreCase);
+
+            // A folder the sheet names itself ("set images") stays where it is: only the default name.assets follows.
+            bool ownFolder = TodoSettings.Get(tab.ViewModel.Document, TodoSettings.Images).Trim().Length > 0;
+            if (!ownFolder && Directory.Exists(assets) && (assetsCaseOnly || !Directory.Exists(assetsTarget)))
             {
                 // A change of case alone goes through another name, or the file system sees nothing to do.
-                string through = caseOnly ? assets + ".renaming" : assets;
-                if (caseOnly)
+                if (assetsCaseOnly)
                 {
+                    string through = assets + ".renaming";
                     Directory.Move(assets, through);
+                    undo.Add((through, assets, true));
+                    Directory.Move(through, assetsTarget);
+                    undo[^1] = (assetsTarget, assets, true);
+                }
+                else
+                {
+                    Directory.Move(assets, assetsTarget);
+                    undo.Add((assetsTarget, assets, true));
                 }
 
-                Directory.Move(through, assetsTarget);
                 moves.Add((assets, assetsTarget));
             }
 
             tab.AttachFile(target);
+            undo.Clear();
             int others = this.FollowLinks(tab, path, target, moves, copied: false);
             this.settings.ReplacePath(path, target);
             this.PersistOpenSheets();
@@ -281,6 +297,25 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            for (int k = undo.Count - 1; k >= 0; k--)
+            {
+                try
+                {
+                    if (undo[k].IsFolder)
+                    {
+                        Directory.Move(undo[k].Done, undo[k].Back);
+                    }
+                    else
+                    {
+                        File.Move(undo[k].Done, undo[k].Back);
+                    }
+                }
+                catch (Exception back) when (back is IOException or UnauthorizedAccessException)
+                {
+                    Program.Log(back);
+                }
+            }
+
             this.ShowMessage(WindowStrings.Tab_Rename, ex.Message);
         }
     }

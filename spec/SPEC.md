@@ -434,7 +434,7 @@ When a setting is written twice, the last line wins. Each tool decides which set
 
 | Setting | Values (default first) | Meaning |
 |---|---|---|
-| `inbox` | `Inbox` or any heading name | Where quick add, agents and other apps append new tasks. Created at the end when missing. |
+| `inbox` | `Inbox` or any heading name | Where quick add, agents and other apps append new tasks. Agents and the CLI create it at the end when missing; an app's quick add does so only when the sheet sets it, and otherwise adds to the first section that is not the done section. |
 | `typed-dates` | `on`, `off` | Turn a trailing date phrase (`friday`, `dec 20`) into `-> yyyy-mm-dd` when the caret leaves the line. |
 | `enter` | `new-task`, `newline` | What Enter does on a task line. |
 | `indent` | `4`, `2`, `tab` | What one level of indent is written as. Readers accept any. |

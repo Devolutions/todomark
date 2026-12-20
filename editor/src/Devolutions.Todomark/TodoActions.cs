@@ -340,7 +340,8 @@ public static partial class TodoActions
     }
 
     // Adds a task at the end of the section whose heading is on sectionLine (the one being looked at), or, with no such
-    // heading, to the inbox section ("set inbox", default Inbox; created at the end when missing), or to the top.
+    // heading, to the default section (TodoOutline.DefaultAddSection: the inbox when the sheet has or sets one, else its
+    // first section other than Done), or to the top of a sheet without sections. The CLI keeps to the spec's inbox.
     public static List<string> QuickAdd(TodoDocument doc, string text, DateTime now, int? sectionLine = null)
     {
         string body = (TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(text.Trim(), now) : null) ?? text.Trim();
@@ -354,7 +355,8 @@ public static partial class TodoActions
             return TodoEdits.Insert(doc.Lines, TitleInsertPoint(doc, outline, titleLine), "[ ] " + body);
         }
 
-        return AddToSection(doc, null, body, titles: true).Lines;
+        // No section picked: where the phone's capture line adds too, so a sheet gets no inbox heading by surprise.
+        return AddToSection(doc, TodoOutline.DefaultAddSection(doc, TodoOutline.Build(doc)), body, titles: true).Lines;
     }
 
     // A line typed on the phone's capture line, to a section by name: a heading or a plain title line, the inbox when

@@ -83,7 +83,8 @@ public sealed class QuickAddWindow : Window
             this.section.Items.Add(inboxItem);
         }
 
-        this.section.SelectedIndex = 0;
+        // Unless a section is picked, it starts where a task goes with none picked (the caller passes that section).
+        this.section.SelectedIndex = string.Equals(lastSection?.Trim(), inbox, StringComparison.OrdinalIgnoreCase) ? this.section.Items.IndexOf(inboxItem) : 0;
         for (int i = 0; i < this.section.Items.Count; i++)
         {
             // Two sections of that name: the first, as the spec picks it everywhere.

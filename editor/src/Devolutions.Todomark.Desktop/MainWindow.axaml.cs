@@ -317,7 +317,7 @@ public partial class MainWindow : Window
             target.Title,
             TodoSettings.Get(doc, TodoSettings.Inbox).Trim(),
             [.. TodoOutline.Build(doc).Select(static s => (s.Name, s.Level))],
-            this.lastQuickAddSection,
+            this.lastQuickAddSection ?? TodoOutline.DefaultAddSection(doc, TodoOutline.Build(doc)),
             this.AddQuickTask);
         this.quickAdd = box;
         box.Closed += (_, _) =>

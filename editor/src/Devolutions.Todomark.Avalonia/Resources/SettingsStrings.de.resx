@@ -33,7 +33,7 @@
   <data name="Scope_Kept" xml:space="preserve"><value>Unverändert beibehalten</value></data>
   <data name="Scope_Everyone" xml:space="preserve"><value>Wer {0} öffnet, erhält diese Einstellungen, in jedem Todomark-Tool.</value></data>
   <data name="Adding_Inbox_Name" xml:space="preserve"><value>Eingangsabschnitt</value></data>
-  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Wohin Schnell hinzufügen, Agenten und andere Apps neue Aufgaben anhängen. Wird am Ende angelegt, falls er fehlt.</value></data>
+  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Wohin neue Aufgaben aus Schnell hinzufügen, von Agenten und anderen Apps gehen. Gewählt und fehlend, wird er am Ende angelegt; unverändert nutzt Schnell hinzufügen den ersten Abschnitt eines Blatts ohne ihn.</value></data>
   <data name="Adding_Enter_Name" xml:space="preserve"><value>Eingabe bei einer Aufgabe</value></data>
   <data name="Adding_Enter_Desc" xml:space="preserve"><value>Fügt darunter eine Aufgabe ein oder einen Zeilenumbruch in der Aufgabe.</value></data>
   <data name="Adding_Enter_NewTask" xml:space="preserve"><value>Neue Aufgabe</value></data>

@@ -33,7 +33,7 @@
   <data name="Scope_Kept" xml:space="preserve"><value>Kept as is</value></data>
   <data name="Scope_Everyone" xml:space="preserve"><value>Everyone who opens {0} gets these, in any Todomark tool.</value></data>
   <data name="Adding_Inbox_Name" xml:space="preserve"><value>Inbox section</value></data>
-  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Where quick add, agents and other apps append new tasks. Created at the end when missing.</value></data>
+  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Where new tasks go from quick add, agents and other apps. When set and missing, it is created at the end; left as is, quick add uses the first section of a sheet without one.</value></data>
   <data name="Adding_Enter_Name" xml:space="preserve"><value>Enter on a task</value></data>
   <data name="Adding_Enter_Desc" xml:space="preserve"><value>Adds a task below, or a line break inside the task.</value></data>
   <data name="Adding_Enter_NewTask" xml:space="preserve"><value>New task</value></data>

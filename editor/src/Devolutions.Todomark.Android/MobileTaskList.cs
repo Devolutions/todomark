@@ -274,11 +274,11 @@ public sealed class MobileTaskList : UserControl
     }
 
     // Due by today, or planned for today ("@day=", as the desktop's Today view plans a day): what Home's Today counts.
-    public static bool IsToday(TodoTask task)
-    {
-        DateTime today = DateTime.Today;
-        return !task.IsClosed && ((DueDate(task) is { } due && due <= today) || task.Tags.Any(t => string.Equals(t.Name, "day", StringComparison.OrdinalIgnoreCase) && t.Value == today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
-    }
+    // The desktop's Today and Planned, rule for rule: a day picked, a scheduled or due day reached (a week or a month due
+    // counts by its last day), never a task that has not started yet.
+    public static bool IsToday(TodoTask task, TodoDocument doc) => TodoPlanning.IsToday(task, DateTime.Now, TodoPlanning.WeekStartsSunday(doc));
+
+    public static bool IsPlanned(TodoTask task, TodoDocument doc) => TodoPlanning.PlannedBucket(task, DateTime.Now, TodoPlanning.WeekStartsSunday(doc)) != null;
 
     private static IEnumerable<TodoTask> Flatten(IEnumerable<TodoTask> tasks)
     {
@@ -302,9 +302,9 @@ public sealed class MobileTaskList : UserControl
         return this.Filter switch
         {
             null => true,
-            "today" => IsToday(task),
+            "today" => this.Doc is { } doc && IsToday(task, doc),
             "important" => !task.IsClosed && task.Priority > 0,
-            "planned" => !task.IsClosed && DueDate(task) != null,
+            "planned" => this.Doc is { } plannedIn && IsPlanned(task, plannedIn),
             // A tag or a person, as written in the sheet ("@waiting", "#sam").
             _ => task.Tags.Any(t => string.Equals(t.Raw, this.Filter, StringComparison.OrdinalIgnoreCase)) || task.People.Any(p => string.Equals(p.Raw, this.Filter, StringComparison.OrdinalIgnoreCase)),
         };
