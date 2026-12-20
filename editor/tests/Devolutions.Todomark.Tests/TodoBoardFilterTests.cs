@@ -1,6 +1,7 @@
 namespace Devolutions.Todomark.Tests;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Devolutions.Todomark.Views;
 using Xunit;
@@ -136,5 +137,40 @@ public sealed class TodoBoardFilterTests
         sheet.CurrentView = TodoViews.Today;
         sheet.SearchText = "due=today";
         Assert.Equal(["Weekly report"], sheet.Groups.SelectMany(static group => group.Rows).Select(static row => row.Task.Title));
+    }
+
+    // A colour from the panel changes one card: the board swaps that card alone, so a big board stays quick and the
+    // other cards (and the one focused) stay where they are.
+    [Fact]
+    public void AnInPlaceEditSwapsOnlyTheChangedCard()
+    {
+        TodoWorkspaceViewModel sheet = new();
+        sheet.SetText("# Work\n[ ] One\n[ ] Two\n[x] Three\n");
+        sheet.CurrentView = TodoWorkspaceViewModel.BoardKey;
+        List<TodoRowViewModel> before = [.. sheet.Lanes.SelectMany(static lane => lane.Columns).SelectMany(static column => column.Rows)];
+
+        sheet.SetText("# Work\n[ ] One\n[ ] Two @color=red\n[x] Three\n");
+
+        List<TodoRowViewModel> after = [.. sheet.Lanes.SelectMany(static lane => lane.Columns).SelectMany(static column => column.Rows)];
+        Assert.Same(before[0], after[0]);
+        Assert.NotSame(before[1], after[1]);
+        Assert.True(after[1].HasColor);
+        Assert.Same(before[2], after[2]);
+    }
+
+    // A card that changes column, or a heading renamed, rebuilds the board.
+    [Theory]
+    [InlineData("# Work\n[ ] One\n[x] Two\n[x] Three\n")]
+    [InlineData("# Home\n[ ] One\n[ ] Two\n[x] Three\n")]
+    public void AnythingElseRebuildsTheBoard(string edited)
+    {
+        TodoWorkspaceViewModel sheet = new();
+        sheet.SetText("# Work\n[ ] One\n[ ] Two\n[x] Three\n");
+        sheet.CurrentView = TodoWorkspaceViewModel.BoardKey;
+        TodoRowViewModel first = sheet.Lanes.SelectMany(static lane => lane.Columns).SelectMany(static column => column.Rows).First();
+
+        sheet.SetText(edited);
+
+        Assert.DoesNotContain(first, sheet.Lanes.SelectMany(static lane => lane.Columns).SelectMany(static column => column.Rows));
     }
 }

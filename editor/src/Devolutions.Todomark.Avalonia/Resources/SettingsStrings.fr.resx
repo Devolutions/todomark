@@ -52,7 +52,7 @@
   <data name="Closed_Section_Name" xml:space="preserve"><value>Section Done</value></data>
   <data name="Closed_Section_Desc" xml:space="preserve"><value>La section où vont les tâches fermées.</value></data>
   <data name="Closed_Hide_Name" xml:space="preserve"><value>Masquer les tâches fermées</value></data>
-  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Les tâches fermées restent dans le fichier mais sont masquées dans les listes.</value></data>
+  <data name="Closed_Hide_Desc" xml:space="preserve"><value>Les tâches fermées restent dans le fichier; dans la liste, chaque groupe se replie en une ligne qui dit combien il en masque. Ctrl+Maj+H les affiche ou les masque le temps voulu.</value></data>
   <data name="Closed_Note_Name" xml:space="preserve"><value>Ajouter une note de fin</value></data>
   <data name="Closed_Note_Desc" xml:space="preserve"><value>Écrit une note datée sous une tâche quand elle est fermée, signée de votre nom (Cette application › Comportement).</value></data>
   <data name="Closed_CleanDay_Name" xml:space="preserve"><value>Nettoyer les anciens tags @day</value></data>

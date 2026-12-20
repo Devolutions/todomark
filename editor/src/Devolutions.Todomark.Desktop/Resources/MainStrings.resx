@@ -91,4 +91,5 @@
   <data name="Tabs_More_Name" xml:space="preserve"><value>Open or import</value></data>
   <data name="Tab_Encrypted_Tip" xml:space="preserve"><value>Encrypted end to end when it syncs. Right-click the tab to change it.</value></data>
   <data name="Menu_Sheet" xml:space="preserve"><value>This sheet</value></data>
+  <data name="Menu_View_HideClosed" xml:space="preserve"><value>Hide closed tasks</value></data>
 </root>

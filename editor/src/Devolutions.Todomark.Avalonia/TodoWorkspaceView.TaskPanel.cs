@@ -454,7 +454,7 @@ public sealed partial class TodoWorkspaceView
 
         // Due and estimate side by side; a word works for the due date as everywhere else (friday, next week).
         Grid two = new() { ColumnDefinitions = new ColumnDefinitions("*,12,*") };
-        Control due = this.PanelField(ViewStrings.Panel_Due, null, this.PanelText(Same(t => t.Due) ? first.Due ?? string.Empty : string.Empty, Same(t => t.Due) ? ViewStrings.Panel_Due_Placeholder : ViewStrings.Panel_MixedShort, ViewStrings.Panel_Due, text =>
+        Control due = this.PanelField(ViewStrings.Panel_Due, null, this.DueBox(Same(t => t.Due) ? first.Due : null, tasks.Any(static t => t.Due != null), this.PanelText(Same(t => t.Due) ? first.Due ?? string.Empty : string.Empty, Same(t => t.Due) ? ViewStrings.Panel_Due_Placeholder : ViewStrings.Panel_MixedShort, ViewStrings.Panel_Due, text =>
         {
             if (text.Trim().Length == 0)
             {
@@ -468,7 +468,7 @@ public sealed partial class TodoWorkspaceView
 
             this.viewModel.Status = ViewStrings.Bulk_BadDate;
             return false;
-        }));
+        })));
         Control estimate = this.PanelField(ViewStrings.Panel_Estimate, null, this.PanelText(Same(EstimateOf) ? EstimateOf(first) : string.Empty, Same(EstimateOf) ? "30m, 2h, 1.5d" : ViewStrings.Panel_MixedShort, ViewStrings.Panel_Estimate, text =>
         {
             string value = text.Trim().TrimStart('~');
@@ -612,6 +612,80 @@ public sealed partial class TodoWorkspaceView
 
     // A text field written on Enter or when it loses the keys; Escape puts back what it showed. The panel keeps its fields
     // while the keys stay in it, so after a commit what was written is the value the next edit starts from.
+    // The due date's box keeps taking a word or a date; beside it, a calendar button offers the usual choices and a day to
+    // pick, as the editor's menu does.
+    private Grid DueBox(string? current, bool anyDue, TextBox box)
+    {
+        Button pick = new()
+        {
+            Classes = { "ghost" },
+            Padding = new Thickness(6, 4),
+            Margin = new Thickness(4, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Content = new TodoIcon { Kind = "calendar", Width = 16, Height = 16 },
+            [ToolTip.TipProperty] = WorkspaceStrings.Menu_Due_Pick,
+            [global::Avalonia.Automation.AutomationProperties.NameProperty] = WorkspaceStrings.Menu_Due_Pick,
+        };
+        pick.Click += (_, _) =>
+        {
+            DateTime? day = DateTime.TryParseExact(current, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime d) ? d : null;
+            global::Avalonia.Controls.Calendar calendar = new() { SelectionMode = CalendarSelectionMode.SingleDate, DisplayDate = day ?? this.viewModel?.Now.Date ?? DateTime.Today, SelectedDate = day, IsTodayHighlighted = true };
+            StackPanel choices = new() { Spacing = 2 };
+            Flyout flyout = new() { Placement = global::Avalonia.Controls.PlacementMode.BottomEdgeAlignedRight, Content = new StackPanel { Spacing = 6, Children = { choices, calendar } } };
+            void Choice(string label, string value)
+            {
+                Button button = new() { Content = label, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Classes = { "ghost" } };
+                button.Click += (_, _) =>
+                {
+                    flyout.Hide();
+                    this.SetPanelDue(value);
+                };
+                choices.Children.Add(button);
+            }
+
+            foreach ((string word, Func<string> label) in DueChips)
+            {
+                Choice(label(), word);
+            }
+
+            if (anyDue)
+            {
+                Choice(WorkspaceStrings.Menu_Due_Clear, string.Empty);
+            }
+
+            calendar.SelectedDatesChanged += (_, _) =>
+            {
+                if (calendar.SelectedDate is { } picked)
+                {
+                    flyout.Hide();
+                    this.SetPanelDue(picked.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                }
+            };
+            flyout.ShowAt(pick);
+        };
+
+        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        grid.Children.Add(box);
+        Grid.SetColumn(pick, 1);
+        grid.Children.Add(pick);
+        return grid;
+    }
+
+    // Empty takes the due date off.
+    private void SetPanelDue(string value)
+    {
+        if (value.Length == 0)
+        {
+            this.PanelUpdate(_ => new TodoUpdateRequest { Due = TodoUpdate.None }, ViewStrings.Status_Panel_Due);
+        }
+        else
+        {
+            this.PanelBulk(TodoBulkAction.Due, value);
+        }
+
+        this.FocusPanelSource();
+    }
+
     private TextBox PanelText(string value, string placeholder, string name, Func<string, bool> commit, bool big = false)
     {
         TextBox box = new()

@@ -204,4 +204,6 @@
   <data name="Removals_Text" xml:space="preserve"><value>La plupart des feuilles synchronisées sont absentes de {0}. C&apos;est souvent un disque non branché ou une autre application qui a vidé le dossier ; rien n&apos;a donc été supprimé. Si vous les avez supprimées exprès, elles peuvent l&apos;être partout : sur GitHub ou dans le dossier partagé, et sur vos autres appareils.</value></data>
   <data name="Removals_Keep" xml:space="preserve"><value>Les garder</value></data>
   <data name="Removals_Remove" xml:space="preserve"><value>Les supprimer partout</value></data>
+  <data name="Palette_ClosedHide" xml:space="preserve"><value>Masquer les tâches fermées</value></data>
+  <data name="Palette_ClosedShow" xml:space="preserve"><value>Afficher les tâches fermées</value></data>
 </root>

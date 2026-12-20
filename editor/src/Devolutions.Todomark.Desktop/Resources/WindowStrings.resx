@@ -204,4 +204,6 @@
   <data name="Removals_Text" xml:space="preserve"><value>Most of the synced sheets are missing from {0}. That usually means a drive isn&apos;t connected or another app emptied the folder, so nothing was removed. If you deleted them on purpose, they can be removed everywhere: from GitHub or the shared folder, and from your other devices.</value></data>
   <data name="Removals_Keep" xml:space="preserve"><value>Keep them</value></data>
   <data name="Removals_Remove" xml:space="preserve"><value>Remove them everywhere</value></data>
+  <data name="Palette_ClosedHide" xml:space="preserve"><value>Hide closed tasks</value></data>
+  <data name="Palette_ClosedShow" xml:space="preserve"><value>Show closed tasks</value></data>
 </root>

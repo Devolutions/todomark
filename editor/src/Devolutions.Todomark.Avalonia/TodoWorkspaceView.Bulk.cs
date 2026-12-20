@@ -104,7 +104,7 @@ public partial class TodoWorkspaceView
             ((ISetLogicalParent)this.boardBar).SetParent(this);
         }
 
-        SetBarChild(this.boardBar, this.BulkPanel(this.boardBar, Plural.Pick(count, ViewStrings.Selected_One, ViewStrings.Selected_Other), () => [.. this.boardSelection], this.ClearBoardSelection, closable: true));
+        SetBarChild(this.boardBar, this.BulkPanel(this.boardBar, Plural.Pick(count, ViewStrings.Selected_One, ViewStrings.Selected_Other), () => [.. this.boardSelection], this.ClearBoardSelection, closable: true, keepAfterEdit: true));
     }
 
     // An open popup does not redraw when its content is swapped, and clicks then reach the old buttons: reopen it.
@@ -118,15 +118,20 @@ public partial class TodoWorkspaceView
     // ---------- the bar ----------
 
     // Buttons for each bulk action; Tag, Category, Person and Due swap the bar for a field, Enter applies, Esc goes back.
-    private Border BulkPanel(Popup host, string? caption, Func<List<int>> lines, Action done, bool closable)
+    // keepAfterEdit: the cards stay selected after an edit (the board), so the next one applies to them too; the bar's
+    // close button still dismisses them.
+    private Border BulkPanel(Popup host, string? caption, Func<List<int>> lines, Action done, bool closable, bool keepAfterEdit = false)
     {
+        Action dismiss = done;
+        Border panel = null!;
+        Action edited = keepAfterEdit ? () => SetBarChild(host, panel) : done;
         StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 2 };
         if (caption != null)
         {
             row.Children.Add(new TextBlock { Text = caption, FontWeight = FontWeight.Bold, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 6, 0) });
         }
 
-        Border panel = this.BarChrome(row);
+        panel = this.BarChrome(row);
         foreach ((TodoBulkAction action, string label, string prompt, string tip) in BulkButtons)
         {
             Button button = this.BarButton(label, tip);
@@ -134,21 +139,21 @@ public partial class TodoWorkspaceView
             {
                 if (action == TodoBulkAction.Status)
                 {
-                    this.ShowBulkStatusMenu(button, lines, done);
+                    this.ShowBulkStatusMenu(button, lines, edited);
                 }
                 else
                 {
-                    SetBarChild(host, this.BulkPrompt(host, panel, action, prompt, lines, done));
+                    SetBarChild(host, this.BulkPrompt(host, panel, action, prompt, lines, edited));
                 }
             };
             row.Children.Add(button);
         }
 
         Button colorButton = this.BarButton(ViewStrings.Bulk_Color, ViewStrings.Bulk_Color_Tip);
-        colorButton.Click += (_, _) => ShowItems(colorButton, this.ColorItems(lines, done));
+        colorButton.Click += (_, _) => ShowItems(colorButton, this.ColorItems(lines, edited));
         row.Children.Add(colorButton);
         Button progressButton = this.BarButton(ViewStrings.Bulk_Progress, ViewStrings.Bulk_Progress_Tip);
-        progressButton.Click += (_, _) => ShowItems(progressButton, this.ProgressItems(lines, done));
+        progressButton.Click += (_, _) => ShowItems(progressButton, this.ProgressItems(lines, edited));
         row.Children.Add(progressButton);
 
         // Only when one of their badges, tags or categories can become another kind.
@@ -157,7 +162,7 @@ public partial class TodoWorkspaceView
             Button convert = this.BarButton(ViewStrings.Bulk_Convert, ViewStrings.Bulk_Convert_Tip);
             convert.Click += (_, _) =>
             {
-                List<MenuItem> moves = this.viewModel?.Document is { } now ? this.LabelMoveItems(now, lines(), wholeSheet: false, done) : [];
+                List<MenuItem> moves = this.viewModel?.Document is { } now ? this.LabelMoveItems(now, lines(), wholeSheet: false, edited) : [];
                 if (moves.Count == 0)
                 {
                     return;
@@ -178,7 +183,7 @@ public partial class TodoWorkspaceView
         if (closable)
         {
             Button close = this.BarButton("✕", ViewStrings.Bulk_Close_Tip);
-            close.Click += (_, _) => done();
+            close.Click += (_, _) => dismiss();
             row.Children.Add(close);
         }
 

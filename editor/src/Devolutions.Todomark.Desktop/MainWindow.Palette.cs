@@ -194,7 +194,12 @@ public partial class MainWindow
             yield return Command(WindowStrings.Common_Save, () => _ = this.SaveTab(tab), "Ctrl+S");
             yield return Command(WindowStrings.Menu_SaveAs, () => this.OnSaveAs(this, args), "Ctrl+Shift+S");
             yield return Command(sheet.ShowSidePanel ? WindowStrings.Palette_HidePanel : WindowStrings.Palette_ShowPanel, () => sheet.ShowSidePanel = !sheet.ShowSidePanel, "Ctrl+B");
-            yield return Command(sheet.ShowRaw ? WindowStrings.Palette_RawOff : WindowStrings.Palette_RawOn, () => sheet.ShowRaw = !sheet.ShowRaw, "Ctrl+R");
+            if (sheet.IsListView)
+            {
+                // Raw text is the List's editor: the other views have nothing it could change.
+                yield return Command(sheet.ShowRaw ? WindowStrings.Palette_RawOff : WindowStrings.Palette_RawOn, () => sheet.ShowRaw = !sheet.ShowRaw, "Ctrl+R");
+                yield return Command(sheet.HideClosed ? WindowStrings.Palette_ClosedShow : WindowStrings.Palette_ClosedHide, () => sheet.HideClosed = !sheet.HideClosed, "Ctrl+Shift+H");
+            }
             yield return Command(TodoAppearance.WordWrap ? WindowStrings.Palette_WrapOff : WindowStrings.Palette_WrapOn, () => TodoAppearance.SetWordWrap(!TodoAppearance.WordWrap), "Alt+Z");
             yield return Command(sheet.ShowGuide ? WindowStrings.Palette_GuideHide : WindowStrings.Palette_GuideShow, () => sheet.ShowGuide = !sheet.ShowGuide, "F1");
             yield return Command(Devolutions.Todomark.Views.TodoAppearance.TaskPanel ? WindowStrings.Palette_PanelHide : WindowStrings.Palette_PanelShow, () => Devolutions.Todomark.Views.TodoAppearance.SetTaskPanel(!Devolutions.Todomark.Views.TodoAppearance.TaskPanel), Devolutions.Todomark.Views.TodoKeys.Command == global::Avalonia.Input.KeyModifiers.Meta ? "Cmd+I" : "Ctrl+I");

@@ -62,10 +62,11 @@ public partial class TodoWorkspaceView
         this.BoardScroller.AddHandler(PointerMovedEvent, (_, e) => this.boardPointer = e.GetPosition(this.BoardScroller), RoutingStrategies.Tunnel, handledEventsToo: true);
         this.BoardScroller.PointerExited += (_, _) => this.boardPointer = null;
 
-        // A selection holds line numbers of one version of the sheet: any edit, or leaving the board, drops it.
+        // A selection holds line numbers of one version of the sheet: any edit, or leaving the board, drops it, but an edit
+        // of the selected cards alone (a colour from the panel, the bar or the keys) keeps it (ApplyLines).
         this.Editor.TextChanged += (_, _) =>
         {
-            if (this.boardSelection.Count > 0)
+            if (this.boardSelection.Count > 0 && !this.keepBoardSelection)
             {
                 this.ClearBoardSelection();
             }
@@ -125,6 +126,16 @@ public partial class TodoWorkspaceView
             if (this.ToggleBoardSelection(row, e.KeyModifiers))
             {
                 this.boardToggled = true;
+                e.Handled = true;
+                return;
+            }
+
+            // A double-click anywhere on the card edits it, as a click on its words does; its box and badges keep theirs.
+            if (e.ClickCount == 2 && !row.IsEditing && this.viewModel != null
+                && !((e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Button>().Any(static b => b.Classes.Contains("box") || b.Classes.Contains("badge")) ?? false))
+            {
+                this.boardPress = null;
+                this.viewModel.StartEdit(row);
                 e.Handled = true;
                 return;
             }
