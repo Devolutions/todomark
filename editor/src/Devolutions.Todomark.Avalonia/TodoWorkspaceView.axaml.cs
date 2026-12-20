@@ -583,8 +583,12 @@ public partial class TodoWorkspaceView : UserControl
     private bool listWasShown = true;
     private double listScrollTop;
 
-    // The line at the top of the list when it was left; listScrollTop is then the distance into it.
+    // The line at the top of the list when it was left (listScrollTop keeps the pixels, for when that line is gone).
     private TextAnchor? listTopAnchor;
+    private AvaloniaEdit.Document.TextDocument? listTopDocument;
+    private string? listTopText;
+    private int listTopLine;
+    private double listTopInto;
 
     // The list is the text editor, hidden while another view shows: its scroll is kept when leaving and put back on return,
     // so edits made elsewhere (a card, a tick) do not leave it somewhere the user never scrolled to.
@@ -608,13 +612,19 @@ public partial class TodoWorkspaceView : UserControl
         {
             // Kept as the line at the top and how far into it, not as pixels: while hidden the list can be measured at
             // another width (wrapped lines change height) and the board can add or move lines above it. The anchor
-            // follows those edits.
+            // follows those edits; the line's text and number find it again when an edit replaced it (a card moved
+            // across it is written back as one block) or the sheet was reloaded from disk.
             this.listScrollTop = scroller.Offset.Y;
             this.listTopAnchor = null;
+            this.listTopText = null;
             if (view.GetVisualLineFromVisualTop(scroller.Offset.Y) is { } top)
             {
-                this.listTopAnchor = this.Editor.Document.CreateAnchor(top.FirstDocumentLine.Offset);
-                this.listScrollTop = scroller.Offset.Y - top.VisualTop;
+                AvaloniaEdit.Document.DocumentLine line = top.FirstDocumentLine;
+                this.listTopAnchor = this.Editor.Document.CreateAnchor(line.Offset);
+                this.listTopDocument = this.Editor.Document;
+                this.listTopLine = line.LineNumber;
+                this.listTopText = this.Editor.Document.GetText(line);
+                this.listTopInto = scroller.Offset.Y - top.VisualTop;
             }
 
             return;
@@ -623,16 +633,45 @@ public partial class TodoWorkspaceView : UserControl
         // Posted before a reveal request, which posts its own scroll afterwards and so wins. By Background the list has its
         // width again, so the line's place is measured as it will be drawn.
         TextAnchor? anchor = this.listTopAnchor;
+        AvaloniaEdit.Document.TextDocument? anchored = this.listTopDocument;
+        string? text = this.listTopText;
+        int number = this.listTopLine;
+        double into = this.listTopInto;
         double saved = this.listScrollTop;
         Dispatcher.UIThread.Post(
             () =>
             {
-                double y = anchor is { IsDeleted: false }
-                    ? view.GetVisualTopByDocumentLine(anchor.Line) + saved
-                    : saved;
+                AvaloniaEdit.Document.TextDocument document = this.Editor.Document;
+                int? found = anchor is { IsDeleted: false } && ReferenceEquals(anchored, document) ? anchor.Line
+                    : text == null ? null
+                    : NearestLine(document, text, number);
+                double y = found is { } at ? view.GetVisualTopByDocumentLine(at) + into : saved;
                 scroller.Offset = new global::Avalonia.Vector(scroller.Offset.X, Math.Max(0, y));
             },
             DispatcherPriority.Background);
+    }
+
+    // The line holding this text closest to where it was, or none: a blank line is not looked for, it is everywhere.
+    private static int? NearestLine(AvaloniaEdit.Document.TextDocument document, string text, int number)
+    {
+        if (text.Trim().Length == 0)
+        {
+            return null;
+        }
+
+        int count = document.LineCount;
+        for (int distance = 0; distance < count; distance++)
+        {
+            foreach (int candidate in (int[])[number - distance, number + distance])
+            {
+                if (candidate >= 1 && candidate <= count && document.GetText(document.GetLineByNumber(candidate)) == text)
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return null;
     }
 
     private void SyncNavSelection()
