@@ -35,6 +35,8 @@
   <data name="Status_ImportUnknown" xml:space="preserve"><value>Es ist nicht erkennbar, aus welcher App {0} stammt</value></data>
   <data name="Status_Deleted" xml:space="preserve"><value>{0} gelöscht</value></data>
   <data name="Status_DeleteFailed" xml:space="preserve"><value>Nicht gelöscht: {0}</value></data>
+  <data name="Status_SheetChanged" xml:space="preserve"><value>Das Blatt wurde inzwischen geändert, auf diesem Telefon oder durch die Synchronisierung. Bitte erneut versuchen.</value></data>
+  <data name="Status_Unsaved" xml:space="preserve"><value>Die letzten Änderungen sind noch nicht gespeichert. Bitte gleich erneut versuchen.</value></data>
   <data name="Status_ChangedOutside" xml:space="preserve"><value>{0} wurde in einer anderen App geändert: neu geladen</value></data>
   <data name="Delete_Question" xml:space="preserve"><value>{0} löschen? Seine Aufgaben gehen verloren.</value></data>
   <data name="Delete_Yes" xml:space="preserve"><value>Löschen</value></data>

@@ -35,6 +35,8 @@
   <data name="Status_ImportUnknown" xml:space="preserve"><value>Couldn&apos;t tell what app {0} comes from</value></data>
   <data name="Status_Deleted" xml:space="preserve"><value>Deleted {0}</value></data>
   <data name="Status_DeleteFailed" xml:space="preserve"><value>Not deleted: {0}</value></data>
+  <data name="Status_SheetChanged" xml:space="preserve"><value>The sheet changed meanwhile, on this phone or through sync. Try again.</value></data>
+  <data name="Status_Unsaved" xml:space="preserve"><value>Its last changes are not saved yet. Try again in a moment.</value></data>
   <data name="Status_ChangedOutside" xml:space="preserve"><value>{0} changed in another app: reloaded</value></data>
   <data name="Delete_Question" xml:space="preserve"><value>Delete {0}? Its tasks go with it.</value></data>
   <data name="Delete_Yes" xml:space="preserve"><value>Delete</value></data>

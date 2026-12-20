@@ -70,6 +70,10 @@ public static class AppStrings
 
     public static string Status_DeleteFailed => Get("Status_DeleteFailed");
 
+    public static string Status_SheetChanged => Get("Status_SheetChanged");
+
+    public static string Status_Unsaved => Get("Status_Unsaved");
+
     public static string Status_ChangedOutside => Get("Status_ChangedOutside");
 
     public static string Delete_Question => Get("Delete_Question");

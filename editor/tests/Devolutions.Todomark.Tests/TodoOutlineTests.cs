@@ -83,6 +83,20 @@ public class TodoOutlineTests
         Assert.Equal(5, line);
     }
 
+    [Theory]
+    [InlineData("# Short term\n[ ] A\n\nFun stuff\n[ ] B\n")]
+    [InlineData("# Short term\n[ ] A\n## Later\n[ ] B\n")]
+    public void AddingToAHeadingStaysAboveWhatFollowsUnderIt(string text)
+    {
+        TodoDocument doc = TodoParser.Parse(text);
+
+        (List<string> lines, int line) = TodoActions.AddTo(doc, "Short term", "Milk", new System.DateTime(2026, 12, 20));
+
+        Assert.Equal(2, line);
+        Assert.Equal("[ ] Milk", lines[2]);
+        Assert.Equal("[ ] Milk", TodoActions.QuickAdd(doc, "Milk", new System.DateTime(2026, 12, 20), 0)[2]);
+    }
+
     [Fact]
     public void AddingToANameTheSheetLacksMakesTheHeading()
     {

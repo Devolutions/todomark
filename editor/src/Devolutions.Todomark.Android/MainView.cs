@@ -651,7 +651,7 @@ public sealed partial class MainView : UserControl
         }
 
         string path = (folder.Length > 0 ? folder + "/" : string.Empty) + name + extension;
-        if (LocalSheets().Any(s => string.Equals(s, path, StringComparison.OrdinalIgnoreCase) && !string.Equals(s, current, StringComparison.OrdinalIgnoreCase)))
+        if (LocalSheets().Any(s => string.Equals(s, path, StringComparison.OrdinalIgnoreCase) && !string.Equals(s, current, StringComparison.Ordinal)))
         {
             return (null, string.Format(CultureInfo.CurrentCulture, AppStrings.Name_Taken, name));
         }
@@ -666,37 +666,47 @@ public sealed partial class MainView : UserControl
         string path = Path.Combine(MobileSettings.SheetsFolder, from);
         string target = Path.Combine(MobileSettings.SheetsFolder, to);
         bool open = from == this.CurrentLocal();
-        bool moved = false;
-        try
+        if (open && this.sheet != null)
         {
-            if (open && this.sheet != null)
+            // Its last edits on disk first: the move takes the file as it is there.
+            this.sheet.SaveNow();
+            if (this.sheet.IsDirty)
             {
-                this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
-                this.sheet.Saved -= this.sync.Edited;
-                this.sheet.SaveNow();
-                this.sheet.Dispose();
-                this.sheet = null;
+                return AppStrings.Status_Unsaved;
             }
 
-            MoveCaseSafe(path, target, File.Move);
-            moved = true;
+            this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
+            this.sheet.Saved -= this.sync.Edited;
+            this.sheet.Dispose();
+            this.sheet = null;
+        }
+
+        // Each move done, to be undone in reverse when a later step fails: the sheet keeps its name and photos then.
+        List<(string Done, string Back, bool Folder)> undo = [];
+        bool renamed = false;
+        try
+        {
+            string text = File.ReadAllText(path);
+            MoveCaseSafe(path, target, File.Move, undo, folder: false);
             List<(string Old, string New)> moves = [(path, target)];
-            string folder = Path.GetDirectoryName(path)!;
-            string assets = Path.Combine(folder, TodoImages.SheetStem(Path.GetFileName(path)) + ".assets");
+
+            // A folder the sheet names itself ("set images") stays where it is: only the default name.assets follows.
+            string assets = Path.Combine(Path.GetDirectoryName(path)!, TodoImages.SheetStem(Path.GetFileName(path)) + ".assets");
             string assetsTarget = Path.Combine(Path.GetDirectoryName(target)!, TodoImages.SheetStem(Path.GetFileName(target)) + ".assets");
-            if (Directory.Exists(assets) && (string.Equals(assets, assetsTarget, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(assetsTarget)))
+            bool ownFolder = TodoSettings.Get(TodoParser.Parse(text), TodoSettings.Images).Trim().Length > 0;
+            if (!ownFolder && Directory.Exists(assets) && (string.Equals(assets, assetsTarget, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(assetsTarget)))
             {
-                MoveCaseSafe(assets, assetsTarget, Directory.Move);
+                MoveCaseSafe(assets, assetsTarget, Directory.Move, undo, folder: true);
                 moves.Add((assets, assetsTarget));
             }
 
-            string text = File.ReadAllText(target);
             string rewritten = TodoLinkRewriter.Rewrite(text, path, target, moves);
             if (rewritten != text)
             {
                 TodoFileStore.WriteTextSafely(target, rewritten);
             }
 
+            renamed = true;
             this.Rekey(from, to);
             this.sync.Edited();
             return null;
@@ -704,14 +714,35 @@ public sealed partial class MainView : UserControl
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             App.Log(ex);
+            for (int k = undo.Count - 1; k >= 0; k--)
+            {
+                try
+                {
+                    if (undo[k].Folder)
+                    {
+                        Directory.Move(undo[k].Done, undo[k].Back);
+                    }
+                    else
+                    {
+                        File.Move(undo[k].Done, undo[k].Back);
+                    }
+                }
+                catch (Exception back) when (back is IOException or UnauthorizedAccessException)
+                {
+                    App.Log(back);
+                }
+            }
+
             return ex.Message;
         }
         finally
         {
             if (open && this.sheet == null)
             {
-                this.OpenLocal(moved ? to : from);
-                if (moved)
+                // Reopened only where the file is: never a fresh empty sheet in place of one that could not move back.
+                string reopen = renamed ? to : from;
+                this.OpenLocal(File.Exists(Path.Combine(MobileSettings.SheetsFolder, reopen)) ? reopen : FirstSheet());
+                if (renamed)
                 {
                     this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Renamed, MobileSheet.TrimExtension(Path.GetFileName(to))));
                 }
@@ -722,17 +753,21 @@ public sealed partial class MainView : UserControl
     }
 
     // A change of case alone goes through another name: on a file system that ignores case there is nothing to move.
-    private static void MoveCaseSafe(string from, string to, Action<string, string> move)
+    // Each move is noted in undo as it lands.
+    private static void MoveCaseSafe(string from, string to, Action<string, string> move, List<(string Done, string Back, bool Folder)> undo, bool folder)
     {
         if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
         {
             string through = from + ".renaming";
             move(from, through);
+            undo.Add((through, from, folder));
             move(through, to);
+            undo[^1] = (to, from, folder);
         }
         else
         {
             move(from, to);
+            undo.Add((to, from, folder));
         }
     }
 
@@ -900,13 +935,17 @@ public sealed partial class MainView : UserControl
             string path = Path.Combine(MobileSettings.SheetsFolder, fileName);
             string assets = Path.Combine(Path.GetDirectoryName(path)!, TodoImages.SheetStem(Path.GetFileName(path)) + ".assets");
             string? failed = null;
+            string? keptAssets = null;
             try
             {
                 string trash = Path.Combine(MobileSettings.Root, "deleted");
                 Directory.CreateDirectory(trash);
                 string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + " ";
-                File.Move(path, Path.Combine(trash, stamp + fileName.Replace('/', ' ')), overwrite: true);
-                if (Directory.Exists(assets))
+
+                // The photos first, and back if the sheet itself cannot move: never a sheet gone with its photos left, or
+                // the reverse. A folder the sheet names itself ("set images") may hold more than its photos: it stays.
+                bool ownFolder = File.Exists(path) && TodoSettings.Get(TodoParser.Parse(File.ReadAllText(path)), TodoSettings.Images).Trim().Length > 0;
+                if (!ownFolder && Directory.Exists(assets))
                 {
                     string kept = Path.Combine(trash, stamp + Path.GetFileName(assets));
                     if (Directory.Exists(kept))
@@ -915,14 +954,27 @@ public sealed partial class MainView : UserControl
                     }
 
                     Directory.Move(assets, kept);
+                    keptAssets = kept;
                 }
 
+                File.Move(path, Path.Combine(trash, stamp + fileName.Replace('/', ' ')), overwrite: true);
                 this.sync.Edited();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 App.Log(ex);
                 failed = ex.Message;
+                if (keptAssets != null && File.Exists(path))
+                {
+                    try
+                    {
+                        Directory.Move(keptAssets, assets);
+                    }
+                    catch (Exception back) when (back is IOException or UnauthorizedAccessException)
+                    {
+                        App.Log(back);
+                    }
+                }
             }
 
             if (File.Exists(path))

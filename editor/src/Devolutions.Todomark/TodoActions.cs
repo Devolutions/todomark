@@ -346,7 +346,7 @@ public static partial class TodoActions
         string body = (TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(text.Trim(), now) : null) ?? text.Trim();
         if (sectionLine is int line && doc.Sections.FirstOrDefault(s => s.Line == line) is { } section)
         {
-            return TodoEdits.Insert(doc.Lines, TodoEdits.SectionInsertPoint(doc, section), "[ ] " + body);
+            return TodoEdits.Insert(doc.Lines, OwnInsertPoint(doc, section, TodoOutline.Build(doc)), "[ ] " + body);
         }
 
         if (sectionLine is int titleLine && TodoOutline.Build(doc) is var outline && outline.Exists(e => e.Line == titleLine))
@@ -364,6 +364,11 @@ public static partial class TodoActions
         string body = (TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(text.Trim(), now) : null) ?? text.Trim();
         return AddToSection(doc, sectionName, body, titles: true);
     }
+
+    // A heading's own tasks, as the outline shows them: before the next entry, a subheading or a plain title line under it,
+    // so the line lands in the section picked and not in the one that follows it.
+    private static int OwnInsertPoint(TodoDocument doc, TodoHeading section, List<TodoOutlineEntry> outline) =>
+        outline.Exists(e => e.Line == section.Line) ? TitleInsertPoint(doc, outline, section.Line) : TodoEdits.SectionInsertPoint(doc, section);
 
     // A plain title line ("Groceries" over its tasks, no #): after its last line, before the blank that ends it.
     private static int TitleInsertPoint(TodoDocument doc, List<TodoOutlineEntry> outline, int titleLine)
@@ -389,7 +394,7 @@ public static partial class TodoActions
         List<TodoOutlineEntry> outline = titles ? TodoOutline.Build(doc) : [];
         if (section != null || (inbox && (titles ? outline.Count == 0 : doc.Sections.Count == 0)))
         {
-            int point = TodoEdits.SectionInsertPoint(doc, section);
+            int point = titles && section != null ? OwnInsertPoint(doc, section, outline) : TodoEdits.SectionInsertPoint(doc, section);
             return (TodoEdits.Insert(doc.Lines, point, "[ ] " + body), point);
         }
 

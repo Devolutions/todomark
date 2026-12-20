@@ -100,7 +100,13 @@ public sealed partial class MainView
         try
         {
             string path = Path.Combine(MobileSettings.SheetsFolder, name);
-            return File.Exists(path) && new FileInfo(path).Length < 2_000_000 ? TodoParser.Parse(File.ReadAllText(path)) : null;
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            // A very large sheet keeps its tile, without counts: reading it on every Home refresh would stall the phone.
+            return new FileInfo(path).Length < 2_000_000 ? TodoParser.Parse(File.ReadAllText(path)) : TodoParser.Parse(string.Empty);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -527,6 +533,8 @@ public sealed partial class MainView
             this.OpenLocal(name);
         }
 
+        // A filter left from Today would hide the section or line asked for; Today sets its own again after this.
+        this.list.SetFilter(null);
         if (section != null)
         {
             this.SetTarget(name, section);
@@ -971,11 +979,8 @@ public sealed partial class MainView
             }
             else
             {
-                using TodoFileStore store = new(path);
-                string before = store.Load();
-                TodoDocument doc = TodoParser.Parse(before);
-                string after = string.Join(doc.Eol, TodoActions.AddTo(doc, section, text, DateTime.Now).Lines);
-                store.Save(after);
+                (string before, string after) = ChangeClosed(path, doc => string.Join(doc.Eol, TodoActions.AddTo(doc, section, text, DateTime.Now).Lines))
+                    ?? throw new SheetChangedException();
                 this.sync.Edited();
                 string? added = photoFile;
                 this.ShowToast(string.Format(CultureInfo.CurrentCulture, AppStrings.Toast_Added, where), () => this.UndoAdd(path, before, after, added));
@@ -983,8 +988,9 @@ public sealed partial class MainView
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || MobilePlatform.IsError(ex))
         {
+            // What was typed stays in the box, to add again.
             DeleteQuietly(photoFile);
-            this.ShowToast(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_SaveFailed, ex.Message), undo: false);
+            this.ShowToast(SaveProblem(ex), undo: false);
             return;
         }
 
@@ -1008,11 +1014,15 @@ public sealed partial class MainView
         try
         {
             using TodoFileStore store = new(path);
-            if (store.Load() == after)
+            // Only once the line is gone from the file: its photo is still linked otherwise.
+            if (store.Load() == after && store.Save(before))
             {
-                store.Save(before);
                 this.sync.Edited();
                 DeleteQuietly(photo);
+            }
+            else
+            {
+                this.ShowToast(AppStrings.Status_SheetChanged, undo: false);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || MobilePlatform.IsError(ex))
@@ -1021,6 +1031,40 @@ public sealed partial class MainView
         }
 
         this.RefreshHome();
+    }
+
+    // Changes a sheet that is not open: read, changed, written, and read again when sync wrote it in between, so its version
+    // is never overwritten. Null when the change no longer applies; a file that keeps changing throws.
+    private static (string Before, string After)? ChangeClosed(string path, Func<TodoDocument, string?> change)
+    {
+        using TodoFileStore store = new(path);
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            string before = store.Load();
+            if (change(TodoParser.Parse(before)) is not { } after)
+            {
+                return null;
+            }
+
+            if (store.Save(after))
+            {
+                return (before, after);
+            }
+        }
+
+        throw new SheetChangedException();
+    }
+
+    private static string SaveProblem(Exception ex) => ex is SheetChangedException
+        ? AppStrings.Status_SheetChanged
+        : string.Format(CultureInfo.CurrentCulture, AppStrings.Status_SaveFailed, ex.Message);
+
+    private sealed class SheetChangedException : IOException
+    {
+        public SheetChangedException()
+            : base(AppStrings.Status_SheetChanged)
+        {
+        }
     }
 
     private static void DeleteQuietly(string? file)
@@ -1169,16 +1213,19 @@ public sealed partial class MainView
             string path = Path.Combine(MobileSettings.SheetsFolder, s.Name);
             try
             {
-                using TodoFileStore store = new(path);
-                string before = store.Load();
-                TodoDocument doc = TodoParser.Parse(before);
-                if (doc.AllTasks().Where(t => t.Text == task.Text && t.Char == task.Char).OrderBy(t => Math.Abs(t.Line - task.Line)).FirstOrDefault() is not { } now)
+                TodoTask? found = null;
+                (string before, string after)? changed = ChangeClosed(path, doc =>
                 {
+                    found = doc.AllTasks().Where(t => t.Text == task.Text && t.Char == task.Char).OrderBy(t => Math.Abs(t.Line - task.Line)).FirstOrDefault();
+                    return found == null ? null : string.Join(doc.Eol, TodoActions.ToggleDone(doc, found, this.settings.Me, DateTime.Now));
+                });
+                if (changed is not (string before, string after) || found is not { } now)
+                {
+                    // Gone from the sheet since the search: the results show it as it is now.
+                    this.FillResults();
                     return;
                 }
 
-                string after = string.Join(doc.Eol, TodoActions.ToggleDone(doc, now, this.settings.Me, DateTime.Now));
-                store.Save(after);
                 this.sync.Edited();
                 string done = string.Format(CultureInfo.CurrentCulture, now.IsClosed ? AppStrings.Toast_Reopened : AppStrings.Toast_Done, TaskRowText.Title(now));
                 this.ShowToast(done, () =>
@@ -1189,7 +1236,7 @@ public sealed partial class MainView
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || MobilePlatform.IsError(ex))
             {
-                this.ShowToast(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_SaveFailed, ex.Message), undo: false);
+                this.ShowToast(SaveProblem(ex), undo: false);
                 return;
             }
         }

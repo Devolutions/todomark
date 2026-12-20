@@ -35,6 +35,8 @@
   <data name="Status_ImportUnknown" xml:space="preserve"><value>Impossible de savoir de quelle application vient {0}</value></data>
   <data name="Status_Deleted" xml:space="preserve"><value>{0} supprimée</value></data>
   <data name="Status_DeleteFailed" xml:space="preserve"><value>Non supprimée : {0}</value></data>
+  <data name="Status_SheetChanged" xml:space="preserve"><value>La feuille a changé entre-temps, sur ce téléphone ou par la synchro. Réessayez.</value></data>
+  <data name="Status_Unsaved" xml:space="preserve"><value>Ses dernières modifications ne sont pas encore enregistrées. Réessayez dans un instant.</value></data>
   <data name="Status_ChangedOutside" xml:space="preserve"><value>{0} a été modifié dans une autre application&#160;: rechargé</value></data>
   <data name="Delete_Question" xml:space="preserve"><value>Supprimer {0}&#160;? Ses tâches seront perdues.</value></data>
   <data name="Delete_Yes" xml:space="preserve"><value>Supprimer</value></data>
