@@ -291,6 +291,18 @@ public partial class TodoWorkspaceView : UserControl
                 FilterBy = query => vm.SearchText = query,
             };
             textView.ElementGenerators.Add(this.preview);
+            if (this.headerHider != null)
+            {
+                this.headerHider.Release();
+                textView.ElementGenerators.Remove(this.headerHider);
+            }
+
+            if (this.closedHider != null)
+            {
+                this.closedHider.Release();
+                textView.ElementGenerators.Remove(this.closedHider);
+            }
+
             this.headerHider = new TodoHeaderHider(() => vm.Document, () => vm.ShowRaw);
             textView.ElementGenerators.Insert(0, this.headerHider);
             this.closedHider = new TodoClosedHider(() => vm.Document, () => vm.HideClosed && !vm.ShowRaw, this.FindBrush, () => this.SetHideClosed(false));

@@ -23,19 +23,19 @@ public sealed class TodoClosedHider(Func<TodoDocument> document, Func<bool> acti
 
     private List<TodoClosedRun> runs = [];
 
-    // The runs of a sheet: a closed task starts one (an open parent keeps its closed subtasks as runs of their own), and
-    // the closed tasks right after it join it.
+    // The runs of a sheet: a closed task whose subtasks are all closed starts one (an open parent, or a closed one with an
+    // open subtask, keeps its closed subtasks as runs of their own), and the closed tasks right after it join it.
     public static List<TodoClosedRun> Runs(TodoDocument doc)
     {
         List<TodoClosedRun> runs = [];
         int i = 0;
         while (i < doc.LineInfo.Count)
         {
-            if (doc.LineInfo[i] is { Kind: TodoLineKind.Task, Task: { IsClosed: true } task } && task.Line == i)
+            if (doc.LineInfo[i] is { Kind: TodoLineKind.Task, Task: { IsClosed: true } task } && task.Line == i && AllClosed(task))
             {
                 int first = i;
                 int count = 0;
-                while (i < doc.LineInfo.Count && doc.LineInfo[i] is { Kind: TodoLineKind.Task, Task: { IsClosed: true } next } && next.Line == i)
+                while (i < doc.LineInfo.Count && doc.LineInfo[i] is { Kind: TodoLineKind.Task, Task: { IsClosed: true } next } && next.Line == i && AllClosed(next))
                 {
                     count += 1 + Descendants(next);
                     i = Math.Max(next.End, i + 1);
@@ -49,6 +49,9 @@ public sealed class TodoClosedHider(Func<TodoDocument> document, Func<bool> acti
         }
 
         return runs;
+
+        // A closed task with an open one under it stays in sight: its open subtasks are work still to do.
+        static bool AllClosed(TodoTask task) => task.IsClosed && task.Children.All(AllClosed);
 
         static int Descendants(TodoTask task)
         {

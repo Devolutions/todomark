@@ -105,6 +105,11 @@ public partial class TodoWorkspaceView
     // Before the caret or a selection goes to an offset (a find, a link, "show in the list"): the folds hiding it open.
     private void UnfoldAt(int offset)
     {
+        if (this.closedHider != null && this.viewModel is { HideClosed: true } && this.closedHider.Covers(this.Editor.Document, offset, 0))
+        {
+            this.SetHideClosed(false);
+        }
+
         if (this.folding == null)
         {
             return;

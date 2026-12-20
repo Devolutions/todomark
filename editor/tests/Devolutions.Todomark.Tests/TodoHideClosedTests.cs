@@ -18,6 +18,14 @@ public class TodoHideClosedTests
     }
 
     [Fact]
+    public void AClosedTaskWithAnOpenSubtaskStaysInSight()
+    {
+        TodoDocument doc = TodoParser.Parse("[x] Parent\n  [ ] Still to do\n  [x] Done child\n[x] Next\n");
+
+        Assert.Equal([new TodoClosedRun(2, 4, 2)], TodoClosedHider.Runs(doc));
+    }
+
+    [Fact]
     public void AnOpenTaskIsNeverFolded()
     {
         TodoDocument doc = TodoParser.Parse("[ ] A\n[-] B\n[?] C\n");

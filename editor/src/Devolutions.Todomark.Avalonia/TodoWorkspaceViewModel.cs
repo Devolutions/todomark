@@ -327,7 +327,7 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public bool IsBlocked { get; } = blocked;
 
-    public string? BlockedBy { get; } = blockedBy;
+    public string? BlockedBy => blockedBy;
 
     public double RowOpacity => this.IsBlocked || this.IsClosed ? 0.55 : 1;
 
@@ -1554,8 +1554,11 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     public string ArchiveTip => this.archive is { } a ? Fmt(WorkspaceStrings.Nav_Archive_Tip, System.IO.Path.GetFileName(a.Path)) : string.Empty;
 
     // The file is read off the UI thread: an archive in a sync folder may have to be downloaded first.
+    private int archiveRead;
+
     public System.Threading.Tasks.Task RefreshArchive()
     {
+        int read = ++this.archiveRead;
         string? path = this.FilePath is { } sheet ? TodoArchive.ArchivePath(this.document, sheet) : null;
         (string Path, DateTime Written, int Count)? known = this.archive;
         return System.Threading.Tasks.Task.Run(() =>
@@ -1579,7 +1582,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }).ContinueWith(
             done =>
             {
-                if (done.Result != this.archive)
+                if (read == this.archiveRead && done.Result != this.archive)
                 {
                     this.archive = done.Result;
                     this.OnPropertyChanged(nameof(this.HasArchive));
