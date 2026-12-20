@@ -44,6 +44,9 @@ public sealed class MobileSync : IDisposable
 
     public bool IsOn => this.engine is not null;
 
+    // Set up, even if it could not start this time.
+    public bool IsSetUp => !string.IsNullOrEmpty(this.settings.SyncProvider);
+
     // "owner/repository", for the menu.
     public string Where => this.settings.SyncOptions.GetValueOrDefault("owner") + "/" + this.settings.SyncOptions.GetValueOrDefault("repository");
 

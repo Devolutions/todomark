@@ -125,6 +125,33 @@ public sealed class SyncFilesAndEncryptionTests : IDisposable
     }
 
     [Fact]
+    public async Task ADeviceWithoutTheEncryptEverythingDefaultNeverSendsAStoredEncryptedSheetBackReadable()
+    {
+        var shared = Shared();
+        var (laptop, engine) = Device("laptop", shared, Passphrase, encryptByDefault: true);
+        Write(laptop, "private.todomark", "[ ] Diary\n");
+        await engine.SyncAsync(TestContext.Current.CancellationToken);
+
+        // A phone set up with the passphrase but not the library's default: it reads the sheet, edits it, syncs.
+        var (phone, phoneEngine) = Device("phone", shared, Passphrase);
+        await phoneEngine.SyncAsync(TestContext.Current.CancellationToken);
+        await phoneEngine.SyncAsync(TestContext.Current.CancellationToken);
+        Write(phone, "private.todomark", "[x] Diary\n");
+        await phoneEngine.SyncAsync(TestContext.Current.CancellationToken);
+
+        var files = Stored(shared);
+        Assert.DoesNotContain("private.todomark", files);
+        Assert.All(files, f => Assert.DoesNotContain("Diary", File.ReadAllText(Path.Combine(shared, f)), StringComparison.Ordinal));
+        await engine.SyncAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("[x] Diary\n", File.ReadAllText(Path.Combine(laptop, "private.todomark")));
+
+        // Its own sheet saying so still makes it readable.
+        Write(phone, "private.todomark", "---\nset sync-encrypt = off\n---\n[x] Diary\n");
+        await phoneEngine.SyncAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("private.todomark", Stored(shared));
+    }
+
+    [Fact]
     public async Task SwitchingASheetOnMovesItAndItsImagesAndWarnsAboutHistory()
     {
         var remote = new MemoryProvider { Capabilities = SyncCapabilities.AtomicCommit | SyncCapabilities.BinaryFiles | SyncCapabilities.History };

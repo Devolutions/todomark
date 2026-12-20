@@ -30,6 +30,7 @@ public sealed partial class MainView
         {
             if (!File.Exists(store.Path))
             {
+                this.sheet.Removed();
                 this.OpenLocal(FirstSheet());
             }
             else

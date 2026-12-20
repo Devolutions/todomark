@@ -254,12 +254,15 @@ public sealed partial class MainView : UserControl
         if (!File.Exists(path))
         {
             Directory.CreateDirectory(MobileSettings.SheetsFolder);
-            string first = fileName == DefaultSheet ? TodoSample.Create(DateTime.Now) : "# " + MobileSheet.TrimExtension(fileName) + "\n\n";
+            // The sample only before sync is set up: a synced library is the user's, and would take it to every device.
+            string first = fileName == DefaultSheet && !this.sync.IsSetUp ? TodoSample.Create(DateTime.Now) : "# " + (fileName == DefaultSheet ? AppStrings.Sheet_Default : MobileSheet.TrimExtension(fileName)) + "\n\n";
             TodoFileStore.WriteTextSafely(path, first);
             if (fileName == DefaultSheet)
             {
                 this.settings.SampleHash = MobileSettings.Hash(first);
             }
+
+            this.sync.Edited();
         }
 
         this.Show(MobileSheet.OpenLocal(path, this.settings.Me));
@@ -290,6 +293,12 @@ public sealed partial class MainView : UserControl
             this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
             this.sheet.Saved -= this.sync.Edited;
             this.sheet.SaveNow();
+            if (this.sheet.Store != null)
+            {
+                // Its last save (here, or one still finishing) has no Saved handler any more.
+                this.sync.Edited();
+            }
+
             this.sheet.Dispose();
         }
 
@@ -579,6 +588,7 @@ public sealed partial class MainView : UserControl
                 string trash = Path.Combine(MobileSettings.Root, "deleted");
                 Directory.CreateDirectory(trash);
                 File.Move(path, Path.Combine(trash, DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + " " + fileName.Replace('/', ' ')), overwrite: true);
+                this.sync.Edited();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
