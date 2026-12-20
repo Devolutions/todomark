@@ -80,6 +80,17 @@ public partial class TodoWorkspaceView
 
         // The window resizes or the columns change: both end in a layout pass.
         this.BoardLanes.LayoutUpdated += (_, _) => this.SetBoardWidth();
+
+        // Shown again after another view: its width was unknown while hidden, so the columns were measured against no width
+        // at all and took the widest card's line. The width is set as soon as the board has a size again.
+        this.BoardScroller.SizeChanged += (_, _) => this.SetBoardWidth();
+        this.BoardScroller.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty && this.BoardScroller.IsVisible)
+            {
+                global::Avalonia.Threading.Dispatcher.UIThread.Post(this.SetBoardWidth, global::Avalonia.Threading.DispatcherPriority.Loaded);
+            }
+        };
     }
 
     // Narrowest a column gets, its margin included, before the board scrolls sideways instead of squeezing the words.

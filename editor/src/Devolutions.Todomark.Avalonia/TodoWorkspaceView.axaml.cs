@@ -583,6 +583,9 @@ public partial class TodoWorkspaceView : UserControl
     private bool listWasShown = true;
     private double listScrollTop;
 
+    // The line at the top of the list when it was left; listScrollTop is then the distance into it.
+    private TextAnchor? listTopAnchor;
+
     // The list is the text editor, hidden while another view shows: its scroll is kept when leaving and put back on return,
     // so edits made elsewhere (a card, a tick) do not leave it somewhere the user never scrolled to.
     private void KeepListScroll()
@@ -600,15 +603,36 @@ public partial class TodoWorkspaceView : UserControl
             return;
         }
 
+        AvaloniaEdit.Rendering.TextView view = this.Editor.TextArea.TextView;
         if (!shown)
         {
+            // Kept as the line at the top and how far into it, not as pixels: while hidden the list can be measured at
+            // another width (wrapped lines change height) and the board can add or move lines above it. The anchor
+            // follows those edits.
             this.listScrollTop = scroller.Offset.Y;
+            this.listTopAnchor = null;
+            if (view.GetVisualLineFromVisualTop(scroller.Offset.Y) is { } top)
+            {
+                this.listTopAnchor = this.Editor.Document.CreateAnchor(top.FirstDocumentLine.Offset);
+                this.listScrollTop = scroller.Offset.Y - top.VisualTop;
+            }
+
             return;
         }
 
-        // Posted before a reveal request, which posts its own scroll afterwards and so wins.
-        double top = this.listScrollTop;
-        Dispatcher.UIThread.Post(() => scroller.Offset = new global::Avalonia.Vector(scroller.Offset.X, top), DispatcherPriority.Background);
+        // Posted before a reveal request, which posts its own scroll afterwards and so wins. By Background the list has its
+        // width again, so the line's place is measured as it will be drawn.
+        TextAnchor? anchor = this.listTopAnchor;
+        double saved = this.listScrollTop;
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                double y = anchor is { IsDeleted: false }
+                    ? view.GetVisualTopByDocumentLine(anchor.Line) + saved
+                    : saved;
+                scroller.Offset = new global::Avalonia.Vector(scroller.Offset.X, Math.Max(0, y));
+            },
+            DispatcherPriority.Background);
     }
 
     private void SyncNavSelection()
