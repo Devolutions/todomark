@@ -49,6 +49,8 @@ public sealed class MobileSheet : IDisposable
     {
         MobileSheet sheet = new(me) { Store = new TodoFileStore(path) };
         string text = sheet.Store.Load();
+        // The sync (or anything else) writing the file: taken in, merged with edits not saved yet.
+        sheet.Store.ChangedOnDisk += (_, _) => Dispatcher.UIThread.Post(sheet.TakeDisk);
         sheet.View.LoadText(text);
         if (TodoCleanDay.Run(sheet.ViewModel.Document, DateTime.Now) is { } cleaned)
         {
@@ -185,6 +187,60 @@ public sealed class MobileSheet : IDisposable
         }
     }
 
+    // A sheet of the app's own written here: for the sync, which pushes it after a moment.
+    public event Action? Saved;
+
+    // The file changed under the open sheet (a sync brought another device's edits): taken in when nothing waits to be
+    // saved here, otherwise merged line by line with what was typed. A merge that can't be made keeps the edits here,
+    // and the other version stays in the sync's conflict lines and the file store's backups.
+    public void TakeDisk()
+    {
+        if (this.Store is not { } store || !store.Exists)
+        {
+            return;
+        }
+
+        try
+        {
+            this.saving?.Wait();
+        }
+        catch (AggregateException)
+        {
+            // Reported by its continuation.
+        }
+
+        string theirs = store.ReadDisk();
+        if (theirs == store.BaseText || TodoBackups.LooksDamaged(theirs))
+        {
+            return;
+        }
+
+        if (theirs == this.ViewModel.Text)
+        {
+            store.Accept(theirs);
+            this.RefreshSaveState();
+            return;
+        }
+
+        if (!this.IsDirty)
+        {
+            store.Accept(theirs);
+            this.View.ReplaceText(theirs);
+        }
+        else if (TodoMerge.Merge(store.BaseText, this.ViewModel.Text, theirs) is { } merged)
+        {
+            store.Accept(theirs);
+            this.View.ReplaceText(merged);
+        }
+        else
+        {
+            return;
+        }
+
+        this.ViewModel.Status = string.Format(CultureInfo.CurrentCulture, AppStrings.Status_ChangedOutside, this.Title);
+        this.RefreshSaveState();
+    }
+
     // The edits a newer version of a document replaced, kept in the app's storage like the file store's backups.
     private void KeepReplaced(string mine)
     {
@@ -220,6 +276,7 @@ public sealed class MobileSheet : IDisposable
             this.saveFailed = false;
             this.ViewModel.Status = TodoWorkspaceViewModel.SavedStatus;
             this.RefreshSaveState();
+            this.Saved?.Invoke();
         }
         else if (this.Store != null)
         {
@@ -276,6 +333,7 @@ public sealed class MobileSheet : IDisposable
             {
                 this.saveFailed = false;
                 this.ViewModel.Status = TodoWorkspaceViewModel.SavedStatus;
+                this.Saved?.Invoke();
             }
             else
             {

@@ -66,6 +66,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Devolutions.Todomark.Avalonia\Devolutions.Todomark.Avalonia.csproj" />
+        <ProjectReference Include="..\Devolutions.Todomark.Sync\Devolutions.Todomark.Sync.csproj" />
     </ItemGroup>
 
 </Project>

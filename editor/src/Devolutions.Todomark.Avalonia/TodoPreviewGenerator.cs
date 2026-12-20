@@ -96,6 +96,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     public bool SkippedStaleLine { get; set; }
 
     // A note under a task ("    > ...") keeps a little room below it: the next task's pills overhang their line, and touched it.
+    // The room hangs on its last character, so a note that wraps gets it under its last row, not in the middle.
     private Control NoteGap(string shown)
     {
         double gap = Math.Round(fontSize() * 0.3);
@@ -158,7 +159,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             // A note keeps its room below too, for the same reason.
             if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
             {
-                spans.Add(new Span(line.Offset, 1, SpanKind.NoteGap, null, null));
+                spans.Add(new Span(line.EndOffset - 1, 1, SpanKind.NoteGap, null, null));
             }
 
             // The box stays drawn while its text is edited: raw brackets made the line jump and look lopsided.
@@ -196,7 +197,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         }
         else if (info.Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
         {
-            spans.Add(new Span(line.Offset, 1, SpanKind.NoteGap, null, null));
+            spans.Add(new Span(line.EndOffset - 1, 1, SpanKind.NoteGap, null, null));
         }
         else if (info is { Kind: TodoLineKind.Task, Task: { } task })
         {

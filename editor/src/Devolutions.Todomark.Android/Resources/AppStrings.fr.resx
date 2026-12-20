@@ -40,4 +40,37 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>Chercher, p.&#160;ex. sam ou @@website</value></data>
   <data name="Search_Close" xml:space="preserve"><value>Fermer la recherche</value></data>
   <data name="Status_NotASheet" xml:space="preserve"><value>{0} n'est pas une feuille (.todomark, .txt, .md)</value></data>
+  <data name="Sync_Menu_Setup" xml:space="preserve"><value>Synchroniser avec GitHub…</value></data>
+  <data name="Sync_Menu_Where" xml:space="preserve"><value>Synchronisé avec {0}</value></data>
+  <data name="Sync_Menu_Now" xml:space="preserve"><value>Synchroniser maintenant</value></data>
+  <data name="Sync_Menu_Off" xml:space="preserve"><value>Désactiver la synchronisation</value></data>
+  <data name="Sync_Menu_ConfirmRemovals" xml:space="preserve"><value>Oui, ces feuilles ont été supprimées exprès</value></data>
+  <data name="Sync_Off_Question" xml:space="preserve"><value>Arrêter la synchronisation ? Vos feuilles restent sur ce téléphone et dans le dépôt ; seul le lien entre les deux disparaît, et la clé est oubliée.</value></data>
+  <data name="Sync_Off_Yes" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="Sync_Setup_Title" xml:space="preserve"><value>Synchroniser avec GitHub</value></data>
+  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Vos feuilles vont dans un dépôt GitHub privé, le même que celui de l’application de bureau. Déjà configuré sur un ordinateur ? Utilisez le même dépôt ici, avec une nouvelle clé.</value></data>
+  <data name="Sync_Repo_Name" xml:space="preserve"><value>Dépôt</value></data>
+  <data name="Sync_Repo_Help" xml:space="preserve"><value>GitHub s’ouvre avec le formulaire rempli : touchez Create repository en bas, puis tapez son nom ici, par exemple vous/todomark-library.</value></data>
+  <data name="Sync_Repo_Button" xml:space="preserve"><value>Créer le dépôt sur GitHub</value></data>
+  <data name="Sync_Token_Name" xml:space="preserve"><value>Clé</value></data>
+  <data name="Sync_Token_Help" xml:space="preserve"><value>GitHub s’ouvre avec la clé remplie. Sous l’accès aux dépôts, choisissez seulement votre dépôt, touchez Generate token en bas, puis copiez la clé et collez-la ici.</value></data>
+  <data name="Sync_Token_Button" xml:space="preserve"><value>Créer la clé sur GitHub</value></data>
+  <data name="Sync_Token_Kept" xml:space="preserve"><value>Conservée sur ce téléphone</value></data>
+  <data name="Sync_Passphrase_Name" xml:space="preserve"><value>Phrase secrète des feuilles chiffrées</value></data>
+  <data name="Sync_Passphrase_Help" xml:space="preserve"><value>Seulement si vous chiffrez des feuilles sur votre ordinateur : la même phrase secrète, pour que ce téléphone puisse les lire.</value></data>
+  <data name="Sync_Passphrase_Optional" xml:space="preserve"><value>Facultatif</value></data>
+  <data name="Sync_Connect" xml:space="preserve"><value>Connecter</value></data>
+  <data name="Sync_Connected" xml:space="preserve"><value>La synchronisation est active : vos feuilles sont à jour avec GitHub.</value></data>
+  <data name="Sync_Error_Repo" xml:space="preserve"><value>Tapez le dépôt sous la forme propriétaire/nom, par exemple vous/todomark-library.</value></data>
+  <data name="Sync_Error_Token" xml:space="preserve"><value>Collez la clé que GitHub vous a donnée.</value></data>
+  <data name="Sync_Error_Passphrase" xml:space="preserve"><value>Une phrase secrète doit compter au moins 12 caractères.</value></data>
+  <data name="Sync_Error_Offline" xml:space="preserve"><value>GitHub est injoignable : {0}</value></data>
+  <data name="Sync_Status_Off" xml:space="preserve"><value>Synchronisation désactivée</value></data>
+  <data name="Sync_Status_Syncing" xml:space="preserve"><value>Synchronisation…</value></data>
+  <data name="Sync_Status_UpToDate" xml:space="preserve"><value>À jour à {0}.</value></data>
+  <data name="Sync_Status_Offline" xml:space="preserve"><value>Hors ligne : les changements attendent sur ce téléphone.</value></data>
+  <data name="Sync_Status_Paused" xml:space="preserve"><value>GitHub demande d’attendre : reprise à {0}.</value></data>
+  <data name="Sync_Status_Error" xml:space="preserve"><value>Synchronisation arrêtée : {0}</value></data>
+  <data name="Sync_Status_Conflicts" xml:space="preserve"><value>Des lignes ont changé sur deux appareils : cherchez @conflict.</value></data>
+  <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} feuille(s) chiffrée(s) demandent la phrase secrète.</value></data>
 </root>

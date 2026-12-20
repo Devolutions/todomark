@@ -40,4 +40,37 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>Suchen, z.&#160;B. sam oder @@website</value></data>
   <data name="Search_Close" xml:space="preserve"><value>Suche schließen</value></data>
   <data name="Status_NotASheet" xml:space="preserve"><value>{0} ist kein Blatt (.todomark, .txt, .md)</value></data>
+  <data name="Sync_Menu_Setup" xml:space="preserve"><value>Mit GitHub synchronisieren…</value></data>
+  <data name="Sync_Menu_Where" xml:space="preserve"><value>Synchronisiert mit {0}</value></data>
+  <data name="Sync_Menu_Now" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
+  <data name="Sync_Menu_Off" xml:space="preserve"><value>Synchronisierung ausschalten</value></data>
+  <data name="Sync_Menu_ConfirmRemovals" xml:space="preserve"><value>Ja, diese Listen wurden absichtlich entfernt</value></data>
+  <data name="Sync_Off_Question" xml:space="preserve"><value>Synchronisierung beenden? Ihre Listen bleiben auf diesem Telefon und im Repository; nur die Verbindung entfällt, und der Schlüssel wird vergessen.</value></data>
+  <data name="Sync_Off_Yes" xml:space="preserve"><value>Ausschalten</value></data>
+  <data name="Sync_Setup_Title" xml:space="preserve"><value>Mit GitHub synchronisieren</value></data>
+  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Ihre Listen landen in einem privaten GitHub-Repository, demselben wie in der Desktop-App. Schon auf einem Computer eingerichtet? Verwenden Sie hier dasselbe Repository mit einem neuen Schlüssel.</value></data>
+  <data name="Sync_Repo_Name" xml:space="preserve"><value>Repository</value></data>
+  <data name="Sync_Repo_Help" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Formular: Tippen Sie unten auf Create repository und geben Sie dann den Namen hier ein, etwa sie/todomark-library.</value></data>
+  <data name="Sync_Repo_Button" xml:space="preserve"><value>Repository auf GitHub erstellen</value></data>
+  <data name="Sync_Token_Name" xml:space="preserve"><value>Schlüssel</value></data>
+  <data name="Sync_Token_Help" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Schlüssel. Wählen Sie beim Repository-Zugriff nur Ihr Repository, tippen Sie unten auf Generate token und fügen Sie den Schlüssel hier ein.</value></data>
+  <data name="Sync_Token_Button" xml:space="preserve"><value>Schlüssel auf GitHub erstellen</value></data>
+  <data name="Sync_Token_Kept" xml:space="preserve"><value>Auf diesem Telefon gespeichert</value></data>
+  <data name="Sync_Passphrase_Name" xml:space="preserve"><value>Passphrase für verschlüsselte Listen</value></data>
+  <data name="Sync_Passphrase_Help" xml:space="preserve"><value>Nur wenn Sie auf Ihrem Computer Listen verschlüsseln: dieselbe Passphrase, damit dieses Telefon sie lesen kann.</value></data>
+  <data name="Sync_Passphrase_Optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="Sync_Connect" xml:space="preserve"><value>Verbinden</value></data>
+  <data name="Sync_Connected" xml:space="preserve"><value>Die Synchronisierung ist aktiv: Ihre Listen sind mit GitHub abgeglichen.</value></data>
+  <data name="Sync_Error_Repo" xml:space="preserve"><value>Geben Sie das Repository als Besitzer/Name ein, etwa sie/todomark-library.</value></data>
+  <data name="Sync_Error_Token" xml:space="preserve"><value>Fügen Sie den Schlüssel ein, den GitHub Ihnen gegeben hat.</value></data>
+  <data name="Sync_Error_Passphrase" xml:space="preserve"><value>Eine Passphrase braucht mindestens 12 Zeichen.</value></data>
+  <data name="Sync_Error_Offline" xml:space="preserve"><value>GitHub ist nicht erreichbar: {0}</value></data>
+  <data name="Sync_Status_Off" xml:space="preserve"><value>Synchronisierung aus</value></data>
+  <data name="Sync_Status_Syncing" xml:space="preserve"><value>Synchronisiere…</value></data>
+  <data name="Sync_Status_UpToDate" xml:space="preserve"><value>Aktuell um {0}.</value></data>
+  <data name="Sync_Status_Offline" xml:space="preserve"><value>Offline: Änderungen warten auf diesem Telefon.</value></data>
+  <data name="Sync_Status_Paused" xml:space="preserve"><value>GitHub bittet zu warten: weiter um {0}.</value></data>
+  <data name="Sync_Status_Error" xml:space="preserve"><value>Synchronisierung gestoppt: {0}</value></data>
+  <data name="Sync_Status_Conflicts" xml:space="preserve"><value>Einige Zeilen wurden auf zwei Geräten geändert: Suchen Sie nach @conflict.</value></data>
+  <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} verschlüsselte Liste(n) brauchen die Passphrase.</value></data>
 </root>

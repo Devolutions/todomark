@@ -49,6 +49,8 @@ public sealed partial class MainView : UserControl
 
     private MobileSheet? sheet;
 
+    private readonly MobileSync sync;
+
     public MainView()
     {
         TodoAppearance.Load(this.settings.FontSize > 0 ? this.settings.FontSize : TodoAppearance.DefaultFontSize, this.settings.BadgeColors, null, this.settings.WordWrap);
@@ -127,7 +129,10 @@ public sealed partial class MainView : UserControl
         this.Focusable = true;
         this[!BackgroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("fill-100");
 
+        this.sync = new MobileSync(this.settings);
+        this.sync.StatusChanged += this.OnSyncStatus;
         this.OpenStartSheet();
+        this.sync.Start();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -239,7 +244,7 @@ public sealed partial class MainView : UserControl
             return;
         }
 
-        string name = last != null && !last.Contains(':') && File.Exists(Path.Combine(MobileSettings.SheetsFolder, last)) ? last : DefaultSheet;
+        string name = last != null && !last.Contains(':') && File.Exists(Path.Combine(MobileSettings.SheetsFolder, last)) ? last : FirstSheet();
         this.OpenLocal(name);
     }
 
@@ -249,7 +254,12 @@ public sealed partial class MainView : UserControl
         if (!File.Exists(path))
         {
             Directory.CreateDirectory(MobileSettings.SheetsFolder);
-            TodoFileStore.WriteTextSafely(path, fileName == DefaultSheet ? TodoSample.Create(DateTime.Now) : "# " + MobileSheet.TrimExtension(fileName) + "\n\n");
+            string first = fileName == DefaultSheet ? TodoSample.Create(DateTime.Now) : "# " + MobileSheet.TrimExtension(fileName) + "\n\n";
+            TodoFileStore.WriteTextSafely(path, first);
+            if (fileName == DefaultSheet)
+            {
+                this.settings.SampleHash = MobileSettings.Hash(first);
+            }
         }
 
         this.Show(MobileSheet.OpenLocal(path, this.settings.Me));
@@ -278,6 +288,7 @@ public sealed partial class MainView : UserControl
         if (this.sheet != null)
         {
             this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
+            this.sheet.Saved -= this.sync.Edited;
             this.sheet.SaveNow();
             this.sheet.Dispose();
         }
@@ -285,6 +296,7 @@ public sealed partial class MainView : UserControl
         this.sheet = next;
         next.View.IsCompact = true;
         next.ViewModel.PropertyChanged += this.OnSheetPropertyChanged;
+        next.Saved += this.sync.Edited;
         this.sheetHost.Content = next.View;
         this.title.Text = next.Document != null ? next.Title : LocalTitle(next.Store!.Path);
         ToolTip.SetTip(this.title, next.Document != null ? AppStrings.Sheet_File_Tip : null);
@@ -357,15 +369,23 @@ public sealed partial class MainView : UserControl
         }
     }
 
+    // Every sheet of the folder, as a path inside it ("Work/plans.todomark"): a synced library can hold folders and the
+    // other kinds of sheets the desktop app opens. Hidden folders (the sync's own) are left out.
     private static List<string> LocalSheets() => Directory.Exists(MobileSettings.SheetsFolder)
-        ? [.. Directory.GetFiles(MobileSettings.SheetsFolder, "*.todomark").Select(Path.GetFileName).OfType<string>()
+        ? [.. Directory.EnumerateFiles(MobileSettings.SheetsFolder, "*", SearchOption.AllDirectories)
+            .Select(static f => Path.GetRelativePath(MobileSettings.SheetsFolder, f).Replace('\\', '/'))
+            .Where(static r => Devolutions.Todomark.Sync.SyncPaths.IsText(r) && Devolutions.Todomark.Sync.SyncPaths.IsVisible(r))
             .OrderBy(static n => n == DefaultSheet ? 0 : 1).ThenBy(static n => n, StringComparer.CurrentCultureIgnoreCase)]
         : [DefaultSheet];
+
+    // The sheet to show when none is chosen: the first of the folder, so a synced library that has no "tasks.todomark"
+    // does not get the sample written back into it. Only an empty folder starts from the sample.
+    private static string FirstSheet() => LocalSheets().FirstOrDefault() ?? DefaultSheet;
 
     private void FillMenu(MenuFlyout menu)
     {
         List<object> items = [new MenuItem { Header = AppStrings.Menu_Sheets, IsEnabled = false, FontSize = 11, FontWeight = FontWeight.Bold }];
-        string? current = this.sheet?.Store?.Path is { } open ? Path.GetFileName(open) : null;
+        string? current = this.sheet?.Store?.Path is { } open ? Path.GetRelativePath(MobileSettings.SheetsFolder, open).Replace('\\', '/') : null;
         foreach (string name in LocalSheets())
         {
             MenuItem item = new() { Header = LocalTitle(name), ToggleType = MenuItemToggleType.Radio, IsChecked = name == current, Icon = new TodoIcon { Kind = "file" } };
@@ -392,6 +412,8 @@ public sealed partial class MainView : UserControl
             items.Add(this.Item(AppStrings.Menu_DeleteSheet, "close", () => this.AskDelete(current)));
         }
 
+        items.Add(new Separator());
+        this.AddSyncItems(items);
         items.Add(new Separator());
         MenuItem dark = new() { Header = AppStrings.Menu_Theme, ToggleType = MenuItemToggleType.CheckBox, IsChecked = this.ActualThemeVariant != ThemeVariant.Light, Icon = new TodoIcon { Kind = "theme" } };
         dark.Click += (_, _) =>
@@ -556,7 +578,7 @@ public sealed partial class MainView : UserControl
             {
                 string trash = Path.Combine(MobileSettings.Root, "deleted");
                 Directory.CreateDirectory(trash);
-                File.Move(path, Path.Combine(trash, DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + " " + fileName), overwrite: true);
+                File.Move(path, Path.Combine(trash, DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + " " + fileName.Replace('/', ' ')), overwrite: true);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

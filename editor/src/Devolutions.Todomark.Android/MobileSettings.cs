@@ -32,6 +32,19 @@ public sealed class MobileSettings
 
     public string Me { get; set; } = "me";
 
+    // Sync with a GitHub repository: the provider ("github" or empty when off) and its options. The key is not here
+    // (MobileSecrets).
+    public string SyncProvider { get; set; } = string.Empty;
+
+    public Dictionary<string, string> SyncOptions { get; set; } = new(StringComparer.Ordinal);
+
+    public string? SyncDevice { get; set; }
+
+    // The sample sheet as first written (SHA-256), so a first sync can leave it out while it is untouched.
+    public string? SampleHash { get; set; }
+
+    public static string Hash(string text) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
+
     public static MobileSettings Load()
     {
         try
