@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Devolutions.Todomark.Mobile.Resources;
@@ -28,7 +29,7 @@ public sealed class MobileTaskList : UserControl
     private readonly HashSet<string> folded = new(StringComparer.Ordinal);
 
     // Each heading drawn, with where it is: the + adds to the one at the top of the screen.
-    private readonly List<(Control Header, TodoHeading? Section)> headers = [];
+    private readonly List<(Control Header, TodoOutlineEntry? Section)> headers = [];
 
     private MobileSheet? sheet;
 
@@ -56,7 +57,20 @@ public sealed class MobileTaskList : UserControl
         root.Children.Add(chipRow);
         root.Children.Add(this.scroll);
         this.Content = root;
+
+        // The keyboard came up and the list got shorter: the line being typed is brought back into sight, whenever the
+        // resize lands (it can come after the keyboard says it is open).
+        this.scroll.SizeChanged += (_, e) =>
+        {
+            if (this.editingRow is { } row && e.NewSize.Height < e.PreviousSize.Height)
+            {
+                Dispatcher.UIThread.Post(row.BringIntoView, DispatcherPriority.Background);
+            }
+        };
     }
+
+    // The row of the line being typed, while it is.
+    private Control? editingRow;
 
     // A task held or its (i) tapped: the host shows its details.
     public event Action<TodoTask>? DetailsRequested;
@@ -66,6 +80,12 @@ public sealed class MobileTaskList : UserControl
 
     // The editor opened or closed: the host swaps the floating bar for the keyboard's bar.
     public event Action<bool>? EditingChanged;
+
+    // A heading's + tapped: that section becomes where the capture line adds.
+    public event Action<string?>? SectionPicked;
+
+    // The section the capture line adds to, when it is in this sheet: its heading's + shows it.
+    public string? TargetSection { get; set; }
 
     // Only show what matches: "today", "important", "planned", "#tag", or null for everything.
     public string? Filter { get; private set; }
@@ -165,17 +185,31 @@ public sealed class MobileTaskList : UserControl
             return;
         }
 
-        List<(TodoHeading? Section, List<TodoTask> Tasks)> groups = Groups(doc);
+        List<(TodoOutlineEntry? Section, List<TodoTask> Tasks)> groups = Groups(doc);
         bool filtering = this.Filter != null || this.Search.Length > 0;
-        this.chips.Children.Add(MobileUi.Chip(AppStrings.Section_All, true, () => this.scroll.Offset = default));
-        foreach ((TodoHeading? section, _) in groups.Where(static g => g.Section != null))
+        // A filter on (Today from Home, or one picked in the menu) shows first and is turned off with a tap, so a list
+        // showing two lines out of thirty says why.
+        if (this.Filter is { } on)
         {
-            TodoHeading s = section!;
+            string name = on switch
+            {
+                "today" => AppStrings.Filter_Today,
+                "important" => AppStrings.Filter_Important,
+                "planned" => AppStrings.Filter_Planned,
+                _ => on,
+            };
+            this.chips.Children.Add(MobileUi.Chip(name + "  \u2715", true, () => this.SetFilter(null)));
+        }
+
+        this.chips.Children.Add(MobileUi.Chip(AppStrings.Section_All, this.Filter == null, () => this.scroll.Offset = default));
+        foreach ((TodoOutlineEntry? section, _) in groups.Where(static g => g.Section != null))
+        {
+            TodoOutlineEntry s = section!;
             this.chips.Children.Add(MobileUi.Chip(s.Name, false, () => this.ScrollTo(s)));
         }
 
         int shown = 0;
-        foreach ((TodoHeading? section, List<TodoTask> tasks) in groups)
+        foreach ((TodoOutlineEntry? section, List<TodoTask> tasks) in groups)
         {
             List<TodoTask> visible = filtering ? Flatten(tasks).Where(this.Matches).ToList() : tasks;
             if (filtering && visible.Count == 0)
@@ -217,22 +251,33 @@ public sealed class MobileTaskList : UserControl
         }
     }
 
-    // The top-level tasks under each heading, in file order; tasks before the first heading come first.
-    private static List<(TodoHeading? Section, List<TodoTask> Tasks)> Groups(TodoDocument doc)
+    // The top-level tasks under each section, in file order; tasks before the first section come first. Sections are the
+    // sheet's outline, as the desktop's side panel shows it: its headings, and the plain title lines over tasks.
+    private static List<(TodoOutlineEntry? Section, List<TodoTask> Tasks)> Groups(TodoDocument doc)
     {
-        List<(TodoHeading?, List<TodoTask>)> groups = [];
-        List<TodoTask> loose = doc.Tasks.Where(static t => t.Section == null).ToList();
-        if (loose.Count > 0 || doc.Sections.Count == 0)
+        List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
+        List<(TodoOutlineEntry?, List<TodoTask>)> groups = [];
+        List<TodoTask> loose = doc.Tasks.Where(t => outline.Count == 0 || t.Line < outline[0].Line).ToList();
+        if (loose.Count > 0 || outline.Count == 0)
         {
             groups.Add((null, loose));
         }
 
-        foreach (TodoHeading section in doc.Sections)
+        for (int i = 0; i < outline.Count; i++)
         {
-            groups.Add((section, doc.Tasks.Where(t => t.Section == section).ToList()));
+            int from = outline[i].Line;
+            int to = i + 1 < outline.Count ? outline[i + 1].Line : int.MaxValue;
+            groups.Add((outline[i], doc.Tasks.Where(t => t.Line > from && t.Line < to).ToList()));
         }
 
         return groups;
+    }
+
+    // Due by today, or planned for today ("@day=", as the desktop's Today view plans a day): what Home's Today counts.
+    public static bool IsToday(TodoTask task)
+    {
+        DateTime today = DateTime.Today;
+        return !task.IsClosed && ((DueDate(task) is { } due && due <= today) || task.Tags.Any(t => string.Equals(t.Name, "day", StringComparison.OrdinalIgnoreCase) && t.Value == today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
     }
 
     private static IEnumerable<TodoTask> Flatten(IEnumerable<TodoTask> tasks)
@@ -254,12 +299,10 @@ public sealed class MobileTaskList : UserControl
             return false;
         }
 
-        DateTime today = DateTime.Today;
         return this.Filter switch
         {
             null => true,
-            // Due by today, or planned for today ("@day=", as the desktop's Today view plans a day).
-            "today" => !task.IsClosed && ((DueDate(task) is { } due && due <= today) || task.Tags.Any(t => string.Equals(t.Name, "day", StringComparison.OrdinalIgnoreCase) && t.Value == today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))),
+            "today" => IsToday(task),
             "important" => !task.IsClosed && task.Priority > 0,
             "planned" => !task.IsClosed && DueDate(task) != null,
             // A tag or a person, as written in the sheet ("@waiting", "#sam").
@@ -270,7 +313,7 @@ public sealed class MobileTaskList : UserControl
     public static DateTime? DueDate(TodoTask task) =>
         task.Due != null && DateTime.TryParseExact(task.Due.Replace('/', '-'), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime due) ? due : null;
 
-    private void AddHeader(TodoDocument doc, TodoHeading? section, List<TodoTask> tasks, bool isFolded)
+    private void AddHeader(TodoDocument doc, TodoOutlineEntry? section, List<TodoTask> tasks, bool isFolded)
     {
         string name = section?.Name ?? AppStrings.Section_Tasks;
         List<TodoTask> all = Flatten(tasks).ToList();
@@ -289,8 +332,19 @@ public sealed class MobileTaskList : UserControl
         count.Margin = new Thickness(8, 0, 0, 0);
         Grid.SetColumn(count, 2);
         grid.Children.Add(count);
-        Button add = MobileUi.IconButton("plus", string.Format(CultureInfo.CurrentCulture, AppStrings.Section_Add, name), () => this.StartNew(section), 20);
+        Button add = MobileUi.IconButton("plus", string.Format(CultureInfo.CurrentCulture, AppStrings.Section_Add, name), () =>
+        {
+            this.SectionPicked?.Invoke(section?.Name);
+            this.StartNew(section);
+        }, 20);
         ((TodoIcon)add.Content!).Res(TodoIcon.ForegroundProperty, "text-brand");
+        if (section != null && section.Name == this.TargetSection)
+        {
+            // Where the capture line adds: its + sits in a tinted circle, as on Home.
+            add.Res(Button.BackgroundProperty, "accent-brand-100");
+            add.CornerRadius = new CornerRadius(22);
+            Avalonia.Automation.AutomationProperties.SetHelpText(add, AppStrings.Home_Target_Here);
+        }
         Grid.SetColumn(add, 3);
         grid.Children.Add(add);
 
@@ -314,7 +368,16 @@ public sealed class MobileTaskList : UserControl
         this.rows.Children.Add(header);
     }
 
-    private void ScrollTo(TodoHeading section)
+    // Opened from Home at a section: scrolled to its heading, unfolded.
+    public void ShowSection(string name)
+    {
+        if (this.Doc is { } doc && TodoOutline.Build(doc).FirstOrDefault(e => e.Name == name) is { } entry)
+        {
+            this.ScrollTo(entry);
+        }
+    }
+
+    private void ScrollTo(TodoOutlineEntry section)
     {
         // While typing: the line is written first, and the heading found again by its name if that moved it.
         this.CommitEdit();
@@ -357,7 +420,7 @@ public sealed class MobileTaskList : UserControl
 
     private Control TaskRow(TodoTask task, int indent)
     {
-        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("44,*"), MinHeight = 52 };
+        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("44,*,Auto"), MinHeight = 52 };
 
         Border circle = Circle(task);
         Border hit = new() { Child = circle, Width = 44, MinHeight = 44, Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Top };
@@ -385,6 +448,32 @@ public sealed class MobileTaskList : UserControl
         Grid.SetColumn(words, 1);
         grid.Children.Add(words);
 
+        // A photo taken for the line: small at its end, its details on a tap.
+        if (this.ImageOf(task) is { } image)
+        {
+            Border thumb = new()
+            {
+                Width = 44,
+                Height = 44,
+                CornerRadius = new CornerRadius(8),
+                ClipToBounds = true,
+                Margin = new Thickness(8, 4, 0, 4),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new Image { Source = image, Stretch = Stretch.UniformToFill },
+            };
+            thumb.Tapped += (_, e) =>
+            {
+                e.Handled = true;
+                this.CommitEdit();
+                if (this.Current(task) is { } now)
+                {
+                    this.DetailsRequested?.Invoke(now);
+                }
+            };
+            Grid.SetColumn(thumb, 2);
+            grid.Children.Add(thumb);
+        }
+
         // Behind the row, what a swipe does: done on the left as it moves right, tomorrow on the right as it moves left.
         Border doneSide = Behind(AppStrings.Swipe_Done, "check", "accent-success-500", HorizontalAlignment.Left);
         Border laterSide = Behind(AppStrings.Swipe_Tomorrow, "snooze", "accent-warning-500", HorizontalAlignment.Right);
@@ -404,6 +493,49 @@ public sealed class MobileTaskList : UserControl
         this.WireGestures(row, front, doneSide, laterSide, words, task);
         return row;
     }
+
+    // The file of the first image the line links to, when it is there.
+    public string? ImageFile(TodoTask task)
+    {
+        try
+        {
+            return TodoImages.FirstImage(task) is { } target && this.sheet?.Store?.Path is { } sheetPath ? TodoLinks.ResolveFile(target, sheetPath) : null;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // A link to a place the app may not read, or not a path at all: no picture.
+            return null;
+        }
+    }
+
+    // That image, small: decoded once per file and kept while the file is unchanged.
+    private Bitmap? ImageOf(TodoTask task)
+    {
+        if (this.ImageFile(task) is not { } file)
+        {
+            return null;
+        }
+
+        try
+        {
+            DateTime stamp = System.IO.File.GetLastWriteTimeUtc(file);
+            if (Thumbs.TryGetValue(file, out (DateTime Stamp, Bitmap Image) kept) && kept.Stamp == stamp)
+            {
+                return kept.Image;
+            }
+
+            using System.IO.FileStream stream = System.IO.File.OpenRead(file);
+            Bitmap image = Bitmap.DecodeToWidth(stream, 132);
+            Thumbs[file] = (stamp, image);
+            return image;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException || MobilePlatform.IsError(ex))
+        {
+            return null;
+        }
+    }
+
+    private static readonly Dictionary<string, (DateTime Stamp, Bitmap Image)> Thumbs = new(StringComparer.Ordinal);
 
     private static Border Behind(string label, string icon, string brush, HorizontalAlignment side)
     {
@@ -728,6 +860,20 @@ public sealed class MobileTaskList : UserControl
 
     public void ToggleDone(TodoTask task) => this.SetDone(task, !task.IsClosed);
 
+    // The capture line's words, to a section of this sheet by name (the inbox when null): one undo step, as any change
+    // made in the list.
+    public bool AddLine(string? sectionName, string text)
+    {
+        this.CommitEdit();
+        if (this.Doc is not { } doc || text.Trim().Length == 0)
+        {
+            return false;
+        }
+
+        this.Apply(TodoActions.AddTo(doc, sectionName, text, DateTime.Now).Lines);
+        return true;
+    }
+
     private void SetDone(TodoTask task, bool done)
     {
         this.CommitEdit();
@@ -756,7 +902,7 @@ public sealed class MobileTaskList : UserControl
     // ---------- typing in the list ----------
 
     // + in a heading, or the round + with no heading chosen: a new empty row at the end of that section.
-    public void StartNew(TodoHeading? section)
+    public void StartNew(TodoOutlineEntry? section)
     {
         this.CommitEdit();
         if (this.Doc is not { } doc)
@@ -764,10 +910,12 @@ public sealed class MobileTaskList : UserControl
             return;
         }
 
-        // No section picked: the sheet's inbox, as the desktop's quick add does.
-        if (section == null && (TodoSettings.Get(doc, TodoSettings.Inbox).Trim() is { Length: > 0 } set ? set : "Inbox") is { } inbox)
+        // No section picked: the sheet's inbox, or its first open section, as the capture line would add.
+        if (section == null)
         {
-            section = doc.Sections.FirstOrDefault(h => string.Equals(h.Name.Trim(), inbox, StringComparison.OrdinalIgnoreCase));
+            List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
+            string? name = TodoOutline.DefaultAddSection(doc, outline);
+            section = outline.FirstOrDefault(e => e.Name == name);
         }
 
         this.Filter = null;
@@ -788,10 +936,10 @@ public sealed class MobileTaskList : UserControl
     }
 
     // The section whose heading is at the top of the screen, for the round +.
-    public TodoHeading? SectionInView()
+    public TodoOutlineEntry? SectionInView()
     {
-        TodoHeading? best = this.headers.Count > 0 ? this.headers[0].Section : null;
-        foreach ((Control header, TodoHeading? section) in this.headers)
+        TodoOutlineEntry? best = this.headers.Count > 0 ? this.headers[0].Section : null;
+        foreach ((Control header, TodoOutlineEntry? section) in this.headers)
         {
             if (header.TranslatePoint(default, this.rows) is { } at && at.Y <= this.scroll.Offset.Y + 24)
             {
@@ -802,7 +950,7 @@ public sealed class MobileTaskList : UserControl
         return best;
     }
 
-    private int EndOfSection(TodoHeading? section)
+    private int EndOfSection(TodoOutlineEntry? section)
     {
         int index = this.headers.FindIndex(h => h.Section?.Line == section?.Line);
         if (index < 0)
@@ -904,6 +1052,7 @@ public sealed class MobileTaskList : UserControl
     private void FocusEditor(Control row)
     {
         this.EditingChanged?.Invoke(true);
+        this.editingRow = row;
         Dispatcher.UIThread.Post(() =>
         {
             row.BringIntoView();
@@ -939,7 +1088,7 @@ public sealed class MobileTaskList : UserControl
     }
 
     // The section a new task goes into, from the keyboard's bar.
-    public void SetNewSection(TodoHeading? section)
+    public void SetNewSection(TodoOutlineEntry? section)
     {
         if (this.editing is { IsNew: true } open)
         {
@@ -974,7 +1123,7 @@ public sealed class MobileTaskList : UserControl
         string text = (box.Text ?? string.Empty).Trim();
         this.CloseEditor();
         open = this.Relocate(open, doc);
-        TodoHeading? section = open.Section is int s ? doc.Sections.FirstOrDefault(h => h.Line == s) : null;
+        TodoOutlineEntry? section = open.Section is int s ? TodoOutline.Build(doc).FirstOrDefault(h => h.Line == s) : null;
         int? nextAt = null;
         int indent = open.Indent;
         if (open.IsNew)
@@ -996,7 +1145,7 @@ public sealed class MobileTaskList : UserControl
                 this.Apply(lines);
                 if (andNext && nextAt == null)
                 {
-                    this.StartNew(this.Doc?.Sections.FirstOrDefault(h => h.Name == section?.Name));
+                    this.StartNew(this.Doc is { } now && section != null ? TodoOutline.Build(now).FirstOrDefault(h => h.Name == section.Name) : null);
                     return;
                 }
             }
@@ -1051,7 +1200,7 @@ public sealed class MobileTaskList : UserControl
         }
 
         string? At(int line) => line >= 0 && line < doc.Lines.Count ? doc.Lines[line] : null;
-        this.remembered = (open.IsNew ? null : At(open.Line), doc.Sections.FirstOrDefault(h => h.Line == open.Section)?.Name, open.InsertAt > 0 ? At(open.InsertAt - 1) : null);
+        this.remembered = (open.IsNew ? null : At(open.Line), TodoOutline.Build(doc).FirstOrDefault(h => h.Line == open.Section)?.Name, open.InsertAt > 0 ? At(open.InsertAt - 1) : null);
     }
 
     // After a change from elsewhere: the edited line, the line it was typed under and its section, found again by their text.
@@ -1079,7 +1228,7 @@ public sealed class MobileTaskList : UserControl
             return best;
         }
 
-        int? section = this.remembered.Section is { } name ? doc.Sections.FirstOrDefault(h => h.Name == name)?.Line : null;
+        int? section = this.remembered.Section is { } name ? TodoOutline.Build(doc).FirstOrDefault(h => h.Name == name)?.Line : null;
         if (!open.IsNew)
         {
             int line = Find(this.remembered.Line, open.Line);
@@ -1094,6 +1243,7 @@ public sealed class MobileTaskList : UserControl
     {
         bool was = this.editor != null;
         this.editor = null;
+        this.editingRow = null;
         this.editing = null;
         this.menuOpen = false;
         if (was)

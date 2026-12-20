@@ -135,6 +135,9 @@ public sealed partial class MainView : UserControl
             // panel, a filtered view. With nothing left, Android takes the app to the background as usual.
             top.BackRequested += this.OnBackRequested;
             top.AddHandler(KeyDownEvent, this.OnWindowKeyDown, RoutingStrategies.Tunnel);
+            // Each window's own keyboard: Android gives the app a new one when it comes back after Back took it away.
+            this.WatchKeyboard(top);
+
             this.OnAttachedTo(top);
         }
 
@@ -150,6 +153,10 @@ public sealed partial class MainView : UserControl
         {
             top.BackRequested -= this.OnBackRequested;
             top.RemoveHandler(KeyDownEvent, this.OnWindowKeyDown);
+            if (top.InputPane is { } keyboard)
+            {
+                keyboard.StateChanged -= this.OnKeyboardState;
+            }
         }
 
         this.popupKeys?.Dispose();
@@ -196,13 +203,19 @@ public sealed partial class MainView : UserControl
 
             e.Handled = true;
         }
-        else if (this.screen is Screen.Sheets)
+        else if (this.screen == Screen.Home && this.homeEditing)
         {
-            this.SetScreen(Screen.List);
+            this.SetHomeEditing(false);
             e.Handled = true;
         }
-        else if (this.sheet?.View.CloseOverlays() == true)
+        else if (this.screen == Screen.Board && this.sheet?.View.CloseOverlays() == true)
         {
+            e.Handled = true;
+        }
+        else if (this.screen is Screen.List or Screen.Board or Screen.Search)
+        {
+            // A sheet, or the search, goes back to Home; Back on Home leaves the app, as on any first screen.
+            this.SetScreen(Screen.Home);
             e.Handled = true;
         }
     }
@@ -274,7 +287,8 @@ public sealed partial class MainView : UserControl
         {
             Directory.CreateDirectory(MobileSettings.SheetsFolder);
             // The sample only before sync is set up: a synced library is the user's, and would take it to every device.
-            string first = fileName == DefaultSheet && !this.sync.IsSetUp ? TodoSample.Create(DateTime.Now) : "# " + (fileName == DefaultSheet ? AppStrings.Sheet_Default : MobileSheet.TrimExtension(fileName)) + "\n\n";
+            // Otherwise one section to add to: the sheet's name is already its title, so the heading is not that again.
+            string first = fileName == DefaultSheet && !this.sync.IsSetUp ? TodoSample.Create(DateTime.Now) : "# " + AppStrings.Sheet_FirstSection + "\n\n";
             TodoFileStore.WriteTextSafely(path, first);
             if (fileName == DefaultSheet)
             {
@@ -298,6 +312,12 @@ public sealed partial class MainView : UserControl
 
     private partial bool TryOpenLastDocument(string last);
 
+    // A photo from the phone's camera for the capture line, as JPEG at most 1600 pixels across; null when cancelled.
+    private partial Task<byte[]?> TakePhoto();
+
+    // The capture line's focus handlers, set once; the keyboard itself is watched again in each window.
+    private bool bottomWatched;
+
     private partial void OpenPicked(IStorageFile file);
 
     private partial ISheetDocument DocumentOf(IStorageFile file);
@@ -307,6 +327,7 @@ public sealed partial class MainView : UserControl
 
     private void Show(MobileSheet next)
     {
+        bool switching = this.sheet != null;
         if (this.sheet != null)
         {
             this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
@@ -325,6 +346,18 @@ public sealed partial class MainView : UserControl
         next.View.IsCompact = true;
         next.ViewModel.PropertyChanged += this.OnSheetPropertyChanged;
         next.Saved += this.sync.Edited;
+        // Another sheet opened: the capture line follows it, so a line typed while looking at it lands in it. The first
+        // sheet of a launch keeps the place picked before.
+        if (switching && this.settings.AddSheet is { } picked && picked != this.CurrentLocal())
+        {
+            this.settings.AddSheet = null;
+            this.settings.AddSection = null;
+            this.settings.Save();
+        }
+
+        // The capture line's section, marked in the list when it is in this sheet.
+        (string addSheet, string? addSection) = this.AddTarget();
+        this.list.TargetSection = addSheet == this.OpenTarget() ? addSection : null;
         this.list.Attach(next);
         this.SetScreen(this.screen);
         ToolTip.SetTip(this.title, next.Document != null ? AppStrings.Sheet_File_Tip : null);
@@ -399,7 +432,7 @@ public sealed partial class MainView : UserControl
         }
 
         // The list has no status bar: what it says shows in a toast.
-        if (this.screen is Screen.List or Screen.Sheets)
+        if (this.screen is Screen.List or Screen.Home)
         {
             this.ShowToast(text, undo: false);
         }
@@ -425,7 +458,7 @@ public sealed partial class MainView : UserControl
         foreach (string name in LocalSheets())
         {
             MenuItem item = new() { Header = LocalTitle(name), ToggleType = MenuItemToggleType.Radio, IsChecked = name == current, Icon = new TodoIcon { Kind = "file" } };
-            item.Click += (_, _) => this.OpenLocal(name);
+            item.Click += (_, _) => this.OpenSheet(name, null);
             items.Add(item);
         }
 
@@ -445,6 +478,7 @@ public sealed partial class MainView : UserControl
         }
         else if (current != null && current != DefaultSheet)
         {
+            items.Add(this.Item(AppStrings.Menu_RenameSheet, "edit", () => this.AskRename(current)));
             items.Add(this.Item(AppStrings.Menu_DeleteSheet, "close", () => this.AskDelete(current)));
         }
 
@@ -522,7 +556,234 @@ public sealed partial class MainView : UserControl
         }
     }
 
-    private void NewSheet() => this.OpenLocal(NewSheetName(LocalSheets()));
+    // A new sheet is named first, with the next free "Sheet n" offered, then opens in List.
+    private void NewSheet()
+    {
+        string suggested = NewSheetName(LocalSheets());
+        this.AskSheetName(MobileSheet.TrimExtension(suggested), AppStrings.Name_Create, typed =>
+        {
+            (string? name, string? problem) = CheckName(typed, string.Empty, ".todomark", null);
+            if (problem != null)
+            {
+                return problem;
+            }
+
+            this.OpenLocal(name ?? suggested);
+            this.SetScreen(Screen.List);
+            return null;
+        });
+    }
+
+    private void AskRename(string fileName)
+    {
+        string folder = (Path.GetDirectoryName(fileName) ?? string.Empty).Replace('\\', '/');
+        string leaf = Path.GetFileName(fileName);
+        string stem = TodoImages.SheetStem(leaf);
+        string extension = leaf[stem.Length..];
+        this.AskSheetName(stem, AppStrings.Name_Rename, typed =>
+        {
+            (string? name, string? problem) = CheckName(typed, folder, extension, fileName);
+            return problem ?? (name == null || name == fileName ? null : this.RenameSheet(fileName, name));
+        });
+    }
+
+    // A box for a sheet's name. apply gets the words typed and returns what is wrong with them, or null once done.
+    private void AskSheetName(string initial, string action, Func<string, string?> apply)
+    {
+        TextBox box = new() { Text = initial, FontSize = MobileUi.Native(16), Margin = new Thickness(0, 10, 0, 0) };
+        Avalonia.Automation.AutomationProperties.SetName(box, AppStrings.Name_Label);
+        TextBlock problem = new() { IsVisible = false, TextWrapping = TextWrapping.Wrap, FontSize = 13, Margin = new Thickness(0, 8, 0, 0) };
+        problem.Res(TextBlock.ForegroundProperty, "accent-danger-500");
+        Button yes = new() { Content = action, Classes = { "accent" } };
+        Button no = new() { Content = AppStrings.Name_Cancel };
+        void Go()
+        {
+            if (apply(box.Text ?? string.Empty) is { } wrong)
+            {
+                problem.Text = wrong;
+                problem.IsVisible = true;
+            }
+            else
+            {
+                this.CloseOverlay();
+            }
+        }
+
+        yes.Click += (_, _) => Go();
+        no.Click += (_, _) => this.CloseOverlay();
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                Go();
+            }
+        };
+        this.ShowOverlay(
+            new StackPanel { Children = { new TextBlock { Text = AppStrings.Name_Label, FontSize = 15 }, box, problem } },
+            TodoDialogButtons.ActionFirst ? [yes, no] : [no, yes]);
+        Dispatcher.UIThread.Post(() =>
+        {
+            box.Focus();
+            box.SelectAll();
+        });
+    }
+
+    // The name typed, as a path in the sheets folder (in the same folder, with the sheet's extension), or what is wrong
+    // with it. Nothing typed: no name and no problem. A name taken by another sheet is refused, not overwritten; a change
+    // of case of the sheet's own name is not "taken".
+    private static (string? Name, string? Problem) CheckName(string typed, string folder, string extension, string? current)
+    {
+        string name = typed.Trim();
+        if (TodoLinks.Extensions.FirstOrDefault(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase)) is { } given)
+        {
+            name = name[..^given.Length].TrimEnd();
+        }
+
+        if (name.Length == 0)
+        {
+            return (null, null);
+        }
+
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.IndexOfAny(['/', '\\', ':', '*', '?', '"', '<', '>', '|']) >= 0 || name.EndsWith('.') || name.StartsWith('.'))
+        {
+            return (null, AppStrings.Name_Invalid);
+        }
+
+        string path = (folder.Length > 0 ? folder + "/" : string.Empty) + name + extension;
+        if (LocalSheets().Any(s => string.Equals(s, path, StringComparison.OrdinalIgnoreCase) && !string.Equals(s, current, StringComparison.OrdinalIgnoreCase)))
+        {
+            return (null, string.Format(CultureInfo.CurrentCulture, AppStrings.Name_Taken, name));
+        }
+
+        return (path, null);
+    }
+
+    // Moves the open sheet to its new name, with its photos folder (name.assets) and its own links to them, and keeps what
+    // this phone remembers of it (tile, order, quick add, last sheet). Returns what went wrong, or null.
+    private string? RenameSheet(string from, string to)
+    {
+        string path = Path.Combine(MobileSettings.SheetsFolder, from);
+        string target = Path.Combine(MobileSettings.SheetsFolder, to);
+        bool open = from == this.CurrentLocal();
+        bool moved = false;
+        try
+        {
+            if (open && this.sheet != null)
+            {
+                this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
+                this.sheet.Saved -= this.sync.Edited;
+                this.sheet.SaveNow();
+                this.sheet.Dispose();
+                this.sheet = null;
+            }
+
+            MoveCaseSafe(path, target, File.Move);
+            moved = true;
+            List<(string Old, string New)> moves = [(path, target)];
+            string folder = Path.GetDirectoryName(path)!;
+            string assets = Path.Combine(folder, TodoImages.SheetStem(Path.GetFileName(path)) + ".assets");
+            string assetsTarget = Path.Combine(Path.GetDirectoryName(target)!, TodoImages.SheetStem(Path.GetFileName(target)) + ".assets");
+            if (Directory.Exists(assets) && (string.Equals(assets, assetsTarget, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(assetsTarget)))
+            {
+                MoveCaseSafe(assets, assetsTarget, Directory.Move);
+                moves.Add((assets, assetsTarget));
+            }
+
+            string text = File.ReadAllText(target);
+            string rewritten = TodoLinkRewriter.Rewrite(text, path, target, moves);
+            if (rewritten != text)
+            {
+                TodoFileStore.WriteTextSafely(target, rewritten);
+            }
+
+            this.Rekey(from, to);
+            this.sync.Edited();
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            App.Log(ex);
+            return ex.Message;
+        }
+        finally
+        {
+            if (open && this.sheet == null)
+            {
+                this.OpenLocal(moved ? to : from);
+                if (moved)
+                {
+                    this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Renamed, MobileSheet.TrimExtension(Path.GetFileName(to))));
+                }
+            }
+
+            this.RefreshHome();
+        }
+    }
+
+    // A change of case alone goes through another name: on a file system that ignores case there is nothing to move.
+    private static void MoveCaseSafe(string from, string to, Action<string, string> move)
+    {
+        if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
+        {
+            string through = from + ".renaming";
+            move(from, through);
+            move(through, to);
+        }
+        else
+        {
+            move(from, to);
+        }
+    }
+
+    // What this phone keeps by a sheet's path follows it to its new one.
+    // A deleted sheet's size, section order and place on Home, so a new sheet given its name starts fresh.
+    private void Forget(string fileName)
+    {
+        MobileSettings s = this.settings;
+        s.TileSizes.Remove(fileName);
+        s.SectionOrder.Remove(fileName);
+        s.SheetOrder.Remove(fileName);
+        if (s.AddSheet == fileName)
+        {
+            s.AddSheet = null;
+            s.AddSection = null;
+        }
+
+        s.Save();
+    }
+
+    private void Rekey(string from, string to)
+    {
+        MobileSettings s = this.settings;
+        if (s.LastSheet == from)
+        {
+            s.LastSheet = to;
+        }
+
+        if (s.AddSheet == from)
+        {
+            s.AddSheet = to;
+        }
+
+        if (s.TileSizes.Remove(from, out string? size))
+        {
+            s.TileSizes[to] = size;
+        }
+
+        if (s.SectionOrder.Remove(from, out List<string>? order))
+        {
+            s.SectionOrder[to] = order;
+        }
+
+        int at = s.SheetOrder.IndexOf(from);
+        if (at >= 0)
+        {
+            s.SheetOrder[at] = to;
+        }
+
+        s.Save();
+    }
 
     private static readonly FilePickerFileType SheetFiles = new(AppStrings.Picker_Filter)
     {
@@ -630,23 +891,49 @@ public sealed partial class MainView : UserControl
         yes.Click += (_, _) =>
         {
             this.CloseOverlay();
-            this.sheet?.Dispose();
-            this.sheet = null;
+
+            // Saved before it moves, so what was typed last goes with it.
+            this.sheet?.SaveNow();
 
             // Into the backups folder rather than gone: the desktop app's backups keep earlier versions the same way.
+            // Its photos go with it, so the folder beside it is not left behind.
             string path = Path.Combine(MobileSettings.SheetsFolder, fileName);
+            string assets = Path.Combine(Path.GetDirectoryName(path)!, TodoImages.SheetStem(Path.GetFileName(path)) + ".assets");
+            string? failed = null;
             try
             {
                 string trash = Path.Combine(MobileSettings.Root, "deleted");
                 Directory.CreateDirectory(trash);
-                File.Move(path, Path.Combine(trash, DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + " " + fileName.Replace('/', ' ')), overwrite: true);
+                string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + " ";
+                File.Move(path, Path.Combine(trash, stamp + fileName.Replace('/', ' ')), overwrite: true);
+                if (Directory.Exists(assets))
+                {
+                    string kept = Path.Combine(trash, stamp + Path.GetFileName(assets));
+                    if (Directory.Exists(kept))
+                    {
+                        Directory.Delete(kept, recursive: true);
+                    }
+
+                    Directory.Move(assets, kept);
+                }
+
                 this.sync.Edited();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 App.Log(ex);
+                failed = ex.Message;
             }
 
+            if (File.Exists(path))
+            {
+                this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_DeleteFailed, failed ?? fileName));
+                return;
+            }
+
+            this.sheet?.Dispose();
+            this.sheet = null;
+            this.Forget(fileName);
             this.OpenLocal(DefaultSheet);
             this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Deleted, MobileSheet.TrimExtension(fileName)));
         };

@@ -76,6 +76,8 @@ public static class WorkspaceStrings
 
     public static string Column_AddCard_Placeholder => Get("Column_AddCard_Placeholder");
 
+    public static string Column_AddCard_PlaceholderTouch => Get("Column_AddCard_PlaceholderTouch");
+
     public static string Board_Sections_All => Get("Board_Sections_All");
 
     public static string Board_Sections_Some => Get("Board_Sections_Some");

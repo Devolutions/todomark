@@ -17,6 +17,8 @@
     <true/>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.productivity</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Take a photo to add it to a line of your list.</string>
     <key>NSHumanReadableCopyright</key>
     <string>Copyright © Devolutions Inc.</string>
     <key>UIDeviceFamily</key>

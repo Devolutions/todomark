@@ -12,9 +12,18 @@
   <data name="Menu_Import" xml:space="preserve"><value>Aus einer anderen App importieren…</value></data>
   <data name="Menu_CloseFile" xml:space="preserve"><value>Diese Datei schließen</value></data>
   <data name="Menu_DeleteSheet" xml:space="preserve"><value>Dieses Blatt löschen…</value></data>
+  <data name="Menu_RenameSheet" xml:space="preserve"><value>Dieses Blatt umbenennen…</value></data>
+  <data name="Name_Label" xml:space="preserve"><value>Name des Blatts</value></data>
+  <data name="Name_Create" xml:space="preserve"><value>Erstellen</value></data>
+  <data name="Name_Rename" xml:space="preserve"><value>Umbenennen</value></data>
+  <data name="Name_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Name_Invalid" xml:space="preserve"><value>Ein Name darf / \ : * ? &quot; &lt; &gt; | nicht enthalten und nicht mit einem Punkt oder Leerzeichen enden.</value></data>
+  <data name="Name_Taken" xml:space="preserve"><value>Es gibt bereits ein Blatt namens {0}.</value></data>
+  <data name="Status_Renamed" xml:space="preserve"><value>Umbenannt in {0}</value></data>
   <data name="Menu_Theme" xml:space="preserve"><value>Dunkles Design</value></data>
   <data name="Menu_About" xml:space="preserve"><value>Über Todomark</value></data>
   <data name="Sheet_Default" xml:space="preserve"><value>Meine Aufgaben</value></data>
+  <data name="Sheet_FirstSection" xml:space="preserve"><value>Zu erledigen</value></data>
   <data name="Sheet_NewName" xml:space="preserve"><value>Blatt {0}</value></data>
   <data name="Sheet_File_Tip" xml:space="preserve"><value>Eine Datei aus einer anderen App: Änderungen werden dorthin gespeichert</value></data>
   <data name="Status_Opened" xml:space="preserve"><value>{0} geöffnet</value></data>
@@ -25,6 +34,7 @@
   <data name="Status_Imported" xml:space="preserve"><value>{0} in ein neues Blatt importiert</value></data>
   <data name="Status_ImportUnknown" xml:space="preserve"><value>Es ist nicht erkennbar, aus welcher App {0} stammt</value></data>
   <data name="Status_Deleted" xml:space="preserve"><value>{0} gelöscht</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Nicht gelöscht: {0}</value></data>
   <data name="Status_ChangedOutside" xml:space="preserve"><value>{0} wurde in einer anderen App geändert: neu geladen</value></data>
   <data name="Delete_Question" xml:space="preserve"><value>{0} löschen? Seine Aufgaben gehen verloren.</value></data>
   <data name="Delete_Yes" xml:space="preserve"><value>Löschen</value></data>
@@ -73,10 +83,34 @@
   <data name="Sync_Status_Error" xml:space="preserve"><value>Synchronisierung gestoppt: {0}</value></data>
   <data name="Sync_Status_Conflicts" xml:space="preserve"><value>Einige Zeilen wurden auf zwei Geräten geändert: Suchen Sie nach @conflict.</value></data>
   <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} verschlüsselte Liste(n) brauchen die Passphrase.</value></data>
-  <data name="Tab_Sheets" xml:space="preserve"><value>Blätter</value></data>
+  <data name="Tab_Home" xml:space="preserve"><value>Start</value></data>
+  <data name="Tab_Search" xml:space="preserve"><value>Suche</value></data>
+  <data name="Home_Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="Home_Done" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Home_Left" xml:space="preserve"><value>{0} offen</value></data>
+  <data name="Home_DoneCount" xml:space="preserve"><value>{0} erledigt</value></data>
+  <data name="Home_Expand" xml:space="preserve"><value>Aufklappen</value></data>
+  <data name="Home_Collapse" xml:space="preserve"><value>Zuklappen</value></data>
+  <data name="Home_Size_Pill" xml:space="preserve"><value>Klein</value></data>
+  <data name="Home_Size_Compact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="Home_Size_Large" xml:space="preserve"><value>Groß</value></data>
+  <data name="Home_Drag" xml:space="preserve"><value>{0} ziehen, um die Reihenfolge zu ändern</value></data>
+  <data name="Home_Today" xml:space="preserve"><value>Heute · {0}</value></data>
+  <data name="Home_Target" xml:space="preserve"><value>Schnell hinzufügen zu {0}</value></data>
+  <data name="Home_Target_Pick" xml:space="preserve"><value>Schnell hinzufügen landet in</value></data>
+  <data name="Home_Target_Default" xml:space="preserve"><value>Standard des Blatts</value></data>
+  <data name="Home_Target_Here" xml:space="preserve"><value>Schnell hinzufügen landet hier</value></data>
+  <data name="Capture_Placeholder" xml:space="preserve"><value>Ein Foto oder ein paar Worte…</value></data>
+  <data name="Capture_PhotoPlaceholder" xml:space="preserve"><value>Foto aufgenommen · ein paar Worte…</value></data>
+  <data name="Capture_Photo" xml:space="preserve"><value>Foto aufnehmen</value></data>
+  <data name="Capture_PhotoTaken" xml:space="preserve"><value>Foto aufgenommen: tippen für ein neues</value></data>
+  <data name="Capture_Add" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="Capture_PhotoFailed" xml:space="preserve"><value>Das Foto konnte nicht aufgenommen werden: {0}</value></data>
+  <data name="Toast_Added" xml:space="preserve"><value>Zu {0} hinzugefügt</value></data>
+  <data name="SearchAll_Placeholder" xml:space="preserve"><value>Alle Blätter durchsuchen…</value></data>
+  <data name="SearchAll_Hint" xml:space="preserve"><value>Tippen, um alle Blätter zu durchsuchen.</value></data>
   <data name="Tab_List" xml:space="preserve"><value>Liste</value></data>
   <data name="Tab_Board" xml:space="preserve"><value>Board</value></data>
-  <data name="Add_Tip" xml:space="preserve"><value>Aufgabe hinzufügen</value></data>
   <data name="More_Tip" xml:space="preserve"><value>Mehr</value></data>
   <data name="Section_All" xml:space="preserve"><value>Alle</value></data>
   <data name="Section_Count" xml:space="preserve"><value>{0} von {1} erledigt</value></data>
@@ -127,10 +161,6 @@
   <data name="Sheets_Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Sheets_Sync" xml:space="preserve"><value>Synchronisierung</value></data>
   <data name="Sheets_More" xml:space="preserve"><value>Mehr</value></data>
-  <data name="Sheets_Local" xml:space="preserve"><value>Nur auf diesem Telefon</value></data>
-  <data name="Sheets_Synced" xml:space="preserve"><value>Synchronisiert</value></data>
-  <data name="Sheets_OpenCount" xml:space="preserve"><value>{0} offen</value></data>
-  <data name="Sheets_Pending" xml:space="preserve"><value>Änderungen zum Synchronisieren</value></data>
   <data name="Empty_Section" xml:space="preserve"><value>Noch nichts hier</value></data>
   <data name="Empty_Filter" xml:space="preserve"><value>Keine passende Aufgabe</value></data>
 </root>

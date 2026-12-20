@@ -357,6 +357,14 @@ public static partial class TodoActions
         return AddToSection(doc, null, body, titles: true).Lines;
     }
 
+    // A line typed on the phone's capture line, to a section by name: a heading or a plain title line, the inbox when
+    // null. A name the sheet does not have becomes a new heading at its end. Line is the new task's index.
+    public static (List<string> Lines, int Line) AddTo(TodoDocument doc, string? sectionName, string text, DateTime now)
+    {
+        string body = (TodoSettings.IsOn(doc, TodoSettings.TypedDates) ? TodoPlanning.WithTypedDate(text.Trim(), now) : null) ?? text.Trim();
+        return AddToSection(doc, sectionName, body, titles: true);
+    }
+
     // A plain title line ("Groceries" over its tasks, no #): after its last line, before the blank that ends it.
     private static int TitleInsertPoint(TodoDocument doc, List<TodoOutlineEntry> outline, int titleLine)
     {

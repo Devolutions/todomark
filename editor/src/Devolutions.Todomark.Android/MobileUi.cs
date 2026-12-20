@@ -15,9 +15,15 @@ internal static class MobileUi
 {
     public static bool IsApple => OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst();
 
-    // Room the floating bar takes over the content, so the last row can scroll clear of it.
-    // Room left under a scrolling page for the bottom bar: the floating capsule on iOS, the navigation bar and its add button on Android.
-    public static double BarRoom => IsApple ? 112 : 168;
+    // Room left under a scrolling page for what sits over its end: the capture line, and the floating capsule on iOS or the
+    // navigation bar on Android, so the last row can scroll clear of them.
+    public static double BarRoom => IsApple ? 220 : 210;
+
+    // What the board leaves at the bottom for the capture line and the bar of screens, which it does not scroll under.
+    public static double BoardRoom => IsApple ? 200 : 186;
+
+    // The same with the capture line and the screens side by side (a phone on its side).
+    public static double BoardRoomWide => IsApple ? 120 : 112;
 
     public static T Res<T>(this T control, AvaloniaProperty property, string key)
         where T : AvaloniaObject

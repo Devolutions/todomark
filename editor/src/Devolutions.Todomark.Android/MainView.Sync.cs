@@ -27,10 +27,7 @@ public sealed partial class MainView
     private void OnSyncStatus()
     {
         this.UpdateSyncLine();
-        if (this.screen == Screen.Sheets)
-        {
-            this.sheetHost.Content = this.SheetsPage();
-        }
+        this.RefreshHome();
 
         if (this.sheet?.Store is { } store)
         {

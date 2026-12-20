@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
     <!-- No permissions: sheets live in the app's own storage, and files elsewhere come through the system's picker or an
-         "Open with", which grant access to that one file. -->
+         "Open with", which grant access to that one file. A photo is taken by the phone's camera app, into a file this
+         app lends it through the provider below. -->
     <application android:label="Todomark" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
-                 android:allowBackup="true" android:supportsRtl="true" />
+                 android:allowBackup="true" android:supportsRtl="true">
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="com.devolutions.todomark.files"
+                  android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+    </application>
 </manifest>

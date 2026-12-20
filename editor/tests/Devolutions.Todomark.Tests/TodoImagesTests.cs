@@ -102,4 +102,23 @@ public class TodoImagesTests
         Assert.EndsWith("paste-2026-12-14-2130-2.png", path);
         Assert.Equal("[[work.assets/paste-2026-12-14-2130-2.png]]", link);
     }
+
+    [Fact]
+    public void APhotoTakenOnAPhoneIsAJpegNamedPhoto()
+    {
+        (string path, string link) = TodoImages.PastePath(TodoParser.Parse("[ ] a"), Sheet, Now, static p => p.EndsWith("photo-2026-12-14-2130.jpg", System.StringComparison.Ordinal), "photo", ".jpg");
+
+        Assert.EndsWith("photo-2026-12-14-2130-2.jpg", path);
+        Assert.Equal("[[work.assets/photo-2026-12-14-2130-2.jpg]]", link);
+    }
+
+    [Fact]
+    public void ThePhotoOfALineIsKeptApartFromItsWords()
+    {
+        TodoTask task = TodoParser.Parse("[ ] Green house [[work.assets/photo-2026-12-14-2130.jpg]] @due=2026-12-20\n[ ] See [[a.png|the login screen]]").Tasks[0];
+
+        Assert.Equal(["[[work.assets/photo-2026-12-14-2130.jpg]]"], TaskRowText.ImageLinks(task));
+        Assert.Equal("Green house @due=2026-12-20", TaskRowText.WithoutImageLinks(task, task.Text));
+        Assert.Empty(TaskRowText.ImageLinks(TodoParser.Parse("[ ] See [[a.png|the login screen]]").Tasks[0]));
+    }
 }

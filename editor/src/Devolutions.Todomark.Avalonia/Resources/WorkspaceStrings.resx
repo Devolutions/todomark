@@ -38,6 +38,7 @@
   <data name="Column_AddCard" xml:space="preserve"><value>Add a card</value></data>
   <data name="Column_AddCard_Tip" xml:space="preserve"><value>Add a task with this column's status, in this lane</value></data>
   <data name="Column_AddCard_Placeholder" xml:space="preserve"><value>Enter a title · Enter adds it, Esc closes</value></data>
+  <data name="Column_AddCard_PlaceholderTouch" xml:space="preserve"><value>Card title</value></data>
   <data name="Board_Sections_All" xml:space="preserve"><value>All sections</value></data>
   <data name="Board_Sections_Some" xml:space="preserve"><value>{0} of {1} sections</value></data>
   <data name="Board_Sections_Tip" xml:space="preserve"><value>Choose the sections the board shows</value></data>
