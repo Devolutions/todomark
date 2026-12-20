@@ -9,6 +9,23 @@ public static class TaskRowText
 {
     public static string Title(TodoTask task) => WithoutImagePaths(task, TitleWithWords(task));
 
+    // The image links of a line that say only where the file is ([[work.assets/photo.jpg]]), as written.
+    public static IReadOnlyList<string> ImageLinks(TodoTask task) => task.Markers
+        .Where(static m => m.Type == TodoMarkerType.SheetLink && m.Value != null && TodoLinks.Parse(m.Value) is { Label: null } link && TodoImages.ImageTarget(link) != null)
+        .Select(static m => m.Raw)
+        .ToList();
+
+    // The line's text with those links taken out, for editing the words around a photo without touching the photo.
+    public static string WithoutImageLinks(TodoTask task, string text)
+    {
+        foreach (string raw in ImageLinks(task))
+        {
+            text = text.Replace(raw, string.Empty, System.StringComparison.Ordinal);
+        }
+
+        return string.Join(' ', text.Split(' ', System.StringSplitOptions.RemoveEmptyEntries));
+    }
+
     // An image link without its own | text says only where the file is: rows and cards show it as a pill, not in the title.
     private static string WithoutImagePaths(TodoTask task, string title)
     {

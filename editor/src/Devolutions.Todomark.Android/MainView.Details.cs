@@ -15,8 +15,7 @@ using Devolutions.Todomark.Mobile.Resources;
 using Devolutions.Todomark.Views;
 
 // A task's details, in a sheet from the bottom: everything about it as plain rows, each saved into its line as it
-// changes. And the sheets screen: every sheet with its sync state, the file actions, sync and settings, instead of a
-// hamburger menu.
+// changes.
 public sealed partial class MainView
 {
     private void ShowDetails(TodoTask task, bool focusNote = false)
@@ -83,13 +82,24 @@ public sealed partial class MainView
         circleHit.Tapped += (_, _) => Toggle();
         MobileTaskList.AsCheckBox(circleHit, t, Toggle);
         head.Children.Add(circleHit);
-        TextBox titleBox = new() { Text = t.Text, FontSize = 19, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, AcceptsReturn = false, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0, 4) };
+        // A photo's link stays out of the box and is put back on save: the words are edited, the photo is kept.
+        IReadOnlyList<string> photos = TaskRowText.ImageLinks(t);
+        string shown = TaskRowText.WithoutImageLinks(t, t.Text);
+        TextBox titleBox = new() { Text = shown, FontSize = 19, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap, AcceptsReturn = false, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0, 4) };
         titleBox.Flat();
         void SaveTitle()
         {
-            string text = (titleBox.Text ?? string.Empty).Trim();
+            if ((titleBox.Text ?? string.Empty).Trim() == shown)
+            {
+                // Untouched: the line stays as written, its photo link where it was.
+                return;
+            }
+
+            string typed = (titleBox.Text ?? string.Empty).Trim();
+            string text = string.Join(' ', new[] { typed }.Concat(photos).Where(static s => s.Length > 0));
             if (text.Length > 0 && this.sheet?.ViewModel.Document is { } now && Find(now) is { } current && current.Text != text)
             {
+                shown = typed;
                 line = current.Line;
                 this.list.Apply(SetText(now, current, text));
                 if (this.sheet?.ViewModel.Document is { } saved && line < saved.Lines.Count)
@@ -112,6 +122,28 @@ public sealed partial class MainView
         Grid.SetColumn(titleBox, 1);
         head.Children.Add(titleBox);
         body.Children.Add(head);
+
+        // A photo taken for the line, large enough to read what it shows.
+        if (this.list.ImageFile(t) is { } photoFile)
+        {
+            try
+            {
+                using FileStream stream = File.OpenRead(photoFile);
+                Avalonia.Media.Imaging.Bitmap photo = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream, 1080);
+                body.Children.Add(new Border
+                {
+                    CornerRadius = new CornerRadius(12),
+                    ClipToBounds = true,
+                    Margin = new Thickness(0, 8, 0, 8),
+                    MaxHeight = 320,
+                    Child = new Image { Source = photo, Stretch = Stretch.Uniform },
+                });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException || MobilePlatform.IsError(ex))
+            {
+                App.Log(ex);
+            }
+        }
 
         // Status: every status the sheet knows, as chips.
         WrapPanel statuses = new() { Margin = new Thickness(0, 12, 0, 4) };
@@ -161,18 +193,21 @@ public sealed partial class MainView
             body.Children.Add(Field(AppStrings.Details_Tags, tags));
         }
 
-        // Section: move it to another one.
-        if (doc.Sections.Count > 0)
+        // Section: move it to another one. Sections as the list shows them: headings, and the title lines over tasks.
+        List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
+        if (outline.Count > 0)
         {
             body.Children.Add(MobileUi.SectionLabel(AppStrings.Details_Section));
             WrapPanel sections = new();
-            foreach (TodoHeading section in doc.Sections)
+            int? Within(TodoDocument d, TodoTask x) => TodoOutline.Build(d).LastOrDefault(e => e.Line < x.Line)?.Line;
+            int? mine = Within(doc, t);
+            foreach (TodoOutlineEntry section in outline)
             {
                 int target = section.Line;
                 string name = section.Name;
-                Button chip = MobileUi.Chip(name, t.Section?.Line == section.Line, () =>
+                Button chip = MobileUi.Chip(name, mine == section.Line, () =>
                 {
-                    if (this.sheet?.ViewModel.Document is { } now && Find(now) is { } current && current.Section?.Line != target)
+                    if (this.sheet?.ViewModel.Document is { } now && Find(now) is { } current && Within(now, current) != target)
                     {
                         (List<string> lines, _) = TodoEdits.MoveToSection(now, current.Line, current.End, target, null);
                         this.list.Apply(lines);
@@ -263,116 +298,5 @@ public sealed partial class MainView
         Grid.SetColumn(right, 1);
         row.Children.Add(right);
         return new Border { Child = row, BorderThickness = new Thickness(0, 0, 0, 1) }.Res(Border.BorderBrushProperty, "border-200");
-    }
-
-    // ---------- the sheets screen ----------
-
-    private Control SheetsPage()
-    {
-        StackPanel body = new() { Margin = new Thickness(16, 0, 16, MobileUi.BarRoom) };
-        string? current = this.sheet?.Store?.Path is { } open ? Path.GetRelativePath(MobileSettings.SheetsFolder, open).Replace('\\', '/') : null;
-        string[] colors = ["accent-brand-500", "accent-purple-500", "accent-success-500", "accent-warning-500", "accent-danger-500"];
-        int i = 0;
-        foreach (string name in LocalSheets())
-        {
-            string title = LocalTitle(name);
-            int openCount = 0;
-            try
-            {
-                string path = Path.Combine(MobileSettings.SheetsFolder, name);
-                if (File.Exists(path) && new FileInfo(path).Length < 2_000_000)
-                {
-                    openCount = TodoParser.Parse(File.ReadAllText(path)).AllTasks().Count(static t => !t.IsClosed);
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-            }
-
-            string state = this.sync.IsSetUp ? (this.sync.IsSynced ? AppStrings.Sheets_Synced : AppStrings.Sheets_Pending) : AppStrings.Sheets_Local;
-            body.Children.Add(this.SheetRow(title, string.Format(CultureInfo.CurrentCulture, AppStrings.Sheets_OpenCount, openCount) + " · " + state, colors[i++ % colors.Length], name == current, () =>
-            {
-                this.OpenLocal(name);
-                this.SetScreen(Screen.List);
-            }));
-        }
-
-        if (this.sheet?.Document is { } document)
-        {
-            body.Children.Add(this.SheetRow(MobileSheet.TrimExtension(document.Name), document.CanWrite ? AppStrings.Sheet_File_Tip : AppStrings.Status_ReadOnly.Replace("{0}", document.Name, StringComparison.Ordinal), "text-200", true, () => this.SetScreen(Screen.List)));
-        }
-
-        body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_Add));
-        body.Children.Add(MobileUi.ListRow("new", AppStrings.Menu_NewSheet, null, () =>
-        {
-            this.NewSheet();
-            this.SetScreen(Screen.List);
-        }));
-        body.Children.Add(MobileUi.ListRow("open", AppStrings.Menu_OpenFile, null, () => _ = this.PickAndOpen()));
-        body.Children.Add(MobileUi.ListRow("import", AppStrings.Menu_Import, null, () => _ = this.PickAndImport()));
-        body.Children.Add(MobileUi.ListRow("save", AppStrings.Menu_SaveCopy, null, () => _ = this.SaveCopy()));
-
-        body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_Sync));
-        if (!this.sync.IsOn)
-        {
-            body.Children.Add(MobileUi.ListRow("reopen", AppStrings.Sync_Menu_Setup, null, this.ShowSyncSetup));
-        }
-        else
-        {
-            body.Children.Add(MobileUi.ListRow("reopen", "GitHub · " + this.sync.Where, null, this.sync.SyncNow));
-            TextBlock status = MobileUi.Text(this.sync.StatusText, 13, "text-200");
-            status.Margin = new Thickness(38, 6, 0, 8);
-            body.Children.Add(status);
-            if (this.sync.NeedsRemovalConfirm)
-            {
-                body.Children.Add(MobileUi.ListRow("warning", AppStrings.Sync_Menu_ConfirmRemovals, null, this.sync.ConfirmRemovals));
-            }
-
-            body.Children.Add(MobileUi.ListRow("reopen", AppStrings.Sync_Menu_Now, null, this.sync.SyncNow));
-            body.Children.Add(MobileUi.ListRow("close", AppStrings.Sync_Menu_Off, null, this.AskSyncOff));
-        }
-
-        body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_More));
-        body.Children.Add(MobileUi.ListRow("theme", AppStrings.Menu_Theme, null, this.ToggleTheme));
-        body.Children.Add(MobileUi.ListRow("help", AppStrings.Menu_About, null, this.ShowAbout));
-
-        // Pull down to sync, as on the list screens of both platforms.
-        RefreshContainer refresh = new() { Content = new ScrollViewer { Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } };
-        refresh.RefreshRequested += (_, e) =>
-        {
-            Avalonia.Controls.RefreshCompletionDeferral deferral = e.GetDeferral();
-            this.sync.SyncNow();
-            DispatcherTimer.RunOnce(deferral.Complete, TimeSpan.FromSeconds(1));
-        };
-        return refresh;
-    }
-
-    private Button SheetRow(string title, string subtitle, string color, bool isCurrent, Action click)
-    {
-        Border swatch = new()
-        {
-            Width = 32,
-            Height = 32,
-            CornerRadius = new CornerRadius(8),
-            Margin = new Thickness(0, 0, 14, 0),
-            Child = new TextBlock { Text = title.Length > 0 ? char.ToUpper(title[0], CultureInfo.CurrentCulture).ToString() : "?", Foreground = Brushes.White, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        };
-        swatch.Res(Border.BackgroundProperty, color);
-        StackPanel words = new() { VerticalAlignment = VerticalAlignment.Center, Children = { MobileUi.Text(title, 16, "text-400", isCurrent ? FontWeight.SemiBold : FontWeight.Normal), MobileUi.Text(subtitle, 12.5, "text-200") } };
-        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), MinHeight = 60 };
-        grid.Children.Add(swatch);
-        Grid.SetColumn(words, 1);
-        grid.Children.Add(words);
-        if (isCurrent)
-        {
-            TodoIcon check = MobileUi.Icon("check", 20, "text-brand");
-            Grid.SetColumn(check, 2);
-            grid.Children.Add(check);
-        }
-
-        Button row = new() { Classes = { "ghost" }, Content = grid, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(4, 2), CornerRadius = new CornerRadius(0), BorderThickness = new Thickness(0, 0, 0, 1) };
-        row.Res(Button.BorderBrushProperty, "border-200");
-        row.Click += (_, _) => click();
-        return row;
     }
 }

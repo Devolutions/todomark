@@ -51,6 +51,41 @@ public static class TodoOutline
         return entries;
     }
 
+    // The section a line goes to when none is picked, as the phone's capture line names it: the sheet's inbox when one of
+    // its sections has that name, or when the sheet or the app sets one (adding then makes it, as quick add does); else
+    // its first section other than the one finished tasks move to. Null for a sheet without sections: lines go at its top.
+    public static string? DefaultAddSection(TodoDocument doc, IReadOnlyList<TodoOutlineEntry> outline)
+    {
+        string inbox = TodoSettings.Get(doc, TodoSettings.Inbox).Trim();
+        foreach (TodoOutlineEntry entry in outline)
+        {
+            if (string.Equals(entry.Name.Trim(), inbox, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return entry.Name;
+            }
+        }
+
+        bool set = (TodoSettings.Read(doc.Header).TryGetValue(TodoSettings.Inbox, out string? value) && IsChosen(value))
+            || (TodoSettings.AppDefaults.TryGetValue(TodoSettings.Inbox, out string? app) && IsChosen(app));
+        if (set)
+        {
+            return inbox;
+        }
+
+        string done = TodoActions.DoneSectionName(doc);
+        foreach (TodoOutlineEntry entry in outline)
+        {
+            if (!string.Equals(entry.Name.Trim(), done, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return entry.Name;
+            }
+        }
+
+        return null;
+
+        static bool IsChosen(string? value) => value != null && value.Trim().Length > 0 && !value.Trim().Equals("default", System.StringComparison.OrdinalIgnoreCase);
+    }
+
     // A title names a section when it stands apart: first in the file, or after a blank line or a heading. A line wedged
     // between tasks, or one that starts like a box ("[j] …", "[X]--"), is a mistyped task, not a section.
     private static bool IsSectionTitle(TodoDocument doc, int line)

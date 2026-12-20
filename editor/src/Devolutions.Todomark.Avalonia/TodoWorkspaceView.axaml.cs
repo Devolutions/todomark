@@ -774,6 +774,12 @@ public partial class TodoWorkspaceView : UserControl
             return;
         }
 
+        // A phone has no Esc and its keyboard names its own Enter: the hint is the title alone.
+        if (this.IsCompact)
+        {
+            box.PlaceholderText = WorkspaceStrings.Column_AddCard_PlaceholderTouch;
+        }
+
         if (box.IsVisible)
         {
             Dispatcher.UIThread.Post(() => box.Focus());

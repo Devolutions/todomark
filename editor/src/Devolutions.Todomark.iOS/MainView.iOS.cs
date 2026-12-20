@@ -3,6 +3,8 @@ namespace Devolutions.Todomark.Mobile;
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Platform.Storage;
@@ -66,6 +68,7 @@ public sealed partial class MainView
             if (OwnSheetName(file) is { } own)
             {
                 this.OpenLocal(own);
+                this.SetScreen(Screen.List);
                 return;
             }
 
@@ -79,6 +82,12 @@ public sealed partial class MainView
             this.Show(MobileSheet.OpenDocument(document, this.settings.Me));
             this.settings.LastSheet = document.Uri ?? this.settings.LastSheet;
             this.settings.Save();
+
+            // Picked or opened from another app: shown. Found again at the start, by its bookmark: Home stays first.
+            if (bookmark == null)
+            {
+                this.SetScreen(Screen.List);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException || MobilePlatform.IsError(ex))
         {
@@ -132,9 +141,9 @@ public sealed partial class MainView
             this.Content = new InputPaneAwareDecorator { Behavior = InputPaneAwareBehavior.Resize, Child = content };
         }
 
-        if (top.InputPane is { } keyboard && !this.keyboardWatched)
+        if (top.InputPane is { } keyboard && !ReferenceEquals(this.keyboardWatched, top))
         {
-            this.keyboardWatched = true;
+            this.keyboardWatched = top;
             keyboard.StateChanged += (_, e) =>
             {
                 // Once laid out at its new height, the line with the caret is scrolled back into sight.
@@ -146,9 +155,61 @@ public sealed partial class MainView
         }
     }
 
-    private bool keyboardWatched;
+    private TopLevel? keyboardWatched;
 
     private partial void OpenPicked(IStorageFile file) => this.OpenFile(file);
+
+    // The system's picker: the camera, or the photo library where there is none (the simulator).
+    private partial Task<byte[]?> TakePhoto()
+    {
+        UIKit.UIViewController? host = UIKit.UIApplication.SharedApplication.ConnectedScenes.OfType<UIKit.UIWindowScene>()
+            .SelectMany(static s => s.Windows).FirstOrDefault(static w => w.IsKeyWindow)?.RootViewController;
+        if (host == null)
+        {
+            return Task.FromResult<byte[]?>(null);
+        }
+
+        while (host.PresentedViewController is { } above)
+        {
+            host = above;
+        }
+
+        TaskCompletionSource<byte[]?> done = new();
+        UIKit.UIImagePickerController picker = new()
+        {
+            SourceType = UIKit.UIImagePickerController.IsSourceTypeAvailable(UIKit.UIImagePickerControllerSourceType.Camera)
+                ? UIKit.UIImagePickerControllerSourceType.Camera
+                : UIKit.UIImagePickerControllerSourceType.PhotoLibrary,
+            AllowsEditing = false,
+        };
+        picker.FinishedPickingMedia += (_, e) =>
+        {
+            UIKit.UIImage? image = e.OriginalImage;
+            picker.DismissViewController(true, null);
+            done.TrySetResult(image == null ? null : Jpeg(image));
+        };
+        picker.Canceled += (_, _) =>
+        {
+            picker.DismissViewController(true, null);
+            done.TrySetResult(null);
+        };
+        host.PresentViewController(picker, true, null);
+        return done.Task;
+    }
+
+    // Drawn again upright (a photo keeps how the phone was held as a flag), at most 1600 points across, as JPEG.
+    private static byte[]? Jpeg(UIKit.UIImage image)
+    {
+        double width = (double)image.Size.Width;
+        double height = (double)image.Size.Height;
+        double scale = Math.Min(1, 1600 / Math.Max(width, height));
+        CoreGraphics.CGSize size = new(Math.Round(width * scale), Math.Round(height * scale));
+        UIKit.UIGraphicsImageRendererFormat format = UIKit.UIGraphicsImageRendererFormat.DefaultFormat;
+        format.Scale = 1;
+        using UIKit.UIGraphicsImageRenderer renderer = new(size, format);
+        UIKit.UIImage upright = renderer.CreateImage(_ => image.Draw(new CoreGraphics.CGRect(0, 0, size.Width, size.Height)));
+        return upright.AsJPEG(0.85f)?.ToArray();
+    }
 
     private partial ISheetDocument DocumentOf(IStorageFile file) => new StorageDocument(file, null);
 

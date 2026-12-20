@@ -12,9 +12,18 @@
   <data name="Menu_Import" xml:space="preserve"><value>Import from another app…</value></data>
   <data name="Menu_CloseFile" xml:space="preserve"><value>Close this file</value></data>
   <data name="Menu_DeleteSheet" xml:space="preserve"><value>Delete this sheet…</value></data>
+  <data name="Menu_RenameSheet" xml:space="preserve"><value>Rename this sheet…</value></data>
+  <data name="Name_Label" xml:space="preserve"><value>Name of the sheet</value></data>
+  <data name="Name_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Name_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Name_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Name_Invalid" xml:space="preserve"><value>A name can’t contain / \ : * ? &quot; &lt; &gt; | or end with a dot or a space.</value></data>
+  <data name="Name_Taken" xml:space="preserve"><value>There is already a sheet named {0}.</value></data>
+  <data name="Status_Renamed" xml:space="preserve"><value>Renamed to {0}</value></data>
   <data name="Menu_Theme" xml:space="preserve"><value>Dark theme</value></data>
   <data name="Menu_About" xml:space="preserve"><value>About Todomark</value></data>
   <data name="Sheet_Default" xml:space="preserve"><value>My tasks</value></data>
+  <data name="Sheet_FirstSection" xml:space="preserve"><value>To do</value></data>
   <data name="Sheet_NewName" xml:space="preserve"><value>Sheet {0}</value></data>
   <data name="Sheet_File_Tip" xml:space="preserve"><value>A file from another app: changes are saved back to it</value></data>
   <data name="Status_Opened" xml:space="preserve"><value>Opened {0}</value></data>
@@ -25,6 +34,9 @@
   <data name="Status_Imported" xml:space="preserve"><value>Imported {0} into a new sheet</value></data>
   <data name="Status_ImportUnknown" xml:space="preserve"><value>Couldn&apos;t tell what app {0} comes from</value></data>
   <data name="Status_Deleted" xml:space="preserve"><value>Deleted {0}</value></data>
+  <data name="Status_DeleteFailed" xml:space="preserve"><value>Not deleted: {0}</value></data>
+  <data name="Status_SheetChanged" xml:space="preserve"><value>The sheet changed meanwhile, on this phone or through sync. Try again.</value></data>
+  <data name="Status_Unsaved" xml:space="preserve"><value>Its last changes are not saved yet. Try again in a moment.</value></data>
   <data name="Status_ChangedOutside" xml:space="preserve"><value>{0} changed in another app: reloaded</value></data>
   <data name="Delete_Question" xml:space="preserve"><value>Delete {0}? Its tasks go with it.</value></data>
   <data name="Delete_Yes" xml:space="preserve"><value>Delete</value></data>
@@ -73,10 +85,34 @@
   <data name="Sync_Status_Error" xml:space="preserve"><value>Sync stopped: {0}</value></data>
   <data name="Sync_Status_Conflicts" xml:space="preserve"><value>Some lines changed on two devices: search for @conflict.</value></data>
   <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} encrypted sheet(s) need the passphrase.</value></data>
-  <data name="Tab_Sheets" xml:space="preserve"><value>Sheets</value></data>
+  <data name="Tab_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Tab_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Home_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Home_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Home_Left" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Home_DoneCount" xml:space="preserve"><value>{0} done</value></data>
+  <data name="Home_Expand" xml:space="preserve"><value>Expand</value></data>
+  <data name="Home_Collapse" xml:space="preserve"><value>Collapse</value></data>
+  <data name="Home_Size_Pill" xml:space="preserve"><value>Pill</value></data>
+  <data name="Home_Size_Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Home_Size_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Home_Drag" xml:space="preserve"><value>Drag {0} to reorder</value></data>
+  <data name="Home_Today" xml:space="preserve"><value>Today · {0}</value></data>
+  <data name="Home_Target" xml:space="preserve"><value>Quick add to {0}</value></data>
+  <data name="Home_Target_Pick" xml:space="preserve"><value>Quick add goes to</value></data>
+  <data name="Home_Target_Default" xml:space="preserve"><value>sheet default</value></data>
+  <data name="Home_Target_Here" xml:space="preserve"><value>Quick add goes here</value></data>
+  <data name="Capture_Placeholder" xml:space="preserve"><value>Photo or a few words…</value></data>
+  <data name="Capture_PhotoPlaceholder" xml:space="preserve"><value>Photo taken · a few words…</value></data>
+  <data name="Capture_Photo" xml:space="preserve"><value>Take a photo</value></data>
+  <data name="Capture_PhotoTaken" xml:space="preserve"><value>Photo taken: tap to take another</value></data>
+  <data name="Capture_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Capture_PhotoFailed" xml:space="preserve"><value>The photo couldn&apos;t be taken: {0}</value></data>
+  <data name="Toast_Added" xml:space="preserve"><value>Added to {0}</value></data>
+  <data name="SearchAll_Placeholder" xml:space="preserve"><value>Search every sheet…</value></data>
+  <data name="SearchAll_Hint" xml:space="preserve"><value>Type to search every sheet.</value></data>
   <data name="Tab_List" xml:space="preserve"><value>List</value></data>
   <data name="Tab_Board" xml:space="preserve"><value>Board</value></data>
-  <data name="Add_Tip" xml:space="preserve"><value>Add a task</value></data>
   <data name="More_Tip" xml:space="preserve"><value>More</value></data>
   <data name="Section_All" xml:space="preserve"><value>All</value></data>
   <data name="Section_Count" xml:space="preserve"><value>{0} of {1} done</value></data>
@@ -127,10 +163,6 @@
   <data name="Sheets_Add" xml:space="preserve"><value>Add</value></data>
   <data name="Sheets_Sync" xml:space="preserve"><value>Sync</value></data>
   <data name="Sheets_More" xml:space="preserve"><value>More</value></data>
-  <data name="Sheets_Local" xml:space="preserve"><value>On this phone only</value></data>
-  <data name="Sheets_Synced" xml:space="preserve"><value>Synced</value></data>
-  <data name="Sheets_OpenCount" xml:space="preserve"><value>{0} open</value></data>
-  <data name="Sheets_Pending" xml:space="preserve"><value>Changes to sync</value></data>
   <data name="Empty_Section" xml:space="preserve"><value>Nothing here yet</value></data>
   <data name="Empty_Filter" xml:space="preserve"><value>No task matches</value></data>
 </root>

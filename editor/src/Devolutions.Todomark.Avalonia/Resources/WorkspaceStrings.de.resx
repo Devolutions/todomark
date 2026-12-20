@@ -38,6 +38,7 @@
   <data name="Column_AddCard" xml:space="preserve"><value>Karte hinzufügen</value></data>
   <data name="Column_AddCard_Tip" xml:space="preserve"><value>Eine Aufgabe mit dem Status dieser Spalte in dieser Bahn hinzufügen</value></data>
   <data name="Column_AddCard_Placeholder" xml:space="preserve"><value>Titel eingeben · Eingabe fügt hinzu, Esc schließt</value></data>
+  <data name="Column_AddCard_PlaceholderTouch" xml:space="preserve"><value>Titel der Karte</value></data>
   <data name="Board_Sections_All" xml:space="preserve"><value>Alle Abschnitte</value></data>
   <data name="Board_Sections_Some" xml:space="preserve"><value>{0} von {1} Abschnitten</value></data>
   <data name="Board_Sections_Tip" xml:space="preserve"><value>Abschnitte wählen, die das Board zeigt</value></data>

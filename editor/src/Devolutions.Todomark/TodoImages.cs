@@ -55,17 +55,18 @@ public static class TodoImages
         return value.Length == 0 || leaves ? SheetStem(sheetPath) + ".assets" : value;
     }
 
-    // Where a pasted image goes and the link to it: a new name built from the time, never an existing file.
-    public static (string FullPath, string Link) PastePath(TodoDocument doc, string sheetPath, DateTime now, Func<string, bool> exists)
+    // Where a pasted image goes and the link to it: a new name built from the time, never an existing file. A photo taken
+    // on a phone comes as "photo", ".jpg".
+    public static (string FullPath, string Link) PastePath(TodoDocument doc, string sheetPath, DateTime now, Func<string, bool> exists, string prefix = "paste", string extension = ".png")
     {
         string folder = FolderSetting(doc, sheetPath);
         string sheetFolder = Path.GetDirectoryName(Path.GetFullPath(sheetPath))!;
         string directory = folder == "." ? sheetFolder : Path.GetFullPath(Path.Combine(sheetFolder, folder));
-        string stamp = "paste-" + now.ToString("yyyy-MM-dd-HHmm", CultureInfo.InvariantCulture);
-        string name = stamp + ".png";
+        string stamp = prefix + "-" + now.ToString("yyyy-MM-dd-HHmm", CultureInfo.InvariantCulture);
+        string name = stamp + extension;
         for (int n = 2; exists(Path.Combine(directory, name)); n++)
         {
-            name = stamp + "-" + n + ".png";
+            name = stamp + "-" + n + extension;
         }
 
         string target = folder == "." ? name : folder + "/" + name;

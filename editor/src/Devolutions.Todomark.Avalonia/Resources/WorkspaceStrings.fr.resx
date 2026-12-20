@@ -38,6 +38,7 @@
   <data name="Column_AddCard" xml:space="preserve"><value>Ajouter une carte</value></data>
   <data name="Column_AddCard_Tip" xml:space="preserve"><value>Ajouter une tâche avec le statut de cette colonne, dans ce couloir</value></data>
   <data name="Column_AddCard_Placeholder" xml:space="preserve"><value>Saisir un titre · Entrée l'ajoute, Échap ferme</value></data>
+  <data name="Column_AddCard_PlaceholderTouch" xml:space="preserve"><value>Titre de la carte</value></data>
   <data name="Board_Sections_All" xml:space="preserve"><value>Toutes les sections</value></data>
   <data name="Board_Sections_Some" xml:space="preserve"><value>{0} sections sur {1}</value></data>
   <data name="Board_Sections_Tip" xml:space="preserve"><value>Choisir les sections affichées sur le tableau</value></data>

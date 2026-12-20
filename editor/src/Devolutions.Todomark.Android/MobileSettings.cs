@@ -40,6 +40,21 @@ public sealed class MobileSettings
 
     public string? SyncDevice { get; set; }
 
+    // Home, on this phone only: each sheet's tile size ("Large", "Compact" or "Pill"), the order of the sheets and of each
+    // sheet's sections, by path in the sheets folder and by section name. A sheet or section not listed comes after, in
+    // file order.
+    public Dictionary<string, string> TileSizes { get; set; } = new(StringComparer.Ordinal);
+
+    public List<string> SheetOrder { get; set; } = [];
+
+    public Dictionary<string, List<string>> SectionOrder { get; set; } = new(StringComparer.Ordinal);
+
+    // Where the capture line adds: a sheet (its path in the sheets folder) and a section of it, by name. Null: the last
+    // sheet opened, at its inbox.
+    public string? AddSheet { get; set; }
+
+    public string? AddSection { get; set; }
+
     // The sample sheet as first written (SHA-256), so a first sync can leave it out while it is untouched.
     public string? SampleHash { get; set; }
 

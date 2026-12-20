@@ -15,21 +15,26 @@ using Avalonia.Threading;
 using Devolutions.Todomark.Mobile.Resources;
 using Devolutions.Todomark.Views;
 
-// The phone layout: the sheet's name at the top with search and More, the screen in the middle, and a floating bar at
-// the bottom with Sheets, List and Board and a round + beside it, all within the thumb's reach. Typing swaps the bar
-// for one above the keyboard; a change says so in a toast that can undo it.
+// The phone layout: the sheet's name at the top with search and More, the screen in the middle, and at the bottom the
+// capture line over a bar with Home, List, Board and Search, all within the thumb's reach. Typing in the capture line
+// keeps it over the keyboard, the bar under it; typing in the list swaps both for a bar of keys; a change says so in a
+// toast that can undo it.
 public sealed partial class MainView
 {
     private enum Screen
     {
-        Sheets,
+        Home,
         List,
         Board,
+        Search,
         Text,
         Calendar,
     }
 
-    private Screen screen = Screen.List;
+    private Screen screen = Screen.Home;
+
+    // The soft keyboard is up: the bar at the bottom goes under it, the capture line stays over it.
+    private bool keyboardOpen;
 
     private readonly MobileTaskList list = new();
 
@@ -82,11 +87,21 @@ public sealed partial class MainView
         Grid.SetColumn(this.searchBox, 1);
         bar.Children.Add(this.searchBox);
 
-        // Search and More: in a glass capsule on iOS, plain icons on Android.
+        // Search and More: in a glass capsule on iOS, plain icons on Android. Home has Edit instead of search.
         ((TodoIcon)this.menuButton.Content!).Kind = MobileUi.IsApple ? "more" : "morev";
         this.menuButton.Padding = new Thickness(11);
         this.searchButton.Padding = new Thickness(11);
-        StackPanel actions = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { this.searchButton, this.menuButton } };
+        this.editButton = new Button
+        {
+            Classes = { "ghost" },
+            Content = MobileUi.Text(AppStrings.Home_Edit, 15, "text-brand", FontWeight.Medium),
+            Padding = new Thickness(14, 10),
+            MinHeight = 44,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsVisible = false,
+        };
+        this.editButton.Click += (_, _) => this.SetHomeEditing(!this.homeEditing);
+        StackPanel actions = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { this.editButton, this.searchButton, this.menuButton } };
         Control right = MobileUi.IsApple ? MobileUi.Floating(actions, 22) : actions;
         right.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(right, 2);
@@ -96,8 +111,8 @@ public sealed partial class MainView
 
     private Grid BuildFloatingBar()
     {
-        UniformGrid items = new() { Columns = 3, Margin = new Thickness(MobileUi.IsApple ? 4.5 : 6) };
-        foreach ((Screen s, string icon, string label) in new[] { (Screen.Sheets, "sheets", AppStrings.Tab_Sheets), (Screen.List, "list", AppStrings.Tab_List), (Screen.Board, "board", AppStrings.Tab_Board) })
+        UniformGrid items = new() { Columns = 4, Margin = new Thickness(MobileUi.IsApple ? 4.5 : 6) };
+        foreach ((Screen s, string icon, string label) in new[] { (Screen.Home, "home", AppStrings.Tab_Home), (Screen.List, "list", AppStrings.Tab_List), (Screen.Board, "board", AppStrings.Tab_Board), (Screen.Search, "search", AppStrings.Tab_Search) })
         {
             Button tab = new()
             {
@@ -125,25 +140,21 @@ public sealed partial class MainView
             items.Children.Add(tab);
         }
 
+        Border capture = this.BuildCapture();
         if (!MobileUi.IsApple)
         {
-            return this.MaterialBar(items);
+            return this.MaterialBar(items, capture);
         }
 
+        // iOS: the tab bar floats in a glass capsule under the capture line.
         Border capsule = MobileUi.Floating(items, 31);
         capsule.Height = 62;
-        Button add = this.AddButton(62, 31);
-        Grid bar = new()
-        {
-            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(21, 0, 21, 26),
-        };
+        capsule.Margin = new Thickness(21, 8, 21, 26);
+        this.navRow = capsule;
+        Grid bar = new() { RowDefinitions = new RowDefinitions("Auto,Auto"), VerticalAlignment = VerticalAlignment.Bottom };
+        bar.Children.Add(capture);
+        Grid.SetRow(capsule, 1);
         bar.Children.Add(capsule);
-        // Its shadow: a button has none of its own.
-        Border addShadow = new() { Child = add, CornerRadius = add.CornerRadius, BoxShadow = BoxShadows.Parse("0 6 20 0 #402F6DF6"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetColumn(addShadow, 1);
-        bar.Children.Add(addShadow);
         return bar;
     }
 
@@ -156,46 +167,18 @@ public sealed partial class MainView
         return pill;
     }
 
-    // Android: Material 3's navigation bar across the bottom, and the add button floating above its right end.
-    private Grid MaterialBar(UniformGrid items)
+    // Android: the capture line, then Material 3's navigation bar across the bottom.
+    private Grid MaterialBar(UniformGrid items, Border capture)
     {
         items.Margin = new Thickness(0, 12, 0, 16);
         Border nav = new() { Child = items, Height = 80 };
         nav.Res(Border.BackgroundProperty, "fill-200");
-        Button add = this.AddButton(56, 16);
-        Border addShadow = new() { Child = add, CornerRadius = add.CornerRadius, BoxShadow = BoxShadows.Parse("0 3 8 0 #33000000"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 16, 16) };
+        this.navRow = nav;
         Grid bar = new() { RowDefinitions = new RowDefinitions("Auto,Auto"), VerticalAlignment = VerticalAlignment.Bottom };
-        bar.Children.Add(addShadow);
+        bar.Children.Add(capture);
         Grid.SetRow(nav, 1);
         bar.Children.Add(nav);
         return bar;
-    }
-
-    private Button AddButton(double size, double radius)
-    {
-        Button add = new()
-        {
-            Width = size,
-            Height = size,
-            CornerRadius = new CornerRadius(radius),
-            Padding = new Thickness(0),
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            Content = new TodoIcon { Kind = "plus", Width = 28, Height = 28, Thickness = 2.2, Foreground = Brushes.White },
-        };
-        add.Res(Button.BackgroundProperty, "accent-brand-500");
-        ToolTip.SetTip(add, AppStrings.Add_Tip);
-        Avalonia.Automation.AutomationProperties.SetName(add, AppStrings.Add_Tip);
-        add.Click += (_, _) =>
-        {
-            if (this.screen != Screen.List)
-            {
-                this.SetScreen(Screen.List);
-            }
-
-            this.list.StartNew(this.list.SectionInView());
-        };
-        return add;
     }
 
     // Above the keyboard while a task is typed: plain words for what the syntax would say.
@@ -228,7 +211,7 @@ public sealed partial class MainView
         {
             if (this.sheet?.ViewModel.Document is { } doc)
             {
-                this.AccessoryMenu(b, [.. doc.Sections.Select(s => (s.Name, (Action)(() => this.list.SetNewSection(doc.Sections.FirstOrDefault(h => h.Line == s.Line)))))]);
+                this.AccessoryMenu(b, [.. TodoOutline.Build(doc).Select(s => (s.Name, (Action)(() => this.list.SetNewSection(s))))]);
             }
         });
         Key("note", AppStrings.Acc_Note, _ =>
@@ -287,7 +270,22 @@ public sealed partial class MainView
         {
             this.toast.IsVisible = false;
             this.toastTimer.Stop();
-            this.list.Undo();
+            Action? undoIt = this.toastUndoAction;
+            this.toastUndoAction = null;
+            if (undoIt != null)
+            {
+                undoIt();
+            }
+            else
+            {
+                this.list.Undo();
+            }
+
+            this.RefreshHome();
+            if (this.screen == Screen.Search)
+            {
+                this.FillResults();
+            }
         };
         Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         row.Children.Add(this.toastText);
@@ -307,8 +305,8 @@ public sealed partial class MainView
         }
         else
         {
-            // Android: a snackbar above the floating bar.
-            this.toast.Margin = new Thickness(16, 0, 16, 96);
+            // Android: a snackbar above the capture line.
+            this.toast.Margin = new Thickness(16, 0, 16, 200);
             this.toast.CornerRadius = new CornerRadius(8);
             this.toast.Background = new SolidColorBrush(Color.Parse("#2F3033"));
         }
@@ -320,10 +318,20 @@ public sealed partial class MainView
         };
     }
 
+    // What the toast's Undo does, when it is not the list's own undo: a line added to a sheet that is not open.
+    private Action? toastUndoAction;
+
     private void ShowToast(string text) => this.ShowToast(text, undo: true);
+
+    private void ShowToast(string text, Action undo)
+    {
+        this.ShowToast(text, undo: true);
+        this.toastUndoAction = undo;
+    }
 
     private void ShowToast(string text, bool undo)
     {
+        this.toastUndoAction = null;
         this.toastText.Text = text;
         this.toastUndo.IsVisible = undo;
         this.toast.IsVisible = true;
@@ -348,6 +356,13 @@ public sealed partial class MainView
             }
         };
         this.list.Toast += this.ShowToast;
+        this.list.SectionPicked += section =>
+        {
+            if (this.OpenTarget() is { } here)
+            {
+                this.SetTarget(here, section);
+            }
+        };
         this.list.EditingChanged += editing =>
         {
             this.accessory.IsVisible = editing;
@@ -361,20 +376,110 @@ public sealed partial class MainView
         DockPanel.SetDock(this.accessory, Dock.Bottom);
         page.Children.Add(this.accessory);
         page.Children.Add(this.sheetHost);
-        return new Panel { Children = { page, this.floatingBar, this.toast, this.sheetLayer, this.overlay } };
+        Panel shell = new() { Children = { page, this.floatingBar, this.toast, this.sheetLayer, this.overlay } };
+
+        // Wider than tall (a phone on its side): the capture line and the screens sit side by side, so the bottom takes
+        // half the height. Decided with the keyboard down only, as the keyboard shortens the window.
+        shell.SizeChanged += (_, e) =>
+        {
+            if (!this.keyboardOpen)
+            {
+                this.LayBottom(e.NewSize.Width > e.NewSize.Height);
+            }
+        };
+        return shell;
     }
 
+    private bool bottomWide;
+
+    private void LayBottom(bool wide)
+    {
+        if (wide == this.bottomWide || this.floatingBar is not Grid bar || this.navRow is not { } nav)
+        {
+            return;
+        }
+
+        this.bottomWide = wide;
+        bar.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
+        bar.ColumnDefinitions = new ColumnDefinitions(wide ? "*,Auto" : "*");
+        Grid.SetRow(nav, wide ? 0 : 1);
+        Grid.SetColumn(nav, wide ? 1 : 0);
+        nav.Width = wide ? 360 : double.NaN;
+        if (!MobileUi.IsApple)
+        {
+            // Material's bar fills the row beside the capture line, so nothing shows through above it.
+            nav.Height = wide ? double.NaN : 80;
+        }
+        else
+        {
+            nav.VerticalAlignment = wide ? VerticalAlignment.Bottom : VerticalAlignment.Stretch;
+        }
+        this.UpdateFloating();
+    }
+
+    // The bottom: hidden while a line of the list is typed (its bar of keys shows instead) and while the keyboard is up
+    // for any box but the capture line. The capture line shows on Home, List and Board, not while Home is edited; the
+    // bar of screens goes under the keyboard.
     private void UpdateFloating()
     {
-        if (this.floatingBar != null)
+        if (this.floatingBar == null)
         {
-            this.floatingBar.IsVisible = !this.list.IsEditing && this.screen is Screen.List or Screen.Board or Screen.Sheets;
+            return;
         }
+
+        bool capturing = this.captureBox.IsFocused;
+        this.floatingBar.IsVisible = !this.list.IsEditing && this.screen is Screen.Home or Screen.List or Screen.Board or Screen.Search && (!this.keyboardOpen || capturing);
+        if (this.captureBar != null)
+        {
+            this.captureBar.IsVisible = this.screen is Screen.List or Screen.Board || (this.screen == Screen.Home && !this.homeEditing);
+        }
+
+        if (this.navRow != null)
+        {
+            this.navRow.IsVisible = !(this.keyboardOpen && capturing);
+        }
+
+        // The board does not scroll under the bottom, so it is kept above it; with the bottom hidden (a card typed) it
+        // reaches the keyboard.
+        double room = this.bottomWide ? MobileUi.BoardRoomWide : MobileUi.BoardRoom;
+        this.sheetHost.Margin = new Thickness(0, 0, 0, this.screen == Screen.Board && this.floatingBar.IsVisible ? room : 0);
+    }
+
+    // The keyboard opening or closing, and the focus moving between boxes, change what the bottom shows.
+    private void WatchKeyboard(TopLevel top)
+    {
+        // A window just attached starts with its keyboard down, whatever the last one was doing.
+        this.keyboardOpen = false;
+        if (top.InputPane is { } keyboard)
+        {
+            keyboard.StateChanged -= this.OnKeyboardState;
+            keyboard.StateChanged += this.OnKeyboardState;
+        }
+
+        if (!this.bottomWatched)
+        {
+            this.bottomWatched = true;
+            this.captureBox.GotFocus += (_, _) => this.UpdateFloating();
+            this.captureBox.LostFocus += (_, _) => Dispatcher.UIThread.Post(this.UpdateFloating);
+        }
+
+        this.UpdateFloating();
+    }
+
+    private void OnKeyboardState(object? sender, Avalonia.Controls.Platform.InputPaneStateEventArgs e)
+    {
+        this.keyboardOpen = e.NewState == Avalonia.Controls.Platform.InputPaneState.Open;
+        this.UpdateFloating();
     }
 
     private void SetScreen(Screen next)
     {
         this.list.CommitEdit();
+        if (next != Screen.Home)
+        {
+            this.homeEditing = false;
+        }
+
         this.screen = next;
         if (this.searchOpen)
         {
@@ -393,12 +498,12 @@ public sealed partial class MainView
             };
         }
 
-        // The board fills the screen and scrolls on its own: it ends above the bar, where the list and the sheets page
-        // scroll under it with room at their end.
-        this.sheetHost.Margin = new Thickness(0, 0, 0, next == Screen.Board ? (MobileUi.IsApple ? 96 : 80) : 0);
+        // The board fills the screen and scrolls on its own: it ends above the capture line and the bar, where the list and
+        // Home scroll under them with room at their end.
         this.sheetHost.Content = next switch
         {
-            Screen.Sheets => this.SheetsPage(),
+            Screen.Home => this.HomePage(),
+            Screen.Search => this.SearchPage(),
             Screen.List => this.list,
             _ => this.sheet?.View,
         };
@@ -435,6 +540,7 @@ public sealed partial class MainView
         }
 
         this.UpdateTitle();
+        this.UpdateCapture();
         this.UpdateFloating();
     }
 
@@ -445,9 +551,16 @@ public sealed partial class MainView
         this.titleChevron.IsVisible = this.screen == Screen.List;
         this.titleButton.IsHitTestVisible = this.screen == Screen.List;
         this.searchButton.IsVisible = this.screen is Screen.List or Screen.Board;
+        if (this.editButton != null)
+        {
+            this.editButton.IsVisible = this.screen == Screen.Home;
+            ((TextBlock)this.editButton.Content!).Text = this.homeEditing ? AppStrings.Home_Done : AppStrings.Home_Edit;
+        }
+
         this.title.Text = this.screen switch
         {
-            Screen.Sheets => AppStrings.Tab_Sheets,
+            Screen.Home => "Todomark",
+            Screen.Search => AppStrings.Tab_Search,
             Screen.Text => AppStrings.Title_PlainText,
             Screen.Calendar => AppStrings.Title_Calendar,
             _ => this.sheet == null ? string.Empty : this.sheet.Document != null ? this.sheet.Title : LocalTitle(this.sheet.Store!.Path),
@@ -459,12 +572,13 @@ public sealed partial class MainView
     private void UpdateSyncLine()
     {
         // Null while the constructor builds the bars, before sync is set up.
-        bool show = this.sync is not null && this.sync.IsSetUp && this.screen is Screen.List or Screen.Sheets && this.sheet?.Store != null && !this.searchOpen;
+        MobileSync? sync = this.sync;
+        bool show = sync is { IsSetUp: true } && this.screen is Screen.List or Screen.Home && this.sheet?.Store != null && !this.searchOpen;
         this.syncLine.IsVisible = show;
-        if (show)
+        if (show && sync != null)
         {
-            this.syncLine.Text = "● " + this.sync.StatusText;
-            this.syncLine.Res(TextBlock.ForegroundProperty, this.sync.IsOn ? "accent-success-500" : "accent-warning-600");
+            this.syncLine.Text = "● " + sync.StatusText;
+            this.syncLine.Res(TextBlock.ForegroundProperty, sync.IsOn ? "accent-success-500" : "accent-warning-600");
         }
     }
 

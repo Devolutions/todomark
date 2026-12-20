@@ -24,11 +24,29 @@ public static class AppStrings
 
     public static string Menu_DeleteSheet => Get("Menu_DeleteSheet");
 
+    public static string Menu_RenameSheet => Get("Menu_RenameSheet");
+
+    public static string Name_Label => Get("Name_Label");
+
+    public static string Name_Create => Get("Name_Create");
+
+    public static string Name_Rename => Get("Name_Rename");
+
+    public static string Name_Cancel => Get("Name_Cancel");
+
+    public static string Name_Invalid => Get("Name_Invalid");
+
+    public static string Name_Taken => Get("Name_Taken");
+
+    public static string Status_Renamed => Get("Status_Renamed");
+
     public static string Menu_Theme => Get("Menu_Theme");
 
     public static string Menu_About => Get("Menu_About");
 
     public static string Sheet_Default => Get("Sheet_Default");
+
+    public static string Sheet_FirstSection => Get("Sheet_FirstSection");
 
     public static string Sheet_NewName => Get("Sheet_NewName");
 
@@ -49,6 +67,12 @@ public static class AppStrings
     public static string Status_ImportUnknown => Get("Status_ImportUnknown");
 
     public static string Status_Deleted => Get("Status_Deleted");
+
+    public static string Status_DeleteFailed => Get("Status_DeleteFailed");
+
+    public static string Status_SheetChanged => Get("Status_SheetChanged");
+
+    public static string Status_Unsaved => Get("Status_Unsaved");
 
     public static string Status_ChangedOutside => Get("Status_ChangedOutside");
 
@@ -146,13 +170,37 @@ public static class AppStrings
 
     public static string Sync_Status_NeedPassphrase => Get("Sync_Status_NeedPassphrase");
 
-    public static string Tab_Sheets => Get("Tab_Sheets");
 
+    public static string Tab_Home => Get("Tab_Home");
+    public static string Tab_Search => Get("Tab_Search");
+    public static string Home_Edit => Get("Home_Edit");
+    public static string Home_Done => Get("Home_Done");
+    public static string Home_Left => Get("Home_Left");
+    public static string Home_DoneCount => Get("Home_DoneCount");
+    public static string Home_Expand => Get("Home_Expand");
+    public static string Home_Collapse => Get("Home_Collapse");
+    public static string Home_Size_Pill => Get("Home_Size_Pill");
+    public static string Home_Size_Compact => Get("Home_Size_Compact");
+    public static string Home_Size_Large => Get("Home_Size_Large");
+    public static string Home_Drag => Get("Home_Drag");
+    public static string Home_Today => Get("Home_Today");
+    public static string Home_Target => Get("Home_Target");
+    public static string Home_Target_Pick => Get("Home_Target_Pick");
+    public static string Home_Target_Default => Get("Home_Target_Default");
+    public static string Home_Target_Here => Get("Home_Target_Here");
+    public static string Capture_Placeholder => Get("Capture_Placeholder");
+    public static string Capture_PhotoPlaceholder => Get("Capture_PhotoPlaceholder");
+    public static string Capture_Photo => Get("Capture_Photo");
+    public static string Capture_PhotoTaken => Get("Capture_PhotoTaken");
+    public static string Capture_Add => Get("Capture_Add");
+    public static string Capture_PhotoFailed => Get("Capture_PhotoFailed");
+    public static string Toast_Added => Get("Toast_Added");
+    public static string SearchAll_Placeholder => Get("SearchAll_Placeholder");
+    public static string SearchAll_Hint => Get("SearchAll_Hint");
     public static string Tab_List => Get("Tab_List");
 
     public static string Tab_Board => Get("Tab_Board");
 
-    public static string Add_Tip => Get("Add_Tip");
 
     public static string More_Tip => Get("More_Tip");
 
@@ -254,13 +302,9 @@ public static class AppStrings
 
     public static string Sheets_More => Get("Sheets_More");
 
-    public static string Sheets_Local => Get("Sheets_Local");
 
-    public static string Sheets_Synced => Get("Sheets_Synced");
 
-    public static string Sheets_OpenCount => Get("Sheets_OpenCount");
 
-    public static string Sheets_Pending => Get("Sheets_Pending");
 
     public static string Empty_Section => Get("Empty_Section");
 

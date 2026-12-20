@@ -27,11 +27,6 @@ public sealed partial class MainView
     private void OnSyncStatus()
     {
         this.UpdateSyncLine();
-        if (this.screen == Screen.Sheets)
-        {
-            this.sheetHost.Content = this.SheetsPage();
-        }
-
         if (this.sheet?.Store is { } store)
         {
             if (!File.Exists(store.Path))
@@ -44,6 +39,10 @@ public sealed partial class MainView
                 this.sheet.TakeDisk();
             }
         }
+
+        // After the open sheet took in what came: Home counts it from memory.
+        this.RefreshHome();
+        this.UpdateCapture();
     }
 
     private void AddSyncItems(List<object> items)
