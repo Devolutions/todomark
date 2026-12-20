@@ -19,7 +19,6 @@ public sealed class TodomarkApplication : AvaloniaAndroidApplication<App>
     }
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) => base.CustomizeAppBuilder(builder)
-        .WithInterFont()
         .AfterSetup(_ => Dispatcher.UIThread.UnhandledException += (_, e) =>
         {
             // The sheets are saved files: a UI error is logged and the app stays up, rather than losing the session.

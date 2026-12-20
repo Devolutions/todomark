@@ -146,6 +146,126 @@ public static class AppStrings
 
     public static string Sync_Status_NeedPassphrase => Get("Sync_Status_NeedPassphrase");
 
+    public static string Tab_Sheets => Get("Tab_Sheets");
+
+    public static string Tab_List => Get("Tab_List");
+
+    public static string Tab_Board => Get("Tab_Board");
+
+    public static string Add_Tip => Get("Add_Tip");
+
+    public static string More_Tip => Get("More_Tip");
+
+    public static string Section_All => Get("Section_All");
+
+    public static string Section_Count => Get("Section_Count");
+
+    public static string Section_Tasks => Get("Section_Tasks");
+
+    public static string Section_Add => Get("Section_Add");
+
+    public static string Swipe_Done => Get("Swipe_Done");
+
+    public static string Swipe_Tomorrow => Get("Swipe_Tomorrow");
+
+    public static string Toast_Done => Get("Toast_Done");
+
+    public static string Toast_Reopened => Get("Toast_Reopened");
+
+    public static string Toast_Snoozed => Get("Toast_Snoozed");
+
+    public static string Toast_Deleted => Get("Toast_Deleted");
+
+    public static string Toast_Moved => Get("Toast_Moved");
+
+    public static string Toast_Undo => Get("Toast_Undo");
+
+    public static string New_Placeholder => Get("New_Placeholder");
+
+    public static string Acc_Date => Get("Acc_Date");
+
+    public static string Acc_Priority => Get("Acc_Priority");
+
+    public static string Acc_Tag => Get("Acc_Tag");
+
+    public static string Acc_Section => Get("Acc_Section");
+
+    public static string Acc_Note => Get("Acc_Note");
+
+    public static string Acc_Done => Get("Acc_Done");
+
+    public static string Details_Due => Get("Details_Due");
+
+    public static string Details_Priority => Get("Details_Priority");
+
+    public static string Details_Estimate => Get("Details_Estimate");
+
+    public static string Details_Tags => Get("Details_Tags");
+
+    public static string Details_Section => Get("Details_Section");
+
+    public static string Details_Notes => Get("Details_Notes");
+
+    public static string Details_AddNote => Get("Details_AddNote");
+
+    public static string Details_None => Get("Details_None");
+
+    public static string Details_Delete => Get("Details_Delete");
+
+    public static string Details_AsText => Get("Details_AsText");
+
+    public static string Date_Today => Get("Date_Today");
+
+    public static string Date_Tomorrow => Get("Date_Tomorrow");
+
+    public static string Date_NextWeek => Get("Date_NextWeek");
+
+    public static string Date_Clear => Get("Date_Clear");
+
+    public static string Date_Overdue => Get("Date_Overdue");
+
+    public static string Priority_Low => Get("Priority_Low");
+
+    public static string Priority_Medium => Get("Priority_Medium");
+
+    public static string Priority_High => Get("Priority_High");
+
+    public static string Filter_Title => Get("Filter_Title");
+
+    public static string Filter_All => Get("Filter_All");
+
+    public static string Filter_Today => Get("Filter_Today");
+
+    public static string Filter_Important => Get("Filter_Important");
+
+    public static string Filter_Planned => Get("Filter_Planned");
+
+    public static string Title_More => Get("Title_More");
+
+    public static string Title_Calendar => Get("Title_Calendar");
+
+    public static string Title_PlainText => Get("Title_PlainText");
+
+    public static string Title_BackToList => Get("Title_BackToList");
+
+    public static string Sheets_Add => Get("Sheets_Add");
+
+    public static string Sheets_Sync => Get("Sheets_Sync");
+
+    public static string Sheets_More => Get("Sheets_More");
+
+    public static string Sheets_Local => Get("Sheets_Local");
+
+    public static string Sheets_Synced => Get("Sheets_Synced");
+
+    public static string Sheets_OpenCount => Get("Sheets_OpenCount");
+
+    public static string Sheets_Pending => Get("Sheets_Pending");
+
+    public static string Empty_Section => Get("Empty_Section");
+
+    public static string Empty_Filter => Get("Empty_Filter");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

@@ -176,6 +176,17 @@ public partial class TodoWorkspaceView
 
     // What the system's back gesture closes, one at a time: the views list, the guide, the task panel, then a view other
     // than the list. False when nothing was open, so the host does what back does there.
+    // Off when a phone app puts its own title bar, quick add and status around the view: the board or calendar alone.
+    public bool ShowsChrome
+    {
+        get => this.HeaderBar.IsVisible;
+        set
+        {
+            this.HeaderBar.IsVisible = value;
+            this.StatusBarRoot.IsVisible = value;
+        }
+    }
+
     public bool CloseOverlays()
     {
         if (this.viewModel == null)

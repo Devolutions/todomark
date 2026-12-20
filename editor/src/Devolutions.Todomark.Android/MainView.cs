@@ -93,7 +93,14 @@ public sealed partial class MainView : UserControl
         {
             if (this.sheet != null && this.searchOpen)
             {
-                this.sheet.ViewModel.SearchText = this.searchBox.Text ?? string.Empty;
+                if (this.screen == Screen.List)
+                {
+                    this.list.SetSearch(this.searchBox.Text ?? string.Empty);
+                }
+                else
+                {
+                    this.sheet.ViewModel.SearchText = this.searchBox.Text ?? string.Empty;
+                }
             }
         };
         this.searchBox.KeyDown += (_, e) =>
@@ -107,23 +114,7 @@ public sealed partial class MainView : UserControl
         };
         this.UpdateSearchButton();
 
-        Grid bar = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
-        bar.Children.Add(this.menuButton);
-        Grid.SetColumn(this.title, 1);
-        bar.Children.Add(this.title);
-        Grid.SetColumn(this.searchBox, 1);
-        bar.Children.Add(this.searchBox);
-        Grid.SetColumn(this.searchButton, 2);
-        bar.Children.Add(this.searchButton);
-        Border barHost = new() { Child = bar, Padding = new Thickness(4, 2, 4, 2), BorderThickness = new Thickness(0, 0, 0, 1) };
-        barHost[!Border.BackgroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("fill-300");
-        barHost[!Border.BorderBrushProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("border-200");
-
-        DockPanel root = new();
-        DockPanel.SetDock(barHost, Dock.Top);
-        root.Children.Add(barHost);
-        root.Children.Add(this.sheetHost);
-        this.Content = new Panel { Children = { root, this.overlay } };
+        this.Content = this.BuildShell();
 
         // Takes the focus off a text box to put the soft keyboard away.
         this.Focusable = true;
@@ -173,6 +164,11 @@ public sealed partial class MainView : UserControl
             this.backClosedPopup = false;
             e.Handled = true;
         }
+        else if (this.sheetLayer.IsVisible)
+        {
+            this.CloseSheet();
+            e.Handled = true;
+        }
         else if (this.overlay.IsVisible)
         {
             this.CloseOverlay();
@@ -181,6 +177,28 @@ public sealed partial class MainView : UserControl
         else if (this.searchOpen)
         {
             this.SetSearchOpen(false);
+            e.Handled = true;
+        }
+        else if (this.list.IsEditing)
+        {
+            this.list.CommitEdit();
+            this.Focus();
+            e.Handled = true;
+        }
+        else if (this.screen == Screen.List && this.list.Filter != null)
+        {
+            this.list.SetFilter(null);
+            e.Handled = true;
+        }
+        else if (this.screen is Screen.Text or Screen.Calendar)
+        {
+            this.SetScreen(Screen.List);
+
+            e.Handled = true;
+        }
+        else if (this.screen is Screen.Sheets)
+        {
+            this.SetScreen(Screen.List);
             e.Handled = true;
         }
         else if (this.sheet?.View.CloseOverlays() == true)
@@ -231,6 +249,7 @@ public sealed partial class MainView : UserControl
 
     public void SaveAll()
     {
+        this.list.CommitEdit();
         this.sheet?.SaveNow();
         this.settings.Save();
     }
@@ -306,15 +325,15 @@ public sealed partial class MainView : UserControl
         next.View.IsCompact = true;
         next.ViewModel.PropertyChanged += this.OnSheetPropertyChanged;
         next.Saved += this.sync.Edited;
-        this.sheetHost.Content = next.View;
-        this.title.Text = next.Document != null ? next.Title : LocalTitle(next.Store!.Path);
+        this.list.Attach(next);
+        this.SetScreen(this.screen);
         ToolTip.SetTip(this.title, next.Document != null ? AppStrings.Sheet_File_Tip : null);
         this.SetSearchOpen(false);
     }
 
     private void OnSheetPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(TodoWorkspaceViewModel.SearchText) || this.sheet == null)
+        if (e.PropertyName != nameof(TodoWorkspaceViewModel.SearchText) || this.sheet == null || this.screen == Screen.List)
         {
             return;
         }
@@ -345,6 +364,7 @@ public sealed partial class MainView : UserControl
         if (!open)
         {
             this.searchBox.Text = string.Empty;
+            this.list.SetSearch(string.Empty);
             if (this.sheet != null)
             {
                 this.sheet.ViewModel.SearchText = string.Empty;
@@ -361,7 +381,8 @@ public sealed partial class MainView : UserControl
     private void UpdateSearchButton()
     {
         this.searchBox.IsVisible = this.searchOpen;
-        this.title.IsVisible = !this.searchOpen;
+        this.titleButton.IsVisible = !this.searchOpen;
+        this.UpdateSyncLine();
         ((TodoIcon)this.searchButton.Content!).Kind = this.searchOpen ? "close" : "search";
         string tip = this.searchOpen ? AppStrings.Search_Close : AppStrings.Search_Tip;
         ToolTip.SetTip(this.searchButton, tip);
@@ -375,6 +396,12 @@ public sealed partial class MainView : UserControl
         if (this.sheet != null)
         {
             this.sheet.ViewModel.Status = text;
+        }
+
+        // The list has no status bar: what it says shows in a toast.
+        if (this.screen is Screen.List or Screen.Sheets)
+        {
+            this.ShowToast(text, undo: false);
         }
     }
 
@@ -442,11 +469,36 @@ public sealed partial class MainView : UserControl
         return item;
     }
 
+    private bool followingSystem;
+
+    // The Theme row: the other of light and dark. Picking what the phone already shows means following it again; a
+    // theme saved earlier is kept as it was chosen.
+    private void ToggleTheme()
+    {
+        string theme = this.ActualThemeVariant == ThemeVariant.Light ? "Dark" : "Light";
+        bool phoneDark = Avalonia.Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
+        this.ApplyTheme((theme == "Dark") == phoneDark ? "System" : theme);
+        this.settings.Save();
+    }
+
     private void ApplyTheme(string theme)
     {
         this.settings.Theme = theme;
         if (Avalonia.Application.Current is { } app)
         {
+            // Following the phone: when it turns dark or light, so does the app, at once, as native apps do.
+            if (!this.followingSystem && app.PlatformSettings is { } platform)
+            {
+                this.followingSystem = true;
+                platform.ColorValuesChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (this.settings.Theme is not ("Light" or "Dark"))
+                    {
+                        this.ApplyTheme(this.settings.Theme);
+                    }
+                });
+            }
+
             app.RequestedThemeVariant = theme switch
             {
                 "Light" => ThemeVariant.Light,
