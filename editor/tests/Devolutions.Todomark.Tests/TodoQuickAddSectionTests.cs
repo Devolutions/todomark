@@ -4,7 +4,8 @@ using System;
 using System.Collections.Generic;
 using Xunit;
 
-// The add box adds to the section being looked at; with no section given it keeps adding to the inbox.
+// The add box adds to the section being looked at; with no section given, to the default section as the phone does: the
+// inbox when the sheet has or sets one, else its first section other than Done.
 public class TodoQuickAddSectionTests
 {
     private const string Sheet = "# Work\n[ ] A\n\n## Client\n[ ] B\n\n# Home\n[ ] C\n";
@@ -41,14 +42,25 @@ public class TodoQuickAddSectionTests
     }
 
     [Fact]
-    public void NoSectionOrALineThatIsNotAHeadingAddsToTheInbox()
+    public void NoSectionOrALineThatIsNotAHeadingAddsToTheFirstSection()
     {
         foreach (int? section in new int?[] { null, 1 })
         {
             List<string> lines = Add("New", section);
 
-            Assert.Equal("[ ] New", lines[lines.IndexOf("# Inbox") + 1]);
+            Assert.Equal("[ ] New", lines[lines.IndexOf("[ ] A") + 1]);
+            Assert.DoesNotContain("# Inbox", lines);
         }
+    }
+
+    [Theory]
+    [InlineData("# Work\n[ ] A\n# Inbox\n[ ] B\n", "[ ] B")]
+    [InlineData("---\nset inbox = Later\n---\n# Work\n[ ] A\n# Later\n[ ] B\n", "[ ] B")]
+    public void TheSheetsInboxStillTakesIt(string text, string after)
+    {
+        List<string> lines = TodoActions.QuickAdd(TodoParser.Parse(text), "New", Now);
+
+        Assert.Equal("[ ] New", lines[lines.IndexOf(after) + 1]);
     }
 
     // Plain title lines over their tasks, no #: the side panel lists them as sections, so the add box targets them too.
@@ -63,12 +75,12 @@ public class TodoQuickAddSectionTests
     }
 
     [Fact]
-    public void ASheetOfPlainTitlesGetsAnInboxAtTheEnd()
+    public void ASheetOfPlainTitlesAddsToItsFirstTitle()
     {
         List<string> lines = TodoActions.QuickAdd(TodoParser.Parse(Titled), "New", Now);
 
-        Assert.Equal("Section", lines[0]);
-        Assert.Equal("[ ] New", lines[lines.IndexOf("# Inbox") + 1]);
+        Assert.Equal(["Section", "[ ] aaa", "[ ] bbb", "[ ] New", ""], lines.GetRange(0, 5));
+        Assert.DoesNotContain("# Inbox", lines);
     }
 
     // The CLI and agents go by the spec: only a heading names a section, so a title of that name gets a "# Groceries".

@@ -313,11 +313,15 @@ public partial class MainWindow : Window
         }
 
         TodoDocument doc = target.ViewModel.Document;
+        List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
         QuickAddWindow box = new(
             target.Title,
             TodoSettings.Get(doc, TodoSettings.Inbox).Trim(),
-            [.. TodoOutline.Build(doc).Select(static s => (s.Name, s.Level))],
-            this.lastQuickAddSection,
+            [.. outline.Select(static s => (s.Name, s.Level))],
+            // The section picked last time, when this sheet has it; else where a task goes with none picked.
+            this.lastQuickAddSection is { } last && outline.Exists(s => string.Equals(s.Name.Trim(), last, StringComparison.OrdinalIgnoreCase))
+                ? last
+                : TodoOutline.DefaultAddSection(doc, outline),
             this.AddQuickTask);
         this.quickAdd = box;
         box.Closed += (_, _) =>

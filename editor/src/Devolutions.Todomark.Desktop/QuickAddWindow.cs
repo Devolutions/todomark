@@ -63,7 +63,9 @@ public sealed class QuickAddWindow : Window
             hasInbox |= string.Equals(name.Trim(), inbox, StringComparison.OrdinalIgnoreCase);
         }
 
-        ComboBoxItem inboxItem = new() { Content = sections.Count == 0 ? DialogStrings.QuickAdd_TopOfSheet : string.Format(CultureInfo.CurrentCulture, hasInbox ? DialogStrings.QuickAdd_Inbox : DialogStrings.QuickAdd_NewSection, inbox), Tag = (int?)null };
+        // A sheet without sections that sets its inbox gets it made, as the phone does: the item says so.
+        bool topOfSheet = sections.Count == 0 && !string.Equals(lastSection?.Trim(), inbox, StringComparison.OrdinalIgnoreCase);
+        ComboBoxItem inboxItem = new() { Content = topOfSheet ? DialogStrings.QuickAdd_TopOfSheet : string.Format(CultureInfo.CurrentCulture, hasInbox ? DialogStrings.QuickAdd_Inbox : DialogStrings.QuickAdd_NewSection, inbox), Tag = (int?)null };
         if (hasInbox || sections.Count == 0)
         {
             this.section.Items.Add(inboxItem);
@@ -83,7 +85,8 @@ public sealed class QuickAddWindow : Window
             this.section.Items.Add(inboxItem);
         }
 
-        this.section.SelectedIndex = 0;
+        // Unless a section is picked, it starts where a task goes with none picked (the caller passes that section).
+        this.section.SelectedIndex = string.Equals(lastSection?.Trim(), inbox, StringComparison.OrdinalIgnoreCase) ? this.section.Items.IndexOf(inboxItem) : 0;
         for (int i = 0; i < this.section.Items.Count; i++)
         {
             // Two sections of that name: the first, as the spec picks it everywhere.

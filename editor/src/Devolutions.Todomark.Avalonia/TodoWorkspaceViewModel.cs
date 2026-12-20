@@ -960,7 +960,12 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         ? this.Sections.Select(static s => s.Entry).LastOrDefault(e => e.Line <= this.quickAddCaretLine)
         : null;
 
-    private string QuickAddTarget => this.QuickAddSection?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
+    private string QuickAddTarget => this.QuickAddSection?.Name.Trim() is { Length: > 0 } name ? name : this.DefaultTarget;
+
+    // Where a task goes with no section picked, as TodoActions.QuickAdd adds it and the phone names it.
+    private string DefaultTarget => TodoOutline.DefaultAddSection(this.document, TodoOutline.Build(this.document))?.Trim() is { Length: > 0 } section
+        ? section
+        : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
 
     public string QuickAddPlaceholder => this.touch
         ? Fmt(ViewStrings.QuickAdd_Placeholder_Touch, this.QuickAddTarget)
@@ -1264,17 +1269,20 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
     }
 
-    // Quick add from outside the sheet (tray box, hotkey): no view rules, straight to the inbox heading.
-    public void AddToInbox(string text) => this.AddFromOutside(text, null);
-
-    // Quick add from outside the sheet (tray box, hotkey): to the n-th section of the side panel, or the inbox when null.
+    // Quick add from outside the sheet (tray box, hotkey): to the n-th section of the side panel, or, when null, to the
+    // inbox the box offers (made at the sheet's end when missing; the top of a sheet without sections). The box starts on
+    // the default section, as the phone does, so null is the inbox picked on purpose.
     // The index, not a line number, names the section: tasks added in between move the lines but not the sections.
     public string AddFromOutside(string text, int? sectionIndex)
     {
         List<TodoOutlineEntry> outline = TodoOutline.Build(this.document);
         TodoOutlineEntry? section = sectionIndex is int i && i >= 0 && i < outline.Count ? outline[i] : null;
-        string target = section?.Name.Trim() is { Length: > 0 } name ? name : TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
-        this.Apply(TodoActions.QuickAdd(this.document, text.Trim(), this.Now, section?.Line));
+        // A sheet without sections offers only its default: the top, or the inbox it sets (made then, as on the phone).
+        string? inbox = outline.Count == 0 ? TodoOutline.DefaultAddSection(this.document, outline) : null;
+        string target = section?.Name.Trim() is { Length: > 0 } name ? name : inbox ?? TodoSettings.Get(this.document, TodoSettings.Inbox).Trim();
+        this.Apply(section != null
+            ? TodoActions.QuickAdd(this.document, text.Trim(), this.Now, section.Line)
+            : TodoActions.AddTo(this.document, inbox, text, this.Now).Lines);
         this.Status = Fmt(ViewStrings.Status_AddedTo, target);
         return target;
     }
@@ -1300,8 +1308,11 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             text = "! " + text;
         }
 
-        string target = this.QuickAddTarget;
-        this.Apply(TodoActions.QuickAdd(this.document, text, this.Now, this.QuickAddSection?.Line));
+        // The sections of the text as it is now: the side panel's list refreshes when idle, so a heading typed just before
+        // is not in it yet.
+        TodoOutlineEntry? section = this.currentView == ListKey ? TodoOutline.Build(this.document).LastOrDefault(e => e.Line <= this.quickAddCaretLine) : null;
+        string target = section?.Name.Trim() is { Length: > 0 } name ? name : this.DefaultTarget;
+        this.Apply(TodoActions.QuickAdd(this.document, text, this.Now, section?.Line));
         this.QuickAddText = string.Empty;
         this.Status = Fmt(ViewStrings.Status_AddedTo, target);
     }

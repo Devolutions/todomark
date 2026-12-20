@@ -33,7 +33,7 @@
   <data name="Scope_Kept" xml:space="preserve"><value>Conservé tel quel</value></data>
   <data name="Scope_Everyone" xml:space="preserve"><value>Tous ceux qui ouvrent {0} les reçoivent, dans n'importe quel outil Todomark.</value></data>
   <data name="Adding_Inbox_Name" xml:space="preserve"><value>Section de la boîte de réception</value></data>
-  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Où l'ajout rapide, les agents et les autres applications ajoutent les nouvelles tâches. Créée à la fin si elle manque.</value></data>
+  <data name="Adding_Inbox_Desc" xml:space="preserve"><value>Où vont les nouvelles tâches de l'ajout rapide, des agents et des autres applications. Choisie et absente, elle est créée à la fin ; laissée telle quelle, l'ajout rapide utilise la première section d'une feuille qui n'en a pas.</value></data>
   <data name="Adding_Enter_Name" xml:space="preserve"><value>Entrée sur une tâche</value></data>
   <data name="Adding_Enter_Desc" xml:space="preserve"><value>Ajoute une tâche en dessous, ou un retour à la ligne dans la tâche.</value></data>
   <data name="Adding_Enter_NewTask" xml:space="preserve"><value>Nouvelle tâche</value></data>

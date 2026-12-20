@@ -133,7 +133,7 @@ public sealed partial class MainView
         (string addSheet, string? addSection) = this.AddTarget(sheets);
         string? current = this.CurrentLocal();
 
-        int today = sheets.Sum(static s => s.Doc.AllTasks().Count(MobileTaskList.IsToday));
+        int today = sheets.Sum(static s => s.Doc.AllTasks().Count(t => MobileTaskList.IsToday(t, s.Doc)));
         if (today > 0 && !this.homeEditing)
         {
             body.Children.Add(this.TodayBadge(today, sheets));
@@ -468,7 +468,7 @@ public sealed partial class MainView
         body.Children.Add(MobileUi.SectionLabel(AppStrings.Filter_Today));
         foreach (HomeSheet s in sheets)
         {
-            List<TodoTask> due = s.Doc.AllTasks().Where(MobileTaskList.IsToday).ToList();
+            List<TodoTask> due = s.Doc.AllTasks().Where(t => MobileTaskList.IsToday(t, s.Doc)).ToList();
             if (due.Count == 0)
             {
                 continue;
