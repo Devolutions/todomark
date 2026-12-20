@@ -17,22 +17,31 @@ public partial class TodoWorkspaceView
             return false;
         }
 
+        // TodoEdits.MoveSection keeps the blank line that separates sections, so a moved title stays a section.
         int End(TodoOutlineEntry entry) => outline.FirstOrDefault(e => e.Line > entry.Line && e.Level <= entry.Level)?.Line ?? doc.Lines.Count;
-        int end = End(heading);
-        int column = this.ColumnInLine();
+        int? before = null;
         if (up)
         {
-            if (outline.LastOrDefault(e => e.Line < index && e.Level <= heading.Level) is { } previous && previous.Level == heading.Level)
+            if (outline.LastOrDefault(e => e.Line < index && e.Level <= heading.Level) is not { } previous || previous.Level != heading.Level)
             {
-                this.ApplyLines(TodoEdits.MoveBlock(doc.Lines, index, end, previous.Line), previous.Line, column);
+                return true;
             }
+
+            before = previous.Line;
         }
-        else if (outline.FirstOrDefault(e => e.Line == end) is { } next && next.Level == heading.Level)
+        else
         {
-            int nextEnd = End(next);
-            this.ApplyLines(TodoEdits.MoveBlock(doc.Lines, index, end, nextEnd), nextEnd - (end - index), column);
+            if (outline.FirstOrDefault(e => e.Line == End(heading)) is not { } next || next.Level != heading.Level)
+            {
+                return true;
+            }
+
+            int after = End(next);
+            before = after < doc.Lines.Count && outline.Any(e => e.Line == after) ? after : null;
         }
 
+        (List<string> lines, int line) = TodoEdits.MoveSection(doc, index, before);
+        this.ApplyLines(lines, line, this.ColumnInLine());
         return true;
     }
 
@@ -72,28 +81,29 @@ public partial class TodoWorkspaceView
 
         int start = task?.Line ?? index;
         int end = task?.End ?? index + 1;
-        List<string> copy = [.. doc.Lines.Skip(start).Take(end - start)];
-        for (int i = 0; i < copy.Count; i++)
-        {
-            if (TodoParser.ParseMarkers(copy[i]).Where(static m => m.Type == TodoMarkerType.Id).OrderByDescending(static m => m.Start).ToList() is { Count: > 0 } ids)
-            {
-                foreach (TodoMarker id in ids)
-                {
-                    copy[i] = copy[i][..id.Start].TrimEnd() + (id.End < copy[i].Length ? " " + copy[i][id.End..].TrimStart() : string.Empty);
-                }
-            }
-        }
-
         List<string> lines = [.. doc.Lines];
-        lines.InsertRange(end, copy);
+        lines.InsertRange(end, doc.Lines.Skip(start).Take(end - start));
 
-        // Opened again from the bottom up, so each edit leaves the line numbers above it as they were.
-        for (int i = end + copy.Count - 1; i >= end; i--)
+        // One parse: every edit below stays on its own line, so the line numbers hold. Only task lines change: a ^id
+        // written in a note is text, not an id. A closed copy is opened in place, without moving to or from Done.
+        TodoDocument parsed = TodoParser.Parse(lines, doc.Eol);
+        foreach (TodoTask copied in TodoEdits.AllTasks(parsed).Where(t => t.Line >= end && t.Line < end + (end - start)))
         {
-            TodoDocument current = TodoParser.Parse(lines, doc.Eol);
-            if (TodoEdits.AllTasks(current).FirstOrDefault(t => t.Line == i) is { IsClosed: true } closed)
+            string body = copied.Text;
+            foreach (TodoMarker id in TodoParser.ParseMarkers(body).Where(static m => m.Type == TodoMarkerType.Id).OrderByDescending(static m => m.Start))
             {
-                lines = TodoActions.SetStatus(current, closed, ' ', this.viewModel.Me, this.viewModel.Now);
+                body = (body[..id.Start].TrimEnd() + " " + body[id.End..].TrimStart()).Trim();
+            }
+
+            if (copied.IsClosed)
+            {
+                lines = TodoEdits.SetStatus(lines, copied.Line, ' ');
+                body = TodoEdits.SetTag(TodoEdits.SetTag(body, "done", null), "from", null);
+            }
+
+            if (body != copied.Text)
+            {
+                lines = TodoEdits.SetText(lines, copied.Line, body);
             }
         }
 

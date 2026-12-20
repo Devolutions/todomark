@@ -74,6 +74,9 @@ public partial class TodoWorkspaceView
         this.GuidePane.HorizontalAlignment = compact ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
         this.NavPane.BoxShadow = compact ? BoxShadows.Parse("4 0 24 0 #40000000") : default;
 
+        // The phone's drawer is sized to the screen: the desktop's rail of icons has no place there.
+        this.CompactNavToggle.IsVisible = !compact;
+
         // Header: title and tools on the first row, quick add under them across the width, then the view's description.
         this.HeaderGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto,Auto,Auto" : "Auto,Auto");
         Grid.SetColumn(this.HeaderTools, compact ? 1 : 2);

@@ -25,9 +25,19 @@ public partial class TodoWorkspaceView
         ("next week", () => WorkspaceStrings.Menu_Due_NextWeek),
     ];
 
-    private void ShowLineMenu(TodoDocument doc, int index, int column)
+    private void ShowLineMenu(TodoDocument doc, int index, int column, Point? at = null)
     {
         MenuFlyout menu = new() { Placement = PlacementMode.Pointer };
+        if (at is { } point)
+        {
+            // Opened from the keyboard (Shift+F10, the menu key): under the caret.
+            menu.Placement = PlacementMode.AnchorAndGravity;
+            menu.PlacementAnchor = global::Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
+            menu.PlacementGravity = global::Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+            menu.HorizontalOffset = point.X;
+            menu.VerticalOffset = point.Y;
+        }
+
         TodoLineKind kind = doc.LineInfo[index].Kind;
         bool isTask = kind == TodoLineKind.Task;
         bool isHeading = SectionHeadingAt(doc, index);
@@ -293,18 +303,19 @@ public partial class TodoWorkspaceView
         }
 
         StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 2 };
-        row.Children.Add(this.RowButton(menu, Icon("cut"), WorkspaceStrings.Menu_Cut, "Ctrl+X", false, true, () => Take(cut: true)));
-        row.Children.Add(this.RowButton(menu, Icon("copy"), WorkspaceStrings.Menu_Copy, "Ctrl+C", false, true, () => Take(cut: false)));
-        row.Children.Add(this.RowButton(menu, Icon("paste"), WorkspaceStrings.Menu_Paste, "Ctrl+V", false, true, this.PasteConverted));
-        row.Children.Add(this.RowButton(menu, Icon("pastetext"), WorkspaceStrings.Menu_PasteAsText, "Ctrl+Shift+V", false, true, () => this.Editor.Paste()));
+        row.Children.Add(this.RowButton(menu, Icon("cut"), WorkspaceStrings.Menu_Cut, Keys("X"), false, true, () => Take(cut: true)));
+        row.Children.Add(this.RowButton(menu, Icon("copy"), WorkspaceStrings.Menu_Copy, Keys("C"), false, true, () => Take(cut: false)));
+        row.Children.Add(this.RowButton(menu, Icon("paste"), WorkspaceStrings.Menu_Paste, Keys("V"), false, true, this.PasteConverted));
+        row.Children.Add(this.RowButton(menu, Icon("pastetext"), WorkspaceStrings.Menu_PasteAsText, Keys("Shift+V"), false, true, () => this.Editor.Paste()));
         return ControlRow(null, row);
     }
 
     // The sheet's statuses as the boxes typed in it; the one every target has is lit.
     private MenuItem StatusRow(MenuFlyout menu, TodoDocument doc, List<TodoTask> tasks, Func<List<int>> targets)
     {
-        StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 2 };
-        foreach (TodoStatus status in doc.Statuses.Where(static s => !s.Unknown).Take(6))
+        // Every status of the sheet, its own ones too; a long list wraps.
+        WrapPanel row = new() { Orientation = Orientation.Horizontal, MaxWidth = 260 };
+        foreach (TodoStatus status in doc.Statuses.Where(static s => !s.Unknown))
         {
             bool on = tasks.Count > 0 && tasks.All(t => t.Char == status.Char);
             row.Children.Add(this.RowButton(menu, BoxText("[" + status.Char + "]"), status.Name, null, on, true, () => this.ApplyBulk(TodoBulkAction.Status, status.Char.ToString(), targets())));
@@ -344,7 +355,7 @@ public partial class TodoWorkspaceView
             int set = level;
             bool on = tasks.Count > 0 && tasks.All(t => t.Priority == set);
             TextBlock bangs = new() { Text = new string('!', set), FontWeight = FontWeight.Bold, Foreground = this.FindBrush("text-danger") ?? Brushes.Firebrick, HorizontalAlignment = HorizontalAlignment.Center };
-            row.Children.Add(this.RowButton(menu, bangs, string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_PriorityLevel, set), "Alt+" + set, on, true, () => this.ApplyBulk(TodoBulkAction.Priority, (on ? 0 : set).ToString(CultureInfo.InvariantCulture), targets())));
+            row.Children.Add(this.RowButton(menu, bangs, string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_PriorityLevel, set), Keys("Shift+" + set), on, true, () => this.ApplyBulk(TodoBulkAction.Priority, (on ? 0 : set).ToString(CultureInfo.InvariantCulture), targets())));
         }
 
         row.Children.Add(new Border { Width = 1, Margin = new Thickness(4, 4), Background = this.FindBrush("border-200") ?? Brushes.LightGray });
@@ -447,6 +458,9 @@ public partial class TodoWorkspaceView
         return (index, to);
     }
 
+    // A shortcut as the platform writes it: Ctrl+ on Windows and Linux, ⌘ on macOS.
+    private static string Keys(string rest) => (TodoKeys.Command == KeyModifiers.Meta ? "⌘" : "Ctrl+") + rest;
+
     private static TodoIcon Icon(string kind) => new() { Kind = kind, Width = 16, Height = 16 };
 
     private static TextBlock BoxText(string text) => new() { Text = text, FontFamily = new FontFamily("Cascadia Mono,Consolas,Menlo,monospace"), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center };
@@ -469,14 +483,17 @@ public partial class TodoWorkspaceView
             string line = edited[i];
             int head = Math.Min(TodoParser.IndentOf(line).Length + 3, line.Length);
             string body = line[head..].Trim();
-            TodoMarker? due = TodoParser.ParseMarkers(body).FirstOrDefault(static m => m.Type == TodoMarkerType.Due)
-                ?? TodoParser.ParseMarkers(body).FirstOrDefault(static m => m.Type == TodoMarkerType.Tag && string.Equals(m.Name, "due", StringComparison.OrdinalIgnoreCase));
-            if (due == null)
+            // Every due on the line: the "-> date" and any @due tag holding a date, the last first so the others keep their place.
+            List<TodoMarker> dues = [.. TodoParser.ParseMarkers(body).Where(static m => m.Type == TodoMarkerType.Due || (m.Type == TodoMarkerType.Tag && string.Equals(m.Name, "due", StringComparison.OrdinalIgnoreCase) && TodoParser.IsDueValue(m.Value))).OrderByDescending(static m => m.Start)];
+            if (dues.Count == 0)
             {
                 continue;
             }
 
-            body = (body[..due.Start].TrimEnd() + " " + body[due.End..].TrimStart()).Trim();
+            foreach (TodoMarker due in dues)
+            {
+                body = (body[..due.Start].TrimEnd() + " " + body[due.End..].TrimStart()).Trim();
+            }
             edited[i] = line[..head] + (body.Length > 0 ? " " + body : string.Empty);
             changed = true;
         }

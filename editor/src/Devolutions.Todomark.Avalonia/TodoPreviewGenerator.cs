@@ -155,6 +155,12 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null));
             }
 
+            // A note keeps its room below too, for the same reason.
+            if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
+            {
+                spans.Add(new Span(line.Offset, 1, SpanKind.NoteGap, null, null));
+            }
+
             // The box stays drawn while its text is edited: raw brackets made the line jump and look lopsided.
             if (text == doc.Lines[index] && doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } editing })
             {

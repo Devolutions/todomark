@@ -242,7 +242,7 @@
                 </ListBox.ItemTemplate>
             </ListBox>
             <!-- Compact: a rail of icons, or the full panel -->
-            <Button Grid.Row="3" Classes="ghost" Click="OnToggleCompactNav" HorizontalAlignment="{Binding CompactNavAlign}" Margin="10,4,10,10" Padding="8,2"
+            <Button x:Name="CompactNavToggle" Grid.Row="3" Classes="ghost" Click="OnToggleCompactNav" HorizontalAlignment="{Binding CompactNavAlign}" Margin="10,4,10,10" Padding="8,2"
                     ToolTip.Tip="{Binding CompactNavTip}" AutomationProperties.Name="{Binding CompactNavTip}">
                 <TextBlock Text="{Binding CompactNavGlyph}" FontSize="14" Foreground="{DynamicResource text-300}" />
             </Button>

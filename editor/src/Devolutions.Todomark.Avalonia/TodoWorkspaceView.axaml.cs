@@ -1072,11 +1072,11 @@ public partial class TodoWorkspaceView : UserControl
             this.ApplyLines(TodoActions.ToggleDone(doc, task, this.viewModel.Me, now), index, this.ColumnInLine());
             e.Handled = true;
         }
-        else if (task != null && ((e.Key == Key.F10 && mods == KeyModifiers.Shift) || (e.Key == Key.Apps && mods == KeyModifiers.None)))
+        else if ((e.Key == Key.F10 && mods == KeyModifiers.Shift) || (e.Key == Key.Apps && mods == KeyModifiers.None))
         {
-            // The keyboard's right-click on a task line: the same status list as right-clicking its box.
+            // The keyboard's right-click: the same menu as right-clicking the line, under the caret.
             e.Handled = true;
-            this.ShowLineStatusMenu(index, task, this.ColumnInLine(), atPointer: false, this.CaretPoint());
+            this.ShowLineMenu(doc, index, this.ColumnInLine(), this.CaretPoint());
         }
         else if (e.Key == Key.T && mods == TodoKeys.Command && task != null)
         {
