@@ -60,7 +60,7 @@ public static partial class TodoParser
     [GeneratedRegex(@"^set\s+([a-z][a-z0-9.\-]*)\s*=\s*(.*?)\s*$")]
     private static partial Regex SetLineRegex();
 
-    [GeneratedRegex(@"^section\s+(.+?)\s+=\s*(.*?)\s*$")]
+    [GeneratedRegex(@"^section\s+(.+)\s+=\s*(.*?)\s*$")]
     internal static partial Regex SectionLineRegex();
 
     [GeneratedRegex(@"^(lanes|archive|weekstart)\s+(.*?)\s*$")]

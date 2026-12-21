@@ -354,7 +354,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             {
                 spans.Add(new Span(line.Offset + indent, prefix.Length, SpanKind.HeadingGap, null, null, info.Heading is { } heading ? StyleOf(doc, heading) : null));
                 int last = LastElement(text);
-                if (ProgressOf(doc, index) is { } progress && text.Length - last >= indent + prefix.Length + 1)
+                if (ProgressOf(doc, index) is { } progress && text.Length - last >= indent + prefix.Length)
                 {
                     spans.Add(new Span(line.EndOffset - last, last, SpanKind.HeadingTail, null, null, progress));
                 }

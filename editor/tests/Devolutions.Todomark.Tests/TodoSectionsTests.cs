@@ -107,8 +107,8 @@ public class TodoSectionsTests
     {
         TodoDocument doc = Parse("---\nsection Q1 launch › Design = @color=blue\n---\n# Q1 launch\n## Design\n# Home\n## Design\n");
         List<string> lines = TodoSections.ChangeLevel(doc, 4, -1)!;
-        Assert.Equal("section Design = @color=blue", lines[1]);
-        Assert.Equal("# Design", lines[4]);
+        Assert.DoesNotContain(lines, static l => l.StartsWith("section Q1 launch › Design", System.StringComparison.Ordinal));
+        Assert.Contains("# Design", lines);
     }
 
     [Fact]
@@ -116,6 +116,42 @@ public class TodoSectionsTests
     {
         TodoDocument doc = Parse("---\nset lanes = section\n---\n[ ] Loose task\n# No section\n## Inner\n[ ] Inside\n");
         Assert.Contains("No section", TodoBoard.Build(doc).Select(static l => l.Name));
+    }
+
+    [Fact]
+    public void HeadingWithAnEqualsSignCanBeColoured()
+    {
+        TodoDocument doc = Parse("# Budget = 2027\n[ ] Plan\n");
+        TodoDocument coloured = Parse(string.Join("\n", TodoSections.SetColor(doc, doc.Sections[0], "blue")));
+        Assert.Equal(("blue", false), TodoSections.ColorOf(coloured.Header, coloured.Sections[0]));
+    }
+
+    [Fact]
+    public void ClearingOneOfTwoSectionsColouredByNameKeepsTheOther()
+    {
+        TodoDocument doc = Parse("---\nsection Design = @color=blue\n---\n# Q1 launch\n## Design\n# Home\n## Design\n");
+        TodoDocument cleared = Parse(string.Join("\n", TodoSections.SetColor(doc, doc.Sections[1], null)));
+        Assert.Equal((null, false), TodoSections.ColorOf(cleared.Header, cleared.Sections[1]));
+        Assert.Equal(("blue", false), TodoSections.ColorOf(cleared.Header, cleared.Sections[3]));
+    }
+
+    [Fact]
+    public void MovingOutToASharedNameKeepsTheOtherSectionUncoloured()
+    {
+        TodoDocument doc = Parse("---\nsection Q1 launch › Design = @color=blue\n---\n# Q1 launch\n## Design\n# Home\n## Design\n");
+        TodoDocument moved = Parse(string.Join("\n", TodoSections.ChangeLevel(doc, 4, -1)!));
+        Assert.Equal(("blue", false), TodoSections.ColorOf(moved.Header, moved.Sections.Single(s => s.Level == 1 && s.Name == "Design")));
+        Assert.Equal((null, false), TodoSections.ColorOf(moved.Header, moved.Sections.Single(s => s.Path.Count == 2 && s.Name == "Design")));
+    }
+
+    [Fact]
+    public void MovingOutASectionCarriesTheColourOfTheSectionsAfterIt()
+    {
+        TodoDocument doc = Parse("---\nsection A › C = @color=blue\n---\n# A\n## B\n## C\n");
+        TodoDocument moved = Parse(string.Join("\n", TodoSections.ChangeLevel(doc, 4, -1)!));
+        TodoHeading c = moved.Sections.Single(s => s.Name == "C");
+        Assert.Equal("B › C", TodoSections.PathText(c));
+        Assert.Equal(("blue", false), TodoSections.ColorOf(moved.Header, c));
     }
 
     [Fact]
