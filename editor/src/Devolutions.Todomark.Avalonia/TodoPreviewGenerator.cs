@@ -150,7 +150,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return new TextBlock
         {
             Text = shown,
-            FontSize = fontSize() * TodoColorizer.HeadingScale(level),
+            FontSize = fontSize() * (style?.StartsWith('T') == true ? TodoColorizer.HeadingScale(1) : TodoColorizer.HeadingScale(level)),
             FontWeight = FontWeight.Bold,
             Foreground = brush("text-400"),
             Margin = new Thickness(0, 0, 0, -gap),
@@ -202,11 +202,17 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             return (1, null, false);
         }
 
-        string[] parts = style.Split('|');
+        // "T2": a title line in a level-2 section, indented with it but drawn at the title's own size.
+        string[] parts = style.TrimStart('T').Split('|');
         int level = int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int l) ? l : 1;
         string? color = parts.Length > 1 && parts[1].Length > 0 ? parts[1].TrimEnd('~') : null;
         return (level, color, parts.Length > 1 && parts[1].EndsWith('~'));
     }
+
+    // A title line moves in with the tasks of the subsection it sits in: it is drawn at that heading's level. It takes
+    // no colour dot, which belongs to the heading.
+    private static string? TitleStyle(TodoDocument doc, int index) =>
+        doc.Sections.LastOrDefault(s => s.Line < index) is { Level: > 1 } section ? "T" + section.Level.ToString(CultureInfo.InvariantCulture) : null;
 
     private static string StyleOf(TodoDocument doc, TodoHeading heading)
     {
@@ -311,7 +317,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             // The line being edited shows its raw text, but keeps the space under a heading so the lines below don't jump.
             if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Heading or TodoLineKind.Title && text.Length > 0 && !char.IsWhiteSpace(text[0]))
             {
-                string? style = doc.LineInfo[index].Heading is { } edited ? edited.Level.ToString(CultureInfo.InvariantCulture) : null;
+                string? style = doc.LineInfo[index].Heading is { } edited ? edited.Level.ToString(CultureInfo.InvariantCulture) : TitleStyle(doc, index);
                 spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null, style));
             }
 
@@ -357,7 +363,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         else if (info.Kind is TodoLineKind.Title && text.Length > 0 && !char.IsWhiteSpace(text[0]))
         {
             // A plain title line ("OUTILS INTERNES" above its tasks) gets the same breathing room as a # heading.
-            spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null));
+            spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null, TitleStyle(doc, index)));
         }
         else if (info.Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
         {
