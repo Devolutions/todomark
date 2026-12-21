@@ -58,7 +58,7 @@ The file behind that window is plain text:
 
 ## Installation
 
-Pre-built, self-contained packages (no .NET runtime required) are published on [GitHub Releases](https://github.com/Devolutions/todomark/releases/latest) for Windows, macOS, and Linux on both x64 and ARM64, and for Android. Release asset names follow `Devolutions.Todomark-<version>-<rid>.<ext>`, and every release includes [`SHA256SUMS.txt`](https://github.com/Devolutions/todomark/releases/latest/download/SHA256SUMS.txt) for checksum verification.
+Pre-built, self-contained packages (no .NET runtime required) are published on [GitHub Releases](https://github.com/Devolutions/todomark/releases/latest) for Windows, macOS, and Linux on both x64 and ARM64. Release asset names follow `Devolutions.Todomark-<version>-<rid>.<ext>`, and every release includes [`SHA256SUMS.txt`](https://github.com/Devolutions/todomark/releases/latest/download/SHA256SUMS.txt) for checksum verification. The Android app ships through Google Play instead (see [Android](#android)).
 
 ### Windows (`win-x64`, `win-arm64`)
 
@@ -108,7 +108,7 @@ Installed `.deb` and `.rpm` packages place `todomark` on `PATH` (`/usr/bin/todom
 
 ### Android
 
-Download `Devolutions.Todomark-<version>-android.apk` from [GitHub Releases](https://github.com/Devolutions/todomark/releases/latest) on the phone or tablet and open it; Android asks once to allow installs from your browser or file manager. It runs on Android 7.0 or newer (ARM64 phones and tablets, and x64 emulators and Chromebooks). Install a newer release over it the same way: your sheets stay.
+Todomark for Android ships through Google Play only, as `net.devolutions.todomark`; it is not published there yet. It runs on Android 7.0 or newer (ARM64 phones and tablets, and x64 emulators and Chromebooks), and Google Play installs each new version over the last one: your sheets stay. GitHub releases carry no APK: Google Play signs the app with its own key, so an APK signed with ours could neither update a Play install nor be updated by one. To try the app before then, build it yourself (see [Building from source](#building-from-source)).
 
 The app keeps its own sheets on the device (**My tasks** and any you add from the menu) and edits any `.todomark`, `.todo`, `.txt` or `.md` file in place: open one with **Open a file…**, or with **Open with → Todomark** in Files or another app, and Todomark saves back to it, reloading when another app changes it. The menu also imports from another app's format and saves a copy anywhere. The List, Board, Today, Calendar (three days at a time) and the task panel work by touch: hold a card on the Board, then drag it to move it; Back closes the open panel, then returns to the List.
 
@@ -146,7 +146,7 @@ todomark help add                     # examples for one command
 | [`spec/`](spec) | Format specification ([`SPEC.md`](spec/SPEC.md)) and [`conformance`](spec/conformance) test fixtures with expected JSON outputs. |
 | [`docs/`](docs) | Illustrated [explainer](docs/explainer/index.html) and [AI agent skill](docs/agent-skill/SKILL.md). |
 | [`editor/`](editor) | Reference .NET 10 implementation: format library, CLI, Avalonia UI library, desktop app, and tests. |
-| [`packaging/`](packaging) | Windows (MSI / MSIX / App Installer), macOS (DMG / app bundle), Linux (DEB / RPM), and Android (APK) packaging scripts and manifests. |
+| [`packaging/`](packaging) | Windows (MSI / MSIX / App Installer), macOS (DMG / app bundle), Linux (DEB / RPM), and Android (APK, for local builds and pull-request checks) packaging scripts and manifests. |
 | [`web/`](web) | Early browser prototype (plain HTML and JavaScript) based on an earlier draft of the format. |
 
 ## Building from source
@@ -210,7 +210,7 @@ The iOS app keeps its own sheets in its Documents folder, which the Files app sh
 <details>
 <summary>Maintainer guide: publishing a GitHub release</summary>
 
-The **Release** workflow (`.github/workflows/release.yml`) builds self-contained NativeAOT packages for all six desktop targets (`win-x64`, `win-arm64`, `osx-x64`, `osx-arm64`, `linux-x64`, `linux-arm64`) and the Android APK, runs tests and smoke tests (including Rosetta for `osx-x64` on Apple Silicon runners), tags the commit (`v<version>`), and creates a GitHub Release with all packages and `SHA256SUMS.txt`. Existing tags are never overwritten.
+The **Release** workflow (`.github/workflows/release.yml`) builds self-contained NativeAOT packages for all six desktop targets (`win-x64`, `win-arm64`, `osx-x64`, `osx-arm64`, `linux-x64`, `linux-arm64`), runs tests and smoke tests (including Rosetta for `osx-x64` on Apple Silicon runners), tags the commit (`v<version>`), and creates a GitHub Release with all packages and `SHA256SUMS.txt`. Existing tags are never overwritten. On pull requests it also builds and checks the Android app, signed with a debug key and not kept; Android releases go to Google Play through the separate **Release Android** workflow (`.github/workflows/release-android.yml`).
 
 1. Open **Actions → Release → Run workflow** on the default branch.
 2. Enter a three-part version without `v` (for example, `2027.1.0`): year `2000`–`2255`, minor `0`–`255`, patch `0`–`65534`, without leading zeros. The MSI maps the year to `year - 2000` internally to fit Windows Installer limits; assembly, file, and MSIX versions append `.0`.
@@ -220,7 +220,7 @@ The **Release** workflow (`.github/workflows/release.yml`) builds self-contained
 
 **Windows signing:** Manual runs sign Windows binaries and installers using Azure Trusted Signing. The **GitHub environment** selector defaults to `auto` (`publish-prod` on the default branch, `publish-test` elsewhere). Selecting `test` uses `publish-test` on the default branch too; `prod` is only allowed on the default branch, and test signing requires a dry run. Each signing environment needs `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `TRUSTED_SIGNING_ENDPOINT`, `TRUSTED_SIGNING_ACCOUNT_NAME`, and `TRUSTED_SIGNING_PROFILE_NAME`, plus the organization's `AZURE_TENANT_ID`. Keep the production certificate subject stable so Windows can auto-update installed MSIX packages.
 
-**Android signing:** Releases sign the APK with the key in `publish-prod`: the base64 of the keystore in the `ANDROID_KEYSTORE` secret, its password in `ANDROID_KEYSTORE_PASSWORD`, the key's in `ANDROID_KEY_PASSWORD` (if it differs), and the key's alias in the `ANDROID_KEY_ALIAS` variable (default `todomark`). A release fails without them. Android installs an update only over an app signed with the same key, so keep that keystore and never replace it: a new key means every user uninstalls first. Other runs sign with a throwaway debug key. Android's version code is `(year - 2000) × 10000000 + minor × 100000 + patch`, so an Android release needs a minor version below 100.
+**Android signing:** The **Release Android** workflow builds the Android App Bundle (AAB), signs it with the upload key of the `build-android` environment (the base64 of the keystore in the `ANDROID_KEYSTORE` secret, its password in `ANDROID_KEYSTORE_PASSWORD`, the key's in `ANDROID_KEY_PASSWORD`, alias `todomark`) and, with **publish**, uploads it to the Google Play internal track with the service account key in `PLAYSTORE_API_KEY`. Google Play signs what users install with its own app signing key (Play App Signing): the upload key only proves that a build comes from us, and a lost one can be reset in the Play Console. Android's version code is `(year - 2000) × 10000000 + minor × 100000 + patch`, so an Android release needs a minor version below 100, and each upload needs a new version.
 
 </details>
 
