@@ -35,7 +35,7 @@ public static class TodoWalkthrough
             "[!] Blocked: something stops it",
             "[>] Waiting: for someone else @waiting",
             "[x] Done: closed",
-            "[~] Dropped: closed without doing it",
+            "[~] Won't do: closed without doing it",
             "[%] Testing: a status this file adds in its header (see chapter 8)",
             string.Empty,
             "# 2. Words that mean something",

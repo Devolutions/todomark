@@ -1531,6 +1531,14 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
     }
 
+    // The app's defaults for sheets changed (Settings): what follows them shows again, a sheet's own setting still wins.
+    public void FollowAppDefaults()
+    {
+        this.FollowHideClosedSetting();
+        this.boardLines = null;
+        this.RefreshGroups();
+    }
+
     private void FollowHideClosedSetting()
     {
         bool setting = TodoSettings.Get(this.document, TodoSettings.HideDone).Trim().Equals("on", StringComparison.OrdinalIgnoreCase);

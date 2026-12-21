@@ -130,14 +130,14 @@
   <data name="Shortcut_BoardColor" xml:space="preserve"><value>Tableau&#160;: colorier la carte en vert, jaune, orange, rouge, violet, bleu&#160;; 0 la retire (L les liste)</value></data>
   <data name="Shortcut_BoardDates" xml:space="preserve"><value>Tableau&#160;: échéance, avancement</value></data>
   <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Espace</value></data>
-  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Tableau&#160;: terminé ou non, m'assigner, abandonner la carte (A ou Suppr)</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Tableau&#160;: terminé ou non, m'assigner, marquer la carte « ne pas faire » (A ou Suppr)</value></data>
   <data name="Shortcut_BoardNew" xml:space="preserve"><value>Tableau&#160;: nouvelle carte dessous, modifier la carte</value></data>
   <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Ctrl+Espace</value></data>
   <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Tableau&#160;: sélectionner plusieurs cartes</value></data>
   <data name="Shortcut_EditRow" xml:space="preserve"><value>Aujourd'hui, Planifié…&#160;: modifier la tâche</value></data>
   <data name="Shortcut_ViewsPanel_Keys" xml:space="preserve"><value>Ctrl+B</value></data>
   <data name="Shortcut_ViewsPanel" xml:space="preserve"><value>Panneau des vues</value></data>
-  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Ctrl+Shift+,</value></data>
+  <data name="Shortcut_ListSettings_Keys" xml:space="preserve"><value>Ctrl+Maj+,</value></data>
   <data name="Shortcut_ListSettings" xml:space="preserve"><value>Paramètres de la liste</value></data>
   <data name="Shortcut_RawText_Keys" xml:space="preserve"><value>Ctrl+R</value></data>
   <data name="Shortcut_RawText" xml:space="preserve"><value>Texte brut</value></data>
@@ -147,7 +147,7 @@
   <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Maj+F1, Ctrl+/</value></data>
   <data name="Shortcut_ThisList" xml:space="preserve"><value>Cette liste</value></data>
   <data name="Hint_NotList" xml:space="preserve"><value>Cliquez sur une case pour terminer · clic droit pour choisir un statut · cliquez sur une tâche pour la modifier ici · Échap ferme la vue</value></data>
-  <data name="Hint_Board" xml:space="preserve"><value>Cliquez sur une case pour terminer · glissez une carte pour la déplacer · clic droit sur une carte pour son statut, Abandonner ou Supprimer · 1…6 colorent la carte sous le pointeur · cliquez sur une carte pour la modifier</value></data>
+  <data name="Hint_Board" xml:space="preserve"><value>Cliquez sur une case pour terminer · glissez une carte pour la déplacer · clic droit sur une carte pour son statut, Ne pas faire ou Supprimer · 1…6 colorent la carte sous le pointeur · cliquez sur une carte pour la modifier</value></data>
   <data name="Hint_Header" xml:space="preserve"><value>Paramètres de la liste&#160;: statuts, couloirs du tableau et vues enregistrées. F1 les explique.</value></data>
   <data name="Hint_Task" xml:space="preserve"><value>Tâche · Ctrl+Entrée terminé · Ctrl+T aujourd'hui · Tab sous-tâche · Alt+↑↓ déplacer · Entrée nouvelle tâche</value></data>
   <data name="Hint_Section" xml:space="preserve"><value>Section · Entrée ajoute une tâche dessous</value></data>
@@ -216,4 +216,6 @@
   <data name="Closed_Hidden_Tip" xml:space="preserve"><value>Afficher les tâches fermées (Ctrl+Maj+H)</value></data>
   <data name="Status_ClosedShown" xml:space="preserve"><value>Tâches fermées affichées · Ctrl+Maj+H les masque de nouveau</value></data>
   <data name="Status_ClosedHidden" xml:space="preserve"><value>Tâches fermées masquées · Ctrl+Maj+H les affiche</value></data>
+  <data name="Shortcut_HideClosed_Keys" xml:space="preserve"><value>Ctrl+Maj+H</value></data>
+  <data name="Shortcut_HideClosed" xml:space="preserve"><value>Masquer ou afficher les tâches fermées dans la liste</value></data>
 </root>

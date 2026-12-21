@@ -16,7 +16,7 @@ public static partial class TodoParser
         new('?', "review", TodoStatusKind.Active),
         new('!', "blocked", TodoStatusKind.Active),
         new('>', "waiting", TodoStatusKind.Active),
-        new('~', "dropped", TodoStatusKind.Closed),
+        new('~', "won't do", TodoStatusKind.Closed),
     ];
 
     // Read-only aliases: accepted when reading, never offered when choosing a status.
@@ -47,7 +47,8 @@ public static partial class TodoParser
     [GeneratedRegex(@"(^|\s)(\[\[[^\]\r\n]+?\]\]|[a-z][a-z0-9+.-]*://\S+|(?:mailto|tel|sms|urn|magnet|rdm):[^\s/]\S*|@@[\p{L}\p{N}_](?:[\p{L}\p{N}_.-]*[\p{L}\p{N}_])?|@[\p{L}\p{N}_](?:[\p{L}\p{N}_./-]*[\p{L}\p{N}_])?(?:=(?:""[^""]*""|\S+))?|#\p{L}(?:[\p{L}\p{N}_.-]*[\p{L}\p{N}_])?|!{1,3}(?=\s|$)|->\s?" + DuePattern + @"(?=\s|$)|<-\s?" + StartPattern + @"(?=\s|$)|<<\s?\^" + IdPattern + @"(?=\s|$)|~\d+(?:\.\d+)?[mhd](?=\s|$)|\^" + IdPattern + @"(?=\s|$))", RegexOptions.IgnoreCase)]
     private static partial Regex MarkerRegex();
 
-    [GeneratedRegex(@"^status\s(.)\s+(\S+)(?:\s+(open|active|closed))?")]
+    // The name runs to the kind at the end, so it may hold spaces: "status ~ won't do closed".
+    [GeneratedRegex(@"^status\s(.)\s+(\S.*?)(?:\s+(open|active|closed))?\s*$")]
     private static partial Regex StatusLineRegex();
 
     [GeneratedRegex(@"^[a-z][a-z0-9.-]*(?:[ :]|$)")]

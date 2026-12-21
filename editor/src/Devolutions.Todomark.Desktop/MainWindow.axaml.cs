@@ -1899,6 +1899,11 @@ public partial class MainWindow : Window
             {
                 window.settings.SheetDefaults = value;
                 window.settings.Save();
+                Devolutions.Todomark.TodoSettings.AppDefaults = value;
+                foreach (SheetTab tab in window.model.Tabs)
+                {
+                    tab.ViewModel.FollowAppDefaults();
+                }
             }
         }
 

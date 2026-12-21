@@ -82,7 +82,8 @@ public sealed class CommandPalette : Panel
         this.box.TextChanged += (_, _) => this.Refresh();
         this.box.AddHandler(KeyDownEvent, this.OnBoxKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
-        this.list = new StackPanel { Margin = new Thickness(6, 4, 6, 6) };
+        // The right margin keeps the shortcuts, aligned right, clear of the scroll bar a long list shows.
+        this.list = new StackPanel { Margin = new Thickness(6, 4, 16, 6) };
         this.scroller = new ScrollViewer { MaxHeight = 460, Content = this.list, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         this.footer = new TextBlock { FontSize = 12, Foreground = brush("text-300"), Margin = new Thickness(14, 7), TextWrapping = TextWrapping.Wrap };
 

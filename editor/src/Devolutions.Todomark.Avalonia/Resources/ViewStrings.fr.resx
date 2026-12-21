@@ -51,7 +51,7 @@
   <data name="Lane_Category" xml:space="preserve"><value>catégorie</value></data>
   <data name="Lane_Person" xml:space="preserve"><value>personne</value></data>
   <data name="View_List_Desc" xml:space="preserve"><value>Tout le fichier. Saisissez les tâches sur des lignes commençant par [ ].</value></data>
-  <data name="View_Board_Desc" xml:space="preserve"><value>Une colonne par statut. Cliquez sur une case pour terminer&#160;; glissez une carte pour la déplacer&#160;; clic droit sur une carte pour son statut, Abandonner ou Supprimer&#160;; 1…6 ajoutent ou retirent une couleur à la carte sous le pointeur.</value></data>
+  <data name="View_Board_Desc" xml:space="preserve"><value>Une colonne par statut. Cliquez sur une case pour terminer&#160;; glissez une carte pour la déplacer&#160;; clic droit sur une carte pour son statut, Ne pas faire ou Supprimer&#160;; 1…6 ajoutent ou retirent une couleur à la carte sous le pointeur.</value></data>
   <data name="View_Today_Desc" xml:space="preserve"><value>Tâches marquées pour aujourd'hui (Ctrl+T) et suggestions bientôt à échéance.</value></data>
   <data name="View_Planned_Desc" xml:space="preserve"><value>Tâches ouvertes avec une échéance (-&gt; date), classées par échéance.</value></data>
   <data name="View_Important_Desc" xml:space="preserve"><value>Tâches ouvertes avec une priorité (!, !! ou !!!).</value></data>
@@ -291,12 +291,12 @@
   <data name="Panel_Progress_None" xml:space="preserve"><value>Aucun</value></data>
   <data name="Panel_Color_None" xml:space="preserve"><value>Aucune</value></data>
   <data name="Status_Card_Reordered" xml:space="preserve"><value>Carte déplacée</value></data>
-  <data name="Status_Card_Dropped" xml:space="preserve"><value>Carte abandonnée</value></data>
-  <data name="Card_Drop" xml:space="preserve"><value>Abandonner</value></data>
+  <data name="Status_Card_Dropped" xml:space="preserve"><value>Carte marquée « ne pas faire »</value></data>
+  <data name="Card_Drop" xml:space="preserve"><value>Ne pas faire</value></data>
   <data name="Card_Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Status_Card_Deleted" xml:space="preserve"><value>Carte supprimée</value></data>
   <data name="Status_Cards_Deleted" xml:space="preserve"><value>Supprimé&#160;: {0}</value></data>
-  <data name="Stamp_Dropped" xml:space="preserve"><value>abandonné {0}</value></data>
+  <data name="Stamp_Dropped" xml:space="preserve"><value>pas fait {0}</value></data>
   <data name="View_Calendar_Desc" xml:space="preserve"><value>Les tâches ouvertes sur leur jour. Glissez une carte sur un jour ou une heure, ou cliquez-la pour choisir son jour, son heure et sa durée.</value></data>
   <data name="Cal_Week" xml:space="preserve"><value>Semaine</value></data>
   <data name="Cal_Month" xml:space="preserve"><value>Mois</value></data>
@@ -328,7 +328,7 @@
   <data name="Cal_OpenInList" xml:space="preserve"><value>Afficher dans la liste</value></data>
   <data name="Cal_Status_Moved" xml:space="preserve"><value>« {0} » placée : {1}</value></data>
   <data name="QuickAdd_Placeholder_Touch" xml:space="preserve"><value>Ajouter une tâche à {0}, p. ex. Appeler le FAI !! @@ops ~30m</value></data>
-  <data name="View_Board_Desc_Touch" xml:space="preserve"><value>Une colonne par statut. Touchez une case pour terminer&#160;; maintenez une carte et glissez-la pour la déplacer&#160;; maintenez-la sans bouger pour son statut, Abandonner ou Supprimer.</value></data>
+  <data name="View_Board_Desc_Touch" xml:space="preserve"><value>Une colonne par statut. Touchez une case pour terminer&#160;; maintenez une carte et glissez-la pour la déplacer&#160;; maintenez-la sans bouger pour son statut, Ne pas faire ou Supprimer.</value></data>
   <data name="View_Today_Desc_Touch" xml:space="preserve"><value>Tâches marquées pour aujourd'hui et suggestions bientôt à échéance.</value></data>
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Les tâches ouvertes sur leur jour. Maintenez une carte et glissez-la sur un jour ou une heure, ou touchez-la pour choisir son jour, son heure et sa durée.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 jours</value></data>
