@@ -13,7 +13,7 @@
         <AssemblyName>Todomark</AssemblyName>
         <!-- Not Devolutions.Todomark.Android: inside that namespace "Android.App" would mean this app, not the platform. -->
         <RootNamespace>Devolutions.Todomark.Mobile</RootNamespace>
-        <ApplicationId>com.devolutions.todomark</ApplicationId>
+        <ApplicationId>net.devolutions.todomark</ApplicationId>
         <ApplicationTitle>Todomark</ApplicationTitle>
         <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
         <!-- Android resources live under Platform\Resources, so Resources\ holds the string tables as in the other projects. -->
@@ -29,14 +29,10 @@
         <AndroidEnableMultiDex>false</AndroidEnableMultiDex>
     </PropertyGroup>
 
-    <!-- Android's versionCode is one whole number that must grow with every release: year.minor.patch (2027.1.9) becomes
-         27 0100 009 = 270100009. Minor below 100 and patch below 100000 keep it ordered; packaging/android.ps1 checks. -->
+    <!-- Android's versionCode is a counter, as for RDM Android: the Release Android workflow passes the next one
+         (ApplicationVersion) for each Google Play build. Local and pull-request builds stay at 1, below every one of those. -->
     <PropertyGroup Condition="'$(ApplicationVersion)' == ''">
-        <_TodomarkYear>$([System.Version]::Parse('$(Version)').Major)</_TodomarkYear>
-        <_TodomarkMinor>$([System.Version]::Parse('$(Version)').Minor)</_TodomarkMinor>
-        <_TodomarkPatch>$([System.Version]::Parse('$(Version)').Build)</_TodomarkPatch>
-        <_TodomarkPatch Condition="'$(_TodomarkPatch)' == '-1'">0</_TodomarkPatch>
-        <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([MSBuild]::Subtract($(_TodomarkYear), 2000)), 10000000)), $([MSBuild]::Multiply($(_TodomarkMinor), 100000)))), $(_TodomarkPatch)))</ApplicationVersion>
+        <ApplicationVersion>1</ApplicationVersion>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -48,6 +44,10 @@
         <!-- Built for arm64 and x64 together, marshal methods leave Avalonia's AvaloniaAndroidApplication<App> without its
              native onCreate, and the app stops at launch (UnsatisfiedLinkError). Registered at run time, it starts. -->
         <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+        <!-- Google Play requires obfuscated and optimized DEX, as RDM does: private-members keeps class names and
+             public/protected members (JNI and Java Callable Wrappers stay valid) and renames private members only. -->
+        <AndroidLinkTool>r8</AndroidLinkTool>
+        <AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
         <DebugSymbols>false</DebugSymbols>
     </PropertyGroup>
 

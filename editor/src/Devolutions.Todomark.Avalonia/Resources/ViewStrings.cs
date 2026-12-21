@@ -664,6 +664,27 @@ public static class ViewStrings
 
     public static string Cal_Days => Get("Cal_Days");
 
+    public static string Heading_Progress => Get("Heading_Progress");
+
+    public static string Ignored_due => Get("Ignored_due");
+
+    public static string Ignored_start => Get("Ignored_start");
+
+    public static string Ignored_priority => Get("Ignored_priority");
+
+    public static string Ignored_category => Get("Ignored_category");
+
+    public static string Ignored_id => Get("Ignored_id");
+
+    public static string Ignored_setting => Get("Ignored_setting");
+
+    public static string Ignored_section => Get("Ignored_section");
+
+    public static string Ignored_nosection => Get("Ignored_nosection");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
+    // Why a marker or a header line counts for nothing (TodoConflicts): its kind is due, start, setting, nosection...
+    public static string Ignored(string kind, string? name = null) => string.Format(CultureInfo.CurrentCulture, Get("Ignored_" + kind), name ?? string.Empty);
+
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

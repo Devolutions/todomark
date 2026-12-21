@@ -218,4 +218,17 @@
   <data name="Status_ClosedHidden" xml:space="preserve"><value>Closed tasks hidden · Ctrl+Shift+H shows them</value></data>
   <data name="Shortcut_HideClosed_Keys" xml:space="preserve"><value>Ctrl+Shift+H</value></data>
   <data name="Shortcut_HideClosed" xml:space="preserve"><value>Hide or show the closed tasks in the list</value></data>
+  <data name="Menu_MakeSubsection" xml:space="preserve"><value>Make it a subsection of “{0}”</value></data>
+  <data name="Menu_MoveOutLevel" xml:space="preserve"><value>Move out one level</value></data>
+  <data name="Status_NoSectionAbove" xml:space="preserve"><value>Nothing above to go under: a subsection needs a section above it</value></data>
+  <data name="Status_TopLevel" xml:space="preserve"><value>Already a top section</value></data>
+  <data name="Sections_Collapsed" xml:space="preserve"><value>folded, Right to unfold</value></data>
+  <data name="Sections_Expanded" xml:space="preserve"><value>unfolded, Left to fold</value></data>
+  <data name="Rename_Offer" xml:space="preserve"><value>“{0}” is now “{1}”: update {2}?</value></data>
+  <data name="Rename_Links_One" xml:space="preserve"><value>{0} link</value></data>
+  <data name="Rename_Links_Other" xml:space="preserve"><value>{0} links</value></data>
+  <data name="Rename_Colour" xml:space="preserve"><value>its colour</value></data>
+  <data name="Rename_Both" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="Rename_Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Rename_Done" xml:space="preserve"><value>Updated to follow “{0}”</value></data>
 </root>

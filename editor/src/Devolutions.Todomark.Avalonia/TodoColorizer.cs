@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Views;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using global::Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -34,6 +35,9 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
         _ => (brush("text-300"), brush("fill-400")),
     };
 
+    // A subsection reads smaller than its section, so "Design" under "Q1 launch" no longer looks like a project.
+    public static double HeadingScale(int level) => level <= 1 ? 1.2 : 1.05;
+
     protected override void ColorizeLine(DocumentLine line)
     {
         TodoDocument doc = document();
@@ -58,6 +62,9 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
         TodoLineInfo info = doc.LineInfo[index];
         switch (info.Kind)
         {
+            case TodoLineKind.Header when TodoConflicts.IgnoredHeaderLines(doc).ContainsKey(index):
+                this.Paint(line.Offset, line.EndOffset, fore: this.Muted, strike: true);
+                break;
             case TodoLineKind.Header:
             case TodoLineKind.Note:
             case TodoLineKind.Description:
@@ -67,6 +74,8 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
                 this.Paint(line.Offset, line.Offset + text.IndexOf("::", StringComparison.Ordinal) + 2, fore: this.Muted);
                 break;
             case TodoLineKind.Heading:
+                this.Paint(line.Offset, line.EndOffset, fore: this.Heading, bold: true, scale: HeadingScale(info.Heading?.Level ?? 1));
+                break;
             case TodoLineKind.Title:
                 this.Paint(line.Offset, line.EndOffset, fore: this.Heading, bold: true, scale: 1.2);
                 break;
@@ -94,8 +103,15 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
 
         int textStart = boxStart + 4;
         string today = TodoPlanning.Today(clock());
+        List<(TodoMarker Marker, string Kind)> ignored = TodoConflicts.IgnoredMarkers(task);
         foreach (TodoMarker marker in task.Markers)
         {
+            if (ignored.Any(x => ReferenceEquals(x.Marker, marker)))
+            {
+                this.Paint(textStart + marker.Start, Math.Min(textStart + marker.End, line.EndOffset), fore: this.Muted, strike: true);
+                continue;
+            }
+
             (IBrush fore, IBrush back) = this.Chip(marker.Type);
             if (marker.Type == TodoMarkerType.Due && TodoPlanning.ParseIso(marker.Value) != null && string.CompareOrdinal(marker.Value, today) < 0)
             {
@@ -160,5 +176,40 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
                 element.TextRunProperties.SetTextDecorations(strike ? TextDecorations.Strikethrough : TextDecorations.Underline);
             }
         });
+    }
+}
+
+// The source view (<>) shows the file plain, header included: only what no rule reads is struck there, as in the list.
+public sealed class TodoConflictStriker(Func<TodoDocument> document) : DocumentColorizingTransformer
+{
+    protected override void ColorizeLine(DocumentLine line)
+    {
+        TodoDocument doc = document();
+        int index = line.LineNumber - 1;
+        if (index >= doc.LineInfo.Count || index >= doc.Lines.Count || line.Length == 0 || this.CurrentContext.Document.GetText(line) != doc.Lines[index])
+        {
+            return;
+        }
+
+        if (doc.LineInfo[index].Kind == TodoLineKind.Header && TodoConflicts.IgnoredHeaderLines(doc).ContainsKey(index))
+        {
+            this.Strike(line.Offset, line.EndOffset);
+        }
+        else if (doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } task } && TodoConflicts.IgnoredMarkers(task) is { Count: > 0 } ignored)
+        {
+            int textStart = line.Offset + (TodoLabels.TextStart(doc.Lines[index]) is >= 0 and var at ? at : TodoParser.IndentOf(doc.Lines[index]).Length + 4);
+            foreach ((TodoMarker marker, _) in ignored)
+            {
+                this.Strike(textStart + marker.Start, Math.Min(textStart + marker.End, line.EndOffset));
+            }
+        }
+    }
+
+    private void Strike(int start, int end)
+    {
+        if (start < end)
+        {
+            this.ChangeLinePart(start, end, static element => element.TextRunProperties.SetTextDecorations(TextDecorations.Strikethrough));
+        }
     }
 }

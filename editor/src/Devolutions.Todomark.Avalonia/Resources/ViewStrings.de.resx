@@ -332,4 +332,13 @@
   <data name="View_Today_Desc_Touch" xml:space="preserve"><value>Für heute markierte Aufgaben und bald fällige Vorschläge.</value></data>
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Offene Aufgaben an ihrem Tag. Karte halten und auf einen Tag oder eine Stunde ziehen, oder antippen, um Tag, Uhrzeit und Dauer zu setzen.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 Tage</value></data>
+  <data name="Heading_Progress" xml:space="preserve"><value>{0} von {1} erledigt</value></data>
+  <data name="Ignored_due" xml:space="preserve"><value>Ignoriert: eine Aufgabe hat nur ein Fälligkeitsdatum, das erste zählt</value></data>
+  <data name="Ignored_start" xml:space="preserve"><value>Ignoriert: eine Aufgabe hat nur ein Startdatum, das erste zählt</value></data>
+  <data name="Ignored_priority" xml:space="preserve"><value>Ignoriert: eine Aufgabe hat nur eine Priorität, die erste zählt</value></data>
+  <data name="Ignored_category" xml:space="preserve"><value>Ignoriert: eine Aufgabe hat nur eine Kategorie, die erste zählt</value></data>
+  <data name="Ignored_id" xml:space="preserve"><value>Ignoriert: eine Aufgabe hat nur eine ID, die erste zählt</value></data>
+  <data name="Ignored_setting" xml:space="preserve"><value>Ignoriert: diese Einstellung steht weiter unten noch einmal, die letzte Zeile zählt</value></data>
+  <data name="Ignored_section" xml:space="preserve"><value>Ignoriert: dieser Abschnitt steht weiter unten noch einmal, die letzte Zeile zählt</value></data>
+  <data name="Ignored_nosection" xml:space="preserve"><value>Ignoriert: kein Abschnitt heißt „{0}“</value></data>
 </root>

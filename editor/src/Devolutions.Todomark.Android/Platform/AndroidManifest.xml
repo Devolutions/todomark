@@ -5,7 +5,7 @@
          app lends it through the provider below. -->
     <application android:label="Todomark" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
                  android:allowBackup="true" android:supportsRtl="true">
-        <provider android:name="androidx.core.content.FileProvider" android:authorities="com.devolutions.todomark.files"
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="net.devolutions.todomark.files"
                   android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
