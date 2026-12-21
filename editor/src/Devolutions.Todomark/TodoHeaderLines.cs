@@ -133,7 +133,7 @@ public static partial class TodoHeaderLines
         foreach (string line in lines)
         {
             string t = line.Trim();
-            if (t.Length == 0 || StatusChar(t) != null || ViewName(t) != null || t.StartsWith("todomark ", StringComparison.Ordinal))
+            if (t.Length == 0 || StatusChar(t) != null || ViewName(t) != null || t.StartsWith("todomark ", StringComparison.Ordinal) || TodoParser.SectionLineRegex().IsMatch(t))
             {
                 continue;
             }

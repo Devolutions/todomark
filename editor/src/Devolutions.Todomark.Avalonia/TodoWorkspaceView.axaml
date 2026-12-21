@@ -34,7 +34,7 @@
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="AutomationProperties.Name" Value="{Binding Name, DataType=vm:TodoSectionItem}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName, DataType=vm:TodoSectionItem}" />
         </Style>
         <Style Selector="Button.box">
             <Setter Property="Width" Value="22" />
@@ -230,13 +230,21 @@
             </Border>
             <ListBox x:Name="SectionList" Grid.Row="2" Classes="sections" Background="Transparent" Margin="10,2,10,12"
                      ItemsSource="{Binding Sections}" IsVisible="{Binding ShowSectionList}"
-                     Tapped="OnSectionTapped" TextInput="OnSectionTextInput"
+                     Tapped="OnSectionTapped" TextInput="OnSectionTextInput" ContextRequested="OnSectionContext"
                      AutomationProperties.Name="{x:Static res:WorkspaceStrings.Sections_Name}">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:TodoSectionItem">
-                        <Grid ColumnDefinitions="*,Auto" Margin="{Binding Indent}" Background="Transparent" ToolTip.Tip="{Binding Name}">
-                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13" />
-                            <TextBlock Grid.Column="1" Text="{Binding CountText}" Opacity="{Binding CountOpacity}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="{Binding Indent}" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                            <!-- Folds the subsections; room is kept on every row of a sheet that has one, so names line up -->
+                            <Border Width="14" IsVisible="{Binding ShowChevronRoom}" Background="Transparent" Margin="-4,0,2,0">
+                                <TextBlock x:Name="SectionChevron" Classes="section-chevron" Text="{Binding ChevronGlyph}" IsVisible="{Binding HasChevron}" Tag="chevron"
+                                           FontSize="10" Foreground="{DynamicResource text-200}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="2,4" />
+                            </Border>
+                            <Border Grid.Column="1" Width="8" IsVisible="{Binding ShowDotRoom}" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Ellipse Width="8" Height="8" Fill="{Binding DotBrush}" Opacity="{Binding DotOpacity}" />
+                            </Border>
+                            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13" />
+                            <TextBlock Grid.Column="3" Text="{Binding CountText}" Opacity="{Binding CountOpacity}" FontSize="11" Foreground="{DynamicResource text-200}" VerticalAlignment="Center" Margin="6,0,0,0" />
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -370,8 +378,18 @@
                                                             </ItemsControl>
                                                             <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" />
                                                         </Grid>
-                                                        <TextBlock Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                                   Foreground="{DynamicResource text-200}" FontSize="12" />
+                                                        <WrapPanel IsVisible="{Binding HasDetailsLine}" ItemSpacing="8" LineSpacing="2">
+                                                            <TextBlock Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                       Foreground="{DynamicResource text-200}" FontSize="12" VerticalAlignment="Center" />
+                                                            <!-- A coloured section: its path in a chip of its colour, to spot the project in a mixed list -->
+                                                            <Border IsVisible="{Binding HasSectionChip}" Background="{Binding SectionChipBackground}" CornerRadius="8" Padding="7,1,8,1"
+                                                                    VerticalAlignment="Center" ToolTip.Tip="{x:Static res:ViewStrings.Chip_Section_Tip}">
+                                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                    <Ellipse Width="7" Height="7" Fill="{Binding SectionChipDot}" VerticalAlignment="Center" />
+                                                                    <TextBlock Text="{Binding SectionChipText}" FontSize="12" Foreground="{DynamicResource text-300}" VerticalAlignment="Center" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </WrapPanel>
                                                         <TextBlock Text="{Binding Why}" IsVisible="{Binding HasWhy}" Foreground="{DynamicResource accent-warning-500}" FontSize="12" FontStyle="Italic" />
                                                     </StackPanel>
                                                 </Button>
@@ -406,7 +424,12 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:TodoBoardLaneViewModel">
                             <StackPanel Margin="0,4,0,10">
-                                <TextBlock Text="{Binding Name}" IsVisible="{Binding HasName}" FontWeight="Bold" FontSize="14" Margin="2,0,0,6" />
+                                <StackPanel Orientation="Horizontal" IsVisible="{Binding HasName}" Margin="2,0,0,6" Spacing="6">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding Dot}" IsVisible="{Binding HasDot}" VerticalAlignment="Center" />
+                                    <TextBlock VerticalAlignment="Center" FontSize="14">
+                                        <Run Text="{Binding Parents}" Foreground="{DynamicResource text-200}" /><Run Text="{Binding Name}" FontWeight="Bold" />
+                                    </TextBlock>
+                                </StackPanel>
                                 <ItemsControl ItemsSource="{Binding Columns}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -483,6 +506,7 @@
                                                                                             <Border Classes="chip" Classes.overdue="{Binding IsOverdue}" Classes.today="{Binding IsToday}" ToolTip.Tip="{Binding Tip}">
                                                                                                 <StackPanel Orientation="Horizontal" Spacing="3">
                                                                                                     <v:TodoIcon Kind="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="11" Height="11" Thickness="2" VerticalAlignment="Center" />
+                                                                                                    <Ellipse Width="7" Height="7" Fill="{Binding Dot}" IsVisible="{Binding HasDot}" VerticalAlignment="Center" Margin="1,0,1,0" />
                                                                                                     <TextBlock Text="{Binding Text}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
                                                                                                 </StackPanel>
                                                                                             </Border>

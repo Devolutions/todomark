@@ -332,4 +332,5 @@
   <data name="View_Today_Desc_Touch" xml:space="preserve"><value>Tasks marked for today, and suggestions due soon.</value></data>
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Open tasks on their day. Hold a card and drag it to a day or an hour, or tap it to set its day, time and duration.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 days</value></data>
+  <data name="Heading_Progress" xml:space="preserve"><value>{0} of {1} done</value></data>
 </root>

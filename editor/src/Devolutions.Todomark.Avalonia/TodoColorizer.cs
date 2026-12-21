@@ -34,6 +34,9 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
         _ => (brush("text-300"), brush("fill-400")),
     };
 
+    // A subsection reads smaller than its section, so "Design" under "Q1 launch" no longer looks like a project.
+    public static double HeadingScale(int level) => level <= 1 ? 1.2 : 1.05;
+
     protected override void ColorizeLine(DocumentLine line)
     {
         TodoDocument doc = document();
@@ -67,6 +70,8 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
                 this.Paint(line.Offset, line.Offset + text.IndexOf("::", StringComparison.Ordinal) + 2, fore: this.Muted);
                 break;
             case TodoLineKind.Heading:
+                this.Paint(line.Offset, line.EndOffset, fore: this.Heading, bold: true, scale: HeadingScale(info.Heading?.Level ?? 1));
+                break;
             case TodoLineKind.Title:
                 this.Paint(line.Offset, line.EndOffset, fore: this.Heading, bold: true, scale: 1.2);
                 break;

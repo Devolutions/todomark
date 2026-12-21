@@ -37,6 +37,7 @@ Everything a person can write, on one page. Each row links to its rule.
 |---|---|---|
 | `---` … `---` at the very top | The header: statuses, saved views, shared settings | [Header](#header-optional) |
 | `# Next week` | A heading; it opens a section | [Headings and title lines](#headings-and-title-lines) |
+| `## Design` under `# Q1 launch` | A subsection of the heading above | [Headings and title lines](#headings-and-title-lines) |
 | `Groceries` directly above a task | A title line, a label for the tasks under it | [Headings and title lines](#headings-and-title-lines) |
 | `[ ] Call the ISP` | A task. The character in the box is its status | [Statuses](#statuses) |
 | an indented `[ ] …` | A subtask | [Children](#children) |
@@ -93,6 +94,8 @@ Everything a person can write, on one page. Each row links to its rule.
 | Title line | A label line above tasks. It shares only the word with the title of a task. |
 | Block | A top-level task with every indented line under it. The unit that tools move. |
 | Section | A heading and what is under it, up to the next heading of the same or a higher level. |
+| Subsection | A section inside another: `## Design` under `# Q1 launch`. |
+| Path | A section's parents' names and its own, joined by ` › `: `Q1 launch › Design`. |
 | Status, kind | The status is the character in the box. Every status has one of three kinds: open, active or closed. "Closed" covers done and won't do. |
 | Marker | A token in a task's text that is not plain words: a tag, a shorthand, an id, a link, literal text. |
 | Tag | `@name` or `@name=value`. |
@@ -117,6 +120,8 @@ Everything a person can write, on one page. Each row links to its rule.
 ### Headings and title lines
 
 - **Heading**: a line starting at column 0 with one to six `#`, a space, and text. The space may be left out before a letter, as in the original Markdown: `#Next week` is the heading `Next week`, while `#+TITLE` and `#1` stay text. A writer writes the space. A heading opens a section that ends at the next heading of the same or a higher level. Two headings may have the same name; where one must be chosen (a link, `in:`, the inbox), the first in the file wins.
+- **Subsection**: a heading with more `#` than the heading before it is a subsection of that heading. Nesting comes only from the number of `#`; a writer does not skip a level (`###` goes under a `##`). Where a tool counts a section's tasks, it includes its subsections'.
+- A section's colour is set in the header with a [`section`](#header-optional) line, never in the heading text, so links and `in:` keep working.
 - A column-0 line is never a person marker: markers exist only in the text of a task. `#marc to confirm` at column 0 is the heading `marc to confirm`.
 - **Title line**: a non-blank line at column 0 that is not a task, a heading or the header, and is directly followed by a task. It labels the tasks under it until the next blank line or heading. A title line is for display only: no rule in this spec depends on it, and a link reaches it only through an `^id`. This keeps [x]it! files valid.
 
@@ -284,7 +289,7 @@ One rule for every field, then the cases outside fields.
 - **A free tag** may repeat; every occurrence is kept, in line order.
 - **An id**: a task with two ids is known by the first. Two lines with the same id: the first in the file owns it ([Ids](#ids)).
 - **A setting** written twice, or **a status** declared twice: the last line wins, because the header is read top to bottom like a list of assignments, while a task line is read like a sentence where the first mention counts.
-- **A heading name** used twice: the first in the file wins.
+- **A heading name** used twice: the first in the file wins. Except a [`section`](#header-optional) line, which applies to every heading of that name unless it names a path.
 - **A property name** used twice: both values are kept.
 
 ### Values
@@ -423,6 +428,7 @@ set inbox = Capture
 | `status <char> <name> <kind>` | Defines or redefines one status. `<char>` is one character, `<name>` runs up to the kind and may hold spaces (`status ~ won't do closed`), `<kind>` is `open`, `active` or `closed` (default `active`). The built-in statuses need no line. |
 | `view <Name> = <query>` | A saved view. See [Views](#views). |
 | `set <name> = <value>` | A shared setting. See [Settings](#settings). |
+| `section <Name> = <markers>` | Properties of a section, so its heading stays as written. `section Q1 launch = @color=blue` colours `Q1 launch` and its subsections; a subsection's own line wins over its parent's. `<Name>` is a heading name (case ignored, every heading of that name) or a [path](#vocabulary) (`section Q1 launch › Design = @color=blue`), which a writer uses when two headings share a name and which wins over the name. The last ` = ` on the line ends the name, so a heading may contain one. Only `@color` is read: a [colour name](#reserved-names), or `none` for no colour at all, not even the name's or a parent's; other markers are kept. |
 
 `lanes <value>`, `archive <file>` and `weekstart <day>` without `set` are the older spelling of `set lanes`, `set archive` and `set weekstart`. Readers accept both; writers write `set`.
 
@@ -595,7 +601,7 @@ Every name and keyword this spec uses. A name that is not here and has no dot is
 
 | Kind | Names |
 |---|---|
-| Header keys | `todomark`, `status`, `view`, `set`, and the older `lanes`, `archive`, `weekstart` |
+| Header keys | `todomark`, `status`, `view`, `set`, `section`, and the older `lanes`, `archive`, `weekstart` |
 | Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done-mark`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images`, `sync-encrypt` |
 | Status kinds | `open`, `active`, `closed` |
 | Built-in statuses | ` ` todo, `-` doing, `x` `X` done, `?` review, `!` blocked, `>` waiting, `~` won't do, `@` doing |

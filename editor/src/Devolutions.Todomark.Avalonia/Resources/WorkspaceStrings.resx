@@ -218,4 +218,10 @@
   <data name="Status_ClosedHidden" xml:space="preserve"><value>Closed tasks hidden · Ctrl+Shift+H shows them</value></data>
   <data name="Shortcut_HideClosed_Keys" xml:space="preserve"><value>Ctrl+Shift+H</value></data>
   <data name="Shortcut_HideClosed" xml:space="preserve"><value>Hide or show the closed tasks in the list</value></data>
+  <data name="Menu_MakeSubsection" xml:space="preserve"><value>Make it a subsection of “{0}”</value></data>
+  <data name="Menu_MoveOutLevel" xml:space="preserve"><value>Move out one level</value></data>
+  <data name="Status_NoSectionAbove" xml:space="preserve"><value>Nothing above to go under: a subsection needs a section above it</value></data>
+  <data name="Status_TopLevel" xml:space="preserve"><value>Already a top section</value></data>
+  <data name="Sections_Collapsed" xml:space="preserve"><value>folded, Right to unfold</value></data>
+  <data name="Sections_Expanded" xml:space="preserve"><value>unfolded, Left to fold</value></data>
 </root>

@@ -32,8 +32,9 @@ public static class TodoBoard
         List<(string Lane, TodoTask Task)> tasks = all.Where(x => !hidden.Contains(x.Task.Section?.Name ?? NoSection)).ToList();
 
         // By section, a section with no task yet still gets its lane, so a card can be added to it.
+        // A parent with only subsections under it gets no lane: its lane could only ever be empty.
         List<string> lanes = kind == "section"
-            ? SectionNames(doc).Where(n => !hidden.Contains(n)).ToList()
+            ? SectionNames(doc).Where(n => !hidden.Contains(n) && !IsOnlyParent(doc, n)).ToList()
             : tasks.Select(static x => x.Lane).Distinct().ToList();
         if (lanes.Count == 0 && hidden.Count == 0)
         {
@@ -210,6 +211,19 @@ public static class TodoBoard
         List<string> names = doc.Tasks.Any(static t => t.Section == null) ? [NoSection] : [];
         names.AddRange(doc.Sections.Select(static s => s.Name).Where(static n => n.Trim().Length > 0));
         return names.Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    // Every section of that name has subsections and no task of its own.
+    public static bool IsOnlyParent(TodoDocument doc, string name)
+    {
+        // "No section" also names the lane of the tasks above the first heading: it stays while there are any.
+        if (name == NoSection && doc.Tasks.Any(static t => t.Section == null))
+        {
+            return false;
+        }
+
+        List<TodoHeading> named = doc.Sections.Where(s => string.Equals(s.Name, name, StringComparison.Ordinal)).ToList();
+        return named.Count > 0 && named.All(h => doc.Sections.Any(c => ReferenceEquals(c.Parent, h)) && !doc.Tasks.Any(t => ReferenceEquals(t.Section, h)));
     }
 
     public const string NoSection = "No section";
