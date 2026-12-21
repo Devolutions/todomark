@@ -1,0 +1,112 @@
+name: Release iOS
+run-name: Release iOS [${{ inputs.version }}]
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Three-part version without v (e.g. 2027.1.0). It is also the build number: each upload needs a new one.'
+        type: string
+        required: true
+      publish:
+        description: Upload to TestFlight
+        type: boolean
+        default: false
+
+concurrency: todomark-release-ios
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  XCODE_VERSION: '27.2'
+  # The App Store profile for net.devolutions.todomark on the CI distribution certificate, made in the Apple Developer portal.
+  PROVISIONING_PROFILE: Todomark Distribution - CI
+
+jobs:
+  build:
+    # Holds the Apple distribution certificate and the App Store Connect API key.
+    environment: build-ios
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install fastlane
+        run: gem install fastlane -v 2.242.0 --no-document
+      - name: Set Xcode version
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          sudo xcode-select --switch "/Applications/Xcode_$env:XCODE_VERSION.app/Contents/Developer"
+          xcodebuild -version
+      - name: Install the .NET iOS workload
+        run: dotnet workload install ios
+      - name: Set up signing
+        env:
+          APPLE_APP_CERTIFICATE: ${{ secrets.APPLE_APP_CERTIFICATE }}
+          APPLE_APP_CERTIFICATE_KEY: ${{ secrets.APPLE_APP_CERTIFICATE_KEY }}
+          APPLE_API_JSON: ${{ secrets.APPLE_API_JSON }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $keys = (New-Item -ItemType Directory -Force (Join-Path $env:RUNNER_TEMP Keys)).FullName
+          $certificate = Join-Path $keys certificate.p12
+          $apiKey = Join-Path $keys api.json
+          [IO.File]::WriteAllBytes($certificate, [Convert]::FromBase64String($env:APPLE_APP_CERTIFICATE))
+          [IO.File]::WriteAllText($apiKey, $env:APPLE_API_JSON)
+
+          $keychain = Join-Path $env:RUNNER_TEMP app-signing.keychain-db
+          security create-keychain -p $env:APPLE_APP_CERTIFICATE_KEY $keychain
+          security set-keychain-settings -lut 21600 $keychain
+          security unlock-keychain -p $env:APPLE_APP_CERTIFICATE_KEY $keychain
+          security import $certificate -P $env:APPLE_APP_CERTIFICATE_KEY -A -t cert -f pkcs12 -k $keychain
+          security list-keychain -d user -s $keychain
+
+          $profiles = (New-Item -ItemType Directory -Force (Join-Path $HOME 'Library/MobileDevice/Provisioning Profiles')).FullName
+          fastlane run get_provisioning_profile `
+            "provisioning_name:$env:PROVISIONING_PROFILE" `
+            "output_path:$profiles" `
+            app_identifier:net.devolutions.todomark `
+            "api_key_path:$apiKey" `
+            cert_id:9A43P64UWB `
+            readonly:true
+          "API_KEY_PATH=$apiKey" >> $env:GITHUB_ENV
+      - name: Build IPA
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:VERSION -cnotmatch '\A(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){2}\z') {
+            throw 'Use three numeric version components without leading zeros or a v prefix (e.g. 2027.1.0).'
+          }
+          $ipaDir = Join-Path $env:RUNNER_TEMP ipa
+          dotnet publish editor/src/Devolutions.Todomark.iOS/Devolutions.Todomark.iOS.csproj `
+            -c Release -r ios-arm64 "-p:Version=$env:VERSION" `
+            "-p:CodesignKey=Apple Distribution: Devolutions inc. (N592S9ASDB)" `
+            "-p:CodesignProvision=$env:PROVISIONING_PROFILE" `
+            "-p:IpaPackageDir=$ipaDir"
+          $ipa = Get-ChildItem $ipaDir -Filter *.ipa | Select-Object -First 1
+          if (-not $ipa) { throw "dotnet publish left no IPA in $ipaDir." }
+          "IPA=$($ipa.FullName)" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Devolutions.Todomark-${{ inputs.version }}-ios
+          path: ${{ env.IPA }}
+          if-no-files-found: error
+      - name: Upload to TestFlight
+        if: inputs.publish
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          fastlane run upload_to_testflight `
+            "api_key_path:$env:API_KEY_PATH" `
+            "ipa:$env:IPA" `
+            skip_waiting_for_build_processing:true
