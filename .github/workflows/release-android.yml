@@ -70,6 +70,9 @@ jobs:
           if ($parsed.Major -lt 2000 -or $parsed.Major -gt 2209 -or $parsed.Minor -gt 99) {
             throw 'The Android versionCode needs a year from 2000 through 2209 and a minor version below 100.'
           }
+          if ($parsed.Build -gt 65534) {
+            throw 'Use a patch version from 0 through 65534, the largest AssemblyVersion component.'
+          }
           if (-not $env:ANDROID_KEY_PASSWORD) { $env:ANDROID_KEY_PASSWORD = $env:ANDROID_KEYSTORE_PASSWORD }
           $binaryVersion = "$env:VERSION.0"
           $keystore = Join-Path $env:RUNNER_TEMP todomark.keystore
