@@ -1417,6 +1417,10 @@ public partial class TodoWorkspaceView : UserControl
     // Where a task line's text starts: after its box and the spaces that follow, none when written "[x]text".
     private static int TaskTextStart(string line) => TodoLabels.TextStart(line) is >= 0 and var at ? at : Math.Min(TodoParser.IndentOf(line).Length + 4, line.Length);
 
+    // A status change may rewrite "[ ]text" as "[x] text @done=…": a caret at the text's start follows it to the new line's.
+    private static int CaretAfterRewrite(string before, List<string> after, int index, int column) =>
+        index < after.Count && column == TaskTextStart(before) && TodoLabels.TextStart(after[index]) >= 0 ? TaskTextStart(after[index]) : column;
+
     // Home, Backspace and Delete treat "[ ] " as the task's handle, not as text to type into.
     private bool OnTaskEditKey(Key key, TodoDocument doc, int index, string text, TodoTask task)
     {
@@ -1633,7 +1637,8 @@ public partial class TodoWorkspaceView : UserControl
                 TodoDocument now = this.viewModel.Document;
                 if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
                 {
-                    this.ApplyLines(TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now), index, column);
+                    List<string> changed = TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now);
+                    this.ApplyLines(changed, index, CaretAfterRewrite(now.Lines[index], changed, index, column));
                 }
             }
 
@@ -1753,7 +1758,8 @@ public partial class TodoWorkspaceView : UserControl
                 TodoDocument now = this.viewModel.Document;
                 if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
                 {
-                    this.ApplyLines(TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now), index, TaskTextStart(now.Lines[index]));
+                    List<string> toggled = TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now);
+                    this.ApplyLines(toggled, index, CaretAfterRewrite(now.Lines[index], toggled, index, TaskTextStart(now.Lines[index])));
                 }
 
                 this.RefocusEditor();
