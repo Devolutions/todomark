@@ -436,6 +436,14 @@ public static class WorkspaceStrings
 
     public static string Shortcut_HideClosed => Get("Shortcut_HideClosed");
 
+    public static string Menu_MakeSubsection => Get("Menu_MakeSubsection");
+
+    public static string Menu_MoveOutLevel => Get("Menu_MoveOutLevel");
+
+    public static string Status_NoSectionAbove => Get("Status_NoSectionAbove");
+
+    public static string Status_TopLevel => Get("Status_TopLevel");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

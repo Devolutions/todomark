@@ -26,6 +26,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         Box,
         Hide,
         HeadingGap,
+        HeadingTail,
         NoteGap,
         Pill,
         Badge,
@@ -84,7 +85,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         {
             SpanKind.Box => new InlineObjectElement(s.Length, this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length))),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
-            SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null)),
+            SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null, s.Badge)),
+            SpanKind.HeadingTail => new InlineObjectElement(s.Length, this.HeadingTail(this.CurrentContext.Document.GetText(s.Offset, s.Length), s.Badge!)),
             SpanKind.NoteGap => new InlineObjectElement(s.Length, this.NoteGap(this.CurrentContext.Document.GetText(s.Offset, s.Length))),
             SpanKind.Badge => new InlineObjectElement(s.Length, this.BadgeFor(s.Badge!)),
             _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!, s.Task)),
@@ -110,23 +112,130 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return new TextBlock { Text = shown, Padding = new Thickness(0, 0, 0, gap) };
     }
 
-    private Control HeadingGap(string? shown)
+    // Badge carries the heading's level and colour, "2|blue" or "2|blue~" for one taken from its parent.
+    private Control HeadingGap(string? shown, string? style)
     {
         double gap = Math.Round(fontSize() * 0.6);
+        (int level, string? color, bool inherited) = HeadingStyle(style);
         if (shown == null)
         {
-            return new Border { Width = 0, Height = fontSize() + gap, Margin = new Thickness(0, 0, 0, -gap) };
+            Border room = new() { Width = 0, Height = fontSize() + gap, Margin = new Thickness(0, 0, 0, -gap) };
+            if (TodoRowViewModel.BrushOf(color) is not { } fill)
+            {
+                return room;
+            }
+
+            // The section's colour, as a dot before its name: the same dot as in the side panel.
+            // It sits in the room's upper part, the text's height, centred on the heading's letters.
+            double size = Math.Round(fontSize() * 0.55);
+            return new Border
+            {
+                Height = fontSize() + gap,
+                Margin = new Thickness(0, 0, 0, -gap),
+                Padding = new Thickness(0, 0, 0, gap),
+                Child = new Ellipse
+                {
+                    Width = size,
+                    Height = size,
+                    Fill = fill,
+                    Opacity = inherited ? 0.45 : 1,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, Math.Round(fontSize() * 0.5), 0),
+                },
+            };
         }
 
         return new TextBlock
         {
             Text = shown,
-            FontSize = fontSize() * 1.2,
+            FontSize = fontSize() * TodoColorizer.HeadingScale(level),
             FontWeight = FontWeight.Bold,
             Foreground = brush("text-400"),
             Margin = new Thickness(0, 0, 0, -gap),
             Padding = new Thickness(0, 0, 0, gap),
         };
+    }
+
+    private static (int Level, string? Color, bool Inherited) HeadingStyle(string? style)
+    {
+        if (style == null)
+        {
+            return (1, null, false);
+        }
+
+        string[] parts = style.Split('|');
+        int level = int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int l) ? l : 1;
+        string? color = parts.Length > 1 && parts[1].Length > 0 ? parts[1].TrimEnd('~') : null;
+        return (level, color, parts.Length > 1 && parts[1].EndsWith('~'));
+    }
+
+    private static string StyleOf(TodoDocument doc, TodoHeading heading)
+    {
+        (string? color, bool inherited) = TodoSections.ColorOf(doc.Header, heading);
+        return heading.Level.ToString(CultureInfo.InvariantCulture) + "|" + color + (inherited ? "~" : string.Empty);
+    }
+
+    // The heading's last character, drawn as the heading draws it, then "1 of 3 done" in quiet text.
+    private Control HeadingTail(string shown, string progress)
+    {
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children =
+            {
+                new TextBlock { Text = shown, FontSize = fontSize() * TodoColorizer.HeadingScale(2), FontWeight = FontWeight.Bold, Foreground = brush("text-400"), VerticalAlignment = VerticalAlignment.Bottom },
+                new TextBlock { Text = "  " + progress, FontSize = fontSize() * 0.8, Foreground = brush("text-200"), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1) },
+            },
+        };
+    }
+
+    private TodoDocument? outlineFor;
+
+    private Dictionary<int, TodoOutlineEntry> outlineByLine = [];
+
+    // "1 of 3 done" for a subsection once something under it is closed and something still open; null otherwise. A top
+    // section never shows it, so a sheet of # headings looks as it always did.
+    private string? ProgressOf(TodoDocument doc, int line)
+    {
+        if (!ReferenceEquals(doc, this.outlineFor))
+        {
+            this.outlineFor = doc;
+            this.outlineByLine = TodoOutline.Build(doc).ToDictionary(static e => e.Line);
+        }
+
+        return this.outlineByLine.TryGetValue(line, out TodoOutlineEntry? entry) && entry.Level >= 2 && entry.TotalClosed > 0 && entry.TotalOpen > 0
+            ? Fmt(ViewStrings.Heading_Progress, entry.TotalClosed, entry.TotalOpen + entry.TotalClosed)
+            : null;
+    }
+
+    private string headingLook = string.Empty;
+
+    // The heading lines whose look depends on other lines (a colour from the header, "1 of 3 done" from the tasks under
+    // them) when that changed since the last parse; the editor redraws only the lines it edits. Empty on a sheet with
+    // no subsections and no colours, without building anything.
+    public List<int> HeadingsToRedraw(TodoDocument doc)
+    {
+        if (doc.Header.SectionProps.Count == 0 && !doc.Sections.Any(static s => s.Level >= 2))
+        {
+            bool had = this.headingLook.Length > 0;
+            this.headingLook = string.Empty;
+            return had ? [.. doc.Sections.Select(static s => s.Line)] : [];
+        }
+
+        System.Text.StringBuilder look = new();
+        foreach (TodoHeading heading in doc.Sections)
+        {
+            look.Append(heading.Line).Append(StyleOf(doc, heading)).Append(this.ProgressOf(doc, heading.Line)).Append('\n');
+        }
+
+        string now = look.ToString();
+        if (now == this.headingLook)
+        {
+            return [];
+        }
+
+        this.headingLook = now;
+        return [.. doc.Sections.Select(static s => s.Line)];
     }
 
     private List<Span> SpansAt(int offset)
@@ -160,7 +269,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             // The line being edited shows its raw text, but keeps the space under a heading so the lines below don't jump.
             if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Heading or TodoLineKind.Title && text.Length > 0 && !char.IsWhiteSpace(text[0]))
             {
-                spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null));
+                string? style = doc.LineInfo[index].Heading is { } edited ? edited.Level.ToString(CultureInfo.InvariantCulture) : null;
+                spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null, style));
             }
 
             // A note keeps its room below too, for the same reason.
@@ -194,7 +304,12 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             int indent = text.Length - text.TrimStart().Length;
             if (prefix.Success && prefix.Length > 0 && prefix.Length < text.Length - indent)
             {
-                spans.Add(new Span(line.Offset + indent, prefix.Length, SpanKind.HeadingGap, null, null));
+                spans.Add(new Span(line.Offset + indent, prefix.Length, SpanKind.HeadingGap, null, null, info.Heading is { } heading ? StyleOf(doc, heading) : null));
+                int last = LastElement(text);
+                if (ProgressOf(doc, index) is { } progress && text.Length - last >= indent + prefix.Length + 1)
+                {
+                    spans.Add(new Span(line.EndOffset - last, last, SpanKind.HeadingTail, null, null, progress));
+                }
             }
         }
         else if (info.Kind is TodoLineKind.Title && text.Length > 0 && !char.IsWhiteSpace(text[0]))

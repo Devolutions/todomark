@@ -61,6 +61,14 @@ public partial class TodoWorkspaceView
     {
         if (!this.sectionJustDragged && (e.Source as Control)?.DataContext is TodoSectionItem item)
         {
+            // The chevron folds or unfolds the subsections; it doesn't go to the section.
+            if (e.Source is Control { Tag: "chevron" } or Border { Child: Control { Tag: "chevron" } } && item.HasChevron)
+            {
+                this.viewModel?.ToggleSection(item);
+                e.Handled = true;
+                return;
+            }
+
             this.GoToSection(item);
             this.CloseCompactNavAfterSection();
         }

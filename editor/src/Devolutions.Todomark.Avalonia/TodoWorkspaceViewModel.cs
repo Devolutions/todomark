@@ -55,25 +55,48 @@ public sealed class TodoNavItem(string key, string name) : ObservableObject
     public string CountText => this.Key == TodoWorkspaceViewModel.ListKey || this.count == 0 ? string.Empty : this.count.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
-// A heading or title in the side panel's Sections list; a click goes to its line in the list.
-public sealed class TodoSectionItem(TodoOutlineEntry entry)
+// A heading or title in the side panel's Sections list; a click goes to its line in the list. A section with subsections
+// counts theirs too and has a chevron that folds them; chevrons and colour dots take room only on a sheet that uses them.
+public sealed class TodoSectionItem(TodoOutlineEntry entry, bool chevronRoom = false, bool collapsed = false, bool dotRoom = false)
 {
     public TodoOutlineEntry Entry { get; } = entry;
 
     public string Name => this.Entry.Name;
 
-    // The open tasks; a section with none (Done) shows its closed ones, paler, so it never looks empty.
-    public string CountText => (this.Entry.Open > 0 ? this.Entry.Open : this.Entry.Closed) is var n and > 0 ? n.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+    public bool Collapsed { get; } = collapsed;
 
-    public double CountOpacity => this.Entry.Open > 0 ? 1 : 0.55;
+    private int Open => this.Entry.HasChildren ? this.Entry.TotalOpen : this.Entry.Open;
+
+    private int Closed => this.Entry.HasChildren ? this.Entry.TotalClosed : this.Entry.Closed;
+
+    // The open tasks; a section with none (Done) shows its closed ones, paler, so it never looks empty.
+    public string CountText => (this.Open > 0 ? this.Open : this.Closed) is var n and > 0 ? n.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+
+    public double CountOpacity => this.Open > 0 ? 1 : 0.55;
 
     public global::Avalonia.Thickness Indent => new(Math.Max(0, this.Entry.Level - 1) * 12, 0, 0, 0);
+
+    public bool ShowChevronRoom => chevronRoom;
+
+    public bool HasChevron => this.Entry.HasChildren;
+
+    public string ChevronGlyph => this.Collapsed ? "\u25B8" : "\u25BE";
+
+    public bool ShowDotRoom => dotRoom;
+
+    public global::Avalonia.Media.IBrush? DotBrush => TodoRowViewModel.BrushOf(this.Entry.Color);
+
+    public double DotOpacity => this.Entry.Inherited ? 0.45 : 1;
+
+    public string Tip => this.Entry.Path;
 }
 
 // One fact of a task on a board card: its due date, estimate, subtasks... Icon is a TodoIcon kind, or null.
-public sealed record TodoCardChip(string Text, string Tip, string? Icon = null, bool IsOverdue = false, bool IsToday = false)
+public sealed record TodoCardChip(string Text, string Tip, string? Icon = null, bool IsOverdue = false, bool IsToday = false, global::Avalonia.Media.IBrush? Dot = null)
 {
     public bool HasIcon => this.Icon != null;
+
+    public bool HasDot => this.Dot != null;
 }
 
 // A tag on a card, as the list draws it: purple, or the colour picked for tags in Appearance > Badge colours.
@@ -183,7 +206,7 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
             if (this.Task.Section != null && showSection)
             {
-                chips.Add(new TodoCardChip(this.Task.Section.Name, ViewStrings.Chip_Section_Tip));
+                chips.Add(new TodoCardChip(TodoSections.PathText(this.Task.Section), ViewStrings.Chip_Section_Tip, Dot: this.SectionDot));
             }
 
             return chips;
@@ -370,14 +393,35 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
                 parts.Add("⛔ " + Fmt(ViewStrings.Waits_For, "^" + blockedBy));
             }
 
-            if (this.Task.Section != null && showSection)
+            // A coloured section shows as its own chip beside these facts; one without a colour stays plain text.
+            if (this.Task.Section != null && showSection && !this.HasSectionChip)
             {
-                parts.Add(Fmt(ViewStrings.Details_InSection, this.Task.Section.Name));
+                parts.Add(Fmt(ViewStrings.Details_InSection, TodoSections.PathText(this.Task.Section)));
             }
 
             return string.Join("   ", parts);
         }
     }
+
+    // The sheet's header, for what a section carries there (its colour).
+    public TodoHeader? Header { get; init; }
+
+    private string? SectionColor => this.Header != null && this.Task.Section != null ? TodoSections.ColorOf(this.Header, this.Task.Section).Color : null;
+
+    private global::Avalonia.Media.IBrush? SectionDot => BrushOf(this.SectionColor);
+
+    public bool HasSectionChip => showSection && this.Task.Section != null && this.SectionColor != null;
+
+    public bool HasDetailsLine => this.HasSectionChip || this.Details.Length > 0;
+
+    public string SectionChipText => this.Task.Section != null ? TodoSections.PathText(this.Task.Section) : string.Empty;
+
+    public global::Avalonia.Media.IBrush? SectionChipDot => this.SectionDot;
+
+    // The section's colour, faint, behind its path.
+    public global::Avalonia.Media.IBrush? SectionChipBackground => this.SectionDot is global::Avalonia.Media.ISolidColorBrush solid
+        ? new global::Avalonia.Media.SolidColorBrush(solid.Color, 0.16)
+        : null;
 }
 
 public sealed class TodoBoardColumnViewModel : ObservableObject
@@ -451,11 +495,20 @@ public sealed class TodoBoardColumnViewModel : ObservableObject
     public System.Windows.Input.ICommand StartAddCommand { get; }
 }
 
-public sealed class TodoBoardLaneViewModel(string name, IEnumerable<TodoBoardColumnViewModel> columns)
+public sealed class TodoBoardLaneViewModel(string name, IEnumerable<TodoBoardColumnViewModel> columns, string parents = "", global::Avalonia.Media.IBrush? dot = null)
 {
     public string Name { get; } = name;
 
     public bool HasName => this.Name.Length > 0;
+
+    // A subsection's lane names its parents first ("Q1 launch › "), quieter, so look-alike lanes tell their project.
+    public string Parents { get; } = parents;
+
+    public bool HasParents => this.Parents.Length > 0;
+
+    public global::Avalonia.Media.IBrush? Dot { get; } = dot;
+
+    public bool HasDot => this.Dot != null;
 
     public List<TodoBoardColumnViewModel> Columns { get; } = columns.ToList();
 }
@@ -968,7 +1021,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
     // and the tray and hotkey add to the inbox.
     // The side panel's sections (headings and plain title lines), so the box names what the panel highlights.
     private TodoOutlineEntry? QuickAddSection => this.currentView == ListKey
-        ? this.Sections.Select(static s => s.Entry).LastOrDefault(e => e.Line <= this.quickAddCaretLine)
+        ? this.outline.LastOrDefault(e => e.Line <= this.quickAddCaretLine)
         : null;
 
     private string QuickAddTarget => this.QuickAddSection?.Name.Trim() is { Length: > 0 } name ? name : this.DefaultTarget;
@@ -1443,23 +1496,89 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.OnPropertyChanged(nameof(this.ShowSectionList));
     }
 
-    // Replaced only when an entry changed, so typing inside a section keeps the list, its scroll and its selection still.
-    private void RefreshSections()
+    // Every entry of the outline, folded ones included; Sections holds only the ones shown.
+    private List<TodoOutlineEntry> outline = [];
+
+    // Sections folded in the side panel, by path, for each sheet while the app runs: how one person looks at the sheet,
+    // so it is not written in the file.
+    private readonly Dictionary<string, HashSet<string>> collapsedSections = new(StringComparer.OrdinalIgnoreCase);
+
+    private HashSet<string> Collapsed
     {
-        List<TodoOutlineEntry> outline = TodoOutline.Build(this.document);
-        if (outline.SequenceEqual(this.Sections.Select(static s => s.Entry)))
+        get
+        {
+            string key = this.FilePath ?? string.Empty;
+            if (!this.collapsedSections.TryGetValue(key, out HashSet<string>? set))
+            {
+                set = new HashSet<string>(StringComparer.Ordinal);
+                this.collapsedSections[key] = set;
+            }
+
+            return set;
+        }
+    }
+
+    // Folds or unfolds a section's subsections in the side panel.
+    public void ToggleSection(TodoSectionItem item)
+    {
+        if (!item.Entry.HasChildren)
         {
             return;
         }
 
+        if (!this.Collapsed.Remove(item.Entry.Path))
+        {
+            this.Collapsed.Add(item.Entry.Path);
+        }
+
+        this.RefreshSections(force: true);
+    }
+
+    // Replaced only when an entry changed, so typing inside a section keeps the list, its scroll and its selection still.
+    private void RefreshSections(bool force = false)
+    {
+        List<TodoOutlineEntry> outline = TodoOutline.Build(this.document);
+        if (!force && outline.SequenceEqual(this.outline))
+        {
+            return;
+        }
+
+        this.outline = outline;
+        HashSet<string> collapsed = this.Collapsed;
+        bool chevronRoom = outline.Any(static e => e.HasChildren);
+        bool dotRoom = outline.Any(static e => e.Color != null);
+        List<TodoSectionItem> shown = [];
+        int hideBelow = int.MaxValue;
+        foreach (TodoOutlineEntry entry in outline)
+        {
+            if (entry.Level > hideBelow)
+            {
+                continue;
+            }
+
+            hideBelow = int.MaxValue;
+            bool isCollapsed = entry.HasChildren && collapsed.Contains(entry.Path);
+            if (isCollapsed)
+            {
+                hideBelow = entry.Level;
+            }
+
+            shown.Add(new TodoSectionItem(entry, chevronRoom, isCollapsed, dotRoom));
+        }
+
         int at = 0;
-        while (at < outline.Count && at < this.Sections.Count && outline[at] == this.Sections[at].Entry)
+        while (at < shown.Count && at < this.Sections.Count && Same(shown[at], this.Sections[at]))
         {
             at++;
         }
 
+        if (at == shown.Count && at == this.Sections.Count)
+        {
+            return;
+        }
+
         this.Sections.RemoveRange(at, this.Sections.Count - at);
-        this.Sections.AddRange(outline.Skip(at).Select(static e => new TodoSectionItem(e)));
+        this.Sections.AddRange(shown.Skip(at));
 
         this.OnPropertyChanged(nameof(this.HasSections));
 
@@ -1471,11 +1590,14 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.SectionsChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    private static bool Same(TodoSectionItem a, TodoSectionItem b) =>
+        a.Entry == b.Entry && a.Collapsed == b.Collapsed && a.ShowChevronRoom == b.ShowChevronRoom && a.ShowDotRoom == b.ShowDotRoom;
+
     // The section's line in the current text: the list refreshes when idle, so lines typed just before a click are not in
     // it yet. Found again by name, the n-th of that name.
     public int CurrentLineOf(TodoSectionItem item)
     {
-        int nth = this.Sections.TakeWhile(s => !ReferenceEquals(s, item)).Count(s => s.Name == item.Name);
+        int nth = this.outline.Count(e => e.Line < item.Entry.Line && e.Name == item.Name);
         TodoOutlineEntry? entry = TodoOutline.Build(this.document).Where(e => e.Name == item.Name).Skip(nth).FirstOrDefault();
         return entry?.Line ?? item.Entry.Line;
     }
@@ -1789,7 +1911,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             {
                 List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
                 string? image = TodoImages.FirstImage(t) is { } target ? TodoLinks.ResolveFile(target, this.FilePath) : null;
-                return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image, WeekStartsSunday = sunday };
+                return new TodoRowViewModel(t, null, blockers.Count > 0, blockers.FirstOrDefault()?.Id, !bySection) { ImageFile = image, WeekStartsSunday = sunday, Header = this.document.Header };
             }
 
             List<TodoBoardLaneViewModel> fresh = [];
@@ -1800,6 +1922,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                     continue;
                 }
 
+                TodoHeading? heading = bySection ? this.document.Sections.FirstOrDefault(h => string.Equals(h.Name, lane.Name, StringComparison.Ordinal)) : null;
+                string parents = heading is { Path.Count: > 1 } ? string.Join(TodoSections.PathSeparator, heading.Path.Take(heading.Path.Count - 1)) + TodoSections.PathSeparator : string.Empty;
+                global::Avalonia.Media.IBrush? dot = heading != null ? TodoRowViewModel.BrushOf(TodoSections.ColorOf(this.document.Header, heading).Color) : null;
                 fresh.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>
                 {
                     string key = lane.Name + "\n" + c.Status.Char;
@@ -1812,7 +1937,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                     }, lane.Name, this.StartAddCard);
                     column.IsAdding = column.Key == this.addingCardKey;
                     return column;
-                })));
+                }), parents, dot));
             }
 
             if (!this.PatchBoard(fresh))
@@ -1840,7 +1965,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             this.Groups.Add(new TodoGroupViewModel(group, group.Tasks.Select(t =>
             {
                 List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
-                return new TodoRowViewModel(t, group.IsSuggestion ? TodoPlanning.Suggestion(t, now, byId) : null, blockers.Count > 0, blockers.FirstOrDefault()?.Id);
+                return new TodoRowViewModel(t, group.IsSuggestion ? TodoPlanning.Suggestion(t, now, byId) : null, blockers.Count > 0, blockers.FirstOrDefault()?.Id) { Header = this.document.Header };
             }))
             { EmptyText = this.EmptyTextFor(group) });
         }
@@ -1871,7 +1996,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         {
             TodoBoardLaneViewModel old = this.Lanes[l];
             TodoBoardLaneViewModel now = fresh[l];
-            if (old.Name != now.Name || old.Columns.Count != now.Columns.Count)
+            if (old.Name != now.Name || old.Parents != now.Parents || old.Columns.Count != now.Columns.Count)
             {
                 return false;
             }
@@ -1939,6 +2064,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                     {
                         Owner = sheet == this ? null : sheet,
                         SheetName = sheet.SheetName,
+                        Header = sheet.document.Header,
                     };
                 }));
             }

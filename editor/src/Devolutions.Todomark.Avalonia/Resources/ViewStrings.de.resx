@@ -332,4 +332,5 @@
   <data name="View_Today_Desc_Touch" xml:space="preserve"><value>Für heute markierte Aufgaben und bald fällige Vorschläge.</value></data>
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Offene Aufgaben an ihrem Tag. Karte halten und auf einen Tag oder eine Stunde ziehen, oder antippen, um Tag, Uhrzeit und Dauer zu setzen.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 Tage</value></data>
+  <data name="Heading_Progress" xml:space="preserve"><value>{0} von {1} erledigt</value></data>
 </root>

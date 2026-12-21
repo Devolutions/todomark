@@ -60,6 +60,9 @@ public static partial class TodoParser
     [GeneratedRegex(@"^set\s+([a-z][a-z0-9.\-]*)\s*=\s*(.*?)\s*$")]
     private static partial Regex SetLineRegex();
 
+    [GeneratedRegex(@"^section\s+(.+?)\s+=\s*(.*?)\s*$")]
+    internal static partial Regex SectionLineRegex();
+
     [GeneratedRegex(@"^(lanes|archive|weekstart)\s+(.*?)\s*$")]
     private static partial Regex OldSettingLineRegex();
 
@@ -459,6 +462,9 @@ public static partial class TodoParser
                 break;
             case "set" when SetLineRegex().Match(trimmed) is { Success: true } m:
                 ApplySetting(header, m.Groups[1].Value, m.Groups[2].Value);
+                break;
+            case "section" when SectionLineRegex().Match(trimmed) is { Success: true } m:
+                header.SectionProps[m.Groups[1].Value.Trim()] = m.Groups[2].Value;
                 break;
             case "lanes" or "archive" or "weekstart" when OldSettingLineRegex().Match(trimmed) is { Success: true } m:
                 ApplySetting(header, m.Groups[1].Value, m.Groups[2].Value);

@@ -121,6 +121,14 @@ public partial class TodoWorkspaceView
         }
 
         // The section's actions: plain rows on its heading, one "Section" row anywhere else in it.
+        if (!many && doc.LineInfo[index].Kind == TodoLineKind.Heading)
+        {
+            foreach (Control item in this.HeadingItems(doc, index))
+            {
+                menu.Items.Add(item);
+            }
+        }
+
         List<Control> sectionItems = this.SectionItems(doc, index, isHeading, many ? selected : null);
         bool inSection = TodoOutline.Build(doc).Any(e => e.Line <= index);
         if (isHeading || !inSection)

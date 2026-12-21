@@ -590,6 +590,17 @@ public partial class TodoWorkspaceView : UserControl
             this.viewModel.SetText(text);
             long parsed = System.Diagnostics.Stopwatch.GetTimestamp();
             this.UpdatePresentation();
+            if (this.preview is { } headings)
+            {
+                foreach (int line in headings.HeadingsToRedraw(this.viewModel.Document))
+                {
+                    if (line < this.Editor.Document.LineCount)
+                    {
+                        this.Editor.TextArea.TextView.Redraw(this.Editor.Document.GetLineByNumber(line + 1));
+                    }
+                }
+            }
+
             if (this.preview is { SkippedStaleLine: true } || this.colorizer is { SkippedStaleLine: true })
             {
                 this.preview?.SkippedStaleLine = false;
@@ -1279,6 +1290,10 @@ public partial class TodoWorkspaceView : UserControl
         else if (e.Key == Key.Tab && task != null && (mods == KeyModifiers.None || mods == KeyModifiers.Shift))
         {
             e.Handled = this.Indent(doc, task, mods == KeyModifiers.Shift);
+        }
+        else if (e.Key == Key.Tab && task == null && (mods == KeyModifiers.None || mods == KeyModifiers.Shift) && this.ChangeHeadingLevel(doc, index, mods == KeyModifiers.Shift ? -1 : 1))
+        {
+            e.Handled = true;
         }
         else if (e.Key == Key.Tab && task == null && text.Trim().Length == 0 && (mods == KeyModifiers.None || mods == KeyModifiers.Shift))
         {

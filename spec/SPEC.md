@@ -423,6 +423,7 @@ set inbox = Capture
 | `status <char> <name> <kind>` | Defines or redefines one status. `<char>` is one character, `<name>` runs up to the kind and may hold spaces (`status ~ won't do closed`), `<kind>` is `open`, `active` or `closed` (default `active`). The built-in statuses need no line. |
 | `view <Name> = <query>` | A saved view. See [Views](#views). |
 | `set <name> = <value>` | A shared setting. See [Settings](#settings). |
+| `section <Name> = <markers>` | What a section carries without touching its heading, written as markers. `section Q1 launch = @color=blue` gives the section `Q1 launch` and its subsections a colour; a subsection's own line wins over its parent's. `<Name>` is the heading's name, case ignored, and applies to every heading of that name; it may also be the heading's path, its parents' names and its own joined by ` › ` (`section Q1 launch › Design = @color=blue`), which a writer uses when two headings share a name, and which wins over the bare name. Only `@color` with a [colour name](#reserved-names) is read; other markers are kept. |
 
 `lanes <value>`, `archive <file>` and `weekstart <day>` without `set` are the older spelling of `set lanes`, `set archive` and `set weekstart`. Readers accept both; writers write `set`.
 
@@ -595,7 +596,7 @@ Every name and keyword this spec uses. A name that is not here and has no dot is
 
 | Kind | Names |
 |---|---|
-| Header keys | `todomark`, `status`, `view`, `set`, and the older `lanes`, `archive`, `weekstart` |
+| Header keys | `todomark`, `status`, `view`, `set`, `section`, and the older `lanes`, `archive`, `weekstart` |
 | Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done-mark`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images`, `sync-encrypt` |
 | Status kinds | `open`, `active`, `closed` |
 | Built-in statuses | ` ` todo, `-` doing, `x` `X` done, `?` review, `!` blocked, `>` waiting, `~` won't do, `@` doing |

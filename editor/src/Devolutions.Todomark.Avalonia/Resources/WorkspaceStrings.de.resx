@@ -218,4 +218,8 @@
   <data name="Status_ClosedHidden" xml:space="preserve"><value>Geschlossene Aufgaben ausgeblendet · Strg+Umschalt+H zeigt sie</value></data>
   <data name="Shortcut_HideClosed_Keys" xml:space="preserve"><value>Strg+Umschalt+H</value></data>
   <data name="Shortcut_HideClosed" xml:space="preserve"><value>Geschlossene Aufgaben in der Liste aus- oder einblenden</value></data>
+  <data name="Menu_MakeSubsection" xml:space="preserve"><value>Zum Unterabschnitt von „{0}“ machen</value></data>
+  <data name="Menu_MoveOutLevel" xml:space="preserve"><value>Eine Ebene nach oben</value></data>
+  <data name="Status_NoSectionAbove" xml:space="preserve"><value>Nichts darüber zum Einordnen: Ein Unterabschnitt braucht einen Abschnitt darüber</value></data>
+  <data name="Status_TopLevel" xml:space="preserve"><value>Bereits ein Hauptabschnitt</value></data>
 </root>

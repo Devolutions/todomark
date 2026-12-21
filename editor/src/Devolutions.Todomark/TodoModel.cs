@@ -92,6 +92,9 @@ public sealed class TodoHeader
 
     public string? WeekStart { get; set; }
 
+    // "section <name> = <markers>" lines: what a section carries without touching its heading, such as @color=blue.
+    public Dictionary<string, string> SectionProps { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     // Header lines other than status, todomark, lanes, archive and weekstart: set, view and unknown keys.
     public List<string> Extra { get; } = [];
 }

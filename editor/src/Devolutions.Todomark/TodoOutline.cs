@@ -3,8 +3,22 @@ namespace Devolutions.Todomark;
 using System.Collections.Generic;
 
 // One entry of a sheet's outline: a # heading, or a plain title line that groups the tasks under it, with how many of its
-// tasks are open and how many closed (a Done section has only closed ones).
-public sealed record TodoOutlineEntry(int Line, string Name, int Level, int Open, int Closed = 0);
+// tasks are open and how many closed (a Done section has only closed ones). The totals add its subsections; Color is its
+// own colour or its parent's (Inherited), and Path names its parents ("Q1 launch › Design").
+public sealed record TodoOutlineEntry(int Line, string Name, int Level, int Open, int Closed = 0)
+{
+    public int TotalOpen { get; init; } = Open;
+
+    public int TotalClosed { get; init; } = Closed;
+
+    public bool HasChildren { get; init; }
+
+    public string? Color { get; init; }
+
+    public bool Inherited { get; init; }
+
+    public string Path { get; init; } = Name;
+}
 
 public static class TodoOutline
 {
@@ -48,6 +62,40 @@ public static class TodoOutline
         }
 
         Close(entries, open, closed);
+        return Roll(doc, entries);
+    }
+
+    // Adds each entry's subsections (the entries after it at a deeper level) to its totals, and its colour and path.
+    private static List<TodoOutlineEntry> Roll(TodoDocument doc, List<TodoOutlineEntry> entries)
+    {
+        for (int i = 0; i < entries.Count; i++)
+        {
+            TodoOutlineEntry entry = entries[i];
+            int open = entry.Open;
+            int closed = entry.Closed;
+            bool subsections = false;
+            TodoHeading? heading = doc.LineInfo[entry.Line].Heading;
+            for (int j = i + 1; heading != null && j < entries.Count && entries[j].Level > entry.Level; j++)
+            {
+                open += entries[j].Open;
+                closed += entries[j].Closed;
+
+                // A plain title line groups the heading's own tasks: only a deeper heading makes it a parent.
+                subsections |= doc.LineInfo[entries[j].Line].Heading != null;
+            }
+
+            (string? color, bool inherited) = heading != null ? TodoSections.ColorOf(doc.Header, heading) : (null, false);
+            entries[i] = entry with
+            {
+                TotalOpen = open,
+                TotalClosed = closed,
+                HasChildren = subsections,
+                Color = color,
+                Inherited = inherited,
+                Path = heading != null ? TodoSections.PathText(heading) : entry.Name,
+            };
+        }
+
         return entries;
     }
 

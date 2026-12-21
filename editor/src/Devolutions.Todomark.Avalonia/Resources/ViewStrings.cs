@@ -664,6 +664,8 @@ public static class ViewStrings
 
     public static string Cal_Days => Get("Cal_Days");
 
+    public static string Heading_Progress => Get("Heading_Progress");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }
