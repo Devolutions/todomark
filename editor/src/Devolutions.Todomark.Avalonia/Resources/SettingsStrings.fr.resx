@@ -204,8 +204,8 @@
   <data name="Behaviour_Board_Name" xml:space="preserve"><value>Afficher la vue Tableau</value></data>
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Désactivez-la pour retirer Tableau du panneau latéral.</value></data>
   <data name="Behaviour_DeleteKey_Name" xml:space="preserve"><value>Touche Suppr sur le tableau</value></data>
-  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Abandonner garde la carte dans le fichier comme tâche abandonnée&#160;; Supprimer la retire. Clic droit sur une carte pour l'autre choix. Ctrl+Z annule les deux.</value></data>
-  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Abandonner</value></data>
+  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Ne pas faire garde la carte dans le fichier, fermée sans être faite&#160;; Supprimer la retire. Clic droit sur une carte pour l'autre choix. Ctrl+Z annule les deux.</value></data>
+  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Ne pas faire</value></data>
   <data name="Behaviour_DeleteKey_Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Afficher la liste des sections</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Les titres de la feuille, sous les vues dans le panneau latéral.</value></data>
@@ -238,4 +238,8 @@
   <data name="Files_Encrypt_Default" xml:space="preserve"><value>Choix de la bibliothèque</value></data>
   <data name="Files_Encrypt_On" xml:space="preserve"><value>Chiffrer</value></data>
   <data name="Files_Encrypt_Off" xml:space="preserve"><value>Lisible</value></data>
+  <data name="Behaviour_HideDone_Name" xml:space="preserve"><value>Masquer les tâches fermées</value></data>
+  <data name="Behaviour_HideDone_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : chaque groupe de tâches fermées se replie en une ligne dans la liste. Ctrl+Maj+H les affiche le temps voulu.</value></data>
+  <data name="Behaviour_WeekStart_Name" xml:space="preserve"><value>La semaine commence le</value></data>
+  <data name="Behaviour_WeekStart_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : le premier jour des semaines du calendrier, et de « cette semaine » et « la semaine prochaine ».</value></data>
 </root>

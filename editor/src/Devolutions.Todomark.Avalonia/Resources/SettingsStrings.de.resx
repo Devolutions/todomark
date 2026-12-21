@@ -204,8 +204,8 @@
   <data name="Behaviour_Board_Name" xml:space="preserve"><value>Board-Ansicht anzeigen</value></data>
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Ausschalten, um Board aus der Seitenleiste zu entfernen.</value></data>
   <data name="Behaviour_DeleteKey_Name" xml:space="preserve"><value>Entf-Taste im Board</value></data>
-  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Verwerfen behält die Karte als verworfene Aufgabe in der Datei; Löschen entfernt sie. Rechtsklick auf eine Karte für die andere Wahl. Strg+Z macht beides rückgängig.</value></data>
-  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Nicht erledigen behält die Karte in der Datei, geschlossen ohne erledigt zu sein; Löschen entfernt sie. Rechtsklick auf eine Karte für die andere Wahl. Strg+Z macht beides rückgängig.</value></data>
+  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Nicht erledigen</value></data>
   <data name="Behaviour_DeleteKey_Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Abschnittsliste anzeigen</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>Die Überschriften des Blatts, unter den Ansichten in der Seitenleiste.</value></data>
@@ -238,4 +238,8 @@
   <data name="Files_Encrypt_Default" xml:space="preserve"><value>Wie die Bibliothek</value></data>
   <data name="Files_Encrypt_On" xml:space="preserve"><value>Verschlüsseln</value></data>
   <data name="Files_Encrypt_Off" xml:space="preserve"><value>Lesbar</value></data>
+  <data name="Behaviour_HideDone_Name" xml:space="preserve"><value>Geschlossene Aufgaben ausblenden</value></data>
+  <data name="Behaviour_HideDone_Desc" xml:space="preserve"><value>Was Blätter ohne eigene Wahl tun: Jede Gruppe geschlossener Aufgaben wird in der Liste zu einer Zeile. Strg+Umschalt+H zeigt sie vorübergehend.</value></data>
+  <data name="Behaviour_WeekStart_Name" xml:space="preserve"><value>Woche beginnt am</value></data>
+  <data name="Behaviour_WeekStart_Desc" xml:space="preserve"><value>Was Blätter ohne eigene Wahl tun: der erste Tag der Wochen im Kalender und von „diese Woche“ und „nächste Woche“.</value></data>
 </root>

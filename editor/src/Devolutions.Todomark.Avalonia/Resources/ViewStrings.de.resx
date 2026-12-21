@@ -51,7 +51,7 @@
   <data name="Lane_Category" xml:space="preserve"><value>Kategorie</value></data>
   <data name="Lane_Person" xml:space="preserve"><value>Person</value></data>
   <data name="View_List_Desc" xml:space="preserve"><value>Die ganze Datei. Aufgaben als Zeilen eingeben, die mit [ ] beginnen.</value></data>
-  <data name="View_Board_Desc" xml:space="preserve"><value>Eine Spalte pro Status. Klick auf das Kästchen erledigt die Aufgabe; Karte ziehen verschiebt sie; Rechtsklick auf eine Karte wählt Status, Verwerfen oder Löschen; 1…6 setzen oder entfernen eine Farbe auf der Karte unter dem Zeiger.</value></data>
+  <data name="View_Board_Desc" xml:space="preserve"><value>Eine Spalte pro Status. Klick auf das Kästchen erledigt die Aufgabe; Karte ziehen verschiebt sie; Rechtsklick auf eine Karte wählt Status, Nicht erledigen oder Löschen; 1…6 setzen oder entfernen eine Farbe auf der Karte unter dem Zeiger.</value></data>
   <data name="View_Today_Desc" xml:space="preserve"><value>Für heute markierte Aufgaben (Strg+T) und bald fällige Vorschläge.</value></data>
   <data name="View_Planned_Desc" xml:space="preserve"><value>Offene Aufgaben mit Fälligkeit (-&gt; date), nach Fälligkeit geordnet.</value></data>
   <data name="View_Important_Desc" xml:space="preserve"><value>Offene Aufgaben mit Priorität (!, !! oder !!!).</value></data>
@@ -291,12 +291,12 @@
   <data name="Panel_Progress_None" xml:space="preserve"><value>Keiner</value></data>
   <data name="Panel_Color_None" xml:space="preserve"><value>Keine</value></data>
   <data name="Status_Card_Reordered" xml:space="preserve"><value>Karte verschoben</value></data>
-  <data name="Status_Card_Dropped" xml:space="preserve"><value>Karte verworfen</value></data>
-  <data name="Card_Drop" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="Status_Card_Dropped" xml:space="preserve"><value>Karte als „nicht erledigen“ markiert</value></data>
+  <data name="Card_Drop" xml:space="preserve"><value>Nicht erledigen</value></data>
   <data name="Card_Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Status_Card_Deleted" xml:space="preserve"><value>Karte gelöscht</value></data>
   <data name="Status_Cards_Deleted" xml:space="preserve"><value>{0} gelöscht</value></data>
-  <data name="Stamp_Dropped" xml:space="preserve"><value>verworfen {0}</value></data>
+  <data name="Stamp_Dropped" xml:space="preserve"><value>nicht erledigt {0}</value></data>
   <data name="View_Calendar_Desc" xml:space="preserve"><value>Offene Aufgaben an ihrem Tag. Karte auf einen Tag oder eine Stunde ziehen, oder anklicken, um Tag, Uhrzeit und Dauer zu setzen.</value></data>
   <data name="Cal_Week" xml:space="preserve"><value>Woche</value></data>
   <data name="Cal_Month" xml:space="preserve"><value>Monat</value></data>
@@ -328,7 +328,7 @@
   <data name="Cal_OpenInList" xml:space="preserve"><value>In der Liste zeigen</value></data>
   <data name="Cal_Status_Moved" xml:space="preserve"><value>„{0}“ gesetzt auf {1}</value></data>
   <data name="QuickAdd_Placeholder_Touch" xml:space="preserve"><value>Aufgabe zu {0} hinzufügen, z. B. Provider anrufen !! @@ops ~30m</value></data>
-  <data name="View_Board_Desc_Touch" xml:space="preserve"><value>Eine Spalte pro Status. Tippen auf das Kästchen erledigt die Aufgabe; Karte halten und ziehen verschiebt sie; Karte halten ohne Bewegung wählt Status, Verwerfen oder Löschen.</value></data>
+  <data name="View_Board_Desc_Touch" xml:space="preserve"><value>Eine Spalte pro Status. Tippen auf das Kästchen erledigt die Aufgabe; Karte halten und ziehen verschiebt sie; Karte halten ohne Bewegung wählt Status, Nicht erledigen oder Löschen.</value></data>
   <data name="View_Today_Desc_Touch" xml:space="preserve"><value>Für heute markierte Aufgaben und bald fällige Vorschläge.</value></data>
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Offene Aufgaben an ihrem Tag. Karte halten und auf einen Tag oder eine Stunde ziehen, oder antippen, um Tag, Uhrzeit und Dauer zu setzen.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 Tage</value></data>

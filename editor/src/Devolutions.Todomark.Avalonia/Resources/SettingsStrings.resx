@@ -204,8 +204,8 @@
   <data name="Behaviour_Board_Name" xml:space="preserve"><value>Show the board view</value></data>
   <data name="Behaviour_Board_Desc" xml:space="preserve"><value>Turn it off to keep Board out of the side panel.</value></data>
   <data name="Behaviour_DeleteKey_Name" xml:space="preserve"><value>Delete key on the board</value></data>
-  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Drop keeps the card in the file as a dropped task; Delete removes it. Right-click a card for the other one. Ctrl+Z undoes both.</value></data>
-  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Drop</value></data>
+  <data name="Behaviour_DeleteKey_Desc" xml:space="preserve"><value>Won't do keeps the card in the file, closed without doing it; Delete removes it. Right-click a card for the other one. Ctrl+Z undoes both.</value></data>
+  <data name="Behaviour_DeleteKey_Drop" xml:space="preserve"><value>Won't do</value></data>
   <data name="Behaviour_DeleteKey_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Behaviour_Sections_Name" xml:space="preserve"><value>Show the sections list</value></data>
   <data name="Behaviour_Sections_Desc" xml:space="preserve"><value>The headings of the sheet, under the views in the side panel.</value></data>
@@ -238,4 +238,8 @@
   <data name="Files_Encrypt_Default" xml:space="preserve"><value>Library&apos;s choice</value></data>
   <data name="Files_Encrypt_On" xml:space="preserve"><value>Encrypt</value></data>
   <data name="Files_Encrypt_Off" xml:space="preserve"><value>Readable</value></data>
+  <data name="Behaviour_HideDone_Name" xml:space="preserve"><value>Hide closed tasks</value></data>
+  <data name="Behaviour_HideDone_Desc" xml:space="preserve"><value>What sheets do when they do not choose: each run of closed tasks folds into one line in the list. Ctrl+Shift+H shows them for a while.</value></data>
+  <data name="Behaviour_WeekStart_Name" xml:space="preserve"><value>Week starts on</value></data>
+  <data name="Behaviour_WeekStart_Desc" xml:space="preserve"><value>What sheets do when they do not choose: the first day of the calendar's weeks, and of "this week" and "next week".</value></data>
 </root>

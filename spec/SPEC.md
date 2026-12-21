@@ -93,7 +93,7 @@ Everything a person can write, on one page. Each row links to its rule.
 | Title line | A label line above tasks. It shares only the word with the title of a task. |
 | Block | A top-level task with every indented line under it. The unit that tools move. |
 | Section | A heading and what is under it, up to the next heading of the same or a higher level. |
-| Status, kind | The status is the character in the box. Every status has one of three kinds: open, active or closed. "Closed" covers done and dropped. |
+| Status, kind | The status is the character in the box. Every status has one of three kinds: open, active or closed. "Closed" covers done and won't do. |
 | Marker | A token in a task's text that is not plain words: a tag, a shorthand, an id, a link, literal text. |
 | Tag | `@name` or `@name=value`. |
 | Field | Something a task has that tools act on: its due date, its category… Every field has a reserved tag name. |
@@ -161,7 +161,7 @@ Built-in statuses, valid without a header:
 | `[?]` | review | active |
 | `[!]` | blocked | active |
 | `[>]` | waiting | active |
-| `[~]` | dropped | closed |
+| `[~]` | won't do | closed. Closed without doing the work; older drafts called it dropped. |
 | `[@]` | doing | active. Read for [x]it! files; a tool that changes the status writes `[-]`. |
 
 - A `status` header line adds a character or renames a built-in one. The space can not be redefined. When two `status` lines name the same character, the last one wins, like a setting.
@@ -396,7 +396,7 @@ A closed task has three possible places. Each step is optional and set by the fi
    `@done` is when it was closed. `@from` is the section it came from, quoted when it has a space; a task above the first heading has none. Reopening a task in the Done section removes both tags and moves the block to the end of its `@from` section, recreated just before the Done section if it no longer exists, or above the first heading when there is no `@from`. Subtasks and recurring tasks are never moved.
 3. **The archive file**, by hand or with `set archive-after`. The block is appended to the archive file under a `# yyyy-mm-dd` heading for the day it was closed (the day it was moved, when it has no `@done`). Its tags are kept. The live file stays short.
 
-"Closed" here means any status of the closed kind, so a dropped task (`[~]`) moves, is stamped with `@done` and is archived like a done one. A tool that does not know these settings leaves tasks in place; the file stays valid either way.
+"Closed" here means any status of the closed kind, so a won't-do task (`[~]`) moves, is stamped with `@done` and is archived like a done one. A tool that does not know these settings leaves tasks in place; the file stays valid either way.
 
 ## Header (optional)
 
@@ -420,7 +420,7 @@ set inbox = Capture
 | Key | Meaning |
 |---|---|
 | `todomark <draft>` | The draft this file was written for. Optional. It tells a reader what to look up; a tool may say "written for a newer draft" and must still open the file. |
-| `status <char> <name> <kind>` | Defines or redefines one status. `<char>` is one character, `<kind>` is `open`, `active` or `closed` (default `active`). The built-in statuses need no line. |
+| `status <char> <name> <kind>` | Defines or redefines one status. `<char>` is one character, `<name>` runs up to the kind and may hold spaces (`status ~ won't do closed`), `<kind>` is `open`, `active` or `closed` (default `active`). The built-in statuses need no line. |
 | `view <Name> = <query>` | A saved view. See [Views](#views). |
 | `set <name> = <value>` | A shared setting. See [Settings](#settings). |
 
@@ -598,7 +598,7 @@ Every name and keyword this spec uses. A name that is not here and has no dot is
 | Header keys | `todomark`, `status`, `view`, `set`, and the older `lanes`, `archive`, `weekstart` |
 | Settings | `inbox`, `typed-dates`, `enter`, `indent`, `hide-done`, `done-note`, `done-mark`, `done`, `done-section`, `archive`, `archive-after`, `lanes`, `weekstart`, `clean-day`, `images`, `sync-encrypt` |
 | Status kinds | `open`, `active`, `closed` |
-| Built-in statuses | ` ` todo, `-` doing, `x` `X` done, `?` review, `!` blocked, `>` waiting, `~` dropped, `@` doing |
+| Built-in statuses | ` ` todo, `-` doing, `x` `X` done, `?` review, `!` blocked, `>` waiting, `~` won't do, `@` doing |
 | Tags with a shorthand | `due`, `start`, `priority`, `estimate`, `after`, `who`, `category` |
 | Tags, when | `day`, `scheduled`, `at`, `remind`, `every`, `until` |
 | Tags, record | `created`, `done`, `from` |
@@ -799,7 +799,7 @@ On a board, where a key is never text, one key acts on the card under the pointe
 | D | Asks for a due date. |
 | < > | Moves the card to the column before or after (also Ctrl+← →). |
 | C | Closes the card with the first closed status, or reopens it. |
-| A, Delete | Drops the card: it takes the dropped status and its line stays in the file. An editor may let the user make Delete remove the card instead, with its subtasks and notes, and offer both on the cards menu. |
+| A, Delete | Marks the card won't do: it takes the `[~]` status and its line stays in the file. An editor may let the user make Delete remove the card instead, with its subtasks and notes, and offer both on the cards menu. |
 | N | Adds a card below, with the same status; an open one under a closed card. |
 | T, E | Edits the card's line. |
 | Space | Adds or removes the user as a person. |

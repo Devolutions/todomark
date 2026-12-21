@@ -51,7 +51,7 @@
   <data name="Lane_Category" xml:space="preserve"><value>category</value></data>
   <data name="Lane_Person" xml:space="preserve"><value>person</value></data>
   <data name="View_List_Desc" xml:space="preserve"><value>The whole file. Type tasks as lines starting with [ ].</value></data>
-  <data name="View_Board_Desc" xml:space="preserve"><value>One column per status. Click a box for done; drag a card to move it; right-click a card for its status, Drop or Delete; 1…6 add or remove a colour on the card under the pointer.</value></data>
+  <data name="View_Board_Desc" xml:space="preserve"><value>One column per status. Click a box for done; drag a card to move it; right-click a card for its status, Won't do or Delete; 1…6 add or remove a colour on the card under the pointer.</value></data>
   <data name="View_Today_Desc" xml:space="preserve"><value>Tasks marked for today (Ctrl+T), and suggestions due soon.</value></data>
   <data name="View_Planned_Desc" xml:space="preserve"><value>Open tasks with a due date (-&gt; date), by when they are due.</value></data>
   <data name="View_Important_Desc" xml:space="preserve"><value>Open tasks with a priority (!, !! or !!!).</value></data>
@@ -291,12 +291,12 @@
   <data name="Panel_Progress_None" xml:space="preserve"><value>None</value></data>
   <data name="Panel_Color_None" xml:space="preserve"><value>None</value></data>
   <data name="Status_Card_Reordered" xml:space="preserve"><value>Card moved</value></data>
-  <data name="Status_Card_Dropped" xml:space="preserve"><value>Card dropped</value></data>
-  <data name="Card_Drop" xml:space="preserve"><value>Drop</value></data>
+  <data name="Status_Card_Dropped" xml:space="preserve"><value>Card marked won't do</value></data>
+  <data name="Card_Drop" xml:space="preserve"><value>Won't do</value></data>
   <data name="Card_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Status_Card_Deleted" xml:space="preserve"><value>Card deleted</value></data>
   <data name="Status_Cards_Deleted" xml:space="preserve"><value>Deleted {0}</value></data>
-  <data name="Stamp_Dropped" xml:space="preserve"><value>dropped {0}</value></data>
+  <data name="Stamp_Dropped" xml:space="preserve"><value>won't do {0}</value></data>
   <data name="View_Calendar_Desc" xml:space="preserve"><value>Open tasks on their day. Drag a card to a day or an hour, or click it to set its day, time and duration.</value></data>
   <data name="Cal_Week" xml:space="preserve"><value>Week</value></data>
   <data name="Cal_Month" xml:space="preserve"><value>Month</value></data>
@@ -328,7 +328,7 @@
   <data name="Cal_OpenInList" xml:space="preserve"><value>Show in the list</value></data>
   <data name="Cal_Status_Moved" xml:space="preserve"><value>&quot;{0}&quot; set to {1}</value></data>
   <data name="QuickAdd_Placeholder_Touch" xml:space="preserve"><value>Add a task to {0}, e.g. Call the ISP friday @@ops ~30m</value></data>
-  <data name="View_Board_Desc_Touch" xml:space="preserve"><value>One column per status. Tap a box for done; hold a card and drag it to move it; hold it without moving for its status, Drop or Delete.</value></data>
+  <data name="View_Board_Desc_Touch" xml:space="preserve"><value>One column per status. Tap a box for done; hold a card and drag it to move it; hold it without moving for its status, Won't do or Delete.</value></data>
   <data name="View_Today_Desc_Touch" xml:space="preserve"><value>Tasks marked for today, and suggestions due soon.</value></data>
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Open tasks on their day. Hold a card and drag it to a day or an hour, or tap it to set its day, time and duration.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 days</value></data>

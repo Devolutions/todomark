@@ -96,6 +96,7 @@ public partial class TodoWorkspaceView : UserControl
         (WorkspaceStrings.Shortcut_GoSection_Keys, WorkspaceStrings.Shortcut_GoSection),
         (WorkspaceStrings.Shortcut_Fold_Keys, WorkspaceStrings.Shortcut_Fold),
         (WorkspaceStrings.Shortcut_Replace_Keys, WorkspaceStrings.Shortcut_Replace),
+        (WorkspaceStrings.Shortcut_HideClosed_Keys, WorkspaceStrings.Shortcut_HideClosed),
         ("Alt+Z", WorkspaceStrings.Shortcut_WordWrap),
         (WorkspaceStrings.Shortcut_ClickBox_Keys, WorkspaceStrings.Shortcut_ClickBox),
         (WorkspaceStrings.Shortcut_StatusMenu_Keys, WorkspaceStrings.Shortcut_StatusMenu),
@@ -146,12 +147,14 @@ public partial class TodoWorkspaceView : UserControl
 
     private static Control BuildShortcutSheet()
     {
-        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), Margin = new Thickness(4) };
+        // The flyout is only so wide: the actions wrap in the second column, and the right margin keeps them clear of the
+        // scroll bar that a short window shows.
+        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(4, 4, 18, 4) };
         for (int i = 0; i < Shortcuts.Length; i++)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             TextBlock keys = new() { Text = Shortcuts[i].Keys, FontWeight = global::Avalonia.Media.FontWeight.Bold, Margin = new Thickness(0, 2, 16, 2) };
-            TextBlock action = new() { Text = Shortcuts[i].Action, Margin = new Thickness(0, 2) };
+            TextBlock action = new() { Text = Shortcuts[i].Action, Margin = new Thickness(0, 2), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap };
             Grid.SetRow(keys, i);
             Grid.SetRow(action, i);
             Grid.SetColumn(action, 1);

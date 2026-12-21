@@ -18,7 +18,7 @@ public partial class TodoWorkspaceView
             return;
         }
 
-        StackPanel list = new() { Spacing = 2 };
+        StackPanel list = new() { Spacing = 2, Margin = new(0, 0, 14, 0) };
         TextBox name = new() { Classes = { "field" }, PlaceholderText = WorkspaceStrings.Board_Sections_NewPlaceholder, IsVisible = false, Margin = new(0, 4, 0, 0) };
         Button add = new() { Classes = { "ghost" }, Content = WorkspaceStrings.Board_Sections_New, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
 

@@ -693,7 +693,7 @@ public sealed class TodoSettingsWindow : Window
         Flyout flyout = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
         ok.Click += (_, _) =>
         {
-            string n = (name.Text ?? string.Empty).Trim().Replace(' ', '-');
+            string n = (name.Text ?? string.Empty).Trim();
             string ch = c.Text ?? string.Empty;
             if (ch.Length != 1 || ch is " " or "]" or "[" || n.Length == 0)
             {
@@ -974,6 +974,7 @@ public sealed class TodoSettingsWindow : Window
         StackPanel p = NewPage(AppScope(SettingsStrings.Behaviour_Scope));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
         p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_Mark_Name, SettingsStrings.Behaviour_Mark_Desc, () => this.sheetDefaults.GetValueOrDefault(TodoSettings.DoneMark, "off"), v => this.sheetDefaults[TodoSettings.DoneMark] = v, ("off", SettingsStrings.Option_Off), ("date", SettingsStrings.Closed_Mark_Date), ("datetime", SettingsStrings.Closed_Mark_DateTime)));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_HideDone_Name, SettingsStrings.Behaviour_HideDone_Desc, () => TodoSettings.IsOnValue(this.sheetDefaults.GetValueOrDefault(TodoSettings.HideDone, "off")), v => this.sheetDefaults[TodoSettings.HideDone] = v ? "on" : "off"));
         return p;
     }
 
@@ -984,6 +985,8 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Sections_Name, SettingsStrings.Behaviour_Sections_Desc, () => !this.hideSections, v => this.hideSections = !v));
         p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_DeleteKey_Name, SettingsStrings.Behaviour_DeleteKey_Desc, () => this.deleteKey, v => this.deleteKey = v,
             (TodoAppearance.DeleteKeyDrop, SettingsStrings.Behaviour_DeleteKey_Drop), (TodoAppearance.DeleteKeyDelete, SettingsStrings.Behaviour_DeleteKey_Delete)));
+        p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_WeekStart_Name, SettingsStrings.Behaviour_WeekStart_Desc, () => this.sheetDefaults.GetValueOrDefault(TodoSettings.WeekStart, "monday"), v => this.sheetDefaults[TodoSettings.WeekStart] = v,
+            ("monday", SettingsStrings.Board_Week_Monday), ("sunday", SettingsStrings.Board_Week_Sunday)));
         return p;
     }
 
@@ -1132,12 +1135,23 @@ public sealed class TodoSettingsWindow : Window
         return this.Row(name, description, box, setting);
     }
 
+    // What the sheet gets when it says nothing: the app's default (Settings > This app), else the spec's. Choosing it
+    // removes the line, so the sheet follows the app; anything else is written.
+    // A sheet's line as TodoSettings.Get reads it: empty or "default" is the fallback.
+    private static string SheetValue(string? value, string fallback) =>
+        value is { } v && v.Trim().Length > 0 && !v.Trim().Equals("default", StringComparison.OrdinalIgnoreCase) ? v.Trim() : fallback;
+
+    public static string Fallback(string setting) =>
+        TodoSettings.AppDefaults.TryGetValue(setting, out string? app) && app.Trim().Length > 0 && !app.Trim().Equals("default", StringComparison.OrdinalIgnoreCase)
+            ? app.Trim().ToLowerInvariant()
+            : TodoSettings.Known.First(k => k.Name == setting).Default;
+
     private Control SwitchRow(string setting, string name, string description)
     {
-        string fallback = TodoSettings.Known.First(k => k.Name == setting).Default;
+        string fallback = Fallback(setting);
         ToggleSwitch toggle = new()
         {
-            IsChecked = (TodoHeaderLines.Value(this.lines, setting) ?? fallback).Equals("on", StringComparison.OrdinalIgnoreCase),
+            IsChecked = SheetValue(TodoHeaderLines.Value(this.lines, setting), fallback).Equals("on", StringComparison.OrdinalIgnoreCase),
             OnContent = null,
             OffContent = null,
             [AutomationProperties.NameProperty] = name,
@@ -1152,9 +1166,9 @@ public sealed class TodoSettingsWindow : Window
 
     private Control ChoiceRow(string setting, string name, string description, params (string Value, string Label)[] options)
     {
-        string fallback = TodoSettings.Known.First(k => k.Name == setting).Default;
+        string fallback = options.Any(static o => o.Value == "default") ? TodoSettings.Known.First(k => k.Name == setting).Default : Fallback(setting);
         string? value = TodoHeaderLines.Value(this.lines, setting);
-        Segmented seg = new(options, value ?? fallback, v => this.Change(TodoHeaderLines.Set(this.lines, setting, v == fallback ? null : v)), name);
+        Segmented seg = new(options, options.Any(o => o.Value == value) ? value! : SheetValue(value, fallback), v => this.Change(TodoHeaderLines.Set(this.lines, setting, v == fallback ? null : v)), name);
         return this.Row(name, description, seg, setting, reset: () => seg.Select(fallback));
     }
 

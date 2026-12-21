@@ -130,7 +130,7 @@
   <data name="Shortcut_BoardColor" xml:space="preserve"><value>Board: Karte grün, gelb, orange, rot, lila, blau färben; 0 entfernt die Farbe (L listet sie auf)</value></data>
   <data name="Shortcut_BoardDates" xml:space="preserve"><value>Board: Fälligkeit, Fortschritt</value></data>
   <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Leertaste</value></data>
-  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: erledigt oder nicht erledigt, mir zuweisen, Karte verwerfen (A oder Entf)</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: erledigt oder nicht erledigt, mir zuweisen, Karte als „nicht erledigen“ markieren (A oder Entf)</value></data>
   <data name="Shortcut_BoardNew" xml:space="preserve"><value>Board: neue Karte darunter, Karte bearbeiten</value></data>
   <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Strg+Leertaste</value></data>
   <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Board: mehrere Karten auswählen</value></data>
@@ -147,7 +147,7 @@
   <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Umschalt+F1, Strg+/</value></data>
   <data name="Shortcut_ThisList" xml:space="preserve"><value>Diese Liste</value></data>
   <data name="Hint_NotList" xml:space="preserve"><value>Klick auf ein Feld: erledigt · Rechtsklick: Status wählen · Klick auf eine Aufgabe: hier bearbeiten · Esc schließt die Ansicht</value></data>
-  <data name="Hint_Board" xml:space="preserve"><value>Klick auf ein Feld: erledigt · Ziehen: Karte verschieben · Rechtsklick auf eine Karte: Status, Verwerfen oder Löschen · 1…6: Karte unter dem Zeiger färben · Klick auf eine Karte: bearbeiten</value></data>
+  <data name="Hint_Board" xml:space="preserve"><value>Klick auf ein Feld: erledigt · Ziehen: Karte verschieben · Rechtsklick auf eine Karte: Status, Nicht erledigen oder Löschen · 1…6: Karte unter dem Zeiger färben · Klick auf eine Karte: bearbeiten</value></data>
   <data name="Hint_Header" xml:space="preserve"><value>Listeneinstellungen: Status, Board-Bahnen und gespeicherte Ansichten. F1 erklärt sie.</value></data>
   <data name="Hint_Task" xml:space="preserve"><value>Aufgabe · Strg+Eingabe erledigt · Strg+T heute · Tab Unteraufgabe · Alt+↑↓ verschieben · Eingabe neue Aufgabe</value></data>
   <data name="Hint_Section" xml:space="preserve"><value>Abschnitt · Eingabe fügt darunter eine Aufgabe hinzu</value></data>
@@ -216,4 +216,6 @@
   <data name="Closed_Hidden_Tip" xml:space="preserve"><value>Geschlossene Aufgaben anzeigen (Strg+Umschalt+H)</value></data>
   <data name="Status_ClosedShown" xml:space="preserve"><value>Geschlossene Aufgaben angezeigt · Strg+Umschalt+H blendet sie wieder aus</value></data>
   <data name="Status_ClosedHidden" xml:space="preserve"><value>Geschlossene Aufgaben ausgeblendet · Strg+Umschalt+H zeigt sie</value></data>
+  <data name="Shortcut_HideClosed_Keys" xml:space="preserve"><value>Strg+Umschalt+H</value></data>
+  <data name="Shortcut_HideClosed" xml:space="preserve"><value>Geschlossene Aufgaben in der Liste aus- oder einblenden</value></data>
 </root>

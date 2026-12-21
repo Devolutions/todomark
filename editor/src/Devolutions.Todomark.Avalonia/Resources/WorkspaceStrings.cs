@@ -432,6 +432,10 @@ public static class WorkspaceStrings
 
     public static string Status_ClosedHidden => Get("Status_ClosedHidden");
 
+    public static string Shortcut_HideClosed_Keys => Get("Shortcut_HideClosed_Keys");
+
+    public static string Shortcut_HideClosed => Get("Shortcut_HideClosed");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

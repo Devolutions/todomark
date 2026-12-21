@@ -130,7 +130,7 @@
   <data name="Shortcut_BoardColor" xml:space="preserve"><value>Board: colour the card green, yellow, orange, red, purple, blue; 0 removes it (L lists them)</value></data>
   <data name="Shortcut_BoardDates" xml:space="preserve"><value>Board: due date, progress</value></data>
   <data name="Shortcut_BoardDone_Keys" xml:space="preserve"><value>C, Space</value></data>
-  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: done or not done, assign to me, drop the card (A or Delete)</value></data>
+  <data name="Shortcut_BoardDone" xml:space="preserve"><value>Board: done or not done, assign to me, mark the card won't do (A or Delete)</value></data>
   <data name="Shortcut_BoardNew" xml:space="preserve"><value>Board: new card below, edit the card</value></data>
   <data name="Shortcut_BoardSelect_Keys" xml:space="preserve"><value>Ctrl+Space</value></data>
   <data name="Shortcut_BoardSelect" xml:space="preserve"><value>Board: select several cards</value></data>
@@ -147,7 +147,7 @@
   <data name="Shortcut_ThisList_Keys" xml:space="preserve"><value>Shift+F1, Ctrl+/</value></data>
   <data name="Shortcut_ThisList" xml:space="preserve"><value>This list</value></data>
   <data name="Hint_NotList" xml:space="preserve"><value>Click a box for done · right-click it to choose a status · click a task to edit it here · Esc closes the view</value></data>
-  <data name="Hint_Board" xml:space="preserve"><value>Click a box for done · drag a card to move it · right-click a card for its status, Drop or Delete · 1…6 colour the card under the pointer · click a card to edit it</value></data>
+  <data name="Hint_Board" xml:space="preserve"><value>Click a box for done · drag a card to move it · right-click a card for its status, Won't do or Delete · 1…6 colour the card under the pointer · click a card to edit it</value></data>
   <data name="Hint_Header" xml:space="preserve"><value>List settings: statuses, board lanes and saved views. F1 explains them.</value></data>
   <data name="Hint_Task" xml:space="preserve"><value>Task · Ctrl+Enter done · Ctrl+T today · Tab subtask · Alt+↑↓ move · Enter new task</value></data>
   <data name="Hint_Section" xml:space="preserve"><value>Section · Enter adds a task under it</value></data>
@@ -216,4 +216,6 @@
   <data name="Closed_Hidden_Tip" xml:space="preserve"><value>Show the closed tasks (Ctrl+Shift+H)</value></data>
   <data name="Status_ClosedShown" xml:space="preserve"><value>Closed tasks shown · Ctrl+Shift+H hides them again</value></data>
   <data name="Status_ClosedHidden" xml:space="preserve"><value>Closed tasks hidden · Ctrl+Shift+H shows them</value></data>
+  <data name="Shortcut_HideClosed_Keys" xml:space="preserve"><value>Ctrl+Shift+H</value></data>
+  <data name="Shortcut_HideClosed" xml:space="preserve"><value>Hide or show the closed tasks in the list</value></data>
 </root>

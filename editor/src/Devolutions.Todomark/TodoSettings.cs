@@ -90,7 +90,9 @@ public static class TodoSettings
     // How a closed task is stamped: date, datetime or off. Off unless the sheet or the app asks.
     public static string MarkFor(TodoDocument doc) => Get(doc, DoneMark).ToLowerInvariant() switch { "date" => "date", "datetime" => "datetime", _ => "off" };
 
-    public static bool IsOn(TodoDocument doc, string name) => Get(doc, name).Equals("on", StringComparison.OrdinalIgnoreCase);
+    public static bool IsOn(TodoDocument doc, string name) => IsOnValue(Get(doc, name));
+
+    public static bool IsOnValue(string value) => value.Trim().Equals("on", StringComparison.OrdinalIgnoreCase);
 
     public static string IndentUnit(TodoDocument doc) => Get(doc, Indent) switch
     {
