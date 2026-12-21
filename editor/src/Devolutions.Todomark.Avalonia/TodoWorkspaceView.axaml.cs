@@ -1354,7 +1354,7 @@ public partial class TodoWorkspaceView : UserControl
             }
 
             // Like Notion: Enter before the text adds a task above, Enter inside the text splits it.
-            int textStart = indentLength + 4;
+            int textStart = TaskTextStart(text);
             int caret = this.ColumnInLine();
             string body = text.TrimEnd();
             if (typed == null && caret <= textStart && text.Length > textStart)
@@ -1369,7 +1369,7 @@ public partial class TodoWorkspaceView : UserControl
             {
                 lines[index] = text[..caret].TrimEnd();
                 lines.Insert(at, indent + "[ ] " + text[caret..].Trim());
-                this.ApplyLines(lines, at, textStart);
+                this.ApplyLines(lines, at, indentLength + 4);
                 return true;
             }
 
@@ -1414,16 +1414,22 @@ public partial class TodoWorkspaceView : UserControl
         return false;
     }
 
+    // Where a task line's text starts: after its box and the spaces that follow, none when written "[x]text".
+    private static int TaskTextStart(string line) => TodoLabels.TextStart(line) is >= 0 and var at ? at : Math.Min(TodoParser.IndentOf(line).Length + 4, line.Length);
+
+    // A status change may rewrite "[ ]text" as "[x] text @done=…": a caret at the text's start follows it to the new line's.
+    private static int CaretAfterRewrite(string before, List<string> after, int index, int column) =>
+        index < after.Count && column == TaskTextStart(before) && TodoLabels.TextStart(after[index]) >= 0 ? TaskTextStart(after[index]) : column;
+
     // Home, Backspace and Delete treat "[ ] " as the task's handle, not as text to type into.
     private bool OnTaskEditKey(Key key, TodoDocument doc, int index, string text, TodoTask task)
     {
-        (int _, int indentLength) = TodoParser.IndentOf(text);
-        int textStart = indentLength + 4;
-        int caret = this.ColumnInLine();
-        if (text.Length < textStart - 1)
+        if (TodoLabels.TextStart(text) is not (>= 0 and var textStart))
         {
             return false;
         }
+
+        int caret = this.ColumnInLine();
 
         switch (key)
         {
@@ -1449,7 +1455,7 @@ public partial class TodoWorkspaceView : UserControl
             // At the end of a task, Delete joins the next task's words, not its box.
             case Key.Delete when caret >= text.Length && index + 1 < doc.Lines.Count && doc.LineInfo[index + 1] is { Kind: TodoLineKind.Task, Task: { } next } && next.Line == index + 1:
                 string nextText = doc.Lines[index + 1];
-                int nextStart = TodoParser.IndentOf(nextText).Length + 4;
+                int nextStart = TaskTextStart(nextText);
                 List<string> joined = [.. doc.Lines];
                 string words = nextText.Length > nextStart ? nextText[nextStart..].Trim() : string.Empty;
                 joined[index] = text.TrimEnd() + (words.Length > 0 ? " " + words : string.Empty);
@@ -1631,7 +1637,8 @@ public partial class TodoWorkspaceView : UserControl
                 TodoDocument now = this.viewModel.Document;
                 if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
                 {
-                    this.ApplyLines(TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now), index, column);
+                    List<string> changed = TodoActions.SetStatus(now, current, c, this.viewModel.Me, this.viewModel.Now);
+                    this.ApplyLines(changed, index, CaretAfterRewrite(now.Lines[index], changed, index, column));
                 }
             }
 
@@ -1733,8 +1740,6 @@ public partial class TodoWorkspaceView : UserControl
             return;
         }
 
-        (int _, int indent) = TodoParser.IndentOf(doc.Lines[index]);
-
         // Columns are 1-based caret positions, so a click anywhere on "[x]" lands between indent and indent + 3.
         if (onBox)
         {
@@ -1743,7 +1748,7 @@ public partial class TodoWorkspaceView : UserControl
             // Right-click lists the statuses; a click released in place checks the box, a press that moves drags the task.
             if (pointer.IsRightButtonPressed)
             {
-                this.ShowLineStatusMenu(index, task, indent + 4, atPointer: true);
+                this.ShowLineStatusMenu(index, task, TaskTextStart(doc.Lines[index]), atPointer: true);
                 return;
             }
 
@@ -1753,7 +1758,8 @@ public partial class TodoWorkspaceView : UserControl
                 TodoDocument now = this.viewModel.Document;
                 if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
                 {
-                    this.ApplyLines(TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now), index, indent + 4);
+                    List<string> toggled = TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now);
+                    this.ApplyLines(toggled, index, CaretAfterRewrite(now.Lines[index], toggled, index, TaskTextStart(now.Lines[index])));
                 }
 
                 this.RefocusEditor();
@@ -1771,7 +1777,7 @@ public partial class TodoWorkspaceView : UserControl
         IReadOnlyList<TodoMarker> markers;
         if (doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } task } && task.Line == index)
         {
-            offset = TodoParser.IndentOf(line).Length + 4;
+            offset = TaskTextStart(line);
             markers = task.Markers;
         }
         else if (doc.LineInfo[index].Kind is TodoLineKind.Header or TodoLineKind.Blank)

@@ -61,6 +61,9 @@ public sealed class DesktopSettings
     // Sheets with a file save a moment after each change; off, only Save (Ctrl+S) writes them.
     public bool Autosave { get; set; } = true;
 
+    // A notification when a task's @remind time comes; off, reminders pass silently.
+    public bool Reminders { get; set; } = true;
+
     // The editor's text size (Ctrl+wheel) and badge colours by kind: personal display, never written to a sheet.
     public double FontSize { get; set; } = 14;
 

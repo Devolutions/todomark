@@ -242,4 +242,9 @@
   <data name="Behaviour_HideDone_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : chaque groupe de tâches fermées se replie en une ligne dans la liste. Ctrl+Maj+H les affiche le temps voulu.</value></data>
   <data name="Behaviour_WeekStart_Name" xml:space="preserve"><value>La semaine commence le</value></data>
   <data name="Behaviour_WeekStart_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : le premier jour des semaines du calendrier, et de « cette semaine » et « la semaine prochaine ».</value></data>
+  <data name="Behaviour_Enter_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : Entrée ajoute une tâche en dessous, ou un retour à la ligne dans la tâche.</value></data>
+  <data name="Behaviour_Indent_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : comment un niveau de retrait des sous-tâches est écrit.</value></data>
+  <data name="Behaviour_Dates_Desc" xml:space="preserve"><value>Ce que font les feuilles qui ne choisissent pas : « friday » ou « dec 20 » en fin de ligne devient une échéance quand le curseur quitte la ligne.</value></data>
+  <data name="Behaviour_Reminders_Name" xml:space="preserve"><value>Rappels</value></data>
+  <data name="Behaviour_Reminders_Desc" xml:space="preserve"><value>Affiche une notification quand l'heure @remind d'une tâche arrive, même quand la fenêtre est masquée. Désactivé, les rappels passent sans bruit.</value></data>
 </root>

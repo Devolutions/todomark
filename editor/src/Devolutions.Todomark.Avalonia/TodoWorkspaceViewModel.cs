@@ -1078,6 +1078,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
 
     private HashSet<string> remindersShown = [];
 
+    // The app's Reminders setting. Off, a due reminder still counts as shown, so turning them back on brings no burst of old ones.
+    public static bool Reminders { get; set; } = true;
+
     // Called every few seconds by the host.
     public void CheckReminders()
     {
@@ -1090,7 +1093,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                 continue;
             }
 
-            if (this.remindersShown.Add(task.Text + "|" + at))
+            if (this.remindersShown.Add(task.Text + "|" + at) && Reminders)
             {
                 this.ReminderDue?.Invoke(this, task);
             }
@@ -1176,8 +1179,8 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
 
         string line = this.document.Lines[row.Line];
-        (int _, int indent) = TodoParser.IndentOf(line);
-        string text = line.Length > indent + 4 ? line[(indent + 4)..] : string.Empty;
+        int start = TodoLabels.TextStart(line);
+        string text = start >= 0 && line.Length > start ? line[start..] : string.Empty;
         row.EditColors = this.IsBoardView ? TodoTaskStyle.ColorsOf(row.Task) : [];
         row.EditText = row.EditColors.Count > 0 ? TodoTaskStyle.RemoveColor(text, null) : text;
         row.EditShown = row.EditText;

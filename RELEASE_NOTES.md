@@ -4,6 +4,7 @@ and appends GitHub's list of merged pull requests after it. Add a line when a ch
 comment) once the release is out.
 -->
 ## Highlights
+- **More app defaults and a Reminders switch**: Settings › Tasks now chooses what Enter, the subtask indent and typed dates do in every sheet that leaves them out, and can turn reminder notifications off. A reminder already due when the app starts now shows instead of being lost, and a task written as `[x]text` edits like one with a space.
 - **Todomark for Android**: the editor, Board, Today and Calendar on phones and tablets, with your own sheets on the device or any file opened from Files or another app and saved back in place.
 - **Sync across your devices**: keep a folder of sheets, their images and the files they link to in step through a private GitHub repository or any shared folder (OneDrive, Dropbox, a NAS), merged line by line. A sheet can be encrypted end to end with `set sync-encrypt = on` (Argon2id and AES-256-GCM), so a lock shows on its tab, while the others stay readable for people and agents.
 - **A smarter right-click menu**: only what fits where you click, with status, due date, priority, colour and the clipboard one click away, and a Section submenu on every line (sort by name first). Alt+Up/Down now also moves a whole section or any line, Ctrl+D duplicates a task with its subtasks, and the panel on the left can shrink to a rail of icons.
