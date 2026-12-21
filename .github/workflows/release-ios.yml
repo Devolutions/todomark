@@ -26,6 +26,12 @@ defaults:
 
 env:
   XCODE_VERSION: '27.2'
+  # Each .NET iOS workload builds with one Xcode only, and the newest asks for an Xcode the runner may not have yet.
+  # So the three go together, as in RDM's release line: workload set 10.0.404 is the iOS SDK 27.2, for Xcode 27.2.
+  # Change them together, with a build that passes.
+  DOTNET_SDK_BAND: 10.0.4xx
+  DOTNET_SDK_FLOOR: 10.0.400
+  IOS_WORKLOAD_SET: 10.0.404
   PROVISIONING_PROFILE: Todomark Distribution - CI
 
 permissions:
@@ -43,7 +49,15 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: ${{ env.DOTNET_SDK_BAND }}
+
+      # For this run only, never committed: the repository's global.json takes the newest .NET 10 SDK on the runner,
+      # and the workload set below exists for this SDK band alone.
+      - name: Pin the .NET SDK band
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          '{ "sdk": { "version": "' + $env:DOTNET_SDK_FLOOR + '", "rollForward": "latestPatch" } }' | Set-Content global.json
+          dotnet --version
 
       - uses: ruby/setup-ruby@v1
         with:
@@ -59,7 +73,10 @@ jobs:
           xcodebuild -version
 
       - name: Install the .NET iOS workload
-        run: dotnet workload install ios
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet workload install ios --version $env:IOS_WORKLOAD_SET
+          dotnet workload --info
 
       - name: Set up signing
         run: |
