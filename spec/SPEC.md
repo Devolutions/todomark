@@ -37,6 +37,7 @@ Everything a person can write, on one page. Each row links to its rule.
 |---|---|---|
 | `---` … `---` at the very top | The header: statuses, saved views, shared settings | [Header](#header-optional) |
 | `# Next week` | A heading; it opens a section | [Headings and title lines](#headings-and-title-lines) |
+| `## Design` under `# Q1 launch` | A subsection of the heading above | [Headings and title lines](#headings-and-title-lines) |
 | `Groceries` directly above a task | A title line, a label for the tasks under it | [Headings and title lines](#headings-and-title-lines) |
 | `[ ] Call the ISP` | A task. The character in the box is its status | [Statuses](#statuses) |
 | an indented `[ ] …` | A subtask | [Children](#children) |
@@ -93,6 +94,7 @@ Everything a person can write, on one page. Each row links to its rule.
 | Title line | A label line above tasks. It shares only the word with the title of a task. |
 | Block | A top-level task with every indented line under it. The unit that tools move. |
 | Section | A heading and what is under it, up to the next heading of the same or a higher level. |
+| Subsection | A section inside another one: its heading has more `#` than the heading above it that it falls under. Its **path** is its parents' names and its own, joined by ` › ` (`Q1 launch › Design`). |
 | Status, kind | The status is the character in the box. Every status has one of three kinds: open, active or closed. "Closed" covers done and won't do. |
 | Marker | A token in a task's text that is not plain words: a tag, a shorthand, an id, a link, literal text. |
 | Tag | `@name` or `@name=value`. |
@@ -117,6 +119,7 @@ Everything a person can write, on one page. Each row links to its rule.
 ### Headings and title lines
 
 - **Heading**: a line starting at column 0 with one to six `#`, a space, and text. The space may be left out before a letter, as in the original Markdown: `#Next week` is the heading `Next week`, while `#+TITLE` and `#1` stay text. A writer writes the space. A heading opens a section that ends at the next heading of the same or a higher level. Two headings may have the same name; where one must be chosen (a link, `in:`, the inbox), the first in the file wins.
+- **Subsections**: a heading with more `#` than the one above it is a subsection of it, and a section's tasks include those of its subsections where a tool counts or shows them together. Nesting is only the number of `#`, and a writer does not skip a level: `###` comes under a `##`. A section's colour and other properties are set in the header ([`section`](#header-optional)), never in the heading text, so links and `in:` keep working.
 - A column-0 line is never a person marker: markers exist only in the text of a task. `#marc to confirm` at column 0 is the heading `marc to confirm`.
 - **Title line**: a non-blank line at column 0 that is not a task, a heading or the header, and is directly followed by a task. It labels the tasks under it until the next blank line or heading. A title line is for display only: no rule in this spec depends on it, and a link reaches it only through an `^id`. This keeps [x]it! files valid.
 
@@ -284,7 +287,7 @@ One rule for every field, then the cases outside fields.
 - **A free tag** may repeat; every occurrence is kept, in line order.
 - **An id**: a task with two ids is known by the first. Two lines with the same id: the first in the file owns it ([Ids](#ids)).
 - **A setting** written twice, or **a status** declared twice: the last line wins, because the header is read top to bottom like a list of assignments, while a task line is read like a sentence where the first mention counts.
-- **A heading name** used twice: the first in the file wins.
+- **A heading name** used twice: the first in the file wins. A [`section`](#header-optional) header line is the exception: it applies to every heading of its name unless it is written with the heading's path.
 - **A property name** used twice: both values are kept.
 
 ### Values
