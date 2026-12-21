@@ -13,7 +13,7 @@
         <AssemblyName>Todomark</AssemblyName>
         <!-- Not Devolutions.Todomark.Android: inside that namespace "Android.App" would mean this app, not the platform. -->
         <RootNamespace>Devolutions.Todomark.Mobile</RootNamespace>
-        <ApplicationId>com.devolutions.todomark</ApplicationId>
+        <ApplicationId>net.devolutions.todomark</ApplicationId>
         <ApplicationTitle>Todomark</ApplicationTitle>
         <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
         <!-- Android resources live under Platform\Resources, so Resources\ holds the string tables as in the other projects. -->
