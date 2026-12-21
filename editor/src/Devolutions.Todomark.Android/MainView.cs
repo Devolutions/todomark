@@ -203,11 +203,6 @@ public sealed partial class MainView : UserControl
 
             e.Handled = true;
         }
-        else if (this.screen == Screen.Home && this.homeEditing)
-        {
-            this.SetHomeEditing(false);
-            e.Handled = true;
-        }
         else if (this.screen == Screen.Board && this.sheet?.View.CloseOverlays() == true)
         {
             e.Handled = true;
@@ -310,13 +305,13 @@ public sealed partial class MainView : UserControl
     // What the platform sets up on the window the view is shown in: on iOS, room for the keyboard.
     partial void OnAttachedTo(TopLevel top);
 
+    // Where taking the focus off the text is not enough to put the keyboard away: iOS is asked itself.
+    partial void PutKeyboardAway();
+
     private partial bool TryOpenLastDocument(string last);
 
     // A photo from the phone's camera for the capture line, as JPEG at most 1600 pixels across; null when cancelled.
     private partial Task<byte[]?> TakePhoto();
-
-    // The capture line's focus handlers, set once; the keyboard itself is watched again in each window.
-    private bool bottomWatched;
 
     private partial void OpenPicked(IStorageFile file);
 
@@ -343,7 +338,16 @@ public sealed partial class MainView : UserControl
         }
 
         this.sheet = next;
+        this.notesSection = null;
         next.View.IsCompact = true;
+        // The sheet's text has many lines: Return on a phone's keyboard starts a new one. Left as a one-line field, iOS
+        // shows Done in its place and puts the keyboard away at each line.
+        if (next.View.TextEditor is { } editor)
+        {
+            Avalonia.Input.TextInput.TextInputOptions.SetMultiline(editor.TextArea, true);
+            Avalonia.Input.TextInput.TextInputOptions.SetReturnKeyType(editor.TextArea, Avalonia.Input.TextInput.TextInputReturnKeyType.Return);
+            editor.TextArea.GotFocus += (_, _) => this.OnNotesTextFocused();
+        }
         next.ViewModel.PropertyChanged += this.OnSheetPropertyChanged;
         next.Saved += this.sync.Edited;
         // Another sheet opened: the capture line follows it, so a line typed while looking at it lands in it. The first
@@ -366,6 +370,12 @@ public sealed partial class MainView : UserControl
 
     private void OnSheetPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        // List 2.0's pills follow the sheet's sections as they are typed.
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.Text) && this.screen == Screen.Notes)
+        {
+            this.RefreshNotesChips();
+        }
+
         if (e.PropertyName != nameof(TodoWorkspaceViewModel.SearchText) || this.sheet == null || this.screen == Screen.List)
         {
             return;
@@ -772,13 +782,11 @@ public sealed partial class MainView : UserControl
     }
 
     // What this phone keeps by a sheet's path follows it to its new one.
-    // A deleted sheet's size, section order and place on Home, so a new sheet given its name starts fresh.
+    // A deleted sheet's size on Home, so a new sheet given its name starts fresh.
     private void Forget(string fileName)
     {
         MobileSettings s = this.settings;
         s.TileSizes.Remove(fileName);
-        s.SectionOrder.Remove(fileName);
-        s.SheetOrder.Remove(fileName);
         if (s.AddSheet == fileName)
         {
             s.AddSheet = null;
@@ -804,17 +812,6 @@ public sealed partial class MainView : UserControl
         if (s.TileSizes.Remove(from, out string? size))
         {
             s.TileSizes[to] = size;
-        }
-
-        if (s.SectionOrder.Remove(from, out List<string>? order))
-        {
-            s.SectionOrder[to] = order;
-        }
-
-        int at = s.SheetOrder.IndexOf(from);
-        if (at >= 0)
-        {
-            s.SheetOrder[at] = to;
         }
 
         s.Save();

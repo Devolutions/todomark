@@ -173,16 +173,10 @@ public static class AppStrings
 
     public static string Tab_Home => Get("Tab_Home");
     public static string Tab_Search => Get("Tab_Search");
-    public static string Home_Edit => Get("Home_Edit");
-    public static string Home_Done => Get("Home_Done");
     public static string Home_Left => Get("Home_Left");
     public static string Home_DoneCount => Get("Home_DoneCount");
     public static string Home_Expand => Get("Home_Expand");
     public static string Home_Collapse => Get("Home_Collapse");
-    public static string Home_Size_Pill => Get("Home_Size_Pill");
-    public static string Home_Size_Compact => Get("Home_Size_Compact");
-    public static string Home_Size_Large => Get("Home_Size_Large");
-    public static string Home_Drag => Get("Home_Drag");
     public static string Home_Today => Get("Home_Today");
     public static string Home_Target => Get("Home_Target");
     public static string Home_Target_Pick => Get("Home_Target_Pick");
@@ -198,6 +192,11 @@ public static class AppStrings
     public static string SearchAll_Placeholder => Get("SearchAll_Placeholder");
     public static string SearchAll_Hint => Get("SearchAll_Hint");
     public static string Tab_List => Get("Tab_List");
+    public static string Tab_List2 => Get("Tab_List2");
+    public static string Notes_Done => Get("Notes_Done");
+    public static string Keys_Left => Get("Keys_Left");
+    public static string Keys_Right => Get("Keys_Right");
+    public static string Keys_LineEnd => Get("Keys_LineEnd");
 
     public static string Tab_Board => Get("Tab_Board");
 

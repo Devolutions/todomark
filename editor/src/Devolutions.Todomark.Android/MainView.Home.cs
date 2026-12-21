@@ -18,20 +18,15 @@ using Devolutions.Todomark.Mobile.Resources;
 using Devolutions.Todomark.Views;
 
 // Home, the first screen: every sheet as a tile with its sections and how many lines each has left. Tap a sheet's name to
-// open it, a section to open it there. Edit gives each tile a size (large with its sections, compact on one line, or a
-// pill) and drags tiles and sections into order, on this phone only. Under it, the capture line adds to the sheet and
-// section it names: on a phone that is a photo and a few words; the desktop is where lines grow long.
+// open it, a section to open it showing that section alone. A tile's chevron folds it: large with its sections, or
+// compact on one line, kept on this phone only. The capture line, kept here with what it needs from Home's sheets,
+// shows on List and Board, not on Home: it adds to the sheet and section it names, on a phone a photo and a few words;
+// the desktop is where lines grow long.
 public sealed partial class MainView
 {
     private const string SizeLarge = "Large";
 
     private const string SizeCompact = "Compact";
-
-    private const string SizePill = "Pill";
-
-    private bool homeEditing;
-
-    private Button? editButton;
 
     private ScrollViewer? homeScroll;
 
@@ -51,7 +46,13 @@ public sealed partial class MainView
 
     private Border? captureBar;
 
-    private Control? navRow;
+    private Grid? captureLayout;
+
+    private Button? captureTarget;
+
+    private Grid? captureLine;
+
+    private bool captureWide;
 
     private byte[]? pendingPhoto;
 
@@ -92,7 +93,7 @@ public sealed partial class MainView
             }
         }
 
-        return Ordered(sheets, this.settings.SheetOrder, static s => s.Name);
+        return sheets;
     }
 
     private static TodoDocument? ReadSheet(string name)
@@ -114,15 +115,8 @@ public sealed partial class MainView
         }
     }
 
-    // Items in the order saved on this phone; those it does not name keep their own order, after the others.
-    private static List<T> Ordered<T>(List<T> items, List<string>? order, Func<T, string> key) =>
-        order is not { Count: > 0 }
-            ? items
-            : [.. items.Select((item, i) => (Item: item, Index: order.IndexOf(key(item)) is var at && at >= 0 ? at : order.Count + i)).OrderBy(static x => x.Index).Select(static x => x.Item)];
-
-    private List<TodoOutlineEntry> SectionsOf(HomeSheet s) => Ordered(s.Outline, this.settings.SectionOrder.GetValueOrDefault(s.Name), static e => e.Name);
-
-    private string SizeOf(string name) => this.settings.TileSizes.TryGetValue(name, out string? size) && size is SizeLarge or SizeCompact or SizePill ? size : SizeLarge;
+    // Large unless folded. A tile saved as a pill, a size Home once had, shows compact.
+    private string SizeOf(string name) => this.settings.TileSizes.GetValueOrDefault(name) is SizeCompact or "Pill" ? SizeCompact : SizeLarge;
 
     // ---------- the page ----------
 
@@ -130,54 +124,26 @@ public sealed partial class MainView
     {
         StackPanel body = new() { Margin = new Thickness(16, 4, 16, MobileUi.BarRoom) };
         List<HomeSheet> sheets = this.HomeSheets();
-        (string addSheet, string? addSection) = this.AddTarget(sheets);
         string? current = this.CurrentLocal();
 
         int today = sheets.Sum(static s => s.Doc.AllTasks().Count(t => MobileTaskList.IsToday(t, s.Doc)));
-        if (today > 0 && !this.homeEditing)
+        if (today > 0)
         {
             body.Children.Add(this.TodayBadge(today, sheets));
         }
 
-        List<Control> tiles = [];
-        WrapPanel? pills = null;
         foreach (HomeSheet s in sheets)
         {
-            if (this.homeEditing)
-            {
-                Control tile = this.EditTile(s, tiles, sheets);
-                tiles.Add(tile);
-                body.Children.Add(tile);
-                continue;
-            }
-
-            string size = this.SizeOf(s.Name);
-            if (size == SizePill)
-            {
-                if (pills == null)
-                {
-                    pills = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
-                    body.Children.Add(pills);
-                }
-
-                pills.Children.Add(this.PillTile(s, s.Name == current, s.Name == addSheet));
-                continue;
-            }
-
-            pills = null;
-            body.Children.Add(this.Tile(s, size == SizeLarge, s.Name == current, s.Name == addSheet, addSection));
+            body.Children.Add(this.Tile(s, this.SizeOf(s.Name) == SizeLarge, s.Name == current));
         }
 
         // A file opened from another app is not one of the sheets: it shows on its own, to go back to it.
-        if (!this.homeEditing && this.sheet?.Document is { } document && this.sheet.ViewModel.Document is { } opened)
+        if (this.sheet?.Document is { } document && this.sheet.ViewModel.Document is { } opened)
         {
             body.Children.Add(this.DocumentTile(MobileSheet.TrimExtension(document.Name), opened.AllTasks().Count(static t => !t.IsClosed)));
         }
 
-        if (!this.homeEditing)
-        {
-            this.AddHomeFooter(body);
-        }
+        this.AddHomeFooter(body);
 
         this.homeScroll = new ScrollViewer { Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
@@ -206,19 +172,6 @@ public sealed partial class MainView
         {
             Dispatcher.UIThread.Post(() => scroll.Offset = offset, DispatcherPriority.Background);
         }
-    }
-
-    private void SetHomeEditing(bool on)
-    {
-        if (this.homeEditing == on)
-        {
-            return;
-        }
-
-        this.homeEditing = on;
-        this.UpdateTitle();
-        this.UpdateFloating();
-        this.RefreshHome();
     }
 
     // A card on the page; the sheet List and Board open has a thin outline, so Home says which one they show.
@@ -255,16 +208,6 @@ public sealed partial class MainView
         return pill;
     }
 
-    // The quick-add target: a small green +, wherever the sheet or section shows.
-    private static Border TargetMark()
-    {
-        TodoIcon plus = new() { Kind = "plus", Width = 13, Height = 13, Thickness = 2.4, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        Border mark = new() { Child = plus, Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Margin = new Thickness(8, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
-        mark.Res(Border.BackgroundProperty, "accent-success-500");
-        Avalonia.Automation.AutomationProperties.SetName(mark, AppStrings.Home_Target_Here);
-        return mark;
-    }
-
     private static Button Ghost(Control content, Action click)
     {
         Button button = new()
@@ -280,7 +223,7 @@ public sealed partial class MainView
         return button;
     }
 
-    private Control Tile(HomeSheet s, bool large, bool current, bool isTarget, string? addSection)
+    private Control Tile(HomeSheet s, bool large, bool current)
     {
         StackPanel content = new();
         Grid head = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), MinHeight = 56 };
@@ -297,13 +240,9 @@ public sealed partial class MainView
         TextBlock name = MobileUi.Text(s.Title, 17, "text-400", FontWeight.SemiBold);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         nameLine.Children.Add(name);
-        if (isTarget && (!large || s.Outline.Count == 0))
-        {
-            nameLine.Children.Add(TargetMark());
-        }
 
         StackPanel words = new() { VerticalAlignment = VerticalAlignment.Center, Spacing = 1, Children = { nameLine } };
-        string summary = string.Join(" · ", this.SectionsOf(s).Where(e => !s.IsDone(e)).Select(static e => e.Name + " " + e.Open.ToString(CultureInfo.CurrentCulture)));
+        string summary = string.Join(" · ", s.Outline.Where(e => !s.IsDone(e)).Select(static e => e.Name + " " + e.Open.ToString(CultureInfo.CurrentCulture)));
         if (!large && summary.Length > 0)
         {
             TextBlock line = MobileUi.Text(summary, 13, "text-200");
@@ -329,44 +268,30 @@ public sealed partial class MainView
         {
             if (s.Loose > 0 || s.Outline.Count == 0)
             {
-                content.Children.Add(this.SectionRow(s, AppStrings.Section_Tasks, null, s.Loose, false, false));
+                content.Children.Add(this.SectionRow(s, AppStrings.Section_Tasks, null, s.Loose, false));
             }
 
-            foreach (TodoOutlineEntry entry in this.SectionsOf(s))
+            foreach (TodoOutlineEntry entry in s.Outline)
             {
                 bool done = s.IsDone(entry);
-                content.Children.Add(this.SectionRow(s, entry.Name, entry.Name, done ? entry.Closed : entry.Open, done, isTarget && entry.Name == addSection));
+                content.Children.Add(this.SectionRow(s, entry.Name, entry.Name, done ? entry.Closed : entry.Open, done));
             }
         }
 
-        Border tile = Card(content, current);
-        // A long press anywhere on a tile: Edit, as a home screen's icons do.
-        tile.ContextRequested += (_, e) =>
-        {
-            e.Handled = true;
-            this.SetHomeEditing(true);
-        };
-        return tile;
+        return Card(content, current);
     }
 
-    private Control SectionRow(HomeSheet s, string label, string? section, int count, bool done, bool isTarget)
+    private Control SectionRow(HomeSheet s, string label, string? section, int count, bool done)
     {
-        Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), MinHeight = 44 };
+        Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinHeight = 44 };
         TextBlock name = MobileUi.Text(label, 15, done ? "text-200" : "text-400");
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.VerticalAlignment = VerticalAlignment.Center;
         row.Children.Add(name);
-        if (isTarget)
-        {
-            Border mark = TargetMark();
-            Grid.SetColumn(mark, 1);
-            row.Children.Add(mark);
-        }
-
         Control right = done ? MobileUi.Text(string.Format(CultureInfo.CurrentCulture, AppStrings.Home_DoneCount, count), 13, "text-200") : Counter(count);
         right.VerticalAlignment = VerticalAlignment.Center;
         right.Margin = new Thickness(8, 0, 0, 0);
-        Grid.SetColumn(right, 2);
+        Grid.SetColumn(right, 1);
         row.Children.Add(right);
         Button button = Ghost(row, () => this.OpenSheet(s.Name, section));
         button.Padding = new Thickness(48, 0, 14, 0);
@@ -374,48 +299,6 @@ public sealed partial class MainView
             ? label + ", " + string.Format(CultureInfo.CurrentCulture, AppStrings.Home_DoneCount, count)
             : label + ", " + string.Format(CultureInfo.CurrentCulture, AppStrings.Home_Left, count));
         return button;
-    }
-
-    private Control PillTile(HomeSheet s, bool current, bool isTarget)
-    {
-        StackPanel content = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
-        content.Children.Add(MobileUi.Text(s.Title, 15, "text-400", FontWeight.Medium).Also(static t => t.VerticalAlignment = VerticalAlignment.Center));
-        if (isTarget)
-        {
-            Border mark = TargetMark();
-            mark.Margin = new Thickness(0);
-            content.Children.Add(mark);
-        }
-
-        content.Children.Add(Counter(s.Left));
-        Button pill = new()
-        {
-            Content = content,
-            MinHeight = 44,
-            Padding = new Thickness(16, 0, 8, 0),
-            CornerRadius = new CornerRadius(22),
-            BorderThickness = new Thickness(1.5),
-            Margin = new Thickness(0, 0, 8, 8),
-            VerticalContentAlignment = VerticalAlignment.Center,
-        };
-        pill.Res(Button.BackgroundProperty, "fill-200");
-        if (current)
-        {
-            pill.Res(Button.BorderBrushProperty, "accent-brand-500");
-        }
-        else
-        {
-            pill.BorderBrush = Brushes.Transparent;
-        }
-
-        Avalonia.Automation.AutomationProperties.SetName(pill, s.Title + ", " + string.Format(CultureInfo.CurrentCulture, AppStrings.Home_Left, s.Left));
-        pill.Click += (_, _) => this.OpenSheet(s.Name, null);
-        pill.ContextRequested += (_, e) =>
-        {
-            e.Handled = true;
-            this.SetHomeEditing(true);
-        };
-        return pill;
     }
 
     private Control DocumentTile(string title, int left)
@@ -524,8 +407,9 @@ public sealed partial class MainView
         body.Children.Add(MobileUi.ListRow("help", AppStrings.Menu_About, null, this.ShowAbout));
     }
 
-    // Opened from Home, Today or a search: List shows it, at the section when one was tapped. Its section becomes where
-    // the capture line adds; a sheet opened by its name takes the capture line along, to its inbox.
+    // Opened from Home, Today or a search: List shows it, with only the section tapped when one was (its "All" chip
+    // shows the rest), whole otherwise. Its section becomes where the capture line adds; a sheet opened by its name
+    // takes the capture line along, to its inbox.
     private void OpenSheet(string name, string? section)
     {
         if (name != this.CurrentLocal())
@@ -545,167 +429,12 @@ public sealed partial class MainView
         }
 
         this.SetScreen(Screen.List);
-        if (section != null)
-        {
-            this.list.ShowSection(section);
-        }
-    }
-
-    // ---------- Edit: sizes and order ----------
-
-    private Control EditTile(HomeSheet s, List<Control> tiles, List<HomeSheet> sheets)
-    {
-        StackPanel content = new();
-        Grid head = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinHeight = 52 };
-        TextBlock name = MobileUi.Text(s.Title, 17, "text-400", FontWeight.SemiBold);
-        name.VerticalAlignment = VerticalAlignment.Center;
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        name.Margin = new Thickness(16, 0, 0, 0);
-        head.Children.Add(name);
-        Border grip = Grip(string.Format(CultureInfo.CurrentCulture, AppStrings.Home_Drag, s.Title));
-        Grid.SetColumn(grip, 1);
-        head.Children.Add(grip);
-        content.Children.Add(head);
-
-        string size = this.SizeOf(s.Name);
-        StackPanel sizes = new() { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(16, 0, 16, 10) };
-        foreach ((string key, string label) in new[] { (SizePill, AppStrings.Home_Size_Pill), (SizeCompact, AppStrings.Home_Size_Compact), (SizeLarge, AppStrings.Home_Size_Large) })
-        {
-            Button chip = MobileUi.Chip(label, size == key, () => this.SetSize(s.Name, key));
-            chip.MinHeight = 40;
-            sizes.Children.Add(chip);
-        }
-
-        content.Children.Add(sizes);
-
-        if (size == SizeLarge)
-        {
-            List<TodoOutlineEntry> sections = this.SectionsOf(s);
-            List<Control> rows = [];
-            foreach (TodoOutlineEntry entry in sections)
-            {
-                Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinHeight = 48 };
-                row.Res(Panel.BackgroundProperty, "fill-200");
-                TextBlock label = MobileUi.Text(entry.Name, 15, s.IsDone(entry) ? "text-200" : "text-400");
-                label.VerticalAlignment = VerticalAlignment.Center;
-                label.TextTrimming = TextTrimming.CharacterEllipsis;
-                label.Margin = new Thickness(32, 0, 0, 0);
-                row.Children.Add(label);
-                Border rowGrip = Grip(string.Format(CultureInfo.CurrentCulture, AppStrings.Home_Drag, entry.Name));
-                Grid.SetColumn(rowGrip, 1);
-                row.Children.Add(rowGrip);
-                this.Draggable(row, rowGrip, rows, (from, to) => this.MoveSection(s, sections, from, to));
-                rows.Add(row);
-                content.Children.Add(row);
-            }
-        }
-
-        Border tile = Card(content, false);
-        this.Draggable(tile, grip, tiles, (from, to) => this.MoveSheet(sheets, from, to));
-        return tile;
-    }
-
-    private static Border Grip(string tip)
-    {
-        TodoIcon lines = MobileUi.Icon("grip", 22, "text-200");
-        lines.HorizontalAlignment = HorizontalAlignment.Center;
-        lines.VerticalAlignment = VerticalAlignment.Center;
-        Border grip = new() { Width = 52, Height = 48, Background = Brushes.Transparent, Child = lines, Cursor = new Cursor(StandardCursorType.SizeNorthSouth) };
-        Avalonia.Automation.AutomationProperties.SetName(grip, tip);
-        ToolTip.SetTip(grip, tip);
-        return grip;
-    }
-
-    // Dragged by its grip: the item follows the finger, and where it is let go sets its place among its siblings (the
-    // other tiles, or the other sections of its tile), by their middles.
-    private void Draggable(Control item, Control grip, List<Control> siblings, Action<int, int> move)
-    {
-        double startY = 0;
-        double fingerInItem = 0;
-        bool dragging = false;
-        TranslateTransform shift = new();
-        grip.PointerPressed += (_, e) =>
-        {
-            dragging = true;
-            startY = e.GetPosition(this).Y;
-            fingerInItem = e.GetPosition(item).Y;
-            shift.Y = 0;
-            item.RenderTransform = shift;
-            item.ZIndex = 10;
-            item.Opacity = 0.9;
-            e.Pointer.Capture(grip);
-            e.Handled = true;
-        };
-        grip.PointerMoved += (_, e) =>
-        {
-            if (dragging)
-            {
-                shift.Y = e.GetPosition(this).Y - startY;
-                e.Handled = true;
-            }
-        };
-        void Drop(bool cancelled)
-        {
-            if (!dragging)
-            {
-                return;
-            }
-
-            dragging = false;
-            double dy = shift.Y;
-            shift.Y = 0;
-            item.ZIndex = 0;
-            item.Opacity = 1;
-            int from = siblings.IndexOf(item);
-            if (cancelled || from < 0)
-            {
-                return;
-            }
-
-            // Where the finger is, not the tile's middle: a tall tile dragged by its grip at the top lands where it is aimed.
-            double finger = item.Bounds.Y + fingerInItem + dy;
-            int to = siblings.Count(other => other != item && other.Bounds.Y + (other.Bounds.Height / 2) < finger);
-            if (to != from)
-            {
-                move(from, to);
-            }
-        }
-
-        grip.PointerReleased += (_, e) =>
-        {
-            // Dropped first: letting the capture go raises the loss, which would cancel it.
-            Drop(false);
-            e.Pointer.Capture(null);
-            e.Handled = true;
-        };
-        grip.PointerCaptureLost += (_, _) => Drop(true);
+        this.list.SetSection(section);
     }
 
     private void SetSize(string name, string size)
     {
         this.settings.TileSizes[name] = size;
-        this.settings.Save();
-        this.RefreshHome();
-    }
-
-    private void MoveSheet(List<HomeSheet> sheets, int from, int to)
-    {
-        List<string> names = [.. sheets.Select(static s => s.Name)];
-        string moved = names[from];
-        names.RemoveAt(from);
-        names.Insert(Math.Clamp(to, 0, names.Count), moved);
-        this.settings.SheetOrder = names;
-        this.settings.Save();
-        this.RefreshHome();
-    }
-
-    private void MoveSection(HomeSheet s, List<TodoOutlineEntry> sections, int from, int to)
-    {
-        List<string> names = [.. sections.Select(static e => e.Name)];
-        string moved = names[from];
-        names.RemoveAt(from);
-        names.Insert(Math.Clamp(to, 0, names.Count), moved);
-        this.settings.SectionOrder[s.Name] = names;
         this.settings.Save();
         this.RefreshHome();
     }
@@ -801,18 +530,39 @@ public sealed partial class MainView
         Avalonia.Automation.AutomationProperties.SetName(add, AppStrings.Capture_Add);
         add.Click += (_, _) => this.AddFromCapture();
 
-        Grid line = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(8, 0, 12, 10) };
+        Grid line = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(8, 0, 12, 8) };
         line.Children.Add(this.cameraButton);
         Grid.SetColumn(this.captureBox, 1);
         line.Children.Add(this.captureBox);
         Grid.SetColumn(add, 2);
         line.Children.Add(add);
 
-        Border bar = new() { Child = new StackPanel { Children = { target, line } }, BorderThickness = new Thickness(0, 1, 0, 0) };
-        bar.Res(Border.BackgroundProperty, "fill-200");
-        bar.Res(Border.BorderBrushProperty, "border-200");
+        // Part of the page's top, under the title: what it names over the line, until LayCapture puts them in one row.
+        Grid.SetRow(line, 1);
+        Grid layout = new() { RowDefinitions = new RowDefinitions("Auto,Auto"), Children = { target, line } };
+        this.captureTarget = target;
+        this.captureLine = line;
+        this.captureLayout = layout;
+        Border bar = new() { Child = layout };
         this.captureBar = bar;
         return bar;
+    }
+
+    // Wider than tall (a phone on its side, a tablet lying down): what the capture line names sits beside it, in one row.
+    private void LayCapture(bool wide)
+    {
+        if (wide == this.captureWide || this.captureLayout is not { } layout || this.captureTarget is not { } target || this.captureLine is not { } line)
+        {
+            return;
+        }
+
+        this.captureWide = wide;
+        layout.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
+        layout.ColumnDefinitions = new ColumnDefinitions(wide ? "Auto,*" : "*");
+        Grid.SetRow(line, wide ? 0 : 1);
+        Grid.SetColumn(line, wide ? 1 : 0);
+        line.Margin = wide ? new Thickness(0, 4, 12, 4) : new Thickness(8, 0, 12, 8);
+        target.MaxWidth = wide ? 300 : double.PositiveInfinity;
     }
 
     // "Quick add to My Ideas › Short term": always written, so a line never lands somewhere unseen.
@@ -880,7 +630,7 @@ public sealed partial class MainView
             label.Margin = new Thickness(4, 10, 0, 2);
             body.Children.Add(label);
             string? fallback = TodoOutline.DefaultAddSection(s.Doc, s.Outline);
-            List<string?> choices = [.. this.SectionsOf(s).Where(e => !s.IsDone(e)).Select(static e => (string?)e.Name)];
+            List<string?> choices = [.. s.Outline.Where(e => !s.IsDone(e)).Select(static e => (string?)e.Name)];
             if (fallback != null && !choices.Contains(fallback))
             {
                 // A set inbox the sheet does not have yet: adding makes it.

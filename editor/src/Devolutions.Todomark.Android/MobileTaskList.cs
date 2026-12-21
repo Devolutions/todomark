@@ -90,6 +90,9 @@ public sealed class MobileTaskList : UserControl
     // Only show what matches: "today", "important", "planned", "#tag", or null for everything.
     public string? Filter { get; private set; }
 
+    // The one section shown, picked from the chips or opened from Home; null shows them all.
+    public string? Section { get; private set; }
+
     // Typed in the search at the top: words the titles must contain.
     public string Search { get; private set; } = string.Empty;
 
@@ -108,6 +111,7 @@ public sealed class MobileTaskList : UserControl
         this.sheet = next;
         this.DropUndo();
         this.folded.Clear();
+        this.Section = null;
         if (next != null)
         {
             next.ViewModel.PropertyChanged += this.OnSheetChanged;
@@ -126,6 +130,22 @@ public sealed class MobileTaskList : UserControl
     {
         this.Filter = filter;
         this.Refresh();
+    }
+
+    // A section's chip, or a section tapped on Home: only its lines show, from the top, unfolded. "All" (null) shows
+    // every section again.
+    public void SetSection(string? name)
+    {
+        // While typing: the line is written first.
+        this.CommitEdit();
+        this.Section = name;
+        if (name != null)
+        {
+            this.folded.Remove(name);
+        }
+
+        this.Refresh();
+        this.scroll.Offset = default;
     }
 
     public void SetSearch(string text)
@@ -186,6 +206,12 @@ public sealed class MobileTaskList : UserControl
         }
 
         List<(TodoOutlineEntry? Section, List<TodoTask> Tasks)> groups = Groups(doc);
+        // The section shown was renamed or removed (here, by a sync, in the plain text): every section shows again.
+        if (this.Section != null && !groups.Any(g => g.Section?.Name == this.Section))
+        {
+            this.Section = null;
+        }
+
         bool filtering = this.Filter != null || this.Search.Length > 0;
         // A filter on (Today from Home, or one picked in the menu) shows first and is turned off with a tap, so a list
         // showing two lines out of thirty says why.
@@ -201,16 +227,27 @@ public sealed class MobileTaskList : UserControl
             this.chips.Children.Add(MobileUi.Chip(name + "  \u2715", true, () => this.SetFilter(null)));
         }
 
-        this.chips.Children.Add(MobileUi.Chip(AppStrings.Section_All, this.Filter == null, () => this.scroll.Offset = default));
+        // A section's chip shows that section alone; "All" shows them all. The one lit says which. The section shown is
+        // also where the capture line adds, as when it is opened from Home: a line added would not be seen otherwise.
+        this.chips.Children.Add(MobileUi.Chip(AppStrings.Section_All, this.Section == null, () => this.SetSection(null)));
         foreach ((TodoOutlineEntry? section, _) in groups.Where(static g => g.Section != null))
         {
-            TodoOutlineEntry s = section!;
-            this.chips.Children.Add(MobileUi.Chip(s.Name, false, () => this.ScrollTo(s)));
+            string name = section!.Name;
+            this.chips.Children.Add(MobileUi.Chip(name, name == this.Section, () =>
+            {
+                this.SetSection(name);
+                this.SectionPicked?.Invoke(name);
+            }));
         }
 
         int shown = 0;
         foreach ((TodoOutlineEntry? section, List<TodoTask> tasks) in groups)
         {
+            if (this.Section != null && section?.Name != this.Section)
+            {
+                continue;
+            }
+
             List<TodoTask> visible = filtering ? Flatten(tasks).Where(this.Matches).ToList() : tasks;
             if (filtering && visible.Count == 0)
             {
@@ -340,7 +377,7 @@ public sealed class MobileTaskList : UserControl
         ((TodoIcon)add.Content!).Res(TodoIcon.ForegroundProperty, "text-brand");
         if (section != null && section.Name == this.TargetSection)
         {
-            // Where the capture line adds: its + sits in a tinted circle, as on Home.
+            // Where the capture line adds: its + sits in a tinted circle.
             add.Res(Button.BackgroundProperty, "accent-brand-100");
             add.CornerRadius = new CornerRadius(22);
             Avalonia.Automation.AutomationProperties.SetHelpText(add, AppStrings.Home_Target_Here);
@@ -368,29 +405,6 @@ public sealed class MobileTaskList : UserControl
         this.rows.Children.Add(header);
     }
 
-    // Opened from Home at a section: scrolled to its heading, unfolded.
-    public void ShowSection(string name)
-    {
-        if (this.Doc is { } doc && TodoOutline.Build(doc).FirstOrDefault(e => e.Name == name) is { } entry)
-        {
-            this.ScrollTo(entry);
-        }
-    }
-
-    private void ScrollTo(TodoOutlineEntry section)
-    {
-        // While typing: the line is written first, and the heading found again by its name if that moved it.
-        this.CommitEdit();
-        this.folded.Remove(section.Name);
-        this.Refresh();
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (this.headers.FirstOrDefault(h => h.Section?.Name == section.Name).Header is { } header && header.TranslatePoint(default, this.rows) is { } at)
-            {
-                this.scroll.Offset = new Vector(0, Math.Max(0, at.Y - 8));
-            }
-        }, DispatcherPriority.Background);
-    }
 
     private void AddTask(TodoTask task, int indent, bool recurse)
     {
@@ -920,6 +934,12 @@ public sealed class MobileTaskList : UserControl
 
         this.Filter = null;
         this.Search = string.Empty;
+        // One section showing, and the new row goes to another: that one shows instead, so the row can be seen.
+        if (this.Section != null)
+        {
+            this.Section = section?.Name;
+        }
+
         if (section != null)
         {
             this.folded.Remove(section.Name);

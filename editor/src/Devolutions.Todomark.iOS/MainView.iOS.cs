@@ -157,6 +157,10 @@ public sealed partial class MainView
 
     private TopLevel? keyboardWatched;
 
+    // Whatever holds the keyboard lets go of it, even when the focus is already off the text.
+    partial void PutKeyboardAway() =>
+        UIKit.UIApplication.SharedApplication.SendAction(new ObjCRuntime.Selector("resignFirstResponder"), null, null, null);
+
     private partial void OpenPicked(IStorageFile file) => this.OpenFile(file);
 
     // The system's picker: the camera, or the photo library where there is none (the simulator).

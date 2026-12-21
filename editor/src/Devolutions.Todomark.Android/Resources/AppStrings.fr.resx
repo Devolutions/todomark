@@ -87,16 +87,10 @@
   <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} feuille(s) chiffrée(s) demandent la phrase secrète.</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Accueil</value></data>
   <data name="Tab_Search" xml:space="preserve"><value>Recherche</value></data>
-  <data name="Home_Edit" xml:space="preserve"><value>Modifier</value></data>
-  <data name="Home_Done" xml:space="preserve"><value>OK</value></data>
   <data name="Home_Left" xml:space="preserve"><value>{0} restantes</value></data>
   <data name="Home_DoneCount" xml:space="preserve"><value>{0} terminées</value></data>
   <data name="Home_Expand" xml:space="preserve"><value>Déplier</value></data>
   <data name="Home_Collapse" xml:space="preserve"><value>Replier</value></data>
-  <data name="Home_Size_Pill" xml:space="preserve"><value>Pastille</value></data>
-  <data name="Home_Size_Compact" xml:space="preserve"><value>Compacte</value></data>
-  <data name="Home_Size_Large" xml:space="preserve"><value>Grande</value></data>
-  <data name="Home_Drag" xml:space="preserve"><value>Glisser {0} pour changer l&apos;ordre</value></data>
   <data name="Home_Today" xml:space="preserve"><value>Aujourd&apos;hui · {0}</value></data>
   <data name="Home_Target" xml:space="preserve"><value>Ajout rapide dans {0}</value></data>
   <data name="Home_Target_Pick" xml:space="preserve"><value>L&apos;ajout rapide va dans</value></data>
@@ -112,6 +106,11 @@
   <data name="SearchAll_Placeholder" xml:space="preserve"><value>Chercher dans toutes les feuilles…</value></data>
   <data name="SearchAll_Hint" xml:space="preserve"><value>Tapez pour chercher dans toutes les feuilles.</value></data>
   <data name="Tab_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="Tab_List2" xml:space="preserve"><value>List 2.0</value></data>
+  <data name="Notes_Done" xml:space="preserve"><value>OK</value></data>
+  <data name="Keys_Left" xml:space="preserve"><value>Reculer</value></data>
+  <data name="Keys_Right" xml:space="preserve"><value>Avancer</value></data>
+  <data name="Keys_LineEnd" xml:space="preserve"><value>Fin de la ligne</value></data>
   <data name="Tab_Board" xml:space="preserve"><value>Tableau</value></data>
   <data name="More_Tip" xml:space="preserve"><value>Plus</value></data>
   <data name="Section_All" xml:space="preserve"><value>Tout</value></data>
