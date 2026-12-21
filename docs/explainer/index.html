@@ -94,13 +94,14 @@ footer{padding:28px 0 48px;color:var(--soft);font-size:14px}
     <div class="card"><b>The file reads the same everywhere</b><p>The format never depends on settings or extensions: ignore them all and every line still means the same thing.</p></div>
     <div class="card"><b>A viewer can't do harm</b><p>A tool that only shows files needs no permission. A board or a dashboard is safe to build on top.</p></div>
     <div class="card"><b>Editors are judged by what they leave alone</b><p>Two editors with different features can share a file, because each keeps what the other wrote. That is why the app and an agent can edit at the same time.</p></div>
-    <div class="card"><b>Presentation is never stored</b><p>Colours, the sort order of a view, folded lines, the selected tab: none of it goes in the file, so nobody's diff fills with noise.</p></div>
+    <div class="card"><b>How you look at it is never stored</b><p>The theme, a view's sort order, folded lines, the selected tab: none of it goes in the file, so nobody's diff fills with noise. A colour you give a task or a section is different: it is part of the list, so it is written in the file and travels with it.</p></div>
   </div>
 </div></section>
 
 <section id="tasks"><div class="wrap">
   <h2>A task is a line that starts with a box</h2>
-  <p>Headings (<code># Name</code>) group tasks into sections, and <code>## Name</code> under one makes a subsection: the app indents it, folds it and adds its tasks to its parent's count. A section's colour is one header line, <code>section Q1 launch = @color=blue</code>, so the heading text stays as written. After the box comes free text; anything Todomark has no word for stays as text, so a file written by hand in Notepad is always valid.</p>
+  <p>Headings (<code># Name</code>) group tasks into sections. A <code>## Name</code> under a heading is a subsection: the app indents it, can fold it, and counts its tasks in its parent. To colour a section, the header gets one line, <code>section Q1 launch = @color=blue</code>; the heading itself stays as you wrote it.</p>
+  <p>After the box comes free text; anything Todomark has no word for stays as text, so a file written by hand in Notepad is always valid.</p>
   <div class="pair" data-ex="tasks"></div>
 </div></section>
 
