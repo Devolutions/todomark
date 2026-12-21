@@ -1,11 +1,15 @@
 name: Release Android
-run-name: Release Android [${{ inputs.version }}]
+run-name: Release Android [${{ inputs.version }}][${{ inputs.version_code }}]
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Three-part version without v (e.g. 2027.1.0). It also sets the versionCode: each upload needs a new one.'
+        description: 'Three-part version without v (e.g. 2027.1.0), shown to users as the versionName'
+        type: string
+        required: true
+      version_code:
+        description: 'Google Play versionCode: one above the highest in the earlier runs (second bracket of their names), as for RDM Android'
         type: string
         required: true
       publish:
@@ -28,6 +32,7 @@ defaults:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -35,6 +40,29 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      # Google Play takes each versionCode once and updates only to a higher one. As for RDM Android, every run counts,
+      # failed and cancelled ones included: a run may have reached Google Play before a later step failed.
+      - name: Check the version code
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:VERSION_CODE -cnotmatch '\A[1-9][0-9]{0,9}\z' -or [long] $env:VERSION_CODE -gt 2100000000) {
+            throw 'Use a whole number from 1 through 2100000000, the largest versionCode Google Play takes.'
+          }
+          # 2027.1.0 went to Google Play as 270100000, before codes were counted here, so its run name shows no code.
+          $highest = 270100000
+          $titles = gh api --paginate "repos/$env:GITHUB_REPOSITORY/actions/workflows/release-android.yml/runs?per_page=100" `
+            --jq ".workflow_runs[] | select(.id != $env:GITHUB_RUN_ID) | .display_title"
+          foreach ($title in $titles) {
+            if ($title -match '\]\[(\d+)\]\s*\z' -and [long] $Matches[1] -gt $highest) { $highest = [long] $Matches[1] }
+          }
+          if ([long] $env:VERSION_CODE -le $highest) {
+            throw "Version code $env:VERSION_CODE is already taken: the highest so far is $highest, so use $($highest + 1)."
+          }
+          "Version code $env:VERSION_CODE (highest so far: $highest)" >> $env:GITHUB_STEP_SUMMARY
+        env:
+          VERSION_CODE: ${{ inputs.version_code }}
+          GH_TOKEN: ${{ github.token }}
+
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -73,9 +101,6 @@ jobs:
             throw 'Use three numeric version components without leading zeros or a v prefix (e.g. 2027.1.0).'
           }
           $parsed = [version] $env:VERSION
-          if ($parsed.Major -lt 2000 -or $parsed.Major -gt 2209 -or $parsed.Minor -gt 99) {
-            throw 'The Android versionCode needs a year from 2000 through 2209 and a minor version below 100.'
-          }
           if ($parsed.Build -gt 65534) {
             throw 'Use a patch version from 0 through 65534, the largest AssemblyVersion component.'
           }
@@ -89,7 +114,7 @@ jobs:
             dotnet publish editor/src/Devolutions.Todomark.Android/Devolutions.Todomark.Android.csproj `
               -c Release -f net10.0-android -o $aabDir -p:AndroidPackageFormat=aab `
               "-p:Version=$env:VERSION" "-p:AssemblyVersion=$binaryVersion" "-p:FileVersion=$binaryVersion" `
-              "-p:InformationalVersion=$env:VERSION" `
+              "-p:InformationalVersion=$env:VERSION" "-p:ApplicationVersion=$env:VERSION_CODE" `
               "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" `
               -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" -p:AndroidSigningKeyAlias=todomark `
               -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD
@@ -103,6 +128,7 @@ jobs:
           "AAB=$aab" >> $env:GITHUB_ENV
         env:
           VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}

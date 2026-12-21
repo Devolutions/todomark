@@ -9,6 +9,8 @@
 param(
   [Parameter(Mandatory)] [string] $OutputDirectory,
   [Parameter(Mandatory)] [string] $Version,
+  # Google Play builds get theirs from the Release Android workflow; 1 stays below all of them.
+  [ValidateRange(1, 2100000000)] [int] $VersionCode = 1,
   [string] $Keystore,
   [string] $KeyAlias = 'todomark',
   [switch] $RequireSigned
@@ -19,12 +21,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 $parsed = [version] $Version
 if ($parsed.Revision -gt 0) { throw "The Android package needs a version of three parts, got '$Version'." }
-# The versionCode (see the project) is (year - 2000) * 10000000 + minor * 100000 + patch, below Android's 2100000000.
-if ($parsed.Major -lt 2000 -or $parsed.Major -gt 2209 -or $parsed.Minor -gt 99 -or $parsed.Build -gt 99999) {
-  throw 'The Android versionCode needs a year from 2000 through 2209, a minor version below 100 and a patch below 100000.'
-}
 $patch = [Math]::Max($parsed.Build, 0)
-$versionCode = ($parsed.Major - 2000) * 10000000 + $parsed.Minor * 100000 + $patch
 $binaryVersion = "$($parsed.Major).$($parsed.Minor).$patch.0"
 
 if ($RequireSigned -and -not $Keystore) { throw 'A release needs the release keystore: pass -Keystore.' }
@@ -57,7 +54,7 @@ $work = [IO.Directory]::CreateTempSubdirectory('todomark-').FullName
 try {
   dotnet publish $project -c Release -f net10.0-android -o $work `
     "-p:Version=$Version" "-p:AssemblyVersion=$binaryVersion" "-p:FileVersion=$binaryVersion" `
-    "-p:InformationalVersion=$Version" @sdkArgs @signing
+    "-p:InformationalVersion=$Version" "-p:ApplicationVersion=$VersionCode" @sdkArgs @signing
   $apk = Join-Path $work 'net.devolutions.todomark-Signed.apk'
   if (-not (Test-Path -LiteralPath $apk -PathType Leaf)) { throw "The build made no signed APK in $work." }
   Copy-Item -LiteralPath $apk -Destination (Join-Path $outputPath $name)
