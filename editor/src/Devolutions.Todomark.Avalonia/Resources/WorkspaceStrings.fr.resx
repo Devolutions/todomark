@@ -222,4 +222,6 @@
   <data name="Menu_MoveOutLevel" xml:space="preserve"><value>Remonter d'un niveau</value></data>
   <data name="Status_NoSectionAbove" xml:space="preserve"><value>Rien au-dessus où la placer&#160;: une sous-section a besoin d'une section au-dessus</value></data>
   <data name="Status_TopLevel" xml:space="preserve"><value>C'est déjà une section principale</value></data>
+  <data name="Sections_Collapsed" xml:space="preserve"><value>replié, flèche droite pour déplier</value></data>
+  <data name="Sections_Expanded" xml:space="preserve"><value>déplié, flèche gauche pour replier</value></data>
 </root>

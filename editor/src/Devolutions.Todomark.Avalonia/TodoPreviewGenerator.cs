@@ -83,7 +83,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
 
         return s.Kind switch
         {
-            SpanKind.Box => new InlineObjectElement(s.Length, this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length))),
+            SpanKind.Box => new InlineObjectElement(s.Length, this.Indented(this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length)), this.DepthOf(s.Task!.Section))),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null, s.Badge)),
             SpanKind.HeadingTail => new InlineObjectElement(s.Length, this.HeadingTail(this.CurrentContext.Document.GetText(s.Offset, s.Length), s.Badge!)),
@@ -113,7 +113,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     }
 
     // Badge carries the heading's level and colour, "2|blue" or "2|blue~" for one taken from its parent.
-    private Control HeadingGap(string? shown, string? style)
+    private Control HeadingGap(string? shown, string? style) => this.Indented(this.HeadingGapCore(shown, style), this.DepthOfLevel(HeadingStyle(style).Level));
+
+    private Control HeadingGapCore(string? shown, string? style)
     {
         double gap = Math.Round(fontSize() * 0.6);
         (int level, string? color, bool inherited) = HeadingStyle(style);
@@ -156,6 +158,43 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         };
     }
 
+    // A subsection and its tasks sit a little to the right of their parent: 0.8 of a character per level below the
+    // sheet's top heading level. Display only; a sheet without subsections draws as before.
+    private Control Indented(Control element, int depth)
+    {
+        if (depth > 0)
+        {
+            Thickness m = element.Margin;
+            element.Margin = new Thickness(m.Left + (depth * Math.Round(fontSize() * 0.8)), m.Top, m.Right, m.Bottom);
+        }
+
+        return element;
+    }
+
+    private TodoDocument? depthFor;
+
+    private int topLevel = 1;
+
+    private int DepthOf(TodoHeading? section) => section == null ? 0 : this.DepthOfLevel(section.Level);
+
+    private int DepthOfLevel(int level)
+    {
+        TodoDocument doc = document();
+        if (!ReferenceEquals(doc, this.depthFor))
+        {
+            this.depthFor = doc;
+            this.topLevel = doc.Sections.Count == 0 ? 1 : doc.Sections.Min(static s => s.Level);
+        }
+
+        return Math.Max(0, level - this.topLevel);
+    }
+
+    // The heading levels of the sheet, in order: when they change, every line under them moves in or out.
+    private string levelLook = string.Empty;
+
+    // Set by HeadingsToRedraw when the levels changed: the whole view needs redrawing, not only the heading lines.
+    public bool LevelsChanged { get; private set; }
+
     private static (int Level, string? Color, bool Inherited) HeadingStyle(string? style)
     {
         if (style == null)
@@ -176,15 +215,15 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     }
 
     // The heading's last character, drawn as the heading draws it, then "1 of 3 done" in quiet text.
+    // One text, not a panel: the editor lines a text up on its baseline, so the letter stays level with the name.
     private Control HeadingTail(string shown, string progress)
     {
-        return new StackPanel
+        return new TextBlock
         {
-            Orientation = Orientation.Horizontal,
-            Children =
+            Inlines =
             {
-                new TextBlock { Text = shown, FontSize = fontSize() * TodoColorizer.HeadingScale(2), FontWeight = FontWeight.Bold, Foreground = brush("text-400"), VerticalAlignment = VerticalAlignment.Bottom },
-                new TextBlock { Text = "  " + progress, FontSize = fontSize() * 0.8, Foreground = brush("text-200"), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1) },
+                new global::Avalonia.Controls.Documents.Run(shown) { FontSize = fontSize() * TodoColorizer.HeadingScale(2), FontWeight = FontWeight.Bold, Foreground = brush("text-400") },
+                new global::Avalonia.Controls.Documents.Run("  " + progress) { FontSize = fontSize() * 0.8, Foreground = brush("text-200") },
             },
         };
     }
@@ -215,6 +254,9 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     // no subsections and no colours, without building anything.
     public List<int> HeadingsToRedraw(TodoDocument doc)
     {
+        string levels = string.Join(",", doc.Sections.Select(static s => s.Level));
+        this.LevelsChanged = levels != this.levelLook && (this.levelLook.Length > 0 || doc.Sections.Any(static s => s.Level >= 2));
+        this.levelLook = levels;
         if (doc.Header.SectionProps.Count == 0 && !doc.Sections.Any(static s => s.Level >= 2))
         {
             bool had = this.headingLook.Length > 0;

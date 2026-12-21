@@ -222,4 +222,6 @@
   <data name="Menu_MoveOutLevel" xml:space="preserve"><value>Move out one level</value></data>
   <data name="Status_NoSectionAbove" xml:space="preserve"><value>Nothing above to go under: a subsection needs a section above it</value></data>
   <data name="Status_TopLevel" xml:space="preserve"><value>Already a top section</value></data>
+  <data name="Sections_Collapsed" xml:space="preserve"><value>folded, Right to unfold</value></data>
+  <data name="Sections_Expanded" xml:space="preserve"><value>unfolded, Left to fold</value></data>
 </root>

@@ -222,4 +222,6 @@
   <data name="Menu_MoveOutLevel" xml:space="preserve"><value>Eine Ebene nach oben</value></data>
   <data name="Status_NoSectionAbove" xml:space="preserve"><value>Nichts darüber zum Einordnen: Ein Unterabschnitt braucht einen Abschnitt darüber</value></data>
   <data name="Status_TopLevel" xml:space="preserve"><value>Bereits ein Hauptabschnitt</value></data>
+  <data name="Sections_Collapsed" xml:space="preserve"><value>eingeklappt, Pfeil rechts zum Ausklappen</value></data>
+  <data name="Sections_Expanded" xml:space="preserve"><value>ausgeklappt, Pfeil links zum Einklappen</value></data>
 </root>

@@ -94,6 +94,31 @@ public class TodoSectionsTests
     }
 
     [Fact]
+    public void PathLineStaysTheKeyOnceTheNameNoLongerRepeats()
+    {
+        TodoDocument doc = Parse("---\nsection Q1 launch › Design = @color=blue\n---\n# Q1 launch\n## Design\n");
+        Assert.Equal("Q1 launch › Design", TodoSections.KeyOf(doc, doc.Sections[1]));
+        TodoDocument red = Parse(string.Join("\n", TodoSections.SetColor(doc, doc.Sections[1], "red")));
+        Assert.Equal(("red", false), TodoSections.ColorOf(red.Header, red.Sections[1]));
+    }
+
+    [Fact]
+    public void ChangingLevelMovesPathLinesWithTheSection()
+    {
+        TodoDocument doc = Parse("---\nsection Q1 launch › Design = @color=blue\n---\n# Q1 launch\n## Design\n# Home\n## Design\n");
+        List<string> lines = TodoSections.ChangeLevel(doc, 4, -1)!;
+        Assert.Equal("section Design = @color=blue", lines[1]);
+        Assert.Equal("# Design", lines[4]);
+    }
+
+    [Fact]
+    public void NoSectionLaneStaysWhenAHeadingOfThatNameOnlyHasSubsections()
+    {
+        TodoDocument doc = Parse("---\nset lanes = section\n---\n[ ] Loose task\n# No section\n## Inner\n[ ] Inside\n");
+        Assert.Contains("No section", TodoBoard.Build(doc).Select(static l => l.Name));
+    }
+
+    [Fact]
     public void RenameMovesTheColourLine()
     {
         TodoDocument doc = Parse(Sheet);

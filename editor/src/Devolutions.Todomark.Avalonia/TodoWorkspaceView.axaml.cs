@@ -592,7 +592,15 @@ public partial class TodoWorkspaceView : UserControl
             this.UpdatePresentation();
             if (this.preview is { } headings)
             {
-                foreach (int line in headings.HeadingsToRedraw(this.viewModel.Document))
+                List<int> redraw = headings.HeadingsToRedraw(this.viewModel.Document);
+                if (headings.LevelsChanged)
+                {
+                    // A heading moved a level: its tasks move in or out with it.
+                    redraw = [];
+                    this.Editor.TextArea.TextView.Redraw();
+                }
+
+                foreach (int line in redraw)
                 {
                     if (line < this.Editor.Document.LineCount)
                     {

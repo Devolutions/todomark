@@ -34,7 +34,7 @@
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="AutomationProperties.Name" Value="{Binding Name, DataType=vm:TodoSectionItem}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName, DataType=vm:TodoSectionItem}" />
         </Style>
         <Style Selector="Button.box">
             <Setter Property="Width" Value="22" />

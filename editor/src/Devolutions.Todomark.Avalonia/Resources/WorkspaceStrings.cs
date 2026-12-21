@@ -444,6 +444,10 @@ public static class WorkspaceStrings
 
     public static string Status_TopLevel => Get("Status_TopLevel");
 
+    public static string Sections_Collapsed => Get("Sections_Collapsed");
+
+    public static string Sections_Expanded => Get("Sections_Expanded");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

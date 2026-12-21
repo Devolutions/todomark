@@ -89,6 +89,11 @@ public sealed class TodoSectionItem(TodoOutlineEntry entry, bool chevronRoom = f
     public double DotOpacity => this.Entry.Inherited ? 0.45 : 1;
 
     public string Tip => this.Entry.Path;
+
+    // What a screen reader says for the row: its path, and folded or not when it has subsections (Left and Right).
+    public string AccessibleName => this.Entry.HasChildren
+        ? this.Entry.Path + ", " + (this.Collapsed ? Resources.WorkspaceStrings.Sections_Collapsed : Resources.WorkspaceStrings.Sections_Expanded)
+        : this.Entry.Path;
 }
 
 // One fact of a task on a board card: its due date, estimate, subtasks... Icon is a TodoIcon kind, or null.
@@ -1518,6 +1523,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         }
     }
 
+    // Every section, folded ones included: the compact picker has no chevrons to unfold them.
+    public List<TodoSectionItem> AllSectionItems => [.. this.outline.Select(static e => new TodoSectionItem(e))];
+
     // Folds or unfolds a section's subsections in the side panel.
     public void ToggleSection(TodoSectionItem item)
     {
@@ -1922,7 +1930,9 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                     continue;
                 }
 
-                TodoHeading? heading = bySection ? this.document.Sections.FirstOrDefault(h => string.Equals(h.Name, lane.Name, StringComparison.Ordinal)) : null;
+                // Same-named sections share one lane: it then names no project and takes no colour.
+                List<TodoHeading> named = bySection ? [.. this.document.Sections.Where(h => string.Equals(h.Name, lane.Name, StringComparison.Ordinal))] : [];
+                TodoHeading? heading = named.Count == 1 ? named[0] : null;
                 string parents = heading is { Path.Count: > 1 } ? string.Join(TodoSections.PathSeparator, heading.Path.Take(heading.Path.Count - 1)) + TodoSections.PathSeparator : string.Empty;
                 global::Avalonia.Media.IBrush? dot = heading != null ? TodoRowViewModel.BrushOf(TodoSections.ColorOf(this.document.Header, heading).Color) : null;
                 fresh.Add(new TodoBoardLaneViewModel(lane.Name, lane.Columns.Select(c =>

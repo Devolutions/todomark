@@ -31,8 +31,9 @@ public partial class TodoWorkspaceView
         MenuFlyout menu = new() { Placement = PlacementMode.RightEdgeAlignedTop };
         // The section holding the caret, worked out here: the hidden list beside it doesn't follow the caret.
         int caret = vm.IsCalendarView || vm.IsTaskView ? -1 : this.Editor.TextArea.Caret.Line - 1;
-        TodoSectionItem? current = vm.Sections.LastOrDefault(s => s.Entry.Line <= caret);
-        foreach (TodoSectionItem item in vm.Sections)
+        System.Collections.Generic.List<TodoSectionItem> all = vm.AllSectionItems;
+        TodoSectionItem? current = all.LastOrDefault(s => s.Entry.Line <= caret);
+        foreach (TodoSectionItem item in all)
         {
             MenuItem entry = new()
             {
@@ -79,6 +80,28 @@ public partial class TodoWorkspaceView
         if (e.Key == Key.Enter && this.SectionList.SelectedItem is TodoSectionItem item)
         {
             this.GoToSection(item);
+            e.Handled = true;
+        }
+        else if (e.Key is Key.Left or Key.Right && this.SectionList.SelectedItem is TodoSectionItem { HasChevron: true } parent
+            && parent.Collapsed == (e.Key == Key.Right) && this.viewModel is { } vm)
+        {
+            // Left folds a section's subsections and Right unfolds them, as in a tree; the row stays selected.
+            int line = parent.Entry.Line;
+            vm.ToggleSection(parent);
+            TodoSectionItem? again = vm.Sections.FirstOrDefault(s => s.Entry.Line == line);
+            this.SectionList.SelectedItem = again;
+
+            // The rows were rebuilt: keyboard focus goes back to the row, once its new container exists.
+            this.SectionList.Focus();
+            Dispatcher.UIThread.Post(
+                () =>
+                {
+                    if (again == null || this.SectionList.ContainerFromItem(again)?.Focus() != true)
+                    {
+                        this.SectionList.Focus();
+                    }
+                },
+                DispatcherPriority.Background);
             e.Handled = true;
         }
         else if (e.Key == Key.Escape)

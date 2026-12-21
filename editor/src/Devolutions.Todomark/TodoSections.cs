@@ -20,8 +20,10 @@ public static class TodoSections
 
     // The header line under the name the app writes for this section: its name, or its path when another section has
     // the same name, so colouring one "Design" leaves the other alone.
+    // A path line already written stays its key, even once the name no longer repeats.
     public static string KeyOf(TodoDocument doc, TodoHeading heading) =>
-        heading.Path.Count > 1 && doc.Sections.Count(s => string.Equals(s.Name.Trim(), heading.Name.Trim(), StringComparison.OrdinalIgnoreCase)) > 1
+        heading.Path.Count > 1 && (doc.Header.SectionProps.ContainsKey(PathText(heading))
+            || doc.Sections.Count(s => string.Equals(s.Name.Trim(), heading.Name.Trim(), StringComparison.OrdinalIgnoreCase)) > 1)
             ? PathText(heading)
             : heading.Name;
 
@@ -105,10 +107,32 @@ public static class TodoSections
         }
 
         List<string> lines = [.. doc.Lines];
-        foreach (TodoHeading h in Subtree(doc, heading))
+        List<TodoHeading> moved = Subtree(doc, heading);
+        foreach (TodoHeading h in moved)
         {
             string text = lines[h.Line];
             lines[h.Line] = step > 0 ? "#" + text : text[1..];
+        }
+
+        // A line written under a section's path follows it to its new path, so nesting keeps the colour. Header lines
+        // are replaced in place: the heading lines don't move.
+        TodoDocument after = TodoParser.Parse(lines, doc.Eol);
+        foreach (TodoHeading h in moved)
+        {
+            string oldKey = PathText(h);
+            if (h.Path.Count < 2 || !doc.Header.SectionProps.TryGetValue(oldKey, out string? props)
+                || after.Sections.FirstOrDefault(s => s.Line == h.Line) is not { } now)
+            {
+                continue;
+            }
+
+            for (int i = 1; i < doc.Header.End - 1; i++)
+            {
+                if (TodoParser.SectionLineRegex().Match(lines[i].Trim()) is { Success: true } m && string.Equals(m.Groups[1].Value.Trim(), oldKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    lines[i] = "section " + PathText(now) + " = " + props;
+                }
+            }
         }
 
         return lines;

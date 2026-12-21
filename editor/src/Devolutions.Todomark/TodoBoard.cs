@@ -216,6 +216,12 @@ public static class TodoBoard
     // Every section of that name has subsections and no task of its own.
     public static bool IsOnlyParent(TodoDocument doc, string name)
     {
+        // "No section" also names the lane of the tasks above the first heading: it stays while there are any.
+        if (name == NoSection && doc.Tasks.Any(static t => t.Section == null))
+        {
+            return false;
+        }
+
         List<TodoHeading> named = doc.Sections.Where(s => string.Equals(s.Name, name, StringComparison.Ordinal)).ToList();
         return named.Count > 0 && named.All(h => doc.Sections.Any(c => ReferenceEquals(c.Parent, h)) && !doc.Tasks.Any(t => ReferenceEquals(t.Section, h)));
     }
