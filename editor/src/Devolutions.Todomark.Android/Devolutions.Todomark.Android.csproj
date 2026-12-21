@@ -29,14 +29,10 @@
         <AndroidEnableMultiDex>false</AndroidEnableMultiDex>
     </PropertyGroup>
 
-    <!-- Android's versionCode is one whole number that must grow with every release: year.minor.patch (2027.1.9) becomes
-         27 0100 009 = 270100009. Minor below 100 and patch below 100000 keep it ordered; packaging/android.ps1 checks. -->
+    <!-- Android's versionCode is a counter, as for RDM Android: the Release Android workflow passes the next one
+         (ApplicationVersion) for each Google Play build. Local and pull-request builds stay at 1, below every one of those. -->
     <PropertyGroup Condition="'$(ApplicationVersion)' == ''">
-        <_TodomarkYear>$([System.Version]::Parse('$(Version)').Major)</_TodomarkYear>
-        <_TodomarkMinor>$([System.Version]::Parse('$(Version)').Minor)</_TodomarkMinor>
-        <_TodomarkPatch>$([System.Version]::Parse('$(Version)').Build)</_TodomarkPatch>
-        <_TodomarkPatch Condition="'$(_TodomarkPatch)' == '-1'">0</_TodomarkPatch>
-        <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([MSBuild]::Subtract($(_TodomarkYear), 2000)), 10000000)), $([MSBuild]::Multiply($(_TodomarkMinor), 100000)))), $(_TodomarkPatch)))</ApplicationVersion>
+        <ApplicationVersion>1</ApplicationVersion>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
