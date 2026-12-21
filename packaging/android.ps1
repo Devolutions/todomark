@@ -19,10 +19,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
+# Four parts as for RDM Android (year.minor.patch.build, the build counting Google Play builds); three mean build 0.
 $parsed = [version] $Version
-if ($parsed.Revision -gt 0) { throw "The Android package needs a version of three parts, got '$Version'." }
-$patch = [Math]::Max($parsed.Build, 0)
-$binaryVersion = "$($parsed.Major).$($parsed.Minor).$patch.0"
+if ($parsed.Build -lt 0) { throw "The Android package needs a version of three or four parts, got '$Version'." }
+$binaryVersion = "$($parsed.Major).$($parsed.Minor).$($parsed.Build).$([Math]::Max($parsed.Revision, 0))"
 
 if ($RequireSigned -and -not $Keystore) { throw 'A release needs the release keystore: pass -Keystore.' }
 $signing = @()

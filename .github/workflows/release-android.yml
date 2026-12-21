@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Three-part version without v (e.g. 2027.1.0), shown to users as the versionName'
+        description: 'Four-part version without v, as for RDM Android: year.minor.patch.build (e.g. 2027.1.0.1), shown to users as the versionName'
         type: string
         required: true
       version_code:
@@ -97,15 +97,12 @@ jobs:
       - name: Build AAB
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          if ($env:VERSION -cnotmatch '\A(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){2}\z') {
-            throw 'Use three numeric version components without leading zeros or a v prefix (e.g. 2027.1.0).'
-          }
-          $parsed = [version] $env:VERSION
-          if ($parsed.Build -gt 65534) {
-            throw 'Use a patch version from 0 through 65534, the largest AssemblyVersion component.'
+          if ($env:VERSION -cnotmatch '\A(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){3}\z' -or
+              ($env:VERSION -split '\.' | Where-Object { [int] $_ -gt 65534 })) {
+            throw 'Use four numeric version components from 0 through 65534, without leading zeros or a v prefix (e.g. 2027.1.0.1).'
           }
           if (-not $env:ANDROID_KEY_PASSWORD) { $env:ANDROID_KEY_PASSWORD = $env:ANDROID_KEYSTORE_PASSWORD }
-          $binaryVersion = "$env:VERSION.0"
+          $binaryVersion = $env:VERSION
           $keystore = Join-Path $env:RUNNER_TEMP todomark.keystore
           $aabDir = Join-Path $env:RUNNER_TEMP aab
           try {
