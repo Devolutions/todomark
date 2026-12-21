@@ -55,7 +55,10 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
-    <!-- The app uses no encryption of its own: no export compliance question at each upload. -->
+    <!-- TEMPORARY, TestFlight only: declares the build export-exempt (standard crypto, not distributed in France), as
+         Devolutions' other iOS apps do at this stage. Sync encrypts the sheets that ask for it with AES-256-GCM, under
+         a key Argon2id makes from the passphrase. Before the App Store release, file the ANSSI declaration, then
+         switch this to true and add the ITSEncryptionExportComplianceCode App Store Connect issues. -->
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
     <!-- The app's own sheets show in the Files app (On My iPhone > Todomark), and a file opened from another app is
