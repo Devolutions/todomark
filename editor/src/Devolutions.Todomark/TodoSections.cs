@@ -122,13 +122,26 @@ public static class TodoSections
         if (!othersKeep
             && !to.Contains('#') && !to.Contains('|') && !to.Contains("]]", StringComparison.Ordinal))
         {
-            Regex link = new(@"\[\[#" + Regex.Escape(from) + @"(?=\||\]\])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            // Only the links the parser reads: "[[#Old]]" quoted in backticks is text and stays as written.
             for (int i = 0; i < lines.Count; i++)
             {
-                if (doc.LineInfo[i].Kind == TodoLineKind.Task && link.IsMatch(lines[i]))
+                if (doc.LineInfo[i] is not { Kind: TodoLineKind.Task, Task: { } task } || task.Line != i)
                 {
-                    links += link.Matches(lines[i]).Count;
-                    lines[i] = link.Replace(lines[i], "[[#" + to.Replace("$", "$$", StringComparison.Ordinal));
+                    continue;
+                }
+
+                int textStart = TodoLabels.TextStart(lines[i]) is >= 0 and var at ? at : TodoParser.IndentOf(lines[i]).Length + 4;
+                foreach (TodoMarker marker in task.Markers.Where(m => m.Type == TodoMarkerType.SheetLink).OrderByDescending(static m => m.Start))
+                {
+                    TodoSheetLink target = TodoLinks.Parse(marker.Value ?? string.Empty);
+                    int pos = textStart + marker.Start;
+                    string head = "[[#" + from;
+                    if (target.File == null && target.Id == null && string.Equals(target.Heading?.Trim(), from, StringComparison.OrdinalIgnoreCase)
+                        && pos + head.Length <= lines[i].Length && string.Equals(lines[i].Substring(pos, head.Length), head, StringComparison.OrdinalIgnoreCase))
+                    {
+                        lines[i] = lines[i][..pos] + "[[#" + to + lines[i][(pos + head.Length)..];
+                        links++;
+                    }
                 }
             }
         }

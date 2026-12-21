@@ -178,3 +178,38 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
         });
     }
 }
+
+// The source view (<>) shows the file plain, header included: only what no rule reads is struck there, as in the list.
+public sealed class TodoConflictStriker(Func<TodoDocument> document) : DocumentColorizingTransformer
+{
+    protected override void ColorizeLine(DocumentLine line)
+    {
+        TodoDocument doc = document();
+        int index = line.LineNumber - 1;
+        if (index >= doc.LineInfo.Count || index >= doc.Lines.Count || line.Length == 0 || this.CurrentContext.Document.GetText(line) != doc.Lines[index])
+        {
+            return;
+        }
+
+        if (doc.LineInfo[index].Kind == TodoLineKind.Header && TodoConflicts.IgnoredHeaderLines(doc).ContainsKey(index))
+        {
+            this.Strike(line.Offset, line.EndOffset);
+        }
+        else if (doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } task } && TodoConflicts.IgnoredMarkers(task) is { Count: > 0 } ignored)
+        {
+            int textStart = line.Offset + (TodoLabels.TextStart(doc.Lines[index]) is >= 0 and var at ? at : TodoParser.IndentOf(doc.Lines[index]).Length + 4);
+            foreach ((TodoMarker marker, _) in ignored)
+            {
+                this.Strike(textStart + marker.Start, Math.Min(textStart + marker.End, line.EndOffset));
+            }
+        }
+    }
+
+    private void Strike(int start, int end)
+    {
+        if (start < end)
+        {
+            this.ChangeLinePart(start, end, static element => element.TextRunProperties.SetTextDecorations(TextDecorations.Strikethrough));
+        }
+    }
+}

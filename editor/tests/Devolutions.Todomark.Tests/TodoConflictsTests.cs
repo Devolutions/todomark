@@ -71,6 +71,23 @@ public class TodoConflictsTests
     }
 
     [Fact]
+    public void RenameLeavesALinkQuotedInBackticks()
+    {
+        TodoDocument doc = Parse("# Domicile\n[ ] Keep `[[#Maison]]` as an example; open [[#Maison]]\n");
+        (List<string> lines, int links, _) = TodoSections.FollowRename(doc, 0, "Maison");
+        Assert.Equal(1, links);
+        Assert.Equal("[ ] Keep `[[#Maison]]` as an example; open [[#Domicile]]", lines[1]);
+    }
+
+    [Fact]
+    public void SecondPriorityIsIgnored()
+    {
+        TodoTask task = Parse("[ ] Work ! !!!\n").Tasks[0];
+        Assert.Equal(1, task.Priority);
+        Assert.Equal("priority", Assert.Single(TodoConflicts.IgnoredMarkers(task)).Kind);
+    }
+
+    [Fact]
     public void NothingToOfferWhenNothingPointsAtTheOldName()
     {
         TodoDocument doc = Parse("# Domicile\n[ ] Fix the gate\n");

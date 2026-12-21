@@ -89,7 +89,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             SpanKind.HeadingTail => new InlineObjectElement(s.Length, this.HeadingTail(this.CurrentContext.Document.GetText(s.Offset, s.Length), s.Badge!)),
             SpanKind.NoteGap => new InlineObjectElement(s.Length, this.NoteGap(this.CurrentContext.Document.GetText(s.Offset, s.Length))),
             SpanKind.Badge => new InlineObjectElement(s.Length, this.BadgeFor(s.Badge!)),
-            _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!, s.Task)),
+            _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed && !IsIgnored(s.Task!, s.Marker!) ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!, s.Task)),
         };
     }
 
@@ -545,6 +545,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
 
         return marker.Name != null && this.duplicates.TryGetValue(marker.Name, out IReadOnlyList<int>? lines) ? lines : null;
     }
+
+    private static bool IsIgnored(TodoTask task, TodoMarker marker) => TodoConflicts.IgnoredMarkers(task).Any(x => ReferenceEquals(x.Marker, marker));
 
     private Control PillFor(TodoMarker marker, TodoTask? task = null)
     {
