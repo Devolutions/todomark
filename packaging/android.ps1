@@ -58,7 +58,7 @@ try {
   dotnet publish $project -c Release -f net10.0-android -o $work `
     "-p:Version=$Version" "-p:AssemblyVersion=$binaryVersion" "-p:FileVersion=$binaryVersion" `
     "-p:InformationalVersion=$Version" @sdkArgs @signing
-  $apk = Join-Path $work 'com.devolutions.todomark-Signed.apk'
+  $apk = Join-Path $work 'net.devolutions.todomark-Signed.apk'
   if (-not (Test-Path -LiteralPath $apk -PathType Leaf)) { throw "The build made no signed APK in $work." }
   Copy-Item -LiteralPath $apk -Destination (Join-Path $outputPath $name)
 } finally {
@@ -74,7 +74,7 @@ $apksigner = Join-Path $tools.FullName "apksigner$suffix"
 
 $packaged = Join-Path $outputPath $name
 $badging = & $aapt dump badging $packaged | Out-String
-$expected = "package: name='com.devolutions.todomark' versionCode='$versionCode' versionName='$Version'"
+$expected = "package: name='net.devolutions.todomark' versionCode='$versionCode' versionName='$Version'"
 if (-not $badging.Contains($expected)) {
   throw "The APK does not say $expected`n$(($badging -split "`n")[0])"
 }

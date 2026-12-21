@@ -8,7 +8,7 @@ internal static class MobilePlatform
 {
     public const string Name = "Android";
 
-    // /data/data/com.devolutions.todomark/files: private to the app, and carried to a new phone by Android's backup
+    // /data/data/net.devolutions.todomark/files: private to the app, and carried to a new phone by Android's backup
     // (allowBackup).
     public static string DataRoot => Android.App.Application.Context.FilesDir?.AbsolutePath ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
