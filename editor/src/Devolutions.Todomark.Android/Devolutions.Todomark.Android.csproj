@@ -48,6 +48,10 @@
         <!-- Built for arm64 and x64 together, marshal methods leave Avalonia's AvaloniaAndroidApplication<App> without its
              native onCreate, and the app stops at launch (UnsatisfiedLinkError). Registered at run time, it starts. -->
         <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+        <!-- Google Play requires obfuscated and optimized DEX, as RDM does: private-members keeps class names and
+             public/protected members (JNI and Java Callable Wrappers stay valid) and renames private members only. -->
+        <AndroidLinkTool>r8</AndroidLinkTool>
+        <AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
         <DebugSymbols>false</DebugSymbols>
     </PropertyGroup>
 
