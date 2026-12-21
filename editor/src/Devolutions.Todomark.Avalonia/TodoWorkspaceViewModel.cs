@@ -1537,6 +1537,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         this.FollowHideClosedSetting();
         this.boardLines = null;
         this.RefreshGroups();
+        this.RefreshNav();
     }
 
     private void FollowHideClosedSetting()

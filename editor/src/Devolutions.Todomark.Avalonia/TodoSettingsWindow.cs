@@ -1137,6 +1137,10 @@ public sealed class TodoSettingsWindow : Window
 
     // What the sheet gets when it says nothing: the app's default (Settings > This app), else the spec's. Choosing it
     // removes the line, so the sheet follows the app; anything else is written.
+    // A sheet's line as TodoSettings.Get reads it: empty or "default" is the fallback.
+    private static string SheetValue(string? value, string fallback) =>
+        value is { } v && v.Trim().Length > 0 && !v.Trim().Equals("default", StringComparison.OrdinalIgnoreCase) ? v.Trim() : fallback;
+
     public static string Fallback(string setting) =>
         TodoSettings.AppDefaults.TryGetValue(setting, out string? app) && app.Trim().Length > 0 && !app.Trim().Equals("default", StringComparison.OrdinalIgnoreCase)
             ? app.Trim().ToLowerInvariant()
@@ -1147,7 +1151,7 @@ public sealed class TodoSettingsWindow : Window
         string fallback = Fallback(setting);
         ToggleSwitch toggle = new()
         {
-            IsChecked = (TodoHeaderLines.Value(this.lines, setting) ?? fallback).Equals("on", StringComparison.OrdinalIgnoreCase),
+            IsChecked = SheetValue(TodoHeaderLines.Value(this.lines, setting), fallback).Equals("on", StringComparison.OrdinalIgnoreCase),
             OnContent = null,
             OffContent = null,
             [AutomationProperties.NameProperty] = name,
@@ -1164,7 +1168,7 @@ public sealed class TodoSettingsWindow : Window
     {
         string fallback = options.Any(static o => o.Value == "default") ? TodoSettings.Known.First(k => k.Name == setting).Default : Fallback(setting);
         string? value = TodoHeaderLines.Value(this.lines, setting);
-        Segmented seg = new(options, value ?? fallback, v => this.Change(TodoHeaderLines.Set(this.lines, setting, v == fallback ? null : v)), name);
+        Segmented seg = new(options, options.Any(o => o.Value == value) ? value! : SheetValue(value, fallback), v => this.Change(TodoHeaderLines.Set(this.lines, setting, v == fallback ? null : v)), name);
         return this.Row(name, description, seg, setting, reset: () => seg.Select(fallback));
     }
 
