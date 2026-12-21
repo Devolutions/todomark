@@ -204,7 +204,7 @@ xcrun simctl install booted editor/artifacts/bin/Devolutions.Todomark.iOS/debug_
 xcrun simctl launch booted net.devolutions.todomark
 ```
 
-The iOS app keeps its own sheets in its Documents folder, which the Files app shows under **On My iPhone > Todomark**, and edits any `.todomark`, `.todo`, `.txt` or `.md` file in place, opened with **Open a file…** or from Files. It is not published yet: an App Store build needs a signing certificate and a provisioning profile for `net.devolutions.todomark` (the iOS app's identifier; the Mac and Android apps are `com.devolutions.todomark`).
+The iOS app keeps its own sheets in its Documents folder, which the Files app shows under **On My iPhone > Todomark**, and edits any `.todomark`, `.todo`, `.txt` or `.md` file in place, opened with **Open a file…** or from Files. The **Release iOS** workflow (`.github/workflows/release-ios.yml`, started by hand) builds the signed App Store package for `net.devolutions.todomark` (the iOS app's identifier; the Mac and Android apps are `com.devolutions.todomark`) and, when asked, uploads it to TestFlight. It takes the version and a build number: `2027.1.0` and `1` give 2027.1.0 (1), and a second upload of that version needs build `2`.
 
 <details>
 <summary>Maintainer guide: publishing a GitHub release</summary>
