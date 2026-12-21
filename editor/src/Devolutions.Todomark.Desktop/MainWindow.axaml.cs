@@ -70,6 +70,7 @@ public partial class MainWindow : Window
             }
         };
         SheetTab.Autosave = this.settings.Autosave;
+        TodoWorkspaceViewModel.Reminders = this.settings.Reminders;
         this.AutosaveItem.IsChecked = this.settings.Autosave;
         this.ApplyPlatformChrome();
 
@@ -255,7 +256,8 @@ public partial class MainWindow : Window
             this.RevealLineSoon(tab, line);
         }
 
-        this.CheckReminders();
+        // After the first layout, like the notice above: a reminder shown while the window is still opening is never seen.
+        Dispatcher.UIThread.Post(this.CheckReminders, DispatcherPriority.Background);
         this.ScheduleUpdateCheck();
         if (!this.hotKeyApplied)
         {
@@ -1888,6 +1890,20 @@ public partial class MainWindow : Window
                     window.AutosaveItem.IsChecked = value;
                     window.settings.Save();
                     window.SaveAll();
+                }
+            }
+        }
+
+        public bool Reminders
+        {
+            get => window.settings.Reminders;
+            set
+            {
+                if (value != window.settings.Reminders)
+                {
+                    window.settings.Reminders = value;
+                    TodoWorkspaceViewModel.Reminders = value;
+                    window.settings.Save();
                 }
             }
         }

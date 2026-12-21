@@ -484,6 +484,16 @@ public static class SettingsStrings
 
     public static string Behaviour_WeekStart_Desc => Get("Behaviour_WeekStart_Desc");
 
+    public static string Behaviour_Enter_Desc => Get("Behaviour_Enter_Desc");
+
+    public static string Behaviour_Indent_Desc => Get("Behaviour_Indent_Desc");
+
+    public static string Behaviour_Dates_Desc => Get("Behaviour_Dates_Desc");
+
+    public static string Behaviour_Reminders_Name => Get("Behaviour_Reminders_Name");
+
+    public static string Behaviour_Reminders_Desc => Get("Behaviour_Reminders_Desc");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

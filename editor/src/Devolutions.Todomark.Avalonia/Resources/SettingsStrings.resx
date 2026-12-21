@@ -242,4 +242,9 @@
   <data name="Behaviour_HideDone_Desc" xml:space="preserve"><value>What sheets do when they do not choose: each run of closed tasks folds into one line in the list. Ctrl+Shift+H shows them for a while.</value></data>
   <data name="Behaviour_WeekStart_Name" xml:space="preserve"><value>Week starts on</value></data>
   <data name="Behaviour_WeekStart_Desc" xml:space="preserve"><value>What sheets do when they do not choose: the first day of the calendar's weeks, and of "this week" and "next week".</value></data>
+  <data name="Behaviour_Enter_Desc" xml:space="preserve"><value>What sheets do when they do not choose: Enter adds a task below, or a line break inside the task.</value></data>
+  <data name="Behaviour_Indent_Desc" xml:space="preserve"><value>What sheets do when they do not choose: how one level of subtask indent is written.</value></data>
+  <data name="Behaviour_Dates_Desc" xml:space="preserve"><value>What sheets do when they do not choose: a trailing “friday” or “dec 20” becomes a due date when the caret leaves the line.</value></data>
+  <data name="Behaviour_Reminders_Name" xml:space="preserve"><value>Reminders</value></data>
+  <data name="Behaviour_Reminders_Desc" xml:space="preserve"><value>Show a notification when a task's @remind time comes, even when the window is hidden. Off, reminders pass silently.</value></data>
 </root>

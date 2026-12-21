@@ -28,6 +28,9 @@ public interface ITodoAppSettings
 
     bool Autosave { get; set; }
 
+    // A notification when a task's @remind time comes.
+    bool Reminders { get; set; }
+
     bool CloseToTray { get; set; }
 
     bool MinimizeToTray { get; set; }
@@ -116,6 +119,8 @@ public sealed class TodoSettingsWindow : Window
 
     private bool autosave;
 
+    private bool reminders;
+
     private bool closeToTray;
     private Dictionary<string, string> sheetDefaults = [];
     private bool hideBoard;
@@ -161,6 +166,7 @@ public sealed class TodoSettingsWindow : Window
         this.language = App?.Language ?? string.Empty;
         this.me = App?.Me ?? "me";
         this.autosave = App?.Autosave ?? true;
+        this.reminders = App?.Reminders ?? true;
         this.closeToTray = App?.CloseToTray ?? true;
         this.sheetDefaults = new(App?.SheetDefaults ?? [], StringComparer.OrdinalIgnoreCase);
         this.hideBoard = App?.HideBoard ?? false;
@@ -448,6 +454,7 @@ public sealed class TodoSettingsWindow : Window
             App.Language = this.language;
             App.Me = string.IsNullOrWhiteSpace(this.me) ? "me" : this.me.Trim();
             App.Autosave = this.autosave;
+            App.Reminders = this.reminders;
             App.CloseToTray = this.closeToTray;
             App.SheetDefaults = this.sheetDefaults;
             TodoSettings.AppDefaults = this.sheetDefaults;
@@ -975,8 +982,19 @@ public sealed class TodoSettingsWindow : Window
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Autosave_Name, SettingsStrings.Behaviour_Autosave_Desc, () => this.autosave, v => this.autosave = v));
         p.Children.Add(this.AppChoice(SettingsStrings.Behaviour_Mark_Name, SettingsStrings.Behaviour_Mark_Desc, () => this.sheetDefaults.GetValueOrDefault(TodoSettings.DoneMark, "off"), v => this.sheetDefaults[TodoSettings.DoneMark] = v, ("off", SettingsStrings.Option_Off), ("date", SettingsStrings.Closed_Mark_Date), ("datetime", SettingsStrings.Closed_Mark_DateTime)));
         p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_HideDone_Name, SettingsStrings.Behaviour_HideDone_Desc, () => TodoSettings.IsOnValue(this.sheetDefaults.GetValueOrDefault(TodoSettings.HideDone, "off")), v => this.sheetDefaults[TodoSettings.HideDone] = v ? "on" : "off"));
+        p.Children.Add(this.AppChoice(SettingsStrings.Adding_Enter_Name, SettingsStrings.Behaviour_Enter_Desc, () => this.AppDefault(TodoSettings.Enter), v => this.sheetDefaults[TodoSettings.Enter] = v,
+            ("new-task", SettingsStrings.Adding_Enter_NewTask), ("newline", SettingsStrings.Adding_Enter_Newline)));
+        p.Children.Add(this.AppChoice(SettingsStrings.Adding_Indent_Name, SettingsStrings.Behaviour_Indent_Desc, () => this.AppDefault(TodoSettings.Indent), v => this.sheetDefaults[TodoSettings.Indent] = v,
+            ("4", SettingsStrings.Adding_Indent_4), ("2", SettingsStrings.Adding_Indent_2), ("tab", SettingsStrings.Adding_Indent_Tab)));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Adding_Dates_Name, SettingsStrings.Behaviour_Dates_Desc, () => TodoSettings.IsOnValue(this.AppDefault(TodoSettings.TypedDates)), v => this.sheetDefaults[TodoSettings.TypedDates] = v ? "on" : "off"));
+        p.Children.Add(this.AppSwitch(SettingsStrings.Behaviour_Reminders_Name, SettingsStrings.Behaviour_Reminders_Desc, () => this.reminders, v => this.reminders = v));
         return p;
     }
+
+    // The app's choice for a sheet setting, as edited in this window: the spec's default until one is made.
+    private string AppDefault(string setting) => this.sheetDefaults.TryGetValue(setting, out string? value) && value.Length > 0
+        ? value
+        : TodoSettings.Known.First(k => k.Name == setting).Default;
 
     private Control DisplayPage()
     {

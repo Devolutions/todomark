@@ -242,4 +242,9 @@
   <data name="Behaviour_HideDone_Desc" xml:space="preserve"><value>Was Blätter ohne eigene Wahl tun: Jede Gruppe geschlossener Aufgaben wird in der Liste zu einer Zeile. Strg+Umschalt+H zeigt sie vorübergehend.</value></data>
   <data name="Behaviour_WeekStart_Name" xml:space="preserve"><value>Woche beginnt am</value></data>
   <data name="Behaviour_WeekStart_Desc" xml:space="preserve"><value>Was Blätter ohne eigene Wahl tun: der erste Tag der Wochen im Kalender und von „diese Woche“ und „nächste Woche“.</value></data>
+  <data name="Behaviour_Enter_Desc" xml:space="preserve"><value>Was Listen ohne eigene Wahl tun: Eingabe fügt darunter eine Aufgabe ein oder einen Zeilenumbruch in der Aufgabe.</value></data>
+  <data name="Behaviour_Indent_Desc" xml:space="preserve"><value>Was Listen ohne eigene Wahl tun: wie eine Einzugsebene der Unteraufgaben geschrieben wird.</value></data>
+  <data name="Behaviour_Dates_Desc" xml:space="preserve"><value>Was Listen ohne eigene Wahl tun: ein „friday“ oder „dec 20“ am Zeilenende wird zur Fälligkeit, sobald der Cursor die Zeile verlässt.</value></data>
+  <data name="Behaviour_Reminders_Name" xml:space="preserve"><value>Erinnerungen</value></data>
+  <data name="Behaviour_Reminders_Desc" xml:space="preserve"><value>Zeigt eine Benachrichtigung, wenn die @remind-Zeit einer Aufgabe kommt, auch wenn das Fenster ausgeblendet ist. Aus, vergehen Erinnerungen still.</value></data>
 </root>

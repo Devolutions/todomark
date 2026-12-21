@@ -82,7 +82,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
 
         return s.Kind switch
         {
-            SpanKind.Box => new InlineObjectElement(s.Length, this.BoxFor(s.Task!)),
+            SpanKind.Box => new InlineObjectElement(s.Length, this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length))),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null)),
             SpanKind.NoteGap => new InlineObjectElement(s.Length, this.NoteGap(this.CurrentContext.Document.GetText(s.Offset, s.Length))),
@@ -247,7 +247,10 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     // A token's colour at reduced strength, for the faded tone of dropped work.
     internal static IBrush Fade(IBrush brush) => brush is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, 0.6) : brush;
 
-    private Control BoxFor(TodoTask task)
+    // "[x]text": nothing between the box and the words, so the box keeps a little room of its own (less than a space).
+    private bool TextTouchesBox(int after) => after < this.CurrentContext.Document.TextLength && !char.IsWhiteSpace(this.CurrentContext.Document.GetCharAt(after));
+
+    private Control BoxFor(TodoTask task, bool tight = false)
     {
         double size = Math.Round(fontSize() * 1.05);
         bool closed = task.IsClosed;
@@ -277,7 +280,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             BorderThickness = new Thickness(1.5),
             BorderBrush = closed ? closedFill : accent,
             Background = closed ? closedFill : fill,
-            Margin = new Thickness(0, 0, 0, -2),
+            Margin = new Thickness(0, 0, tight ? Math.Round(fontSize() * 0.4) : 0, -2),
 
             // An inline object sits on the line's descent; lift it to the middle of the capitals without making the line taller.
             RenderTransform = new TranslateTransform(0, -Math.Round(fontSize() * 0.18)),
