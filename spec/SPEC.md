@@ -285,7 +285,7 @@ One rule for every field, then the cases outside fields.
 
 - **A field that holds one value** (category, priority, due, start, scheduled, day, at, remind, every, until, progress, created, done, from): the first valid one on the line counts. When a field is written both as a shorthand and as a tag, the shorthand wins, wherever it is on the line.
 - **A field that holds several** (who, after, estimate, colour): every valid one counts, in both forms. People, dependencies and colours are lists in line order, a colour written twice counting once; estimates add up.
-- **The one that loses** stays in the file as written. A tool does not delete it, and in the [data model](#data-model) it is in no field.
+- **The one that loses** stays in the file as written. A tool does not delete it, and in the [data model](#data-model) it is in no field. An editor may show it as ignored, so a person sees why it does not count.
 - **A free tag** may repeat; every occurrence is kept, in line order.
 - **An id**: a task with two ids is known by the first. Two lines with the same id: the first in the file owns it ([Ids](#ids)).
 - **A setting** written twice, or **a status** declared twice: the last line wins, because the header is read top to bottom like a list of assignments, while a task line is read like a sentence where the first mention counts.

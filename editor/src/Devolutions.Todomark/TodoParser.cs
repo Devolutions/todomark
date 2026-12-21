@@ -58,13 +58,13 @@ public static partial class TodoParser
     private static partial Regex ViewLineRegex();
 
     [GeneratedRegex(@"^set\s+([a-z][a-z0-9.\-]*)\s*=\s*(.*?)\s*$")]
-    private static partial Regex SetLineRegex();
+    internal static partial Regex SetLineRegex();
 
     [GeneratedRegex(@"^section\s+(.+)\s+=\s*(.*?)\s*$")]
     internal static partial Regex SectionLineRegex();
 
     [GeneratedRegex(@"^(lanes|archive|weekstart)\s+(.*?)\s*$")]
-    private static partial Regex OldSettingLineRegex();
+    internal static partial Regex OldSettingLineRegex();
 
     [GeneratedRegex("^" + DuePattern + "$", RegexOptions.IgnoreCase)]
     private static partial Regex DueValueRegex();

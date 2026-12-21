@@ -333,4 +333,12 @@
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Open tasks on their day. Hold a card and drag it to a day or an hour, or tap it to set its day, time and duration.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 days</value></data>
   <data name="Heading_Progress" xml:space="preserve"><value>{0} of {1} done</value></data>
+  <data name="Ignored_due" xml:space="preserve"><value>Ignored: a task has one due date, the first counts</value></data>
+  <data name="Ignored_start" xml:space="preserve"><value>Ignored: a task has one start date, the first counts</value></data>
+  <data name="Ignored_priority" xml:space="preserve"><value>Ignored: a task has one priority, the first counts</value></data>
+  <data name="Ignored_category" xml:space="preserve"><value>Ignored: a task has one category, the first counts</value></data>
+  <data name="Ignored_id" xml:space="preserve"><value>Ignored: a task has one id, the first counts</value></data>
+  <data name="Ignored_setting" xml:space="preserve"><value>Ignored: this setting is written again further down, the last line counts</value></data>
+  <data name="Ignored_section" xml:space="preserve"><value>Ignored: this section is written again further down, the last line counts</value></data>
+  <data name="Ignored_nosection" xml:space="preserve"><value>Ignored: no section is called “{0}”</value></data>
 </root>

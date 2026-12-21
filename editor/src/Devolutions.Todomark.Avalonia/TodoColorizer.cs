@@ -2,6 +2,7 @@ namespace Devolutions.Todomark.Views;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using global::Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -61,6 +62,9 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
         TodoLineInfo info = doc.LineInfo[index];
         switch (info.Kind)
         {
+            case TodoLineKind.Header when TodoConflicts.IgnoredHeaderLines(doc).ContainsKey(index):
+                this.Paint(line.Offset, line.EndOffset, fore: this.Muted, strike: true);
+                break;
             case TodoLineKind.Header:
             case TodoLineKind.Note:
             case TodoLineKind.Description:
@@ -99,8 +103,15 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
 
         int textStart = boxStart + 4;
         string today = TodoPlanning.Today(clock());
+        List<(TodoMarker Marker, string Kind)> ignored = TodoConflicts.IgnoredMarkers(task);
         foreach (TodoMarker marker in task.Markers)
         {
+            if (ignored.Any(x => ReferenceEquals(x.Marker, marker)))
+            {
+                this.Paint(textStart + marker.Start, Math.Min(textStart + marker.End, line.EndOffset), fore: this.Muted, strike: true);
+                continue;
+            }
+
             (IBrush fore, IBrush back) = this.Chip(marker.Type);
             if (marker.Type == TodoMarkerType.Due && TodoPlanning.ParseIso(marker.Value) != null && string.CompareOrdinal(marker.Value, today) < 0)
             {

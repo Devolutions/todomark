@@ -224,4 +224,11 @@
   <data name="Status_TopLevel" xml:space="preserve"><value>C'est déjà une section principale</value></data>
   <data name="Sections_Collapsed" xml:space="preserve"><value>replié, flèche droite pour déplier</value></data>
   <data name="Sections_Expanded" xml:space="preserve"><value>déplié, flèche gauche pour replier</value></data>
+  <data name="Rename_Offer" xml:space="preserve"><value>«&#160;{0}&#160;» s'appelle maintenant «&#160;{1}&#160;»&#160;: mettre à jour {2}&#160;?</value></data>
+  <data name="Rename_Links_One" xml:space="preserve"><value>{0} lien</value></data>
+  <data name="Rename_Links_Other" xml:space="preserve"><value>{0} liens</value></data>
+  <data name="Rename_Colour" xml:space="preserve"><value>sa couleur</value></data>
+  <data name="Rename_Both" xml:space="preserve"><value>{0} et {1}</value></data>
+  <data name="Rename_Update" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="Rename_Done" xml:space="preserve"><value>Mis à jour pour suivre «&#160;{0}&#160;»</value></data>
 </root>

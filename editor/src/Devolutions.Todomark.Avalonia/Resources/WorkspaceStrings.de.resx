@@ -224,4 +224,11 @@
   <data name="Status_TopLevel" xml:space="preserve"><value>Bereits ein Hauptabschnitt</value></data>
   <data name="Sections_Collapsed" xml:space="preserve"><value>eingeklappt, Pfeil rechts zum Ausklappen</value></data>
   <data name="Sections_Expanded" xml:space="preserve"><value>ausgeklappt, Pfeil links zum Einklappen</value></data>
+  <data name="Rename_Offer" xml:space="preserve"><value>„{0}“ heißt jetzt „{1}“: {2} aktualisieren?</value></data>
+  <data name="Rename_Links_One" xml:space="preserve"><value>{0} Link</value></data>
+  <data name="Rename_Links_Other" xml:space="preserve"><value>{0} Links</value></data>
+  <data name="Rename_Colour" xml:space="preserve"><value>seine Farbe</value></data>
+  <data name="Rename_Both" xml:space="preserve"><value>{0} und {1}</value></data>
+  <data name="Rename_Update" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="Rename_Done" xml:space="preserve"><value>Aktualisiert, folgt jetzt „{0}“</value></data>
 </root>

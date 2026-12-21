@@ -590,6 +590,9 @@ public partial class TodoWorkspaceView : UserControl
             this.viewModel.SetText(text);
             long parsed = System.Diagnostics.Stopwatch.GetTimestamp();
             this.UpdatePresentation();
+
+            // A second due date typed on this line: the bar says it is ignored without waiting for the caret to move.
+            this.UpdateCaretPlace(this.Editor.TextArea.Caret.Line - 1);
             if (this.preview is { } headings)
             {
                 List<int> redraw = headings.HeadingsToRedraw(this.viewModel.Document);
@@ -1989,7 +1992,14 @@ public partial class TodoWorkspaceView : UserControl
             return;
         }
 
-        Dispatcher.UIThread.Post(() => this.ConvertTypedDate(previous - 1), DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                this.ConvertTypedDate(previous - 1);
+                this.OfferHeadingRename(previous - 1);
+                this.NoteHeadingEntered(this.caretLine - 1);
+            },
+            DispatcherPriority.Background);
     }
 
     private void ConvertTypedDate(int index)
