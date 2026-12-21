@@ -12,6 +12,13 @@ on:
         description: Upload to the Google Play internal track
         type: boolean
         default: false
+      release_status:
+        description: Status of the internal release (draft while the app itself is still a draft in the Play Console)
+        type: choice
+        options:
+          - completed
+          - draft
+        default: completed
 
 concurrency: todomark-release-android
 
@@ -36,7 +43,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: microsoft
           java-version: '17'
@@ -58,8 +65,7 @@ jobs:
             -t:InstallAndroidDependencies -f net10.0-android `
             "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
 
-      # packaging/android.ps1 builds an APK; Google Play takes an AAB, so publish one with the same signing properties.
-      # The project turns the version into the versionCode.
+      # packaging/android.ps1 only builds an APK; Google Play takes an AAB, signed the same way.
       - name: Build AAB
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -119,6 +125,7 @@ jobs:
               track:internal `
               "aab:$env:AAB" `
               "json_key:$jsonKey" `
+              "release_status:$env:RELEASE_STATUS" `
               skip_upload_metadata:true `
               skip_upload_changelogs:true `
               skip_upload_images:true `
@@ -128,3 +135,39 @@ jobs:
           }
         env:
           PLAYSTORE_API_KEY: ${{ secrets.PLAYSTORE_API_KEY }}
+          RELEASE_STATUS: ${{ inputs.release_status }}
+
+  validate-r8-optimization:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Devolutions.Todomark-${{ inputs.version }}-android-aab
+          path: aab
+
+      # Google Play flags a release under 25% DEX optimization from February 2027: this fails the run without blocking the upload.
+      - name: Validate Google Play DEX optimization scores
+        run: |
+          $aab = Get-ChildItem aab -Filter *.aab | Select-Object -First 1
+          $zip = [IO.Compression.ZipFile]::OpenRead($aab.FullName)
+          try {
+            $entry = $zip.GetEntry('BUNDLE-METADATA/com.android.tools/r8.json')
+            if (-not $entry) { throw 'The AAB has no BUNDLE-METADATA/com.android.tools/r8.json: R8 did not run, so Google Play will flag the release.' }
+            $reader = [IO.StreamReader]::new($entry.Open())
+            try { $stats = ($reader.ReadToEnd() | ConvertFrom-Json).stats } finally { $reader.Dispose() }
+          } finally {
+            $zip.Dispose()
+          }
+          "### Google Play DEX optimization (minimum 25%)`n`n| Metric | Score |`n|---|---|" >> $env:GITHUB_STEP_SUMMARY
+          $failed = @()
+          foreach ($metric in 'Obfuscation', 'Optimization', 'Shrinking') {
+            $notDone = $stats."no${metric}Percentage"
+            if ($notDone -isnot [ValueType]) { throw "r8.json has no stats.no${metric}Percentage." }
+            $score = 100 - [double] $notDone
+            $shown = $score.ToString('0.00', [cultureinfo]::InvariantCulture)
+            "| $metric | $shown% |" >> $env:GITHUB_STEP_SUMMARY
+            if ($score -lt 25) { $failed += "$metric $shown%" }
+          }
+          if ($failed) { throw "Below the 25% Google Play minimum: $($failed -join ', ')." }
