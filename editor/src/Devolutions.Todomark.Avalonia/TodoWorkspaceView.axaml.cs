@@ -171,6 +171,8 @@ public partial class TodoWorkspaceView : UserControl
 
     private TodoColorizer? colorizer;
 
+    private TodoConflictStriker? striker;
+
     private TodoPreviewGenerator? preview;
 
     // The add box names the section you're looking at: the caret's when it is on screen, otherwise the one at the top of
@@ -251,6 +253,19 @@ public partial class TodoWorkspaceView : UserControl
 
         TextView textView = this.Editor.TextArea.TextView;
         bool raw = this.viewModel.ShowRaw;
+        if (raw && this.striker == null)
+        {
+            TodoWorkspaceViewModel source = this.viewModel;
+            this.striker = new TodoConflictStriker(() => source.Document);
+            textView.LineTransformers.Add(this.striker);
+            textView.Redraw();
+        }
+        else if (!raw && this.striker != null)
+        {
+            textView.LineTransformers.Remove(this.striker);
+            this.striker = null;
+        }
+
         if (raw && this.colorizer != null)
         {
             textView.LineTransformers.Remove(this.colorizer);
@@ -512,11 +527,15 @@ public partial class TodoWorkspaceView : UserControl
         this.applying = false;
         this.Editor.TextArea.TextView.LineTransformers.Clear();
         this.colorizer = null;
+        this.striker = null;
         if (this.viewModel != null)
         {
             this.viewModel.SetText(text);
             this.UpdatePresentation();
             this.UpdateContextHint();
+
+            // A heading the caret already sits on can be renamed straight away: its name is noted now.
+            this.NoteHeadingEntered(this.Editor.TextArea.Caret.Line - 1);
         }
     }
 
@@ -590,6 +609,9 @@ public partial class TodoWorkspaceView : UserControl
             this.viewModel.SetText(text);
             long parsed = System.Diagnostics.Stopwatch.GetTimestamp();
             this.UpdatePresentation();
+
+            // A second due date typed on this line: the bar says it is ignored without waiting for the caret to move.
+            this.UpdateCaretPlace(this.Editor.TextArea.Caret.Line - 1);
             if (this.preview is { } headings)
             {
                 List<int> redraw = headings.HeadingsToRedraw(this.viewModel.Document);
@@ -1989,7 +2011,14 @@ public partial class TodoWorkspaceView : UserControl
             return;
         }
 
-        Dispatcher.UIThread.Post(() => this.ConvertTypedDate(previous - 1), DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                this.ConvertTypedDate(previous - 1);
+                this.OfferHeadingRename(previous - 1);
+                this.NoteHeadingEntered(this.caretLine - 1);
+            },
+            DispatcherPriority.Background);
     }
 
     private void ConvertTypedDate(int index)

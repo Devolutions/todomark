@@ -100,6 +100,80 @@ public static class TodoSections
         return WriteLine(doc, name, line);
     }
 
+    // What still points at a heading's old name after it was edited in place: links "[[#Old]]" in this sheet's tasks,
+    // and header lines keyed by its name or path, or by a path through it ("Old › Repairs"). Applied, they follow the
+    // new name. The counts say what an editor offers to update; both zero when nothing points at the old name, or when
+    // only the case changed (links and header lines ignore case).
+    public static (List<string> Lines, int Links, bool Colour) FollowRename(TodoDocument doc, int line, string oldName)
+    {
+        List<string> lines = [.. doc.Lines];
+        if (doc.Sections.FirstOrDefault(s => s.Line == line) is not { } heading || oldName.Trim().Length == 0
+            || string.Equals(oldName.Trim(), heading.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            return (lines, 0, false);
+        }
+
+        string from = oldName.Trim();
+        string to = heading.Name.Trim();
+
+        // A link reaches the first heading of a name; another heading still called the old name keeps its links.
+        bool othersKeep = doc.Sections.Any(s => s.Line != line && string.Equals(s.Name.Trim(), from, StringComparison.OrdinalIgnoreCase));
+        int links = 0;
+        if (!othersKeep
+            && !to.Contains('#') && !to.Contains('|') && !to.Contains("]]", StringComparison.Ordinal))
+        {
+            // Only the links the parser reads: "[[#Old]]" quoted in backticks is text and stays as written.
+            for (int i = 0; i < lines.Count; i++)
+            {
+                if (doc.LineInfo[i] is not { Kind: TodoLineKind.Task, Task: { } task } || task.Line != i)
+                {
+                    continue;
+                }
+
+                int textStart = TodoLabels.TextStart(lines[i]) is >= 0 and var at ? at : TodoParser.IndentOf(lines[i]).Length + 4;
+                foreach (TodoMarker marker in task.Markers.Where(m => m.Type == TodoMarkerType.SheetLink).OrderByDescending(static m => m.Start))
+                {
+                    TodoSheetLink target = TodoLinks.Parse(marker.Value ?? string.Empty);
+                    int pos = textStart + marker.Start;
+                    string head = "[[#" + from;
+                    if (target.File == null && target.Id == null && string.Equals(target.Heading?.Trim(), from, StringComparison.OrdinalIgnoreCase)
+                        && pos + head.Length <= lines[i].Length && string.Equals(lines[i].Substring(pos, head.Length), head, StringComparison.OrdinalIgnoreCase))
+                    {
+                        lines[i] = lines[i][..pos] + "[[#" + to + lines[i][(pos + head.Length)..];
+                        links++;
+                    }
+                }
+            }
+        }
+
+        // The header keys: its name, its path, and the paths of its subsections, which run through it.
+        string oldPath = string.Join(PathSeparator, heading.Path.Take(heading.Path.Count - 1).Append(from));
+        string newPath = PathText(heading);
+        bool colour = false;
+        for (int i = 1; i < doc.Header.End - 1; i++)
+        {
+            Match m = TodoParser.SectionLineRegex().Match(lines[i].Trim());
+            if (!m.Success)
+            {
+                continue;
+            }
+
+            string key = m.Groups[1].Value.Trim();
+            // A line for the bare name moves only when no other heading still has that name: it is theirs too.
+            string? renamed = string.Equals(key, from, StringComparison.OrdinalIgnoreCase) ? (othersKeep ? null : to)
+                : string.Equals(key, oldPath, StringComparison.OrdinalIgnoreCase) ? newPath
+                : key.StartsWith(oldPath + PathSeparator, StringComparison.OrdinalIgnoreCase) ? newPath + key[oldPath.Length..]
+                : null;
+            if (renamed != null)
+            {
+                lines[i] = "section " + renamed + " = " + m.Groups[2].Value;
+                colour = true;
+            }
+        }
+
+        return (lines, links, colour);
+    }
+
     // After a heading is renamed, its header line follows it.
     public static List<string> Rename(TodoDocument doc, string oldName, string newName)
     {

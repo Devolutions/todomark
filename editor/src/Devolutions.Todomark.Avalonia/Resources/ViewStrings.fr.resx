@@ -333,4 +333,12 @@
   <data name="View_Calendar_Desc_Touch" xml:space="preserve"><value>Les tâches ouvertes sur leur jour. Maintenez une carte et glissez-la sur un jour ou une heure, ou touchez-la pour choisir son jour, son heure et sa durée.</value></data>
   <data name="Cal_Days" xml:space="preserve"><value>3 jours</value></data>
   <data name="Heading_Progress" xml:space="preserve"><value>{0} sur {1} faites</value></data>
+  <data name="Ignored_due" xml:space="preserve"><value>Ignorée&#160;: une tâche n'a qu'une échéance, la première compte</value></data>
+  <data name="Ignored_start" xml:space="preserve"><value>Ignorée&#160;: une tâche n'a qu'une date de début, la première compte</value></data>
+  <data name="Ignored_priority" xml:space="preserve"><value>Ignorée&#160;: une tâche n'a qu'une priorité, la première compte</value></data>
+  <data name="Ignored_category" xml:space="preserve"><value>Ignorée&#160;: une tâche n'a qu'une catégorie, la première compte</value></data>
+  <data name="Ignored_id" xml:space="preserve"><value>Ignoré&#160;: une tâche n'a qu'un identifiant, le premier compte</value></data>
+  <data name="Ignored_setting" xml:space="preserve"><value>Ignorée&#160;: ce réglage est repris plus bas, la dernière ligne compte</value></data>
+  <data name="Ignored_section" xml:space="preserve"><value>Ignorée&#160;: cette section est reprise plus bas, la dernière ligne compte</value></data>
+  <data name="Ignored_nosection" xml:space="preserve"><value>Ignorée&#160;: aucune section ne s'appelle «&#160;{0}&#160;»</value></data>
 </root>

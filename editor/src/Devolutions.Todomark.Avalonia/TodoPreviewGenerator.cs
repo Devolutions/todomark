@@ -83,13 +83,13 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
 
         return s.Kind switch
         {
-            SpanKind.Box => new InlineObjectElement(s.Length, this.Indented(this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length)), this.DepthOf(s.Task!.Section))),
+            SpanKind.Box => new InlineObjectElement(s.Length, this.Indented(this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length)), DepthOf(s.Task!.Section))),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null, s.Badge)),
             SpanKind.HeadingTail => new InlineObjectElement(s.Length, this.HeadingTail(this.CurrentContext.Document.GetText(s.Offset, s.Length), s.Badge!)),
             SpanKind.NoteGap => new InlineObjectElement(s.Length, this.NoteGap(this.CurrentContext.Document.GetText(s.Offset, s.Length))),
             SpanKind.Badge => new InlineObjectElement(s.Length, this.BadgeFor(s.Badge!)),
-            _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!, s.Task)),
+            _ => new InlineObjectElement(s.Length, DrawnAs(s.Marker!) == TodoMarkerType.Priority && !s.Task!.IsClosed && !IsIgnored(s.Task!, s.Marker!) ? this.FlagFor(s.Marker!) : this.PillFor(s.Marker!, s.Task)),
         };
     }
 
@@ -113,12 +113,12 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     }
 
     // Badge carries the heading's level and colour, "2|blue" or "2|blue~" for one taken from its parent.
-    private Control HeadingGap(string? shown, string? style) => this.Indented(this.HeadingGapCore(shown, style), this.DepthOfLevel(HeadingStyle(style).Level));
+    private Control HeadingGap(string? shown, string? style) => this.Indented(this.HeadingGapCore(shown, style), HeadingStyle(style).Depth);
 
     private Control HeadingGapCore(string? shown, string? style)
     {
         double gap = Math.Round(fontSize() * 0.6);
-        (int level, string? color, bool inherited) = HeadingStyle(style);
+        (int level, _, string? color, bool inherited) = HeadingStyle(style);
         if (shown == null)
         {
             Border room = new() { Width = 0, Height = fontSize() + gap, Margin = new Thickness(0, 0, 0, -gap) };
@@ -171,23 +171,12 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return element;
     }
 
-    private TodoDocument? depthFor;
+    // How deep a section sits: one step per parent, whatever their # count, so "#" then "###" is one step, not two.
+    private static int DepthOf(TodoHeading? section) => section == null ? 0 : Math.Max(0, section.Path.Count - 1);
 
-    private int topLevel = 1;
-
-    private int DepthOf(TodoHeading? section) => section == null ? 0 : this.DepthOfLevel(section.Level);
-
-    private int DepthOfLevel(int level)
-    {
-        TodoDocument doc = document();
-        if (!ReferenceEquals(doc, this.depthFor))
-        {
-            this.depthFor = doc;
-            this.topLevel = doc.Sections.Count == 0 ? 1 : doc.Sections.Min(static s => s.Level);
-        }
-
-        return Math.Max(0, level - this.topLevel);
-    }
+    // "2.1|blue": level 2 (its size), depth 1 (its indent), its colour.
+    private static string LevelText(TodoHeading heading) =>
+        heading.Level.ToString(CultureInfo.InvariantCulture) + "." + DepthOf(heading).ToString(CultureInfo.InvariantCulture);
 
     // The heading levels of the sheet, in order: when they change, every line under them moves in or out.
     private string levelLook = string.Empty;
@@ -195,29 +184,31 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     // Set by HeadingsToRedraw when the levels changed: the whole view needs redrawing, not only the heading lines.
     public bool LevelsChanged { get; private set; }
 
-    private static (int Level, string? Color, bool Inherited) HeadingStyle(string? style)
+    private static (int Level, int Depth, string? Color, bool Inherited) HeadingStyle(string? style)
     {
         if (style == null)
         {
-            return (1, null, false);
+            return (1, 0, null, false);
         }
 
-        // "T2": a title line in a level-2 section, indented with it but drawn at the title's own size.
+        // "T2.1": a title line in a level-2 section, indented with it but drawn at the title's own size.
         string[] parts = style.TrimStart('T').Split('|');
-        int level = int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int l) ? l : 1;
+        string[] numbers = parts[0].Split('.');
+        int level = int.TryParse(numbers[0], NumberStyles.None, CultureInfo.InvariantCulture, out int l) ? l : 1;
+        int depth = numbers.Length > 1 && int.TryParse(numbers[1], NumberStyles.None, CultureInfo.InvariantCulture, out int d) ? d : 0;
         string? color = parts.Length > 1 && parts[1].Length > 0 ? parts[1].TrimEnd('~') : null;
-        return (level, color, parts.Length > 1 && parts[1].EndsWith('~'));
+        return (level, depth, color, parts.Length > 1 && parts[1].EndsWith('~'));
     }
 
-    // A title line moves in with the tasks of the subsection it sits in: it is drawn at that heading's level. It takes
-    // no colour dot, which belongs to the heading.
+    // A title line moves in with the tasks of the subsection it sits in. It takes no colour dot, which belongs to the
+    // heading.
     private static string? TitleStyle(TodoDocument doc, int index) =>
-        doc.Sections.LastOrDefault(s => s.Line < index) is { Level: > 1 } section ? "T" + section.Level.ToString(CultureInfo.InvariantCulture) : null;
+        doc.Sections.LastOrDefault(s => s.Line < index) is { } section && DepthOf(section) > 0 ? "T" + LevelText(section) : null;
 
     private static string StyleOf(TodoDocument doc, TodoHeading heading)
     {
         (string? color, bool inherited) = TodoSections.ColorOf(doc.Header, heading);
-        return heading.Level.ToString(CultureInfo.InvariantCulture) + "|" + color + (inherited ? "~" : string.Empty);
+        return LevelText(heading) + "|" + color + (inherited ? "~" : string.Empty);
     }
 
     // The heading's last character, drawn as the heading draws it, then "1 of 3 done" in quiet text.
@@ -317,7 +308,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             // The line being edited shows its raw text, but keeps the space under a heading so the lines below don't jump.
             if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Heading or TodoLineKind.Title && text.Length > 0 && !char.IsWhiteSpace(text[0]))
             {
-                string? style = doc.LineInfo[index].Heading is { } edited ? edited.Level.ToString(CultureInfo.InvariantCulture) : TitleStyle(doc, index);
+                string? style = doc.LineInfo[index].Heading is { } edited ? LevelText(edited) : TitleStyle(doc, index);
                 spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null, style));
             }
 
@@ -555,6 +546,8 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         return marker.Name != null && this.duplicates.TryGetValue(marker.Name, out IReadOnlyList<int>? lines) ? lines : null;
     }
 
+    private static bool IsIgnored(TodoTask task, TodoMarker marker) => TodoConflicts.IgnoredMarkers(task).Any(x => ReferenceEquals(x.Marker, marker));
+
     private Control PillFor(TodoMarker marker, TodoTask? task = null)
     {
         TodoMarkerType drawn = DrawnAs(marker);
@@ -601,6 +594,14 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
             string? from = task?.Markers.FirstOrDefault(static m => m.Type == TodoMarkerType.Tag && m.Name == "from")?.Value;
             string stampTip = from == null ? marker.Raw : marker.Raw + "\n" + Fmt(ViewStrings.Stamp_From, from.Replace('_', ' '));
             return new TextBlock { Text = text, FontSize = fontSize() * 0.86, Foreground = dropped ? Fade(brush("accent-danger-500")) : brush("text-200"), Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, [ToolTip.TipProperty] = stampTip };
+        }
+
+        // A marker another one beats (a second due date): faint and struck, so it reads as not counting.
+        if (task != null && TodoConflicts.IgnoredMarkers(task).FirstOrDefault(x => ReferenceEquals(x.Marker, marker)) is { Marker: not null } lost)
+        {
+            Border faded = this.PillShape(Label(marker, drawn, today), "text-200", "fill-100", ViewStrings.Ignored(lost.Kind), 8);
+            ((TextBlock)faded.Child!).TextDecorations = TextDecorations.Strikethrough;
+            return faded;
         }
 
         object tip = marker.Raw;

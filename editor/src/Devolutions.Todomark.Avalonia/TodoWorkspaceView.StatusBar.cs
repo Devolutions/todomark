@@ -47,6 +47,8 @@ public partial class TodoWorkspaceView
         this.ToastText.Text = text;
         ToolTip.SetTip(this.ToastText, message);
         this.ToastUndo.IsVisible = undoable && this.Editor.CanUndo;
+        this.ToastAction.IsVisible = false;
+        this.toastAction = null;
 
         // The text as the action left it, read once the edit has landed: Undo acts only while nothing was typed since.
         this.toastVersion = null;
@@ -59,7 +61,30 @@ public partial class TodoWorkspaceView
         this.StatusParts.IsVisible = false;
         this.toastTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(6), DispatcherPriority.Background, (_, _) => this.HideToast());
         this.toastTimer.Stop();
+        this.toastTimer.Interval = TimeSpan.FromSeconds(6);
         this.toastTimer.Start();
+    }
+
+    private Action? toastAction;
+
+    // A question in the bar with one button, for an offer the person may ignore: it goes with the toast.
+    private void ShowOffer(string message, string button, Action action)
+    {
+        this.ShowToast(message);
+        this.ToastAction.Content = button;
+        this.ToastAction.IsVisible = true;
+        this.toastAction = action;
+        this.toastTimer?.Stop();
+        this.toastTimer!.Interval = TimeSpan.FromSeconds(10);
+        this.toastTimer.Start();
+    }
+
+    private void OnToastAction(object? sender, RoutedEventArgs e)
+    {
+        Action? action = this.toastAction;
+        this.HideToast();
+        action?.Invoke();
+        this.FocusEditor();
     }
 
     private void HideToast()
@@ -166,9 +191,33 @@ public partial class TodoWorkspaceView
             return;
         }
 
+        // On a line that holds something ignored, the bar says why instead of where the caret is.
+        if (IgnoredNote(model.Document, index) is { } note)
+        {
+            model.CaretPlace = note;
+            return;
+        }
+
         TodoHeading? heading = TodoWorkspaceViewModel.SectionAt(model.Document.Sections, index);
         string line = Fmt(ViewStrings.Place_Line, (index + 1).ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
         model.CaretPlace = heading == null ? line : heading.Name.Trim() + "  ›  " + line;
+    }
+
+    private static string? IgnoredNote(TodoDocument doc, int index)
+    {
+        if (index < 0 || index >= doc.LineInfo.Count)
+        {
+            return null;
+        }
+
+        if (doc.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } task })
+        {
+            return TodoConflicts.IgnoredMarkers(task) is [var first, ..] ? ViewStrings.Ignored(first.Kind) : null;
+        }
+
+        return doc.LineInfo[index].Kind == TodoLineKind.Header && TodoConflicts.IgnoredHeaderLines(doc).TryGetValue(index, out string? kind)
+            ? ViewStrings.Ignored(kind, TodoConflicts.SectionName(doc.Lines[index]))
+            : null;
     }
 
     // Several tasks selected: their count, and how many are in progress; nothing for a selection inside one line.

@@ -95,6 +95,45 @@ public partial class TodoWorkspaceView
         }
     }
 
+    // The heading the caret is on, as it was when the caret came to it: leaving it renamed offers to carry its links
+    // and colour to the new name (SPEC: an editor may offer to update links when a heading is renamed).
+    private (int Line, string Name, int Count)? headingEntered;
+
+    private void NoteHeadingEntered(int index)
+    {
+        TodoDocument? doc = this.viewModel?.Document;
+        this.headingEntered = doc != null && index >= 0 && index < doc.LineInfo.Count && doc.LineInfo[index].Heading is { } heading
+            ? (index, heading.Name.Trim(), doc.Lines.Count)
+            : null;
+    }
+
+    private void OfferHeadingRename(int left)
+    {
+        if (this.headingEntered is not { } entered || entered.Line != left || this.viewModel?.Document is not { } doc || doc.Lines.Count != entered.Count)
+        {
+            return;
+        }
+
+        (List<string> lines, int links, bool colour) = TodoSections.FollowRename(doc, left, entered.Name);
+        if (links == 0 && !colour || doc.LineInfo[left].Heading is not { } heading)
+        {
+            return;
+        }
+
+        string linkText = links > 0 ? Plural.Pick(links, WorkspaceStrings.Rename_Links_One, WorkspaceStrings.Rename_Links_Other) : string.Empty;
+        string what = links > 0 && colour ? Fmt(WorkspaceStrings.Rename_Both, linkText, WorkspaceStrings.Rename_Colour) : links > 0 ? linkText : WorkspaceStrings.Rename_Colour;
+        string name = heading.Name.Trim();
+        this.ShowOffer(Fmt(WorkspaceStrings.Rename_Offer, entered.Name, name, what), WorkspaceStrings.Rename_Update, () =>
+        {
+            // Applied only to the text it was worked out on: anything typed since, and the offer is stale.
+            if (this.viewModel?.Document is { } now && now.Lines.SequenceEqual(doc.Lines))
+            {
+                this.ApplyLines(lines, this.Editor.TextArea.Caret.Line - 1, this.Editor.TextArea.Caret.Column - 1);
+                this.viewModel.Status = Fmt(WorkspaceStrings.Rename_Done, name);
+            }
+        });
+    }
+
     // The header line can be added above the first line: the caret keeps its line by counting what was added.
     private void ApplySectionColor(int index, string? color)
     {
