@@ -502,6 +502,7 @@ public sealed partial class MainView
     private void EndNotesTyping()
     {
         this.notesTypingEnded = DateTime.UtcNow;
+        this.sheet?.View.FinishNotesLine();
         this.Focusable = true;
         this.Focus();
         this.PutKeyboardAway();

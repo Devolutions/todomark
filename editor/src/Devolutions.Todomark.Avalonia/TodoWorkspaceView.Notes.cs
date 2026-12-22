@@ -92,6 +92,7 @@ public partial class TodoWorkspaceView
         }, RoutingStrategies.Bubble, handledEventsToo: true);
         area.TextEntering += this.OnNotesEntering;
         area.AddHandler(KeyDownEvent, this.OnNotesKeyDown, RoutingStrategies.Tunnel);
+        area.LostFocus += (_, _) => this.FinishNotesLine();
         area.TextView.DocumentChanged += (_, _) =>
         {
             // The sheet was read again: what was remembered of the text before is not about this one.

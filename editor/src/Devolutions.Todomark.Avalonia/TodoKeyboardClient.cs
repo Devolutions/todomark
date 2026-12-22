@@ -163,26 +163,51 @@ public sealed class TodoKeyboardClient : TextInputMethodClient
         (DocumentLine line, int prefix) = this.CaretLine();
         if (this.area.Selection.IsEmpty)
         {
-            return (line.Offset + prefix, line.EndOffset);
+            int caret = Math.Clamp(this.area.Caret.Offset, line.Offset + prefix, line.EndOffset);
+            return Window(line.Offset + prefix, line.EndOffset, caret, caret);
         }
 
         TextDocument document = this.area.Document;
         ISegment selected = this.area.Selection.SurroundingSegment;
         DocumentLine first = document.GetLineByOffset(selected.Offset);
         int from = Math.Min(selected.Offset, first.Offset + PrefixLength(document.GetText(first)));
-        return (from, selected.Length > Longest ? selected.EndOffset : document.GetLineByOffset(selected.EndOffset).EndOffset);
+        return Window(from, document.GetLineByOffset(selected.EndOffset).EndOffset, selected.Offset, selected.EndOffset);
+    }
+
+    // Android limits what goes to another app: of a longer text, the part around the caret or the selection. A selection
+    // longer than that is the whole part, shown cut short.
+    public static (int From, int To) Window(int from, int to, int start, int end)
+    {
+        if (to - from <= Longest)
+        {
+            return (from, to);
+        }
+
+        if (end - start > Longest)
+        {
+            return (start, end);
+        }
+
+        int first = Math.Clamp(((start + end) / 2) - (Longest / 2), Math.Max(from, end - Longest), Math.Min(start, to - Longest));
+        return (first, first + Longest);
     }
 
     // Typing over a selection comes in steps: the caret to its end, as many characters deleted before it, then the text.
     // The keyboard counts them all from the selection's first line, so that is what it is shown until they are done.
     private void Hold()
     {
-        if (this.held != null || this.area.Selection.IsEmpty)
+        if (this.held != null)
         {
             return;
         }
 
+        // In a line too long to show whole, the part shown moves with the caret: kept still too while it counts from it.
         (int from, int to) = this.Shown();
+        if (this.area.Selection.IsEmpty && to - from < Longest)
+        {
+            return;
+        }
+
         TextAnchor start = this.area.Document.CreateAnchor(from);
         start.MovementType = AnchorMovementType.BeforeInsertion;
         start.SurviveDeletion = true;
@@ -199,10 +224,11 @@ public sealed class TodoKeyboardClient : TextInputMethodClient
             DispatcherPriority.Send);
     }
 
-    // Android limits what goes to another app, so a long text is shown cut short, and its last place stands for its end.
+    // Of a selection too long to show, the last place stands for its end.
     private static int ToShown(int offset, int from, int to) => Math.Min(Math.Clamp(offset, from, to) - from, Longest);
 
     private static int FromShown(int index, int from, int to) => index >= Longest ? to : Math.Clamp(from + index, from, to);
+
     private (DocumentLine Line, int Prefix) CaretLine()
     {
         TextDocument document = this.area.Document;

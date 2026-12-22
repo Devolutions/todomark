@@ -31,8 +31,14 @@ public partial class TodoWorkspaceView
         List<string> lines = [.. doc.Lines];
         if (task.Text.Trim().Length == 0)
         {
-            lines[index] = this.IndentUnderTask(doc, index) ?? string.Empty;
+            string? under = this.IndentUnderTask(doc, index);
+            lines[index] = under ?? string.Empty;
             this.ApplyLines(lines, index);
+            if (under != null)
+            {
+                this.WatchEmptyNotesLine(index, lines.Count);
+            }
+
             return;
         }
 
@@ -44,13 +50,19 @@ public partial class TodoWorkspaceView
 
         lines.Insert(at, LeadingSpace(doc.Lines[index]) + TodoSettings.IndentUnit(doc));
         this.ApplyLines(lines, at);
-        if (this.Editor.Document.LineCount != lines.Count)
+        this.WatchEmptyNotesLine(at, lines.Count);
+    }
+
+    private void WatchEmptyNotesLine(int index, int lineCount)
+    {
+        TextDocument document = this.Editor.Document;
+        if (document.LineCount != lineCount || document.GetText(document.GetLineByNumber(index + 1)).Trim().Length > 0)
         {
-            // Refused: the text changed since it was last read.
+            // Refused (the text changed since it was last read), or not empty.
             return;
         }
 
-        this.notesUnder = this.Editor.Document.CreateAnchor(this.Editor.Document.GetLineByNumber(at + 1).Offset);
+        this.notesUnder = document.CreateAnchor(document.GetLineByNumber(index + 1).Offset);
         this.notesUnder.MovementType = AnchorMovementType.BeforeInsertion;
     }
 
@@ -124,6 +136,7 @@ public partial class TodoWorkspaceView
 
         lines.Insert(index + 1, indent + text[column..].TrimStart());
         this.ApplyLines(lines, index + 1, indent.Length);
+        this.WatchEmptyNotesLine(index + 1, lines.Count);
         return true;
     }
 
@@ -147,7 +160,13 @@ public partial class TodoWorkspaceView
         this.ReplaceNotesLine(prefix > indent.Length ? indent + text[prefix..] : text[Math.Min(TodoSettings.IndentUnit(vm.Document).Length, indent.Length)..]);
     }
 
-    private void DropEmptyNotesLine()
+    // Typing ends, or the sheet is about to be left or saved for good: an empty line under a task does not stay behind, even
+    // with the caret still on it. The caret goes back to the end of the line before.
+    public void FinishNotesLine() => this.DropEmptyNotesLine(caretOnIt: true);
+
+    private void DropEmptyNotesLine() => this.DropEmptyNotesLine(caretOnIt: false);
+
+    private void DropEmptyNotesLine(bool caretOnIt)
     {
         if (this.notesUnder is not { } anchor)
         {
@@ -162,13 +181,22 @@ public partial class TodoWorkspaceView
         }
 
         DocumentLine line = document.GetLineByOffset(anchor.Offset);
+        bool empty = document.GetText(line).Trim().Length == 0;
         if (line.LineNumber == this.Editor.TextArea.Caret.Line)
         {
-            return;
+            if (!caretOnIt || !empty)
+            {
+                return;
+            }
+
+            if (line.PreviousLine is { } before)
+            {
+                this.Editor.CaretOffset = before.EndOffset;
+            }
         }
 
         this.notesUnder = null;
-        if (document.GetText(line).Trim().Length == 0)
+        if (empty)
         {
             document.Remove(line.Offset, line.TotalLength);
         }

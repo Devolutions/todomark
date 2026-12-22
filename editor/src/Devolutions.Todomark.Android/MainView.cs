@@ -712,6 +712,7 @@ public sealed partial class MainView : UserControl
         if (open && this.sheet != null)
         {
             // Its last edits on disk first: the move takes the file as it is there.
+            this.sheet.View.FinishNotesLine();
             this.sheet.SaveNow();
             if (this.sheet.IsDirty)
             {

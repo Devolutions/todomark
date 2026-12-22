@@ -182,6 +182,7 @@ public sealed partial class MainView
 
     private void RememberNotesPlace()
     {
+        this.sheet?.View.FinishNotesLine();
         if (this.notesSheet == this.sheet && this.CurrentLocal() is { } local)
         {
             this.settings.NotesPlaces[local] = this.sheet!.View.NotesCaret;
@@ -232,6 +233,7 @@ public sealed partial class MainView
         }
 
         this.notesPicking = false;
+        open.View.FinishNotesLine();
         this.FillNotesPanel();
 
         // The keyboard goes and the panel takes its place; the caret stays on its line, above.
