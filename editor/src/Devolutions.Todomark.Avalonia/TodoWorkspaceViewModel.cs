@@ -132,6 +132,11 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public static global::Avalonia.Media.IBrush? BrushOf(string? color) => color != null && ColorBrushes.TryGetValue(color, out global::Avalonia.Media.IBrush? brush) ? brush : null;
 
+    // A row of the search's results: a click on its words goes to its line. In the other views it edits the task there.
+    public bool IsSearchResult { get; init; }
+
+    public string ClickName => this.IsSearchResult ? WorkspaceStrings.Row_ShowInList : WorkspaceStrings.Row_Edit_Name;
+
     // One pill per colour, in the order the line writes them.
     public List<global::Avalonia.Media.IBrush> ColorBrushList => [.. TodoTaskStyle.ColorsOf(this.Task).Select(BrushOf).OfType<global::Avalonia.Media.IBrush>()];
 
@@ -1990,7 +1995,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
             this.Groups.Add(new TodoGroupViewModel(group, group.Tasks.Select(t =>
             {
                 List<TodoTask> blockers = TodoPlanning.BlockedBy(t, byId);
-                return new TodoRowViewModel(t, group.IsSuggestion ? TodoPlanning.Suggestion(t, now, byId) : null, blockers.Count > 0, blockers.FirstOrDefault()?.Id) { Header = this.document.Header };
+                return new TodoRowViewModel(t, group.IsSuggestion ? TodoPlanning.Suggestion(t, now, byId) : null, blockers.Count > 0, blockers.FirstOrDefault()?.Id) { Header = this.document.Header, IsSearchResult = this.currentView == SearchKey };
             }))
             { EmptyText = this.EmptyTextFor(group) });
         }
@@ -2090,6 +2095,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
                         Owner = sheet == this ? null : sheet,
                         SheetName = sheet.SheetName,
                         Header = sheet.document.Header,
+                        IsSearchResult = this.currentView == SearchKey,
                     };
                 }));
             }

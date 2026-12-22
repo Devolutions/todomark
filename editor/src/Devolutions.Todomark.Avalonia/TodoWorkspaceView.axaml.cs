@@ -828,6 +828,13 @@ public partial class TodoWorkspaceView : UserControl
 
         if (sender is Control { DataContext: TodoRowViewModel row } card && this.viewModel != null)
         {
+            // A search result goes to its line, as a find in a text editor does; F2 still edits it in the results.
+            if (row.IsSearchResult)
+            {
+                this.viewModel.OpenInListCommand.Execute(row);
+                return;
+            }
+
             // On the board a click on the card's words edits it, a click on its padding only selects it (so its one-key
             // shortcuts 1…6, D, C, P… work). Enter and F2 from the keyboard edit at once.
             if (this.viewModel.IsBoardView && this.cardPressed && !this.cardPressedOnText)
