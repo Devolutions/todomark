@@ -90,6 +90,46 @@ public sealed class MobileTaskList : UserControl
     // Only show what matches: "today", "important", "planned", "#tag", or null for everything.
     public string? Filter { get; private set; }
 
+    // The one section shown, picked from the chips or opened from Home, as SectionKey names it; LooseSection for the
+    // tasks above the first heading; null shows them all.
+    public string? Section { get; private set; }
+
+    // The tasks above the first heading, shown alone: Home's "Tasks" row, and the chip of that name.
+    public const string LooseSection = "\u0001";
+
+    // How a chip or a pill remembers its section: by its name and, where several share a name, by which of them it is
+    // in the sheet's order, so the second "Later" is not taken for the first. A name alone is the first of that name.
+    public static string SectionKey(IReadOnlyList<TodoOutlineEntry> outline, int index)
+    {
+        string name = outline[index].Name;
+        int before = 0;
+        for (int i = 0; i < index; i++)
+        {
+            if (outline[i].Name == name)
+            {
+                before++;
+            }
+        }
+
+        return before == 0 ? name : name + "\u0002" + before.ToString(CultureInfo.InvariantCulture);
+    }
+
+    public static string SectionName(string key) => key.Split('\u0002')[0];
+
+    // Where the section a key names is in the outline now; -1 once it was renamed or removed.
+    public static int SectionIndex(IReadOnlyList<TodoOutlineEntry> outline, string key)
+    {
+        for (int i = 0; i < outline.Count; i++)
+        {
+            if (SectionKey(outline, i) == key)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     // Typed in the search at the top: words the titles must contain.
     public string Search { get; private set; } = string.Empty;
 
@@ -108,6 +148,7 @@ public sealed class MobileTaskList : UserControl
         this.sheet = next;
         this.DropUndo();
         this.folded.Clear();
+        this.Section = null;
         if (next != null)
         {
             next.ViewModel.PropertyChanged += this.OnSheetChanged;
@@ -126,6 +167,22 @@ public sealed class MobileTaskList : UserControl
     {
         this.Filter = filter;
         this.Refresh();
+    }
+
+    // A section's chip, or a section tapped on Home: only its lines show, from the top, unfolded. "All" (null) shows
+    // every section again.
+    public void SetSection(string? key)
+    {
+        // While typing: the line is written first.
+        this.CommitEdit();
+        this.Section = key;
+        if (key != null && key != LooseSection)
+        {
+            this.folded.Remove(SectionName(key));
+        }
+
+        this.Refresh();
+        this.scroll.Offset = default;
     }
 
     public void SetSearch(string text)
@@ -186,6 +243,17 @@ public sealed class MobileTaskList : UserControl
         }
 
         List<(TodoOutlineEntry? Section, List<TodoTask> Tasks)> groups = Groups(doc);
+        List<TodoOutlineEntry> outline = [.. groups.Where(static g => g.Section != null).Select(static g => g.Section!)];
+        // Tasks above the first heading, in a sheet that has headings too: a group to show alone, as a section is.
+        bool loose = groups.Count > 1 && groups[0].Section == null;
+        // The section shown was renamed or removed (here, by a sync, in the plain text): every section shows again.
+        if (this.Section != null && (this.Section == LooseSection ? !loose : SectionIndex(outline, this.Section) < 0))
+        {
+            this.Section = null;
+        }
+
+        int? shownLine = this.Section is { } shownKey && shownKey != LooseSection ? outline[SectionIndex(outline, shownKey)].Line : null;
+
         bool filtering = this.Filter != null || this.Search.Length > 0;
         // A filter on (Today from Home, or one picked in the menu) shows first and is turned off with a tap, so a list
         // showing two lines out of thirty says why.
@@ -201,16 +269,34 @@ public sealed class MobileTaskList : UserControl
             this.chips.Children.Add(MobileUi.Chip(name + "  \u2715", true, () => this.SetFilter(null)));
         }
 
-        this.chips.Children.Add(MobileUi.Chip(AppStrings.Section_All, this.Filter == null, () => this.scroll.Offset = default));
-        foreach ((TodoOutlineEntry? section, _) in groups.Where(static g => g.Section != null))
+        // A section's chip shows that section alone; "All" shows them all. The one lit says which. The section shown is
+        // also where the capture line adds, as when it is opened from Home: a line added would not be seen otherwise.
+        this.chips.Children.Add(MobileUi.Chip(AppStrings.Section_All, this.Section == null, () => this.SetSection(null)));
+        if (loose)
         {
-            TodoOutlineEntry s = section!;
-            this.chips.Children.Add(MobileUi.Chip(s.Name, false, () => this.ScrollTo(s)));
+            // The tasks above the first heading have their chip, as Home has a row for them.
+            this.chips.Children.Add(MobileUi.Chip(AppStrings.Section_Tasks, this.Section == LooseSection, () => this.SetSection(LooseSection)));
+        }
+
+        for (int i = 0; i < outline.Count; i++)
+        {
+            string name = outline[i].Name;
+            string chipKey = SectionKey(outline, i);
+            this.chips.Children.Add(MobileUi.Chip(name, chipKey == this.Section, () =>
+            {
+                this.SetSection(chipKey);
+                this.SectionPicked?.Invoke(name);
+            }));
         }
 
         int shown = 0;
         foreach ((TodoOutlineEntry? section, List<TodoTask> tasks) in groups)
         {
+            if (this.Section != null && (this.Section == LooseSection ? section != null : section?.Line != shownLine))
+            {
+                continue;
+            }
+
             List<TodoTask> visible = filtering ? Flatten(tasks).Where(this.Matches).ToList() : tasks;
             if (filtering && visible.Count == 0)
             {
@@ -340,7 +426,7 @@ public sealed class MobileTaskList : UserControl
         ((TodoIcon)add.Content!).Res(TodoIcon.ForegroundProperty, "text-brand");
         if (section != null && section.Name == this.TargetSection)
         {
-            // Where the capture line adds: its + sits in a tinted circle, as on Home.
+            // Where the capture line adds: its + sits in a tinted circle.
             add.Res(Button.BackgroundProperty, "accent-brand-100");
             add.CornerRadius = new CornerRadius(22);
             Avalonia.Automation.AutomationProperties.SetHelpText(add, AppStrings.Home_Target_Here);
@@ -368,29 +454,6 @@ public sealed class MobileTaskList : UserControl
         this.rows.Children.Add(header);
     }
 
-    // Opened from Home at a section: scrolled to its heading, unfolded.
-    public void ShowSection(string name)
-    {
-        if (this.Doc is { } doc && TodoOutline.Build(doc).FirstOrDefault(e => e.Name == name) is { } entry)
-        {
-            this.ScrollTo(entry);
-        }
-    }
-
-    private void ScrollTo(TodoOutlineEntry section)
-    {
-        // While typing: the line is written first, and the heading found again by its name if that moved it.
-        this.CommitEdit();
-        this.folded.Remove(section.Name);
-        this.Refresh();
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (this.headers.FirstOrDefault(h => h.Section?.Name == section.Name).Header is { } header && header.TranslatePoint(default, this.rows) is { } at)
-            {
-                this.scroll.Offset = new Vector(0, Math.Max(0, at.Y - 8));
-            }
-        }, DispatcherPriority.Background);
-    }
 
     private void AddTask(TodoTask task, int indent, bool recurse)
     {
@@ -920,6 +983,14 @@ public sealed class MobileTaskList : UserControl
 
         this.Filter = null;
         this.Search = string.Empty;
+        // One section showing, and the new row goes to another: that one shows instead, so the row can be seen.
+        if (this.Section != null)
+        {
+            List<TodoOutlineEntry> sections = TodoOutline.Build(doc);
+            int found = section == null ? -1 : sections.FindIndex(e => e.Line == section.Line);
+            this.Section = found < 0 ? null : SectionKey(sections, found);
+        }
+
         if (section != null)
         {
             this.folded.Remove(section.Name);

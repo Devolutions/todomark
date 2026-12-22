@@ -87,16 +87,10 @@
   <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} encrypted sheet(s) need the passphrase.</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Home</value></data>
   <data name="Tab_Search" xml:space="preserve"><value>Search</value></data>
-  <data name="Home_Edit" xml:space="preserve"><value>Edit</value></data>
-  <data name="Home_Done" xml:space="preserve"><value>Done</value></data>
   <data name="Home_Left" xml:space="preserve"><value>{0} left</value></data>
   <data name="Home_DoneCount" xml:space="preserve"><value>{0} done</value></data>
   <data name="Home_Expand" xml:space="preserve"><value>Expand</value></data>
   <data name="Home_Collapse" xml:space="preserve"><value>Collapse</value></data>
-  <data name="Home_Size_Pill" xml:space="preserve"><value>Pill</value></data>
-  <data name="Home_Size_Compact" xml:space="preserve"><value>Compact</value></data>
-  <data name="Home_Size_Large" xml:space="preserve"><value>Large</value></data>
-  <data name="Home_Drag" xml:space="preserve"><value>Drag {0} to reorder</value></data>
   <data name="Home_Today" xml:space="preserve"><value>Today · {0}</value></data>
   <data name="Home_Target" xml:space="preserve"><value>Quick add to {0}</value></data>
   <data name="Home_Target_Pick" xml:space="preserve"><value>Quick add goes to</value></data>
@@ -112,6 +106,11 @@
   <data name="SearchAll_Placeholder" xml:space="preserve"><value>Search every sheet…</value></data>
   <data name="SearchAll_Hint" xml:space="preserve"><value>Type to search every sheet.</value></data>
   <data name="Tab_List" xml:space="preserve"><value>List</value></data>
+  <data name="Tab_List2" xml:space="preserve"><value>List 2.0</value></data>
+  <data name="Notes_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Keys_Left" xml:space="preserve"><value>Move left</value></data>
+  <data name="Keys_Right" xml:space="preserve"><value>Move right</value></data>
+  <data name="Keys_LineEnd" xml:space="preserve"><value>End of line</value></data>
   <data name="Tab_Board" xml:space="preserve"><value>Board</value></data>
   <data name="More_Tip" xml:space="preserve"><value>More</value></data>
   <data name="Section_All" xml:space="preserve"><value>All</value></data>
