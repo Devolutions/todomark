@@ -178,6 +178,8 @@ public sealed class TodoFileStore : IDisposable
 
     private readonly object gate = new();
 
+    // Read and compared with one line ending: a file that mixes them is not changed for that alone, and gets the one most of
+    // its lines use at its next save.
     // Reads the file without moving the merge base.
     public string ReadDisk() => File.Exists(this.Path) ? this.ReadShared(this.Path, false) : string.Empty;
 
@@ -223,7 +225,7 @@ public sealed class TodoFileStore : IDisposable
     private static string Decode(byte[] bytes, out Encoding found)
     {
         (found, int skip) = Detect(bytes);
-        return found.GetString(bytes, skip, bytes.Length - skip);
+        return TodoLineEndings.Normalize(found.GetString(bytes, skip, bytes.Length - skip));
     }
 
     public static (Encoding Encoding, int Skip) Detect(byte[] bytes)

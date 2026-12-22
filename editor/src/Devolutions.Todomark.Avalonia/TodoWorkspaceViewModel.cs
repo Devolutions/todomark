@@ -1064,9 +1064,24 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         set => this.SetProperty(ref this.status, value);
     }
 
+    // The open sheet's line ending; null until it has one.
+    private string? ownEnding;
+
+    // The version a host puts in place (a file opened, changed on disk or merged) brings its own ending.
+    public void TakeEndingOf(string text) => this.ownEnding = text.Contains('\n') ? TodoLineEndings.Of(text) : null;
+
+    // What the user puts in, one line or the whole text, takes the sheet's.
+    internal string WithOwnEnding(string text) => TodoLineEndings.Convert(text, this.ownEnding ?? TodoLineEndings.Of(text));
+
     // Called by the editor on every change, and by the host when the file changes on disk.
     public void SetText(string text)
     {
+        text = this.WithOwnEnding(text);
+        if (this.ownEnding == null)
+        {
+            this.TakeEndingOf(text);
+        }
+
         if (text == this.document.Text && this.NavItems.Count > 0)
         {
             return;

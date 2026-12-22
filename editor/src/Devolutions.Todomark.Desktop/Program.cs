@@ -14,6 +14,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        TodoLineEndings.Default = Environment.NewLine;
+
         // Only as the first argument: further on it can be a command's data ("add -- --multi-instance") or an option's value.
         MultiInstance = args.Length > 0 && args[0] == MultiInstanceArgument;
         if (MultiInstance)
