@@ -207,7 +207,7 @@ public sealed partial class MainView : UserControl
         {
             e.Handled = true;
         }
-        else if (this.screen is Screen.List or Screen.Board or Screen.Search)
+        else if (this.screen is Screen.List or Screen.Notes or Screen.Board or Screen.Search)
         {
             // A sheet, or the search, goes back to Home; Back on Home leaves the app, as on any first screen.
             this.SetScreen(Screen.Home);
@@ -346,7 +346,9 @@ public sealed partial class MainView : UserControl
         {
             Avalonia.Input.TextInput.TextInputOptions.SetMultiline(editor.TextArea, true);
             Avalonia.Input.TextInput.TextInputOptions.SetReturnKeyType(editor.TextArea, Avalonia.Input.TextInput.TextInputReturnKeyType.Return);
+            // What List 2.0 shows and lets take the focus depends on whether its text is being typed in.
             editor.TextArea.GotFocus += (_, _) => this.OnNotesTextFocused();
+            editor.TextArea.LostFocus += (_, _) => Dispatcher.UIThread.Post(this.UpdateFloating);
         }
         next.ViewModel.PropertyChanged += this.OnSheetPropertyChanged;
         next.Saved += this.sync.Edited;
@@ -441,8 +443,8 @@ public sealed partial class MainView : UserControl
             this.sheet.ViewModel.Status = text;
         }
 
-        // The list has no status bar: what it says shows in a toast.
-        if (this.screen is Screen.List or Screen.Home)
+        // The list has no status bar, and List 2.0 hides the editor's: what it says shows in a toast.
+        if (this.screen is Screen.List or Screen.Notes or Screen.Home)
         {
             this.ShowToast(text, undo: false);
         }

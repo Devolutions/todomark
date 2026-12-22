@@ -133,6 +133,8 @@ public sealed partial class MainView
             e.Handled = true;
             this.EndNotesTyping();
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        // A screen reader activates the button rather than touching it.
+        this.doneButton.Click += (_, _) => this.EndNotesTyping();
         StackPanel actions = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { this.searchButton, this.menuButton } };
         Control capsule = MobileUi.IsApple ? MobileUi.Floating(actions, 22) : actions;
         capsule.VerticalAlignment = VerticalAlignment.Center;
@@ -214,7 +216,19 @@ public sealed partial class MainView
         {
             TextBlock face = new() { Text = glyph, FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             face.Res(TextBlock.ForegroundProperty, "text-400");
-            Border key = new() { Child = face, Height = 44, CornerRadius = new CornerRadius(22), Background = Brushes.Transparent };
+            Button key = new()
+            {
+                Content = face,
+                Focusable = false,
+                Height = 44,
+                Padding = new Thickness(0),
+                CornerRadius = new CornerRadius(22),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+            };
             Avalonia.Automation.AutomationProperties.SetName(key, name);
             ToolTip.SetTip(key, name);
 
@@ -240,8 +254,10 @@ public sealed partial class MainView
                 key.Background = Brushes.Transparent;
             }
 
-            // A key of a keyboard, not a button: it acts as the finger comes down, and the text keeps the focus and
-            // the keyboard (in List 2.0 nothing around the keys takes the focus, see UpdateFloating).
+            // A key of a keyboard: it acts as the finger comes down, and the text keeps the focus and the keyboard
+            // (while it is typed in, nothing around the keys takes the focus, see UpdateFloating). A button all the
+            // same, for a screen reader, which activates it rather than touching it: the same action, once.
+            key.Click += (_, _) => Move();
             key.AddHandler(PointerPressedEvent, (_, e) =>
             {
                 e.Handled = true;
@@ -251,7 +267,7 @@ public sealed partial class MainView
                 }
 
                 e.Pointer.Capture(key);
-                key.Res(Border.BackgroundProperty, "fill-300");
+                key.Res(Button.BackgroundProperty, "fill-300");
                 Move();
                 if (repeats)
                 {
@@ -516,12 +532,14 @@ public sealed partial class MainView
         }
 
         // Elsewhere a tap on anything but a text box gives the focus to the page, which puts the keyboard away. Not
-        // while typing in List 2.0: its keys over the keyboard are tapped then, and only the round check ends it.
-        this.Focusable = !(this.screen == Screen.Notes && this.keyboardOpen);
+        // while List 2.0's text is typed in: its keys over the keyboard are tapped then, and only the round check ends
+        // it. Its search and its "Add a task" box keep the usual way.
+        bool typing = this.screen == Screen.Notes && this.keyboardOpen && this.sheet?.View.TextEditor is { } text && text.TextArea.IsKeyboardFocusWithin;
+        this.Focusable = !typing;
 
         if (this.notesKeys != null)
         {
-            this.notesKeys.IsVisible = this.screen == Screen.Notes && this.keyboardOpen;
+            this.notesKeys.IsVisible = typing;
         }
 
         if (this.notesChipRow != null)
@@ -574,6 +592,7 @@ public sealed partial class MainView
     // an empty line: the keyboard started to go and came back): the typing is ended again.
     private void OnNotesTextFocused()
     {
+        this.UpdateFloating();
         if (this.screen == Screen.Notes && DateTime.UtcNow - this.notesTypingEnded < TimeSpan.FromMilliseconds(700))
         {
             Dispatcher.UIThread.Post(this.EndNotesTyping, DispatcherPriority.Background);
@@ -585,14 +604,16 @@ public sealed partial class MainView
     // others, and stays lit to say which was picked.
     private void RefreshNotesChips()
     {
-        List<string> names = this.sheet?.ViewModel.Document is { } doc ? [.. TodoOutline.Build(doc).Select(static e => e.Name)] : [];
+        List<TodoOutlineEntry> outline = this.sheet?.ViewModel.Document is { } doc ? TodoOutline.Build(doc) : [];
         // The section lit was renamed or removed: back to "All".
-        if (this.notesSection != null && !names.Contains(this.notesSection))
+        if (this.notesSection != null && MobileTaskList.SectionIndex(outline, this.notesSection) < 0)
         {
             this.notesSection = null;
         }
 
-        string joined = string.Join('\n', names) + "\u0001" + this.notesSection;
+        // By MobileTaskList.SectionKey, so two sections of one name are two pills, each going to its own.
+        List<string> keys = [.. Enumerable.Range(0, outline.Count).Select(i => MobileTaskList.SectionKey(outline, i))];
+        string joined = string.Join('\n', keys) + "\u0001" + this.notesSection;
         if (joined == this.notesChipNames)
         {
             return;
@@ -614,9 +635,9 @@ public sealed partial class MainView
         }
 
         Pill(AppStrings.Section_All, null);
-        foreach (string name in names)
+        for (int i = 0; i < outline.Count; i++)
         {
-            Pill(name, name);
+            Pill(outline[i].Name, keys[i]);
         }
 
         this.UpdateFloating();
@@ -629,27 +650,50 @@ public sealed partial class MainView
             return;
         }
 
-        // As the desktop goes to a section: through the scroll viewer around the text, which is what scrolls it in
-        // AvaloniaEdit 12 (the editor's own ScrollTo methods do nothing there).
-        AvaloniaEdit.Rendering.TextView text = editor.TextArea.TextView;
-        if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(text) is not { } scroller)
+        // A search shows its results in place of the text: it is left first, and the text is scrolled once it is back
+        // on screen and laid out.
+        bool searching = this.searchOpen || open.ViewModel.SearchText.Length > 0;
+        if (searching)
         {
-            return;
+            this.SetSearchOpen(false);
+            open.ViewModel.CurrentView = TodoWorkspaceViewModel.ListKey;
         }
 
-        double top = 0;
-        if (section != null)
+        void Go()
         {
-            if (open.ViewModel.Document is not { } doc || TodoOutline.Build(doc).FirstOrDefault(e => e.Name == section) is not { } entry)
+            // As the desktop goes to a section: through the scroll viewer around the text, which is what scrolls it in
+            // AvaloniaEdit 12 (the editor's own ScrollTo methods do nothing there).
+            AvaloniaEdit.Rendering.TextView text = editor.TextArea.TextView;
+            if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(text) is not { } scroller)
             {
                 return;
             }
 
-            int line = Math.Clamp(entry.Line + 1, 1, editor.Document.LineCount);
-            top = Math.Max(0, text.GetVisualPosition(new AvaloniaEdit.TextViewPosition(line, 1), AvaloniaEdit.Rendering.VisualYPosition.LineTop).Y - 8);
+            double top = 0;
+            if (section != null)
+            {
+                List<TodoOutlineEntry> outline = open.ViewModel.Document is { } doc ? TodoOutline.Build(doc) : [];
+                int at = MobileTaskList.SectionIndex(outline, section);
+                if (at < 0)
+                {
+                    return;
+                }
+
+                int line = Math.Clamp(outline[at].Line + 1, 1, editor.Document.LineCount);
+                top = Math.Max(0, text.GetVisualPosition(new AvaloniaEdit.TextViewPosition(line, 1), AvaloniaEdit.Rendering.VisualYPosition.LineTop).Y - 8);
+            }
+
+            scroller.Offset = new Vector(scroller.Offset.X, top);
         }
 
-        scroller.Offset = new Vector(scroller.Offset.X, top);
+        if (searching)
+        {
+            Dispatcher.UIThread.Post(Go, DispatcherPriority.Background);
+        }
+        else
+        {
+            Go();
+        }
     }
 
     // The shared view's own bars: all of them around "Edit as plain text"; around List 2.0 only its "Add a task" box, as

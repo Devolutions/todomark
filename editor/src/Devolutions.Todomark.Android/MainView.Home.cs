@@ -268,20 +268,22 @@ public sealed partial class MainView
         {
             if (s.Loose > 0 || s.Outline.Count == 0)
             {
-                content.Children.Add(this.SectionRow(s, AppStrings.Section_Tasks, null, s.Loose, false));
+                // The tasks above the first heading: no section for the capture line, a group of their own in the list.
+                content.Children.Add(this.SectionRow(s, AppStrings.Section_Tasks, null, MobileTaskList.LooseSection, s.Loose, false));
             }
 
-            foreach (TodoOutlineEntry entry in s.Outline)
+            for (int i = 0; i < s.Outline.Count; i++)
             {
+                TodoOutlineEntry entry = s.Outline[i];
                 bool done = s.IsDone(entry);
-                content.Children.Add(this.SectionRow(s, entry.Name, entry.Name, done ? entry.Closed : entry.Open, done));
+                content.Children.Add(this.SectionRow(s, entry.Name, entry.Name, MobileTaskList.SectionKey(s.Outline, i), done ? entry.Closed : entry.Open, done));
             }
         }
 
         return Card(content, current);
     }
 
-    private Control SectionRow(HomeSheet s, string label, string? section, int count, bool done)
+    private Control SectionRow(HomeSheet s, string label, string? section, string shown, int count, bool done)
     {
         Grid row = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), MinHeight = 44 };
         TextBlock name = MobileUi.Text(label, 15, done ? "text-200" : "text-400");
@@ -293,7 +295,7 @@ public sealed partial class MainView
         right.Margin = new Thickness(8, 0, 0, 0);
         Grid.SetColumn(right, 1);
         row.Children.Add(right);
-        Button button = Ghost(row, () => this.OpenSheet(s.Name, section));
+        Button button = Ghost(row, () => this.OpenSheet(s.Name, section, shown));
         button.Padding = new Thickness(48, 0, 14, 0);
         Avalonia.Automation.AutomationProperties.SetName(button, done
             ? label + ", " + string.Format(CultureInfo.CurrentCulture, AppStrings.Home_DoneCount, count)
@@ -410,7 +412,9 @@ public sealed partial class MainView
     // Opened from Home, Today or a search: List shows it, with only the section tapped when one was (its "All" chip
     // shows the rest), whole otherwise. Its section becomes where the capture line adds; a sheet opened by its name
     // takes the capture line along, to its inbox.
-    private void OpenSheet(string name, string? section)
+    // "section" is where the capture line then adds, by name; "shown" is what the list shows alone, as the list names
+    // it (MobileTaskList.SectionKey, or its LooseSection), when that is not simply the section.
+    private void OpenSheet(string name, string? section, string? shown = null)
     {
         if (name != this.CurrentLocal())
         {
@@ -429,7 +433,7 @@ public sealed partial class MainView
         }
 
         this.SetScreen(Screen.List);
-        this.list.SetSection(section);
+        this.list.SetSection(shown ?? section);
     }
 
     private void SetSize(string name, string size)
