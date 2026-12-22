@@ -22,9 +22,10 @@ using Devolutions.Todomark.Sync.GitHub;
 // this computer's folder and private sheets. The last step connects with a first sync; nothing is kept if it fails.
 internal sealed class SyncSetupDialog : Window
 {
-    // GitHub's forms, filled in from the link: a private repository named todomark-library, and a fine-grained token
+    // GitHub's forms, filled in from the link: a private repository named todomark-library in the
+    // user's own account (@me, not an organization last used), and a fine-grained token
     // with Contents read and write for a year. No link parameter preselects the repository: the step says to pick it.
-    private const string RepoPage = "https://github.com/new?name=todomark-library&visibility=private&description=Todomark+sheets";
+    private const string RepoPage = "https://github.com/new?owner=%40me&name=todomark-library&visibility=private&description=Todomark+sheets";
     private const string TokenPage = "https://github.com/settings/personal-access-tokens/new?name=Todomark&description=Todomark+sync&expires_in=366&contents=write";
 
     private readonly DesktopSync sync;

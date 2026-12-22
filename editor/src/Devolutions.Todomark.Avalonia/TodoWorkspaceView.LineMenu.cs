@@ -115,6 +115,12 @@ public partial class TodoWorkspaceView
             menu.Items.Add(move);
         }
 
+        // The whole sheet's closed tasks (or the selection's) in one click from any line; a heading has its section's below.
+        if (!isHeading && this.MoveClosedItem(doc, many ? selected : null, selection: many) is { } toDone)
+        {
+            menu.Items.Add(toDone);
+        }
+
         if (many && this.LabelMovesMenu(doc, selected, wholeSheet: false, string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Menu_ConvertSelected, selected.Count)) is { } turn)
         {
             menu.Items.Add(turn);
@@ -129,7 +135,7 @@ public partial class TodoWorkspaceView
             }
         }
 
-        List<Control> sectionItems = this.SectionItems(doc, index, isHeading, many ? selected : null);
+        List<Control> sectionItems = this.SectionItems(doc, index, isHeading, many);
         bool inSection = TodoOutline.Build(doc).Any(e => e.Line <= index);
         if (isHeading || !inSection)
         {
@@ -178,7 +184,7 @@ public partial class TodoWorkspaceView
     private static bool SectionHeadingAt(TodoDocument doc, int index) => TodoOutline.Build(doc).Any(e => e.Line == index);
 
     // Sort, sweep the closed tasks, move the section out, fold it, link to it.
-    private List<Control> SectionItems(TodoDocument doc, int index, bool onHeading, List<int>? selected)
+    private List<Control> SectionItems(TodoDocument doc, int index, bool onHeading, bool many)
     {
         List<Control> items = [];
         List<TodoOutlineEntry> outline = TodoOutline.Build(doc);
@@ -221,17 +227,17 @@ public partial class TodoWorkspaceView
             items.Add(sort);
         }
 
-        // The section's own closed tasks (or the selection); above the first heading, the whole sheet.
-        IReadOnlyCollection<int>? scope = selected;
-        if (scope == null && entry != null)
+        // The section's own closed tasks, when they are not simply all of the sheet's: those have their row in the menu
+        // itself, as a selection's do.
+        if (entry != null && !many)
         {
             int last = outline.FirstOrDefault(e => e.Line > entry.Line)?.Line ?? doc.LineInfo.Count;
-            scope = [.. Enumerable.Range(entry.Line, last - entry.Line).Where(i => doc.LineInfo[i].Kind == TodoLineKind.Task)];
-        }
-
-        if (this.MoveClosedItem(doc, scope) is { } toDone)
-        {
-            items.Add(toDone);
+            List<int> own = [.. Enumerable.Range(entry.Line, last - entry.Line).Where(i => doc.LineInfo[i].Kind == TodoLineKind.Task)];
+            bool all = TodoActions.ClosedOutsideDone(doc, own).Count == TodoActions.ClosedOutsideDone(doc).Count;
+            if ((onHeading || !all) && this.MoveClosedItem(doc, own, selection: false) is { } toDone)
+            {
+                items.Add(toDone);
+            }
         }
 
         if (this.MoveSectionOutItem(doc, index) is { } moveOut)
