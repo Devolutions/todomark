@@ -122,7 +122,7 @@ function Approve-Run([long] $id, [string] $expectedTitle, [string] $expectedSha)
         }
         Invoke-Gh api -X POST "repos/$Repo/actions/runs/$id/pending_deployments" `
             -F "environment_ids[]=$($gate.environment.id)" -f state=approved `
-            -f 'comment=Approved by the person who started this run, from the todomark-release skill.' | Out-Null
+            -f 'comment=Approved by the person who started this run, from the todomark-mobile-release skill.' | Out-Null
         "APPROVED      $($run.display_title)  ($environment)"
         "              $($run.html_url)"
     }

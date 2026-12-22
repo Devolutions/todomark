@@ -1,9 +1,13 @@
 ---
-name: todomark-release
-description: Start, number and approve the Todomark mobile release builds on GitHub (the "Release iOS" and "Release Android" workflows of this repository) - for iOS, Android or both. Works out the next build number and Android version code from the earlier runs, or takes the version the user gives, uploads to TestFlight and the Google Play internal track, and approves the environment gate of the run it started. Use this whenever the user wants to build, release, ship, publish or upload Todomark for iPhone or Android, "start release for mobile", "start release for ios", "trigger the android workflow", "do a new mobile build", "bump the build and release", or approve a Todomark release run - even when they do not name the workflow. Not for the desktop "Release" workflow.
+name: todomark-mobile-release
+description: Mobile only - start, number and approve the Todomark iOS and Android release builds on GitHub (the "Release iOS" and "Release Android" workflows of this repository). Works out the next build number and Android version code from the earlier runs, or takes the version the user gives, uploads to TestFlight and the Google Play internal track, and approves the environment gate of the run it started. Use this when the request is about the mobile apps - it says mobile, iOS, iPhone, iPad, Android, TestFlight, App Store, Google Play or Play Store - and the user wants to build, release, ship, publish or upload them, for example "start release for mobile", "start release for ios", "trigger the android workflow", "new TestFlight build", or wants a mobile release run approved. Do not use it for the desktop apps (Windows, macOS, Linux), the "Release" workflow, GitHub Releases, tags or release notes, nor for a release request that names no mobile app - those belong to the desktop release, which has its own process.
 ---
 
 # Todomark mobile release
+
+This skill is for the iOS and Android apps only. The desktop apps (Windows, macOS, Linux) are released by the
+separate **Release** workflow (`release.yml`), with its tag, GitHub Release and release notes; this skill never
+starts, approves or changes any of that, and the script cannot reach it: it knows only the two workflows below.
 
 Todomark's iOS and Android apps are built and uploaded by two GitHub workflows that are started by hand, each behind
 an environment gate that a reviewer has to approve:
@@ -20,7 +24,7 @@ started. Use it rather than calling `gh workflow run` yourself, so the numbers a
 It needs `pwsh` (PowerShell 7) and a `gh` that is signed in as the person releasing. From the repository's root:
 
 ```bash
-pwsh -NoProfile -File .claude/skills/todomark-release/scripts/release.ps1 -Platform both
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both
 ```
 
 ## What to take from the request
@@ -29,7 +33,9 @@ pwsh -NoProfile -File .claude/skills/todomark-release/scripts/release.ps1 -Platf
   - "mobile" ("start release for mobile", "release the mobile apps"), or both apps named, means `-Platform both`.
   - "ios", "iphone", "testflight" or "app store" alone means `-Platform ios`, and only iOS.
   - "android", "google play" or "play store" alone means `-Platform android`, and only Android.
-  - No app and no "mobile" ("start a release"): ask, because a second store upload nobody wanted cannot be undone.
+  - No app and no "mobile" ("start a release", "release Todomark", "release 2027.2.0"): this skill does not apply.
+    Such a request is most likely about the desktop apps, which are released another way. Start nothing here; if
+    the user may have meant the mobile apps, ask.
 - **Version**: nothing means "the last version, next build". A version from the user goes in `-Version`, as
   `2027.1.1` (the build number is worked out) or `2027.1.1.4` (build 4). `-Build 4` does the same as a fourth part.
 - **Upload or not**: every run uploads, on iOS (TestFlight) and Android (Google Play internal track) alike. For this
@@ -62,15 +68,15 @@ Examples, each a plan first and then the start with the plan's numbers:
 
 ```bash
 # "start release for mobile" (both apps, each uploads to its store)
-pwsh -NoProfile -File .claude/skills/todomark-release/scripts/release.ps1 -Platform both
-pwsh -NoProfile -File .claude/skills/todomark-release/scripts/release.ps1 -Platform both -Version 2027.1.0.4 -VersionCode 270100004 -Go -Approve
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both -Version 2027.1.0.4 -VersionCode 270100004 -Go -Approve
 
 # "start release for ios" (iOS only, uploads to TestFlight)
-pwsh -NoProfile -File .claude/skills/todomark-release/scripts/release.ps1 -Platform ios
-pwsh -NoProfile -File .claude/skills/todomark-release/scripts/release.ps1 -Platform ios -Version 2027.1.0.4 -Go -Approve
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform ios
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform ios -Version 2027.1.0.4 -Go -Approve
 
 # "build both for 2027.2.0, no upload"
-pwsh -NoProfile -File .claude/skills/todomark-release/scripts/release.ps1 -Platform both -Version 2027.2.0 -NoUpload
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both -Version 2027.2.0 -NoUpload
 ```
 
 ## How the numbers work
