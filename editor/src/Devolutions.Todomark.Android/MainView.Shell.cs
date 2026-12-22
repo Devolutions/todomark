@@ -533,7 +533,7 @@ public sealed partial class MainView
 
         // Elsewhere a tap on anything but a text box gives the focus to the page, which puts the keyboard away. Not
         // while List 2.0's text is typed in: its keys over the keyboard are tapped then, and only the round check ends
-        // it. Its search and its "Add a task" box keep the usual way.
+        // it. Its search keeps the usual way.
         bool typing = this.screen == Screen.Notes && this.keyboardOpen && this.sheet?.View.TextEditor is { } text && text.TextArea.IsKeyboardFocusWithin;
         this.Focusable = !typing;
 
@@ -659,6 +659,25 @@ public sealed partial class MainView
             open.ViewModel.CurrentView = TodoWorkspaceViewModel.ListKey;
         }
 
+        // A heading folded over the section (a tap on its # marks) hides it: those folds are opened first, as the
+        // desktop does before it goes to a line, and the text is scrolled once it is laid out again.
+        bool unfolded = false;
+        if (section != null)
+        {
+            List<TodoOutlineEntry> now = open.ViewModel.Document is { } current ? TodoOutline.Build(current) : [];
+            int target = MobileTaskList.SectionIndex(now, section);
+            AvaloniaEdit.Folding.FoldingManager? folds = editor.TextArea.TextView.ElementGenerators.OfType<AvaloniaEdit.Folding.FoldingElementGenerator>().FirstOrDefault()?.FoldingManager;
+            if (target >= 0 && folds != null)
+            {
+                int offset = editor.Document.GetLineByNumber(Math.Clamp(now[target].Line + 1, 1, editor.Document.LineCount)).Offset;
+                foreach (AvaloniaEdit.Folding.FoldingSection fold in folds.AllFoldings.Where(f => offset > f.StartOffset && offset <= f.EndOffset).ToList())
+                {
+                    folds.RemoveFolding(fold);
+                    unfolded = true;
+                }
+            }
+        }
+
         void Go()
         {
             // As the desktop goes to a section: through the scroll viewer around the text, which is what scrolls it in
@@ -686,34 +705,13 @@ public sealed partial class MainView
             scroller.Offset = new Vector(scroller.Offset.X, top);
         }
 
-        if (searching)
+        if (searching || unfolded)
         {
             Dispatcher.UIThread.Post(Go, DispatcherPriority.Background);
         }
         else
         {
             Go();
-        }
-    }
-
-    // The shared view's own bars: all of them around "Edit as plain text"; around List 2.0 only its "Add a task" box, as
-    // the desktop has at its top; none around the board and the calendar. Its parts are found by name, so the view the
-    // desktop also uses stays as it is.
-    private static void SetEditorChrome(TodoWorkspaceView view, Screen next)
-    {
-        bool notes = next == Screen.Notes;
-        view.ShowsChrome = notes || next == Screen.Text;
-        foreach (string name in new[] { "HeaderTitle", "HeaderTools", "HeaderDescription" })
-        {
-            if (view.FindControl<Control>(name) is { } part)
-            {
-                part.IsVisible = !notes;
-            }
-        }
-
-        if (notes && view.FindControl<Control>("StatusBarRoot") is { } status)
-        {
-            status.IsVisible = false;
         }
     }
 
@@ -729,7 +727,9 @@ public sealed partial class MainView
         if (this.sheet is { } open)
         {
             // Board and calendar alone; the plain text keeps the editor's own bars.
-            SetEditorChrome(open.View, next);
+            // The shared view's own bars only around "Edit as plain text". List 2.0 has none of them: the text alone
+            // under the pills, and for now without the editor's "Add a task" box, which the desktop has at its top.
+            open.View.ShowsChrome = next == Screen.Text;
             if (next == Screen.Notes)
             {
                 this.RefreshNotesChips();
