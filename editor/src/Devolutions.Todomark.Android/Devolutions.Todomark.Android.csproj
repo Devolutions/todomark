@@ -27,6 +27,12 @@
         <!-- The app's languages. Without this, every package's translations (dozens of languages) would ship too. -->
         <SatelliteResourceLanguages>en;fr;de</SatelliteResourceLanguages>
         <AndroidEnableMultiDex>false</AndroidEnableMultiDex>
+        <!-- The Android SDK reads what each RuntimeIdentifier's build made from obj/<configuration>/<rid>/, where the
+             artifacts layout would put it in obj/<configuration>_<rid>/. Left there, R8 never gets the keep rules for
+             the Java members only .NET calls and removes them: the app stops at launch. -->
+        <ArtifactsPivots Condition="'$(RuntimeIdentifier)' != ''">$(Configuration.ToLowerInvariant())/$(RuntimeIdentifier)</ArtifactsPivots>
+        <!-- XA4304: R8 was given a keep-rules file that does not exist. Such a build must not ship. -->
+        <WarningsAsErrors>$(WarningsAsErrors);XA4304</WarningsAsErrors>
     </PropertyGroup>
 
     <!-- Android's versionCode is a counter, as for RDM Android: the Release Android workflow passes the next one
@@ -50,6 +56,10 @@
         <AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
         <DebugSymbols>false</DebugSymbols>
     </PropertyGroup>
+
+    <ItemGroup>
+        <ProguardConfiguration Include="r8.config" />
+    </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Android" />
