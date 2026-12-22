@@ -1064,9 +1064,13 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         set => this.SetProperty(ref this.status, value);
     }
 
+    // Lines put in with another ending take the sheet's, however many they are.
+    internal string WithOwnEnding(string text) => TodoLineEndings.Normalize(text, this.document.Text.Contains('\n') ? this.document.Eol : null);
+
     // Called by the editor on every change, and by the host when the file changes on disk.
     public void SetText(string text)
     {
+        text = this.WithOwnEnding(text);
         if (text == this.document.Text && this.NavItems.Count > 0)
         {
             return;

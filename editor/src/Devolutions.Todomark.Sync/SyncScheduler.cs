@@ -57,6 +57,18 @@ public sealed class SyncScheduler : IDisposable
 
     public SyncActivity Activity => activity;
 
+    // The run under way, or the last one.
+    internal Task Running
+    {
+        get
+        {
+            lock (sync_lock)
+            {
+                return running;
+            }
+        }
+    }
+
     // The app opened: pull before the user starts.
     public void Start() => Now();
 

@@ -21,8 +21,10 @@
   const MARKER_RE = /(^|\s)([a-z][a-z0-9+.-]*:\/\/\S+|@@[\w.-]+|@[\w.-]+(?:=(?:"[^"]*"|\S+))?|#[A-Za-z][\w.-]*|!{1,3}(?=\s|$)|->\s?\d{4}(?:[-/]W\d{2}|[-/]\d{2}(?:[-/]\d{2})?)?|<-\s?\d{4}[-/]\d{2}[-/]\d{2}|<<\s?\^[A-Za-z0-9]{2,8}(?=\s|$)|~\d+(?:\.\d+)?[mhd](?=\s|$)|\^[A-Za-z0-9]{2,8}(?=\s|$))/gi;
 
   function splitDocument(text) {
-    const eol = text.indexOf('\r\n') >= 0 ? '\r\n' : '\n';
-    return { lines: text.split(/\r?\n/), eol };
+    // One ending for the whole file: the one most of its lines use.
+    const crlf = (text.match(/\r\n/g) || []).length;
+    const eol = crlf > (text.match(/\n/g) || []).length - crlf ? '\r\n' : '\n';
+    return { lines: text.split(/\r\n|\n|\r/), eol };
   }
 
   function joinDocument(lines, eol) {

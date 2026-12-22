@@ -22,7 +22,7 @@ public static class TextMerge
         var (localText, bom) = Decode(local);
         var (remoteText, _) = Decode(remote);
         var (baseText, _) = Decode(baseContent ?? []);
-        var newline = localText.Contains("\r\n", StringComparison.Ordinal) || (!localText.Contains('\n') && remoteText.Contains("\r\n", StringComparison.Ordinal)) ? "\r\n" : "\n";
+        var newline = TodoLineEndings.Of(localText.Contains('\n') ? localText : remoteText);
 
         var result = Merge(Split(baseText), Split(localText), Split(remoteText), localDevice, out var conflicts);
         var text = string.Join(newline, result);
@@ -299,7 +299,7 @@ public static class TextMerge
         return map;
     }
 
-    private static string[] Split(string text) => text.Length == 0 ? [] : text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+    private static string[] Split(string text) => text.Length == 0 ? [] : [.. TodoLineEndings.Lines(text)];
 
     private static (string Text, bool Bom) Decode(byte[] content)
     {

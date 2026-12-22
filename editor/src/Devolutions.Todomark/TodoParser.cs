@@ -93,11 +93,7 @@ public static partial class TodoParser
     [GeneratedRegex(@"\s{2,}")]
     public static partial Regex MultiSpaceRegex();
 
-    public static (List<string> Lines, string Eol) Split(string text)
-    {
-        string eol = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-        return (text.Split('\n').Select(static l => l.EndsWith('\r') ? l[..^1] : l).ToList(), eol);
-    }
+    public static (List<string> Lines, string Eol) Split(string text) => (TodoLineEndings.Lines(text), TodoLineEndings.Of(text));
 
     public static (int Width, int Length) IndentOf(string line)
     {

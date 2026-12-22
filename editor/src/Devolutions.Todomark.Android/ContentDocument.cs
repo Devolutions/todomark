@@ -99,7 +99,7 @@ public sealed class ContentDocument : ISheetDocument
         stream.CopyTo(copy);
         byte[] bytes = copy.ToArray();
         (this.encoding, int skip) = TodoFileStore.Detect(bytes);
-        return this.encoding.GetString(bytes, skip, bytes.Length - skip);
+        return TodoLineEndings.Normalize(this.encoding.GetString(bytes, skip, bytes.Length - skip));
     }
 
     // UTF-8 (with or without a BOM), UTF-16 or code page 1252, kept as found, like a sheet saved on a computer.

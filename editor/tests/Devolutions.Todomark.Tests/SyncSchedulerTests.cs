@@ -84,6 +84,7 @@ public sealed class SyncSchedulerTests
         var time = new ManualTime();
         var runs = new Counter();
         var scheduler = new SyncScheduler(_ => { runs.Count++; return Task.CompletedTask; }, time, SyncRhythm.Desktop);
+        time.Settle = () => scheduler.Running;
         scheduler.SetActivity(SyncActivity.Active);
         return (time, runs, scheduler);
     }
@@ -98,6 +99,9 @@ public sealed class SyncSchedulerTests
     {
         private readonly List<Timer> timers = [];
         private DateTimeOffset now = new(2027, 1, 4, 9, 0, 0, TimeSpan.Zero);
+
+        // The run a timer or a call started: waited for rather than given a moment, which a busy computer overruns.
+        public Func<Task> Settle { get; set; } = () => Task.CompletedTask;
 
         public override DateTimeOffset GetUtcNow() => now;
 
@@ -114,6 +118,7 @@ public sealed class SyncSchedulerTests
 
         public async Task AdvanceAsync(TimeSpan by)
         {
+            await Settle();
             var end = now + by;
             while (true)
             {
@@ -138,12 +143,10 @@ public sealed class SyncSchedulerTests
                 }
 
                 next.Fire();
-                // Let the run the timer started finish before looking again.
-                await Task.Delay(50);
+                await Settle();
             }
 
             now = end;
-            await Task.Delay(50);
         }
 
         private void Remove(Timer timer)

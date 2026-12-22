@@ -2136,7 +2136,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        SaveTextTo(path, result.Text);
+        SaveTextTo(path, TodoLineEndings.Convert(result.Text, TodoLineEndings.Default));
         this.OpenSheet(path);
         int kept = result.Notes.Count(static n => n.Fidelity is Devolutions.Todomark.Import.TodoImportFidelity.Approximated or Devolutions.Todomark.Import.TodoImportFidelity.KeptAsText);
         int lost = result.Notes.Count(static n => n.Fidelity == Devolutions.Todomark.Import.TodoImportFidelity.Lost);

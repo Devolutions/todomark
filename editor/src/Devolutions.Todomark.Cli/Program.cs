@@ -9,6 +9,7 @@ public static class Program
 {
     public static int Main(string[] args)
     {
+        TodoLineEndings.Default = Environment.NewLine;
         return TodoCli.Run(args, Console.Out, Console.Error, DateTime.Now, Open);
     }
 

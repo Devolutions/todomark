@@ -111,7 +111,7 @@ Everything a person can write, on one page. Each row links to its rule.
 
 ### File
 
-- UTF-8. A byte order mark is accepted and kept as found. `\n` or `\r\n` line endings; a writer keeps the line ending it found, and keeps the final newline as found.
+- UTF-8. A byte order mark is accepted and kept as found. `\n` or `\r\n` line endings; a writer keeps the line ending it found, and keeps the final newline as found. A file that mixes them is read all the same; a writer that changes it gives every line the ending most of them have, `\n` when equal. A new file takes the system's own.
 - Suggested extension `.todomark`. `.todo`, `.txt` and `.md` files that hold Todomark lines are valid. A Markdown task list (`- [ ] text`) is not Todomark lines: see [Compatibility](#compatibility).
 - A line is one of: header, heading, title, task, child (subtask, note, property, description), blank, or text.
 - Keywords in the file are English in every language: status kinds, day names, units, colour names. An editor may accept localized input and writes the English form.

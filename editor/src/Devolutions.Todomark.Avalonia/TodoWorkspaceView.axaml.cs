@@ -525,6 +525,7 @@ public partial class TodoWorkspaceView : UserControl
     // Replaces the whole document, e.g. when a file is opened or changed on disk. Clears undo.
     public void LoadText(string text)
     {
+        text = TodoLineEndings.Normalize(text);
         int caret = this.Editor.CaretOffset;
         this.ClearFolds();
         this.applying = true;
@@ -1094,8 +1095,10 @@ public partial class TodoWorkspaceView : UserControl
             return false;
         }
 
+        // Text put in with another line ending (some keyboards paste that way) reads the same: the edit that follows, or the
+        // save, gives it the sheet's.
         string text = this.Editor.Text;
-        if (this.viewModel.Document.Text == text)
+        if (this.viewModel.Document.Text == this.viewModel.WithOwnEnding(text))
         {
             return true;
         }
@@ -1135,6 +1138,7 @@ public partial class TodoWorkspaceView : UserControl
 
     private void ApplyText(string text)
     {
+        text = this.viewModel?.WithOwnEnding(text) ?? TodoLineEndings.Normalize(text);
         TextDocument document = this.Editor.Document;
         string current = document.Text;
         if (current == text)

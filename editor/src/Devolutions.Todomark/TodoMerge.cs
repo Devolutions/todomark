@@ -24,7 +24,7 @@ public static class TodoMerge
             return theirs;
         }
 
-        string eol = ours.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        string eol = TodoLineEndings.Of(ours.Contains('\n') ? ours : theirs);
         string[] b = Split(baseText);
         string[] o = Split(ours);
         string[] t = Split(theirs);
@@ -92,7 +92,7 @@ public static class TodoMerge
         return x.Start <= y.End && y.Start <= x.End;
     }
 
-    private static string[] Split(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+    private static string[] Split(string text) => [.. TodoLineEndings.Lines(text)];
 
     // Hunks turning a into c, in order, from a longest common subsequence of the lines.
     private static List<Hunk> Diff(string[] a, string[] c)

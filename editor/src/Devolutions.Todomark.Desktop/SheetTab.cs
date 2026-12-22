@@ -49,13 +49,13 @@ public sealed class SheetTab : ObservableObject, IDisposable
         }
         else if (newText != null)
         {
-            this.View.LoadText(newText);
-            this.template = newText;
+            this.View.LoadText(TodoLineEndings.Convert(newText, TodoLineEndings.Default));
+            this.template = this.ViewModel.Text;
             this.ViewModel.Status = WindowStrings.Sheet_New_Status;
         }
         else if (path == null)
         {
-            this.View.LoadText(TodoSample.Create(DateTime.Now));
+            this.View.LoadText(TodoLineEndings.Convert(TodoSample.Create(DateTime.Now), TodoLineEndings.Default));
             this.template = this.ViewModel.Text;
             this.ViewModel.Status = WindowStrings.Sheet_Sample_Status;
         }
