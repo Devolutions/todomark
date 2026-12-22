@@ -361,7 +361,7 @@
                                                         Click="OnBoxClick" PointerReleased="OnBoxPointerReleased" />
                                                 <!-- While editing, the text stays in place but unseen: it keeps the row's height, so nothing below jumps.
                                                      Same padding and border width as the edit box, so the words don't move when it opens. -->
-                                                <Button Grid.Column="1" Classes="link" AutomationProperties.Name="{x:Static res:WorkspaceStrings.Row_Edit_Name}"
+                                                <Button Grid.Column="1" Classes="link" AutomationProperties.Name="{Binding ClickName}"
                                                         Click="OnRowEdit" Padding="10,7" BorderThickness="1" BorderBrush="Transparent" MinHeight="38"
                                                         VerticalContentAlignment="Center"
                                                         Classes.editing="{Binding IsEditing}" IsHitTestVisible="{Binding !IsEditing}" Focusable="{Binding !IsEditing}">

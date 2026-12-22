@@ -218,18 +218,18 @@ public partial class TodoWorkspaceView
         };
     }
 
-    // "Move the N completed tasks to Done": the closed tasks of the selection, or of the whole sheet, into the section that
+    // "Move the N completed tasks to Done": the closed tasks of the selection, of a section, or of the whole sheet, into the section that
     // "set done-section" names (Done by default), created when the sheet has none. Absent when none would move.
-    private MenuItem? MoveClosedItem(TodoDocument doc, IReadOnlyCollection<int>? selected)
+    private MenuItem? MoveClosedItem(TodoDocument doc, IReadOnlyCollection<int>? only, bool selection)
     {
-        int count = TodoActions.ClosedOutsideDone(doc, selected).Count;
+        int count = TodoActions.ClosedOutsideDone(doc, only).Count;
         if (count == 0)
         {
             return null;
         }
 
         string doneName = TodoActions.DoneSectionName(doc);
-        string completed = selected == null
+        string completed = !selection
             ? Plural.Pick(count, ViewStrings.Tasks_Completed_One, ViewStrings.Tasks_Completed_Other)
             : Plural.Pick(count, ViewStrings.Tasks_SelectedCompleted_One, ViewStrings.Tasks_SelectedCompleted_Other);
         MenuItem item = new() { Header = Fmt(ViewStrings.Closed_Move, completed, doneName) };
@@ -241,7 +241,7 @@ public partial class TodoWorkspaceView
                 return;
             }
 
-            (List<string> lines, int moved) = TodoActions.MoveClosedToDone(current, this.viewModel.Now, selected);
+            (List<string> lines, int moved) = TodoActions.MoveClosedToDone(current, this.viewModel.Now, only);
             int caret = Math.Min(this.Editor.TextArea.Caret.Line - 1, lines.Count - 1);
             this.ApplyLines(lines, caret, 0);
             this.viewModel.Status = TodoWorkspaceViewModel.Undoable(Fmt(ViewStrings.Status_Moved_Tasks_To, Plural.Pick(moved, ViewStrings.Tasks_Completed_One, ViewStrings.Tasks_Completed_Other), doneName));

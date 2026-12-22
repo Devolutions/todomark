@@ -17,7 +17,7 @@ public sealed partial class MainView
 {
     // GitHub's forms, filled in from the link, as in the desktop app's setup: a private repository named
     // todomark-library, and a fine-grained key with Contents read and write for a year.
-    private const string RepoPage = "https://github.com/new?name=todomark-library&visibility=private&description=Todomark+sheets";
+    private const string RepoPage = "https://github.com/new?owner=%40me&name=todomark-library&visibility=private&description=Todomark+sheets";
     private const string TokenPage = "https://github.com/settings/personal-access-tokens/new?name=Todomark&description=Todomark+sync&expires_in=366&contents=write";
 
     // Back on screen, or leaving it (App calls this).

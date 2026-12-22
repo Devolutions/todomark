@@ -13,3 +13,6 @@ comment) once the release is out.
 - **The board and the list keep their shape when you switch views**: the board no longer opens as one wide column, and the list comes back to the line you left, even after edits on the board.
 - **Sync on Android and iOS**: connect the phone to the same private GitHub repository as the desktop app from the sheets menu; edits push a few seconds after a save and come in when the app returns to the screen.
 - **Any line ending**: a sheet keeps the Windows or Unix line endings it has, and a new one takes your system's. A sheet that mixes the two can now be edited like any other, and is saved with the ending most of its lines use.
+- **Search takes you to the text**: a click on a search result, or Enter, goes to its line instead of editing it in the results (F2 still does). Opening a result, a link or a calendar task in the list highlights its line and shows it from its first word. Without word wrap, a long line no longer scrolls the whole list sideways.
+- **Move to Done is one click again**: right-click any line to move all the sheet's completed tasks to Done. A section's own are still in its submenu.
+- **GitHub sync starts in your own account**: the button that creates the repository now picks your personal account rather than an organization.

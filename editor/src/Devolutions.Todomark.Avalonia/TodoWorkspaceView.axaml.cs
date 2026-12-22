@@ -76,6 +76,8 @@ public partial class TodoWorkspaceView : UserControl
         // The caret as tall as the text, not the row: AvaloniaEdit's own caret is hidden and this one drawn instead.
         this.Editor.TextArea.Caret.CaretBrush = Brushes.Transparent;
         this.Editor.TextArea.TextView.BackgroundRenderers.Add(new TodoCaretRenderer(this.Editor.TextArea, TimeSpan.FromMilliseconds(530)));
+        this.foundLine = new TodoFoundLineRenderer(this.Editor.TextArea, () => this.FindBrush("accent-brand-100"));
+        this.Editor.TextArea.TextView.BackgroundRenderers.Add(this.foundLine);
         this.InitializeSectionDrag();
         // Tunnel: the list item takes Enter before it bubbles.
         this.SectionList.AddHandler(KeyDownEvent, this.OnSectionKeyDown, RoutingStrategies.Tunnel);
@@ -826,6 +828,13 @@ public partial class TodoWorkspaceView : UserControl
 
         if (sender is Control { DataContext: TodoRowViewModel row } card && this.viewModel != null)
         {
+            // A search result goes to its line, as a find in a text editor does; F2 still edits it in the results.
+            if (row.IsSearchResult)
+            {
+                this.viewModel.OpenInListCommand.Execute(row);
+                return;
+            }
+
             // On the board a click on the card's words edits it, a click on its padding only selects it (so its one-key
             // shortcuts 1…6, D, C, P… work). Enter and F2 from the keyboard edit at once.
             if (this.viewModel.IsBoardView && this.cardPressed && !this.cardPressedOnText)
@@ -1226,12 +1235,24 @@ public partial class TodoWorkspaceView : UserControl
         this.Editor.TextArea.Caret.BringCaretToView();
     }
 
+    private readonly TodoFoundLineRenderer foundLine;
+
     private void OnRevealLine(object? sender, int line)
     {
         Dispatcher.UIThread.Post(() =>
         {
-            this.MoveCaret(line);
-            this.Editor.ScrollToLine(line + 1);
+            // At the start of the words, not the end of the line: without word wrap, a long line would scroll the list
+            // sideways and cut the start of every task. The list may also have been left scrolled that way.
+            TextDocument document = this.Editor.Document;
+            DocumentLine found = document.GetLineByNumber(Math.Clamp(line + 1, 1, document.LineCount));
+            this.MoveCaret(line, Math.Max(0, TodoLabels.TextStart(document.GetText(found))));
+            this.Editor.ScrollToLine(found.LineNumber);
+            if (this.Editor.TextArea.TextView.FindAncestorOfType<ScrollViewer>() is { } scroller)
+            {
+                scroller.Offset = scroller.Offset.WithX(0);
+            }
+
+            this.foundLine.Show(found);
             this.Editor.TextArea.Focus();
         }, DispatcherPriority.Background);
     }
