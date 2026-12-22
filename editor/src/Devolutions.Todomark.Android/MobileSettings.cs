@@ -58,7 +58,8 @@ public sealed class MobileSettings
 
     public string? AddSection { get; set; }
 
-    // The sample sheet as first written (SHA-256), so a first sync can leave it out while it is untouched.
+    // The first start's sheet as written (SHA-256), so a first sync can leave it out while it is untouched: one empty
+    // section, or the sample that earlier versions wrote, hence the name.
     public string? SampleHash { get; set; }
 
     public static string Hash(string text) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));

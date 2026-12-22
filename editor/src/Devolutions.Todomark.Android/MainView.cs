@@ -26,7 +26,7 @@ using Devolutions.Todomark.Views;
 // views below it, in the layout for small screens. One sheet is open at a time.
 public sealed partial class MainView : UserControl
 {
-    // The sheet every start begins with until another is chosen; created from the sample sheet on the first start.
+    // The sheet every start begins with until another is chosen; created with one empty section on the first start.
     public const string DefaultSheet = "tasks.todomark";
 
     private readonly MobileSettings settings = MobileSettings.Load();
@@ -299,9 +299,8 @@ public sealed partial class MainView : UserControl
         if (!File.Exists(path))
         {
             Directory.CreateDirectory(MobileSettings.SheetsFolder);
-            // The sample only before sync is set up: a synced library is the user's, and would take it to every device.
-            // Otherwise one section to add to: the sheet's name is already its title, so the heading is not that again.
-            string first = fileName == DefaultSheet && !this.sync.IsSetUp ? TodoSample.Create(DateTime.Now) : "# " + AppStrings.Sheet_FirstSection + "\n\n";
+            // One section to add to: the sheet's name is already its title, so the heading is not that again.
+            string first = "# " + AppStrings.Sheet_FirstSection + "\n\n";
             TodoFileStore.WriteTextSafely(path, first);
             if (fileName == DefaultSheet)
             {
@@ -491,7 +490,7 @@ public sealed partial class MainView : UserControl
         : [DefaultSheet];
 
     // The sheet to show when none is chosen: the first of the folder, so a synced library that has no "tasks.todomark"
-    // does not get the sample written back into it. Only an empty folder starts from the sample.
+    // does not get one written back into it. Only an empty folder starts with that one.
     private static string FirstSheet() => LocalSheets().FirstOrDefault() ?? DefaultSheet;
 
     private void FillMenu(MenuFlyout menu)

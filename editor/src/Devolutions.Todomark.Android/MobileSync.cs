@@ -187,7 +187,7 @@ public sealed class MobileSync : IDisposable
 
     public void Dispose() => this.Stop();
 
-    // The sample sheet the first start wrote, never touched since: not the user's, so it stays out of their library. It
+    // The sheet the first start wrote (SampleHash), never touched since: not the user's, so it stays out of their library. It
     // goes to the deleted sheets rather than away.
     private void SetSampleAside()
     {
