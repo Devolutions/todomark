@@ -122,6 +122,13 @@ public sealed partial class MainView : UserControl
 
         this.sync = new MobileSync(this.settings);
         this.sync.StatusChanged += this.OnSyncStatus;
+        if (this.settings.NotesOpen)
+        {
+            // List 2.0 opens where it was left, ready to type.
+            this.screen = Screen.Notes;
+            this.notesResume = true;
+        }
+
         this.OpenStartSheet();
         this.sync.Start();
     }
@@ -145,6 +152,7 @@ public sealed partial class MainView : UserControl
         this.popupKeys = KeyDownEvent.AddClassHandler<OverlayPopupHost>((_, e) => this.OnWindowKeyDown(this, e), RoutingStrategies.Tunnel);
 
         this.OpenPending();
+        this.ResumeNotes();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -184,6 +192,16 @@ public sealed partial class MainView : UserControl
         else if (this.searchOpen)
         {
             this.SetSearchOpen(false);
+            e.Handled = true;
+        }
+        else if (this.notesPanel.IsVisible)
+        {
+            this.CloseNotesPanel(type: false);
+            e.Handled = true;
+        }
+        else if (this.NotesTyping)
+        {
+            this.EndNotesTyping();
             e.Handled = true;
         }
         else if (this.list.IsEditing)
@@ -327,6 +345,7 @@ public sealed partial class MainView : UserControl
         {
             this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
             this.sheet.Saved -= this.sync.Edited;
+            this.RememberNotesPlace();
             this.sheet.SaveNow();
             if (this.sheet.Store != null)
             {
@@ -342,14 +361,13 @@ public sealed partial class MainView : UserControl
         next.View.IsCompact = true;
         // The sheet's text has many lines: Return on a phone's keyboard starts a new one. Left as a one-line field, iOS
         // shows Done in its place and puts the keyboard away at each line.
-        if (next.View.TextEditor is { } editor)
-        {
-            Avalonia.Input.TextInput.TextInputOptions.SetMultiline(editor.TextArea, true);
-            Avalonia.Input.TextInput.TextInputOptions.SetReturnKeyType(editor.TextArea, Avalonia.Input.TextInput.TextInputReturnKeyType.Return);
-            // What List 2.0 shows and lets take the focus depends on whether its text is being typed in.
-            editor.TextArea.GotFocus += (_, _) => this.OnNotesTextFocused();
-            editor.TextArea.LostFocus += (_, _) => Dispatcher.UIThread.Post(this.UpdateFloating);
-        }
+        Avalonia.Input.TextInput.TextInputOptions.SetMultiline(next.View.TextEditor.TextArea, true);
+        Avalonia.Input.TextInput.TextInputOptions.SetReturnKeyType(next.View.TextEditor.TextArea, Avalonia.Input.TextInput.TextInputReturnKeyType.Return);
+        // What List 2.0 shows and lets take the focus depends on whether its text is being typed in.
+        next.View.TextEditor.TextArea.GotFocus += (_, _) => this.OnNotesTextFocused();
+        next.View.TextEditor.TextArea.LostFocus += (_, _) => Dispatcher.UIThread.Post(this.UpdateNotes);
+        next.View.NotesSelectionChanged += this.UpdateNotesKeys;
+        next.View.NotesCaret = this.CurrentLocal() is { } local && this.settings.NotesPlaces.TryGetValue(local, out int place) ? place : int.MaxValue;
         next.ViewModel.PropertyChanged += this.OnSheetPropertyChanged;
         next.Saved += this.sync.Edited;
         // Another sheet opened: the capture line follows it, so a line typed while looking at it lands in it. The first
@@ -376,6 +394,19 @@ public sealed partial class MainView : UserControl
         if (e.PropertyName == nameof(TodoWorkspaceViewModel.Text) && this.screen == Screen.Notes)
         {
             this.RefreshNotesChips();
+            if (this.notesPanel.IsVisible)
+            {
+                // Once the panel's own change, if it was one, has filled it again.
+                Dispatcher.UIThread.Post(
+                    () =>
+                    {
+                        if (this.notesPanel.IsVisible)
+                        {
+                            this.NotesPanelIsCurrent();
+                        }
+                    },
+                    DispatcherPriority.Background);
+            }
         }
 
         if (e.PropertyName != nameof(TodoWorkspaceViewModel.SearchText) || this.sheet == null || this.screen == Screen.List)
@@ -568,7 +599,7 @@ public sealed partial class MainView : UserControl
         }
     }
 
-    // A new sheet is named first, with the next free "Sheet n" offered, then opens in List.
+    // A new sheet is named first, with the next free "Sheet n" offered, then opens in the list last used.
     private void NewSheet()
     {
         string suggested = NewSheetName(LocalSheets());
@@ -581,7 +612,7 @@ public sealed partial class MainView : UserControl
             }
 
             this.OpenLocal(name ?? suggested);
-            this.SetScreen(Screen.List);
+            this.SetScreen(this.ListScreen);
             return null;
         });
     }
@@ -689,6 +720,7 @@ public sealed partial class MainView : UserControl
 
             this.sheet.ViewModel.PropertyChanged -= this.OnSheetPropertyChanged;
             this.sheet.Saved -= this.sync.Edited;
+            this.RememberNotesPlace();
             this.sheet.Dispose();
             this.sheet = null;
         }
@@ -783,12 +815,12 @@ public sealed partial class MainView : UserControl
         }
     }
 
-    // What this phone keeps by a sheet's path follows it to its new one.
-    // A deleted sheet's size on Home, so a new sheet given its name starts fresh.
+    // A deleted sheet's size on Home and its caret's place, so a new sheet given its name starts fresh.
     private void Forget(string fileName)
     {
         MobileSettings s = this.settings;
         s.TileSizes.Remove(fileName);
+        s.NotesPlaces.Remove(fileName);
         if (s.AddSheet == fileName)
         {
             s.AddSheet = null;
@@ -798,6 +830,7 @@ public sealed partial class MainView : UserControl
         s.Save();
     }
 
+    // What this phone keeps by a sheet's path follows it to its new one.
     private void Rekey(string from, string to)
     {
         MobileSettings s = this.settings;
@@ -814,6 +847,11 @@ public sealed partial class MainView : UserControl
         if (s.TileSizes.Remove(from, out string? size))
         {
             s.TileSizes[to] = size;
+        }
+
+        if (s.NotesPlaces.Remove(from, out int place))
+        {
+            s.NotesPlaces[to] = place;
         }
 
         s.Save();

@@ -106,7 +106,8 @@ public partial class TodoWorkspaceView
             }
         }
 
-        if (this.viewModel == null || this.completion != null || e.Text is not { Length: 1 } typed || typed is not ("@" or "#" or " " or "["))
+        // Nothing opens by itself over the phone's notes: a list there would also take Return.
+        if (this.IsNotes || this.viewModel == null || this.completion != null || e.Text is not { Length: 1 } typed || typed is not ("@" or "#" or " " or "["))
         {
             return;
         }
@@ -363,7 +364,7 @@ public partial class TodoWorkspaceView
 
     private void UpdateSelectionBar()
     {
-        if (this.viewModel == null || this.completion != null || this.popupsPaused || !this.IsEffectivelyVisible || this.SelectionSpan() is not { } span || this.viewModel.ShowRaw)
+        if (this.viewModel == null || this.IsNotes || this.completion != null || this.popupsPaused || !this.IsEffectivelyVisible || this.SelectionSpan() is not { } span || this.viewModel.ShowRaw)
         {
             this.HideSelectionBar();
             return;
@@ -861,14 +862,18 @@ public partial class TodoWorkspaceView
 
     private void OnAppearanceChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(this.ApplyAppearance);
 
+    private bool notesLook;
+
     private void ApplyAppearance()
     {
-        bool resized = this.Editor.FontSize != TodoAppearance.FontSize;
-        this.Editor.FontSize = TodoAppearance.FontSize;
-        this.Editor.FontFamily = new global::Avalonia.Media.FontFamily(TodoAppearance.Font);
-        this.Editor.WordWrap = TodoAppearance.WordWrap;
+        double size = this.IsNotes ? Math.Round(NotesFontSize * TodoAppearance.FontSize / TodoAppearance.DefaultFontSize) : TodoAppearance.FontSize;
+        bool resized = this.Editor.FontSize != size && this.IsNotes == this.notesLook;
+        this.notesLook = this.IsNotes;
+        this.Editor.FontSize = size;
+        this.Editor.FontFamily = this.IsNotes ? global::Avalonia.Media.FontFamily.Default : new global::Avalonia.Media.FontFamily(TodoAppearance.Font);
+        this.Editor.WordWrap = this.IsNotes || TodoAppearance.WordWrap;
         this.UpdateWrapPart();
-        this.Editor.HorizontalScrollBarVisibility = TodoAppearance.WordWrap ? global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+        this.Editor.HorizontalScrollBarVisibility = this.Editor.WordWrap ? global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
 
         // Badges are built once per visual line: drop them so they come back at the new size and colours.
         this.Editor.TextArea.TextView.Redraw();

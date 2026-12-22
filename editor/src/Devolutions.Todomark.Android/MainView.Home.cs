@@ -319,7 +319,7 @@ public sealed partial class MainView
         count.Margin = new Thickness(8, 0, 14, 0);
         Grid.SetColumn(count, 2);
         inner.Children.Add(count);
-        Button open = Ghost(inner, () => this.SetScreen(Screen.List));
+        Button open = Ghost(inner, () => this.SetScreen(this.ListScreen));
         open.Padding = new Thickness(0);
         ToolTip.SetTip(open, AppStrings.Sheet_File_Tip);
         return Card(open, true);
@@ -367,7 +367,7 @@ public sealed partial class MainView
                 body.Children.Add(MobileUi.ListRow(null, TaskRowText.Title(task), null, () =>
                 {
                     this.CloseSheet();
-                    this.OpenSheet(s.Name, null);
+                    this.OpenSheet(s.Name, null, rows: true);
                     this.list.SetFilter("today");
                 }));
             }
@@ -409,12 +409,12 @@ public sealed partial class MainView
         body.Children.Add(MobileUi.ListRow("help", AppStrings.Menu_About, null, this.ShowAbout));
     }
 
-    // Opened from Home, Today or a search: List shows it, with only the section tapped when one was (its "All" chip
-    // shows the rest), whole otherwise. Its section becomes where the capture line adds; a sheet opened by its name
-    // takes the capture line along, to its inbox.
+    // Opened from Home: the list last used shows it. Today and a search always open List, which can show a part of a
+    // sheet: with only the section tapped when one was (its "All" chip shows the rest), whole otherwise. Its section
+    // becomes where the capture line adds; a sheet opened by its name takes the capture line along, to its inbox.
     // "section" is where the capture line then adds, by name; "shown" is what the list shows alone, as the list names
     // it (MobileTaskList.SectionKey, or its LooseSection), when that is not simply the section.
-    private void OpenSheet(string name, string? section, string? shown = null)
+    private void OpenSheet(string name, string? section, string? shown = null, bool rows = false)
     {
         if (name != this.CurrentLocal())
         {
@@ -432,8 +432,16 @@ public sealed partial class MainView
             this.SetTarget(name, null);
         }
 
-        this.SetScreen(Screen.List);
+        this.SetScreen(rows ? Screen.List : this.ListScreen);
         this.list.SetSection(shown ?? section);
+        if (this.NotesShown && (shown ?? section) is { } place)
+        {
+            // Once the text is laid out: it may be another sheet's, just opened. The tasks above the first heading are at
+            // its top.
+            this.notesSection = place == MobileTaskList.LooseSection ? null : place;
+            this.RefreshNotesChips();
+            Dispatcher.UIThread.Post(() => this.NotesGoTo(this.notesSection), DispatcherPriority.Background);
+        }
     }
 
     private void SetSize(string name, string size)
@@ -1002,7 +1010,7 @@ public sealed partial class MainView
     // A result opens its sheet in List with the same words searched there, so the line shows among its own.
     private void OpenSearchResult(string name, string query)
     {
-        this.OpenSheet(name, null);
+        this.OpenSheet(name, null, rows: true);
         this.searchOpen = true;
         this.UpdateSearchButton();
         this.searchBox.Text = query;

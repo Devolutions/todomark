@@ -163,6 +163,21 @@ public sealed class MobileTaskList : UserControl
         this.Refresh();
     }
 
+    // Not on screen (List 2.0 is): drawn again only when it comes back, not at every key typed there.
+    public bool Paused
+    {
+        get;
+        set
+        {
+            bool resumed = field && !value;
+            field = value;
+            if (resumed)
+            {
+                this.Refresh();
+            }
+        }
+    }
+
     public void SetFilter(string? filter)
     {
         this.Filter = filter;
@@ -218,7 +233,7 @@ public sealed class MobileTaskList : UserControl
             return;
         }
 
-        if (!this.refreshPending)
+        if (!this.refreshPending && !this.Paused)
         {
             this.refreshPending = true;
             Dispatcher.UIThread.Post(this.Refresh, DispatcherPriority.Background);
@@ -234,6 +249,11 @@ public sealed class MobileTaskList : UserControl
     public void Refresh()
     {
         this.refreshPending = false;
+        if (this.Paused)
+        {
+            return;
+        }
+
         this.rows.Children.Clear();
         this.chips.Children.Clear();
         this.headers.Clear();
