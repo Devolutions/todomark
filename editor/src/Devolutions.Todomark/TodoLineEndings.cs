@@ -19,16 +19,14 @@ public static class TodoLineEndings
     }
 
     // The same text with one line ending; the text itself when it has one already.
-    public static string Normalize(string text) => Normalize(text, null);
+    public static string Normalize(string text) => Convert(text, Of(text));
 
-    // The same, with the ending a mixed text gets; null for the one most of its lines use.
-    public static string Normalize(string text, string? eol)
+    // The same text with this line ending; the text itself when it has only that one.
+    public static string Convert(string text, string eol)
     {
         (int crlf, int lf, int cr) = Count(text);
-        return cr == 0 && (crlf == 0 || lf == 0) ? text : Convert(text, eol ?? Of(text));
+        return cr == 0 && (eol == "\n" ? crlf : lf) == 0 ? text : string.Join(eol, Lines(text));
     }
-
-    public static string Convert(string text, string eol) => string.Join(eol, Lines(text));
 
     // A "\r" on its own (a file from an old Mac, or damaged) ends a line too, as in the editor.
     public static List<string> Lines(string text)

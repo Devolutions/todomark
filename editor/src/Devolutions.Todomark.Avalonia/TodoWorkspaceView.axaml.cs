@@ -526,6 +526,7 @@ public partial class TodoWorkspaceView : UserControl
     public void LoadText(string text)
     {
         text = TodoLineEndings.Normalize(text);
+        this.viewModel?.TakeEndingOf(text);
         int caret = this.Editor.CaretOffset;
         this.ClearFolds();
         this.applying = true;
@@ -1133,6 +1134,7 @@ public partial class TodoWorkspaceView : UserControl
     // Replaces the text with the smallest change, keeping undo, the caret and the folding: used for merged versions.
     public void ReplaceText(string text)
     {
+        this.viewModel?.TakeEndingOf(text);
         this.ApplyText(text);
     }
 

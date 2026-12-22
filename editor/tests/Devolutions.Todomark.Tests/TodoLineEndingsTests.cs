@@ -93,6 +93,30 @@ public sealed class TodoLineEndingsTests : IDisposable
     }
 
     [Fact]
+    public void APasteOverTheWholeSheetKeepsItsEnding()
+    {
+        TodoWorkspaceViewModel vm = new();
+        vm.SetText("[ ] A\r\n[ ] B");
+        vm.SetText(string.Empty);
+        vm.SetText("[ ] C\n[ ] D");
+
+        Assert.Equal("[ ] C\r\n[ ] D", vm.Text);
+    }
+
+    // The file another program converted, taken in place of the open one, is not converted back.
+    [Fact]
+    public void AVersionFromDiskBringsItsOwnEnding()
+    {
+        TodoWorkspaceViewModel vm = new();
+        vm.SetText("[ ] A\r\n[ ] B\r\n");
+        vm.TakeEndingOf("[ ] A\n[ ] B\n");
+        vm.SetText("[ ] A\n[ ] B\n");
+
+        Assert.Equal("[ ] A\n[ ] B\n", vm.Text);
+        Assert.Equal("[ ] A\n[x] B\n", TodoMerge.Merge("[ ] A\r\n[ ] B\r\n", "[ ] A\r\n[ ] B\r\n", "[ ] A\n[x] B\n"));
+    }
+
+    [Fact]
     public void ASheetOfOneLineMergesWithTheEndingOfTheOtherVersion() =>
         Assert.Equal("new\r\na", TodoMerge.Merge("a\r\nb\r\nc", "a", "new\r\na\r\nb\r\nc"));
 

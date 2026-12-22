@@ -21,6 +21,7 @@ public static class TodoMerge
 
         if (ours == baseText)
         {
+            // No edit here: the other version as it is, its line ending included.
             return theirs;
         }
 
