@@ -241,6 +241,10 @@ public partial class TodoWorkspaceView : UserControl
         {
             this.ApplyCompact();
         }
+        else if (change.Property == IsNotesProperty)
+        {
+            this.ApplyNotes();
+        }
     }
 
     // Hides the settings header so the list starts with tasks; Raw shows the file as saved.
@@ -295,7 +299,7 @@ public partial class TodoWorkspaceView : UserControl
         else if (!raw && this.colorizer == null)
         {
             TodoWorkspaceViewModel vm = this.viewModel;
-            this.colorizer = new TodoColorizer(() => vm.Document, () => vm.Now, this.TokenBrush);
+            this.colorizer = new TodoColorizer(() => vm.Document, () => vm.Now, this.TokenBrush) { PlainTitles = this.IsNotes };
             textView.LineTransformers.Add(this.colorizer);
             if (this.preview != null)
             {
@@ -306,7 +310,9 @@ public partial class TodoWorkspaceView : UserControl
             {
                 IsBroken = link => link.File == null ? TodoLinks.FindLine(vm.Document, link) < 0 : TodoLinks.ResolveFile(link.File, vm.FilePath) == null,
                 ImagePath = this.ImageFile,
-                FilterBy = query => vm.SearchText = query,
+                FilterBy = this.PillFilter(),
+                PlainTitles = this.IsNotes,
+                HangingBoxes = this.IsNotes,
             };
             textView.ElementGenerators.Add(this.preview);
             if (this.headerHider != null)
@@ -1425,7 +1431,8 @@ public partial class TodoWorkspaceView : UserControl
 
         // A blank line stays a plain new line, as after ending a list in a word processor: that is how space is added
         // between tasks and sections. "- " starts a task.
-        if (info.Kind is TodoLineKind.Heading or TodoLineKind.Title)
+        // In the phone's notes, free text may follow a heading: Return there only starts a new line.
+        if (info.Kind is TodoLineKind.Heading or TodoLineKind.Title && !this.IsNotes)
         {
             // A heading typed right under a task gets the blank line before it that sections have everywhere else.
             if (info.Kind is TodoLineKind.Heading && index > 0 && lines[index - 1].Trim().Length > 0)
@@ -1456,7 +1463,7 @@ public partial class TodoWorkspaceView : UserControl
             return true;
         }
 
-        return false;
+        return this.IsNotes && this.OnNotesTextEnter(index, text, lines);
     }
 
     // Where a task line's text starts: after its box and the spaces that follow, none when written "[x]text".
@@ -1691,8 +1698,25 @@ public partial class TodoWorkspaceView : UserControl
         }, atPointer, at);
     }
 
+    // Only a press on a heading's # marks themselves: a press before them (the margin) still starts a text selection.
+    private bool OnHeadingMarks(TodoDocument doc, int index, double x)
+    {
+        string text = doc.Lines[index];
+        int markStart = text.Length - text.TrimStart().Length;
+        int marks = markStart;
+        while (marks < text.Length && text[marks] == '#')
+        {
+            marks++;
+        }
+
+        return doc.LineInfo[index].Kind == TodoLineKind.Heading && marks > markStart
+            && x >= this.ColumnLeft(index, markStart) && x < this.ColumnLeft(index, marks);
+    }
+
     private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        // The last one may have become a scroll, which takes the finger's release with it.
+        this.notesPress = null;
         PointerPointProperties pointer = e.GetCurrentPoint(this.Editor).Properties;
         TextView textView = this.Editor.TextArea.TextView;
         if (this.viewModel == null || !(pointer.IsLeftButtonPressed || pointer.IsRightButtonPressed)
@@ -1729,7 +1753,37 @@ public partial class TodoWorkspaceView : UserControl
         int boxStart = TodoParser.IndentOf(doc.Lines[index]).Length;
         double pointerX = e.GetPosition(this.Editor.TextArea.TextView).X;
         bool onBox = doc.LineInfo[index] is { Kind: TodoLineKind.Task } && column >= boxStart && column <= boxStart + 3
-            && pointerX <= this.ColumnLeft(index, Math.Min(boxStart + 3, doc.Lines[index].Length)) + 2;
+            && pointerX <= this.ColumnLeft(index, Math.Min(boxStart + 3, doc.Lines[index].Length)) + (this.IsNotes ? 6 : 2);
+        if (this.IsNotes && pointer.IsRightButtonPressed)
+        {
+            return;
+        }
+
+        if (this.IsNotes && !onBox)
+        {
+            // Not captured, so a scroll still scrolls.
+            e.Handled = true;
+            int offset = this.Editor.Document.GetOffset(position.Value.Location);
+            bool fold = this.OnHeadingMarks(doc, index, pointerX);
+            bool twice = e.ClickCount == 2 && column >= TodoKeyboardClient.PrefixLength(doc.Lines[index]);
+            this.notesPress = (e.GetPosition(this.Editor), () =>
+            {
+                if (fold)
+                {
+                    this.ToggleFold(index);
+                }
+                else
+                {
+                    this.PlaceNotesCaret(offset);
+                    if (twice)
+                    {
+                        this.SelectNotesWord(offset);
+                    }
+                }
+            });
+            return;
+        }
+
         if (pointer.IsRightButtonPressed && !onBox)
         {
             e.Handled = true;
@@ -1742,18 +1796,7 @@ public partial class TodoWorkspaceView : UserControl
         if (pointer.IsLeftButtonPressed && e.KeyModifiers == KeyModifiers.None && !onBox)
         {
             int offset = this.Editor.Document.GetOffset(position.Value.Location);
-            string text = doc.Lines[index];
-            int markStart = text.Length - text.TrimStart().Length;
-            int marks = markStart;
-            while (marks < text.Length && text[marks] == '#')
-            {
-                marks++;
-            }
-
-            // Only a press on the # marks themselves: a press before them (the margin) still starts a text selection.
-            Point inView = e.GetPosition(this.Editor.TextArea.TextView);
-            bool onMarks = doc.LineInfo[index].Kind == TodoLineKind.Heading && marks > markStart
-                && inView.X >= this.ColumnLeft(index, markStart) && inView.X < this.ColumnLeft(index, marks);
+            bool onMarks = this.OnHeadingMarks(doc, index, pointerX);
             (int From, int To)? selectedLines = this.SelectedWholeLines(offset);
             (int From, int To)? block = selectedLines ?? (onMarks ? (index, index + 1) : null);
             if (block is { } lines)
@@ -1797,7 +1840,7 @@ public partial class TodoWorkspaceView : UserControl
                 return;
             }
 
-            this.BeginBoxPress(e, task, () =>
+            Action tick = () =>
             {
                 this.viewModel.SetText(this.Editor.Text);
                 TodoDocument now = this.viewModel.Document;
@@ -1808,7 +1851,15 @@ public partial class TodoWorkspaceView : UserControl
                 }
 
                 this.RefocusEditor();
-            });
+            };
+            if (this.IsNotes)
+            {
+                // Not captured, so a scroll that starts on a box still scrolls.
+                this.notesPress = (e.GetPosition(this.Editor), tick);
+                return;
+            }
+
+            this.BeginBoxPress(e, task, tick);
         }
     }
 

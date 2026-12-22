@@ -172,7 +172,7 @@ public partial class TodoWorkspaceView
     }
 
     // The colour as the menu names it; the file keeps the English name.
-    internal static string ColorName(string color) => color switch
+    public static string ColorName(string color) => color switch
     {
         "green" => ViewStrings.Color_Green,
         "yellow" => ViewStrings.Color_Yellow,

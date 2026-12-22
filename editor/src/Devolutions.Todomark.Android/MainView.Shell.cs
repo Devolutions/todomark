@@ -56,8 +56,6 @@ public sealed partial class MainView
 
     private Border? accessory;
 
-    private Border? notesKeys;
-
     // List 2.0's sections, as pills under the title: a tap brings that section's heading to the top of the text.
     private readonly StackPanel notesChips = new() { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(16, 2, 16, 8) };
 
@@ -170,7 +168,11 @@ public sealed partial class MainView
                 tab.BorderThickness = new Thickness(0);
             }
             Avalonia.Automation.AutomationProperties.SetName(tab, label);
-            tab.Click += (_, _) => this.SetScreen(s);
+            tab.Click += (_, _) =>
+            {
+                this.UseList(s);
+                this.SetScreen(s);
+            };
             this.tabs[s] = tab;
             items.Children.Add(tab);
         }
@@ -204,96 +206,6 @@ public sealed partial class MainView
         Border nav = new() { Child = items, Height = 80 };
         nav.Res(Border.BackgroundProperty, "fill-200");
         return new Grid { VerticalAlignment = VerticalAlignment.Bottom, Children = { nav } };
-    }
-
-    // Above the keyboard in List 2.0: keys a phone's keyboard lacks or buries, in a floating capsule as Apple's Notes
-    // has over its keyboard. "#" and "-" as typed (a heading, a list), then the caret: one character left or right,
-    // held to keep going, and the end of the line, as the desktop's arrow and End keys move it.
-    private Border BuildNotesKeys()
-    {
-        UniformGrid keys = new() { Columns = 5, Margin = new Thickness(4) };
-        void Key(string glyph, string name, Action<AvaloniaEdit.TextEditor> press, bool repeats)
-        {
-            TextBlock face = new() { Text = glyph, FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            face.Res(TextBlock.ForegroundProperty, "text-400");
-            Button key = new()
-            {
-                Content = face,
-                Focusable = false,
-                Height = 44,
-                Padding = new Thickness(0),
-                CornerRadius = new CornerRadius(22),
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Center,
-                VerticalContentAlignment = VerticalAlignment.Center,
-            };
-            Avalonia.Automation.AutomationProperties.SetName(key, name);
-            ToolTip.SetTip(key, name);
-
-            void Move()
-            {
-                if (this.sheet?.View.TextEditor is { } editor)
-                {
-                    press(editor);
-                    editor.TextArea.Caret.BringCaretToView();
-                }
-            }
-
-            // Held: after a pause the key repeats, as a keyboard's does.
-            DispatcherTimer repeat = new();
-            repeat.Tick += (_, _) =>
-            {
-                repeat.Interval = TimeSpan.FromMilliseconds(70);
-                Move();
-            };
-            void Release()
-            {
-                repeat.Stop();
-                key.Background = Brushes.Transparent;
-            }
-
-            // A key of a keyboard: it acts as the finger comes down, and the text keeps the focus and the keyboard
-            // (while it is typed in, nothing around the keys takes the focus, see UpdateFloating). A button all the
-            // same, for a screen reader, which activates it rather than touching it: the same action, once.
-            key.Click += (_, _) => Move();
-            key.AddHandler(PointerPressedEvent, (_, e) =>
-            {
-                e.Handled = true;
-                if (this.sheet?.View.TextEditor is not { } editor || !editor.TextArea.IsKeyboardFocusWithin)
-                {
-                    return;
-                }
-
-                e.Pointer.Capture(key);
-                key.Res(Button.BackgroundProperty, "fill-300");
-                Move();
-                if (repeats)
-                {
-                    repeat.Interval = TimeSpan.FromMilliseconds(400);
-                    repeat.Start();
-                }
-            }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-            key.PointerReleased += (_, e) =>
-            {
-                Release();
-                e.Pointer.Capture(null);
-                e.Handled = true;
-            };
-            key.PointerCaptureLost += (_, _) => Release();
-            keys.Children.Add(key);
-        }
-
-        Key("#", "#", static editor => editor.TextArea.PerformTextInput("#"), repeats: false);
-        Key("-", "-", static editor => editor.TextArea.PerformTextInput("-"), repeats: false);
-        Key("\u2190", AppStrings.Keys_Left, static editor => AvaloniaEdit.EditingCommands.MoveLeftByCharacter.Execute(null, editor.TextArea), repeats: true);
-        Key("\u2192", AppStrings.Keys_Right, static editor => AvaloniaEdit.EditingCommands.MoveRightByCharacter.Execute(null, editor.TextArea), repeats: true);
-        Key("\u21E5", AppStrings.Keys_LineEnd, static editor => AvaloniaEdit.EditingCommands.MoveToLineEnd.Execute(null, editor.TextArea), repeats: false);
-
-        Border capsule = MobileUi.Floating(keys, 26);
-        capsule.Margin = new Thickness(12, 6, 12, 8);
-        return new Border { Child = capsule, IsVisible = false };
     }
 
     // Above the keyboard while a task is typed: plain words for what the syntax would say.
@@ -459,7 +371,7 @@ public sealed partial class MainView
     {
         this.floatingBar = this.BuildFloatingBar();
         this.accessory = this.BuildAccessory();
-        this.notesKeys = this.BuildNotesKeys();
+        this.BuildNotesBars();
         this.BuildToast();
         this.list.DetailsRequested += task => this.ShowDetails(task);
         // A toast's Undo is for the change it names: once another change or typing follows, it goes away with it.
@@ -499,8 +411,12 @@ public sealed partial class MainView
         page.Children.Add(this.notesChipRow);
         DockPanel.SetDock(this.accessory, Dock.Bottom);
         page.Children.Add(this.accessory);
-        DockPanel.SetDock(this.notesKeys, Dock.Bottom);
-        page.Children.Add(this.notesKeys);
+        foreach (Border notes in new[] { this.notesBar, this.notesPanel })
+        {
+            DockPanel.SetDock(notes, Dock.Bottom);
+            page.Children.Add(notes);
+        }
+
         page.Children.Add(this.sheetHost);
         Panel shell = new() { Children = { page, this.floatingBar, this.toast, this.sheetLayer, this.overlay } };
 
@@ -525,7 +441,8 @@ public sealed partial class MainView
             return;
         }
 
-        this.floatingBar.IsVisible = !this.list.IsEditing && this.screen is Screen.Home or Screen.List or Screen.Notes or Screen.Board or Screen.Search && !this.keyboardOpen;
+        bool panel = this.NotesShown && this.notesPanel.IsVisible;
+        this.floatingBar.IsVisible = !this.list.IsEditing && !panel && this.screen is Screen.Home or Screen.List or Screen.Notes or Screen.Board or Screen.Search && !this.keyboardOpen;
         if (this.doneButton != null)
         {
             this.doneButton.IsVisible = this.screen == Screen.Notes && this.keyboardOpen;
@@ -534,13 +451,9 @@ public sealed partial class MainView
         // Elsewhere a tap on anything but a text box gives the focus to the page, which puts the keyboard away. Not
         // while List 2.0's text is typed in: its keys over the keyboard are tapped then, and only the round check ends
         // it. Its search keeps the usual way.
-        bool typing = this.screen == Screen.Notes && this.keyboardOpen && this.sheet?.View.TextEditor is { } text && text.TextArea.IsKeyboardFocusWithin;
+        bool typing = this.NotesTyping && this.keyboardOpen;
         this.Focusable = !typing;
-
-        if (this.notesKeys != null)
-        {
-            this.notesKeys.IsVisible = typing;
-        }
+        this.notesBar.IsVisible = typing;
 
         if (this.notesChipRow != null)
         {
@@ -574,6 +487,14 @@ public sealed partial class MainView
     private void OnKeyboardState(object? sender, Avalonia.Controls.Platform.InputPaneStateEventArgs e)
     {
         this.keyboardOpen = e.NewState == Avalonia.Controls.Platform.InputPaneState.Open;
+        if (!this.keyboardOpen && this.NotesTyping)
+        {
+            // Put away with the phone's own key or gesture: the page is read again, not typed on.
+            this.notesClosed = DateTime.UtcNow;
+            this.Focusable = true;
+            this.Focus();
+        }
+
         this.UpdateFloating();
     }
 
@@ -581,6 +502,7 @@ public sealed partial class MainView
     private void EndNotesTyping()
     {
         this.notesTypingEnded = DateTime.UtcNow;
+        this.sheet?.View.FinishNotesLine();
         this.Focusable = true;
         this.Focus();
         this.PutKeyboardAway();
@@ -592,10 +514,14 @@ public sealed partial class MainView
     // an empty line: the keyboard started to go and came back): the typing is ended again.
     private void OnNotesTextFocused()
     {
-        this.UpdateFloating();
         if (this.screen == Screen.Notes && DateTime.UtcNow - this.notesTypingEnded < TimeSpan.FromMilliseconds(700))
         {
+            this.UpdateFloating();
             Dispatcher.UIThread.Post(this.EndNotesTyping, DispatcherPriority.Background);
+        }
+        else
+        {
+            this.UpdateNotes();
         }
     }
 
@@ -719,6 +645,7 @@ public sealed partial class MainView
     {
         this.list.CommitEdit();
         this.screen = next;
+        this.list.Paused = this.NotesShown;
         if (this.searchOpen)
         {
             this.SetSearchOpen(false);
@@ -730,6 +657,7 @@ public sealed partial class MainView
             // The shared view's own bars only around "Edit as plain text". List 2.0 has none of them: the text alone
             // under the pills, and for now without the editor's "Add a task" box, which the desktop has at its top.
             open.View.ShowsChrome = next == Screen.Text;
+            open.View.IsNotes = this.NotesShown;
             if (next == Screen.Notes)
             {
                 this.RefreshNotesChips();
@@ -785,7 +713,8 @@ public sealed partial class MainView
 
         this.UpdateTitle();
         this.UpdateCapture();
-        this.UpdateFloating();
+        this.UpdateNotes();
+        this.ShowNotesCaret();
     }
 
     private void UpdateTitle()

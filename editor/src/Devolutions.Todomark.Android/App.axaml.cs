@@ -27,6 +27,7 @@ public partial class App : Application
         {
             activation.Deactivated += (_, _) =>
             {
+                this.MainView?.LeaveNotes();
                 this.MainView?.SaveAll();
                 this.MainView?.SetSyncActive(false);
             };
@@ -37,6 +38,7 @@ public partial class App : Application
                 this.MainView?.Sheet?.Refresh();
                 this.MainView?.SetSyncActive(true);
                 this.OnActivated(e);
+                this.MainView?.ResumeNotes();
             };
         }
 

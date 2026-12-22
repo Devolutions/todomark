@@ -170,36 +170,59 @@ public static class AppStrings
 
     public static string Sync_Status_NeedPassphrase => Get("Sync_Status_NeedPassphrase");
 
-
     public static string Tab_Home => Get("Tab_Home");
+
     public static string Tab_Search => Get("Tab_Search");
+
     public static string Home_Left => Get("Home_Left");
+
     public static string Home_DoneCount => Get("Home_DoneCount");
+
     public static string Home_Expand => Get("Home_Expand");
+
     public static string Home_Collapse => Get("Home_Collapse");
+
     public static string Home_Today => Get("Home_Today");
+
     public static string Home_Target => Get("Home_Target");
+
     public static string Home_Target_Pick => Get("Home_Target_Pick");
+
     public static string Home_Target_Default => Get("Home_Target_Default");
+
     public static string Home_Target_Here => Get("Home_Target_Here");
+
     public static string Capture_Placeholder => Get("Capture_Placeholder");
+
     public static string Capture_PhotoPlaceholder => Get("Capture_PhotoPlaceholder");
+
     public static string Capture_Photo => Get("Capture_Photo");
+
     public static string Capture_PhotoTaken => Get("Capture_PhotoTaken");
+
     public static string Capture_Add => Get("Capture_Add");
+
     public static string Capture_PhotoFailed => Get("Capture_PhotoFailed");
+
     public static string Toast_Added => Get("Toast_Added");
+
     public static string SearchAll_Placeholder => Get("SearchAll_Placeholder");
+
     public static string SearchAll_Hint => Get("SearchAll_Hint");
+
     public static string Tab_List => Get("Tab_List");
+
     public static string Tab_List2 => Get("Tab_List2");
+
     public static string Notes_Done => Get("Notes_Done");
+
     public static string Keys_Left => Get("Keys_Left");
+
     public static string Keys_Right => Get("Keys_Right");
+
     public static string Keys_LineEnd => Get("Keys_LineEnd");
 
     public static string Tab_Board => Get("Tab_Board");
-
 
     public static string More_Tip => Get("More_Tip");
 
@@ -301,13 +324,39 @@ public static class AppStrings
 
     public static string Sheets_More => Get("Sheets_More");
 
-
-
-
-
     public static string Empty_Section => Get("Empty_Section");
 
     public static string Empty_Filter => Get("Empty_Filter");
+
+    public static string Notes_Properties => Get("Notes_Properties");
+
+    public static string Notes_Task => Get("Notes_Task");
+
+    public static string Notes_Heading => Get("Notes_Heading");
+
+    public static string Notes_Indent => Get("Notes_Indent");
+
+    public static string Notes_Outdent => Get("Notes_Outdent");
+
+    public static string Notes_MakeTask => Get("Notes_MakeTask");
+
+    public static string Notes_MakeHeading => Get("Notes_MakeHeading");
+
+    public static string Notes_Color => Get("Notes_Color");
+
+    public static string Notes_AllDetails => Get("Notes_AllDetails");
+
+    public static string Notes_Cut => Get("Notes_Cut");
+
+    public static string Notes_Copy => Get("Notes_Copy");
+
+    public static string Notes_Paste => Get("Notes_Paste");
+
+    public static string Notes_SelectAll => Get("Notes_SelectAll");
+
+    public static string Date_Pick => Get("Date_Pick");
+
+    public static string Notes_Under => Get("Notes_Under");
 
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);

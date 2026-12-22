@@ -164,4 +164,19 @@
   <data name="Sheets_More" xml:space="preserve"><value>Mehr</value></data>
   <data name="Empty_Section" xml:space="preserve"><value>Noch nichts hier</value></data>
   <data name="Empty_Filter" xml:space="preserve"><value>Keine passende Aufgabe</value></data>
+  <data name="Notes_Properties" xml:space="preserve"><value>Datum, Priorität und Farbe</value></data>
+  <data name="Notes_Task" xml:space="preserve"><value>Aufgabe</value></data>
+  <data name="Notes_Heading" xml:space="preserve"><value>Überschrift</value></data>
+  <data name="Notes_Indent" xml:space="preserve"><value>Einrücken</value></data>
+  <data name="Notes_Outdent" xml:space="preserve"><value>Ausrücken</value></data>
+  <data name="Notes_MakeTask" xml:space="preserve"><value>Zur Aufgabe machen</value></data>
+  <data name="Notes_MakeHeading" xml:space="preserve"><value>Zur Überschrift machen</value></data>
+  <data name="Notes_Color" xml:space="preserve"><value>Farbe</value></data>
+  <data name="Notes_AllDetails" xml:space="preserve"><value>Alle Details</value></data>
+  <data name="Notes_Cut" xml:space="preserve"><value>Ausschneiden</value></data>
+  <data name="Notes_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Notes_Paste" xml:space="preserve"><value>Einfügen</value></data>
+  <data name="Notes_SelectAll" xml:space="preserve"><value>Alles auswählen</value></data>
+  <data name="Date_Pick" xml:space="preserve"><value>Tag wählen…</value></data>
+  <data name="Notes_Under" xml:space="preserve"><value>Text unter der Aufgabe</value></data>
 </root>

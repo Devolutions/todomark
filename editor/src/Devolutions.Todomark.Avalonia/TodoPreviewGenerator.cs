@@ -46,6 +46,18 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
     // Clicking a tag, category or person pill filters by it, with its text as the search query.
     public Action<string>? FilterBy { get; set; }
 
+    // A free line right above a task is drawn as plain text (see TodoColorizer.PlainTitles).
+    public bool PlainTitles { get; set; }
+
+    // For the phone's notes. A wrapped task goes on under its words: its box counts as the line's indent. And a row with a
+    // box or a pill is as tall as the others.
+    public bool HangingBoxes { get; set; }
+
+    private sealed class MarginElement(int length, Control element) : InlineObjectElement(length, element)
+    {
+        public override bool IsWhitespace(int visualColumn) => true;
+    }
+
     private TodoDocument? duplicatesFor;
 
     private Dictionary<string, IReadOnlyList<int>> duplicates = new(StringComparer.OrdinalIgnoreCase);
@@ -75,14 +87,29 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
 
     public override VisualLineElement? ConstructElement(int offset)
     {
+        VisualLineElement? element = this.ElementAt(offset, out bool inRow);
+        if (this.HangingBoxes && inRow && element is InlineObjectElement drawn)
+        {
+            // Without a baseline, what is drawn counts as hanging whole below the text.
+            TextBlock.SetBaselineOffset(drawn.Element, fontSize() * 0.9);
+        }
+
+        return element;
+    }
+
+    private VisualLineElement? ElementAt(int offset, out bool inRow)
+    {
+        inRow = false;
         Span? span = this.SpansAt(offset).Where(s => s.Offset == offset).Cast<Span?>().FirstOrDefault();
         if (span is not { } s)
         {
             return null;
         }
 
+        inRow = s.Kind is not (SpanKind.Hide or SpanKind.HeadingGap or SpanKind.HeadingTail or SpanKind.NoteGap or SpanKind.Badge);
         return s.Kind switch
         {
+            SpanKind.Box when this.HangingBoxes => new MarginElement(s.Length, this.Indented(this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length)), DepthOf(s.Task!.Section))),
             SpanKind.Box => new InlineObjectElement(s.Length, this.Indented(this.BoxFor(s.Task!, this.TextTouchesBox(s.Offset + s.Length)), DepthOf(s.Task!.Section))),
             SpanKind.Hide => new InlineObjectElement(s.Length, new Border { Width = 0, Height = 1 }),
             SpanKind.HeadingGap => new InlineObjectElement(s.Length, this.HeadingGap(s.Length == 1 ? this.CurrentContext.Document.GetText(s.Offset, 1) : null, s.Badge)),
@@ -306,14 +333,14 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
         if (line.LineNumber == caretLine())
         {
             // The line being edited shows its raw text, but keeps the space under a heading so the lines below don't jump.
-            if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Heading or TodoLineKind.Title && text.Length > 0 && !char.IsWhiteSpace(text[0]))
+            if (text == doc.Lines[index] && (doc.LineInfo[index].Kind is TodoLineKind.Heading || (doc.LineInfo[index].Kind is TodoLineKind.Title && !this.PlainTitles)) && text.Length > 0 && !char.IsWhiteSpace(text[0]))
             {
                 string? style = doc.LineInfo[index].Heading is { } edited ? LevelText(edited) : TitleStyle(doc, index);
                 spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null, style));
             }
 
             // A note keeps its room below too, for the same reason.
-            if (text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
+            if (!this.HangingBoxes && text == doc.Lines[index] && doc.LineInfo[index].Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
             {
                 spans.Add(new Span(line.EndOffset - LastElement(text), LastElement(text), SpanKind.NoteGap, null, null));
             }
@@ -351,12 +378,12 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 }
             }
         }
-        else if (info.Kind is TodoLineKind.Title && text.Length > 0 && !char.IsWhiteSpace(text[0]))
+        else if (info.Kind is TodoLineKind.Title && !this.PlainTitles && text.Length > 0 && !char.IsWhiteSpace(text[0]))
         {
             // A plain title line ("OUTILS INTERNES" above its tasks) gets the same breathing room as a # heading.
             spans.Add(new Span(line.Offset, 1, SpanKind.HeadingGap, null, null, TitleStyle(doc, index)));
         }
-        else if (info.Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
+        else if (!this.HangingBoxes && info.Kind is TodoLineKind.Note or TodoLineKind.Description or TodoLineKind.Property && text.Length > 0 && text[0] == ' ')
         {
             spans.Add(new Span(line.EndOffset - LastElement(text), LastElement(text), SpanKind.NoteGap, null, null));
         }

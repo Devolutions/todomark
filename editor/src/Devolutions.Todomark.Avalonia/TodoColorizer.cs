@@ -11,6 +11,9 @@ using AvaloniaEdit.Rendering;
 // Colours come from design-system tokens through brush, so they follow the light or dark theme.
 public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> clock, Func<string, IBrush> brush) : DocumentColorizingTransformer
 {
+    // A free line right above a task reads as plain text, not as a title (the phone's notes: "# " is what makes one).
+    public bool PlainTitles { get; set; }
+
     private IBrush Muted => brush("text-200");
 
     // Dropped work (won't do) has its own tone, a faded red, so it reads apart from done work without being louder.
@@ -76,7 +79,7 @@ public sealed class TodoColorizer(Func<TodoDocument> document, Func<DateTime> cl
             case TodoLineKind.Heading:
                 this.Paint(line.Offset, line.EndOffset, fore: this.Heading, bold: true, scale: HeadingScale(info.Heading?.Level ?? 1));
                 break;
-            case TodoLineKind.Title:
+            case TodoLineKind.Title when !this.PlainTitles:
                 this.Paint(line.Offset, line.EndOffset, fore: this.Heading, bold: true, scale: 1.2);
                 break;
             case TodoLineKind.Task when info.Task != null:
