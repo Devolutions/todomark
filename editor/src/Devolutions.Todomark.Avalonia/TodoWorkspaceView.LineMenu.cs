@@ -115,8 +115,8 @@ public partial class TodoWorkspaceView
             menu.Items.Add(move);
         }
 
-        // The whole sheet's closed tasks (or the selection's) in one click from any line; a heading has its section's below.
-        if (!isHeading && this.MoveClosedItem(doc, many ? selected : null, selection: many) is { } toDone)
+        // The whole sheet's closed tasks (or the selection's) in one click from any line; a heading alone has its section's below.
+        if ((many || !isHeading) && this.MoveClosedItem(doc, many ? selected : null, selection: many) is { } toDone)
         {
             menu.Items.Add(toDone);
         }
