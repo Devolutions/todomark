@@ -52,9 +52,11 @@ pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1
 
 2. **Start.** If the user's request said which app, and the plan has no `WARNING`, go on without asking again:
    their request is the go-ahead, upload included. If the plan has a warning, or you had to guess the app or the
-   version, show it and ask first. Then run the same command with `-Go`, and give it the numbers from the plan
-   (`-Version 2027.1.0.3`, and `-VersionCode 270100003` for Android) so that what starts is exactly what was shown,
-   even if someone else started a run in between.
+   version, show it and ask first. Then run the same command with `-Go`, and give it what the plan showed: the
+   commit (`-Commit f811a2c`, which `-Go` requires) and the numbers (`-Version 2027.1.0.3`, and
+   `-VersionCode 270100003` for Android). That way what starts is exactly what was shown, even if someone pushed to
+   the branch or started a run in between: when the branch has moved, the script starts nothing and says so. Then
+   show the user the new plan instead of retrying with the new commit on your own.
 
 3. **Approve.** Always part of starting: put `-Approve` on the `-Go` command, unless the user said not to approve.
    For a run started earlier, use `-ApproveRun <run number>` on its own.
@@ -69,11 +71,11 @@ Examples, each a plan first and then the start with the plan's numbers:
 ```bash
 # "start release for mobile" (both apps, each uploads to its store)
 pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both
-pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both -Version 2027.1.0.4 -VersionCode 270100004 -Go -Approve
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both -Version 2027.1.0.4 -VersionCode 270100004 -Go -Commit f811a2c -Approve
 
 # "start release for ios" (iOS only, uploads to TestFlight)
 pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform ios
-pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform ios -Version 2027.1.0.4 -Go -Approve
+pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform ios -Version 2027.1.0.4 -Go -Commit f811a2c -Approve
 
 # "build both for 2027.2.0, no upload"
 pwsh -NoProfile -File .claude/skills/todomark-mobile-release/scripts/release.ps1 -Platform both -Version 2027.2.0 -NoUpload
@@ -86,7 +88,8 @@ The script reads them from the names of the earlier runs, `Release iOS [2027.1.0
 reached the store before a later step failed.
 
 - **Version** (`2027.1.0`): the highest one in the earlier runs, unless the user gives one.
-- **Build number**: one above the highest build of that version; `1` for a version with no run yet. iOS shows it in
+- **Build number**: one above the highest build of that version; `1` for a version with no run yet. TestFlight
+  takes only a build number higher than those it already has for a version. iOS shows it in
   brackets, 2027.1.0 (3); Android carries it as the fourth part, 2027.1.0.3. With `-Platform both`, the two apps get
   the same build number, the higher of the two next ones, so a release reads the same on both stores.
 - **Android version code**: a counter, one above the highest so far, whatever the version. The workflow refuses a
@@ -106,6 +109,9 @@ person, and it is why the following matter:
   is also their approval, so always pass `-Approve` with `-Go`. Do not ask. Leave `-Approve` out only when they say
   so ("don't approve", "I'll approve it myself", "someone else will approve"), and then tell them the run waits for
   approval, with the `-ApproveRun` command ready.
+- The script approves only a run whose number came back from starting it. With an old `gh` that does not report
+  the run it started, the script shows its best guess, prints `NOT APPROVED`, and leaves the approval to the user
+  after a look on GitHub (`-ApproveRun <run number>`), or to a newer `gh`.
 - Each gate has its own reviewers, set in the repository's settings, so a person may be able to approve one app and
   not the other. When the user is not a reviewer of a gate, the script starts the run, prints `NOT APPROVED` with
   that reason, and a reviewer of that gate has to approve it on GitHub.

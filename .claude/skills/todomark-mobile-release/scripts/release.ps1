@@ -5,16 +5,17 @@ Plans, starts and approves runs of Todomark's "Release iOS" and "Release Android
 
 .DESCRIPTION
 Without -Go it only reads: it works out the version, build number and version code from the names of the earlier
-runs and prints what it would start. With -Go it starts the runs. With -Go -Approve it also approves the
-environment gate of the runs it has just started. -ApproveRun approves a run started earlier.
+runs and prints what it would start, and on which commit. With -Go -Commit <that commit> it starts the runs, and
+refuses if the branch has moved since. With -Approve too, it approves the environment gate of the runs it has just
+started. -ApproveRun approves a run started earlier.
 
 It approves a run only when the signed-in GitHub user started it, by hand, from one of the two release workflows.
 
 .EXAMPLE
 ./release.ps1 -Platform both                         # plan only: both apps, with upload
-./release.ps1 -Platform ios -Go -Approve             # next build of the last version, to TestFlight
-./release.ps1 -Platform android -Version 2027.1.1 -Go
-./release.ps1 -Platform both -NoUpload -Go            # build only, nothing reaches a store
+./release.ps1 -Platform ios -Go -Commit f811a2c -Approve     # start what the plan showed, and approve it
+./release.ps1 -Platform android -Version 2027.1.1 -Go -Commit f811a2c
+./release.ps1 -Platform both -NoUpload -Go -Commit f811a2c   # build only, nothing reaches a store
 ./release.ps1 -ApproveRun 1234567890                # a run started earlier, by its number
 #>
 [CmdletBinding()]
@@ -30,6 +31,8 @@ param(
     [switch] $NoUpload,
     [ValidateSet('completed', 'draft')][string] $ReleaseStatus = 'completed',
     [string] $Ref = 'master',
+    # With -Go: the commit the plan showed (at least its first 7 characters). Nothing starts if the branch has moved.
+    [string] $Commit,
     [string] $Repo = 'Devolutions/todomark',
     [switch] $Go,
     [switch] $Approve,
@@ -99,8 +102,8 @@ function Approve-Run([long] $id, [string] $expectedTitle, [string] $expectedSha)
     foreach ($try in 1..30) {
         $pending = @((Invoke-Gh api "repos/$Repo/actions/runs/$id/pending_deployments") -join "`n" | ConvertFrom-Json)
         if ($pending) { break }
-        $state = (Get-Run $id).status
-        if ($state -in 'in_progress', 'completed') { break }
+        # Only a finished run has no gate to come: a run can show as in progress before its gate appears.
+        if ((Get-Run $id).status -eq 'completed') { break }
         Start-Sleep -Seconds 3
     }
     if (-not $pending) {
@@ -174,10 +177,16 @@ foreach ($target in $targets) {
             [pscustomobject]@{ Version = [version] $Matches[1]; Build = $build; Code = $code }
         }
     }
+    # release-android.yml counts the code at the end of every run's name, whatever stands before it (a run started
+    # by hand as "[v2027.1.0.5][270100005]" included), so the same rule is used here.
+    $codes = foreach ($run in $runs) {
+        if ($target -eq 'android' -and $run.Title -match '\]\[(\d+)\]\s*\z') { [long] $Matches[1] }
+    }
     $history[$target] = @{
         Ids     = @($runs.Id)
         Active  = @($runs | Where-Object Status -ne 'completed')
         Entries = @($entries)
+        Codes   = @($codes)
     }
 }
 
@@ -197,10 +206,10 @@ if ($releaseBuild -gt 65534) { throw "Build $releaseBuild is over 65534, the mos
 
 # ---- The plan --------------------------------------------------------------------------------------------------
 try {
-    $commit = (Invoke-Gh api "repos/$Repo/commits/$Ref" --jq '[.sha, (.commit.message | split("\n")[0])] | @tsv') -split "`t", 2
+    $head = (Invoke-Gh api "repos/$Repo/commits/$Ref" --jq '[.sha, (.commit.message | split("\n")[0])] | @tsv') -split "`t", 2
 }
 catch { throw "GitHub has no branch, tag or commit '$Ref' in $Repo." }
-$sha = $commit[0]
+$sha = $head[0]
 $Publish = -not $NoUpload
 $publishText = if ($Publish) { 'true' } else { 'false' }
 $plan = @()
@@ -218,7 +227,7 @@ foreach ($target in $targets) {
         $where = if ($Publish) { 'build and upload to TestFlight' } else { 'build only, no upload' }
     }
     else {
-        $highest = [Math]::Max($versionCodeFloor, [long] (($entries.Code | Measure-Object -Maximum).Maximum))
+        $highest = [Math]::Max($versionCodeFloor, [long] (($history[$target].Codes | Measure-Object -Maximum).Maximum))
         $code = if ($PSBoundParameters.ContainsKey('VersionCode')) { $VersionCode } else { $highest + 1 }
         if ($code -le $highest) { $errors += "Android: version code $code is taken, the highest so far is $highest. The workflow refuses it; use $($highest + 1)." }
         if ($code -gt 2100000000) { $errors += "Android: version code $code is over 2100000000, the largest Google Play takes." }
@@ -227,9 +236,14 @@ foreach ($target in $targets) {
         $last = if ($latest) { "$($latest.Version).$($latest.Build), code $highest" } else { "none, code $highest" }
         $where = if ($Publish) { "build and upload to the Google Play internal track ($ReleaseStatus)" } else { 'build only, no upload (the version code is used up all the same)' }
     }
-    if ($same | Where-Object Build -eq $releaseBuild) {
-        $warnings += if ($target -eq 'ios') { "iOS: an earlier run already has build $releaseBuild of $releaseVersion. TestFlight takes each build number of a version once, so an upload of it fails if that run uploaded." }
-        else { "Android: an earlier run is already named $releaseVersion.$releaseBuild. Google Play only checks the version code, but testers would see two builds with one name." }
+    if ($target -eq 'ios') {
+        $top = ($same.Build | Measure-Object -Maximum).Maximum
+        if ($same -and $releaseBuild -le $top) {
+            $warnings += "iOS: an earlier run has build $top of $releaseVersion. TestFlight takes only a build number higher than those it has for a version, so an upload of build $releaseBuild fails if that run uploaded."
+        }
+    }
+    elseif ($same | Where-Object Build -eq $releaseBuild) {
+        $warnings += "Android: an earlier run is already named $releaseVersion.$releaseBuild. Google Play only checks the version code, but testers would see two builds with one name."
     }
     if ($latest -and $releaseVersion -lt $latest.Version) {
         $warnings += "$($workflows[$target].Name): $releaseVersion is lower than the last version, $($latest.Version)."
@@ -242,7 +256,7 @@ foreach ($target in $targets) {
 if ($Ref -ne 'master') { $warnings += "This builds '$Ref', not master." }
 
 "Repository  $Repo"
-"Commit      $Ref @ $($sha.Substring(0, 7))  $($commit[1])"
+"Commit      $Ref @ $($sha.Substring(0, 7))  $($head[1])"
 "Started as  $me"
 ''
 foreach ($item in $plan) {
@@ -255,8 +269,17 @@ if ($errors) { ''; $errors | ForEach-Object { "ERROR    $_" }; 'Nothing was star
 
 if (-not $Go) {
     ''
-    'Nothing was started: this is the plan. Add -Go to start it.'
+    "Nothing was started: this is the plan. Add -Go -Commit $($sha.Substring(0, 7)) to start it."
     return
+}
+
+# What starts has to be what the plan showed: the caller repeats the plan's commit, and a branch that has moved
+# since stops here. (GitHub starts a run on a branch, not on a commit, so the approval checks the commit again.)
+if ($Commit -notmatch '\A[0-9a-fA-F]{7,40}\z') {
+    throw "Nothing was started. -Go needs the commit of the plan: run without -Go first, then add -Commit $($sha.Substring(0, 7))."
+}
+if (-not $sha.StartsWith($Commit, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "Nothing was started. '$Ref' is now at $($sha.Substring(0, 7)), not at $Commit as planned. Look at the plan above and start again with its commit."
 }
 
 # ---- Start, then approve ---------------------------------------------------------------------------------------
@@ -270,7 +293,10 @@ foreach ($item in $plan) {
 
     $id = 0L
     if (($output -join "`n") -match '/actions/runs/(\d+)') { $id = [long] $Matches[1] }
-    # Older gh prints no link: find the new run of that name, started by this user.
+    # Only a run that gh itself reported is certain to be this one.
+    $certain = [bool] $id
+    # Older gh prints no link: find the new run of that name, started by this user, to show where it is. Another
+    # session of the same user can start a run of the same name, so a run found this way is never approved here.
     for ($try = 0; -not $id -and $try -lt 20; $try++) {
         Start-Sleep -Seconds 3
         $found = Invoke-Gh api "repos/$Repo/actions/workflows/$($workflow.File)/runs?event=workflow_dispatch&actor=$me&per_page=20" `
@@ -286,11 +312,16 @@ foreach ($item in $plan) {
     }
     "STARTED       $($item.Title)"
     "              https://github.com/$Repo/actions/runs/$id"
-    $started += [pscustomobject]@{ Id = $id; Title = $item.Title }
+    $started += [pscustomobject]@{ Id = $id; Title = $item.Title; Certain = $certain }
 }
 
 if ($Approve) {
-    foreach ($run in $started) { Approve-Run $run.Id $run.Title $sha }
+    foreach ($run in $started) {
+        if ($run.Certain) { Approve-Run $run.Id $run.Title $sha; continue }
+        "NOT APPROVED  https://github.com/$Repo/actions/runs/$($run.Id)"
+        '              this gh did not say which run it started, so the run above is a guess. Check it on GitHub,'
+        "              then approve it with -ApproveRun $($run.Id), or update gh."
+    }
 }
 else {
     ''
