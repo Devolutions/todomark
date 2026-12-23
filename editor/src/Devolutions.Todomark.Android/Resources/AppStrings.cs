@@ -344,6 +344,10 @@ public static class AppStrings
 
     public static string Notes_Under => Get("Notes_Under");
 
+    public static string Sync_Invite_Filled => Get("Sync_Invite_Filled");
+
+    public static string Sync_Invite_Bad => Get("Sync_Invite_Bad");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

@@ -46,6 +46,13 @@ public sealed partial class MainView
 
     public void OpenUri(Android.Net.Uri uri, bool keepAccess)
     {
+        if (uri.Scheme == Devolutions.Todomark.Sync.SyncInvite.Scheme)
+        {
+            // Not a file: the computer's sync setup, from its code.
+            this.OpenSyncLink(uri.ToString() ?? string.Empty);
+            return;
+        }
+
         try
         {
             ContentDocument document = ContentDocument.Open(Context, uri, keepAccess);

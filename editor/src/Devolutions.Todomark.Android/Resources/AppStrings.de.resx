@@ -172,4 +172,6 @@
   <data name="Notes_SelectAll" xml:space="preserve"><value>Alles auswählen</value></data>
   <data name="Date_Pick" xml:space="preserve"><value>Tag wählen…</value></data>
   <data name="Notes_Under" xml:space="preserve"><value>Text unter der Aufgabe</value></data>
+  <data name="Sync_Invite_Filled" xml:space="preserve"><value>Aus dem Code Ihres Computers ausgefüllt. Prüfen Sie das Repository und verbinden Sie dann.</value></data>
+  <data name="Sync_Invite_Bad" xml:space="preserve"><value>Dieser Link ist keine Todomark-Synchronisierungseinrichtung.</value></data>
 </root>

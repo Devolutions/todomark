@@ -69,6 +69,17 @@
     <true/>
     <!-- The same types as the Mac app (packaging/Info.plist), under the same name: the sheet type is
          com.devolutions.todomark.sheet on both, whatever each app's own identifier. -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.devolutions.todomark.sync</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>todomark</string>
+            </array>
+        </dict>
+    </array>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>

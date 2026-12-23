@@ -390,7 +390,7 @@ public sealed partial class MainView
         body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_Sync));
         if (!this.sync.IsOn)
         {
-            body.Children.Add(MobileUi.ListRow("reopen", AppStrings.Sync_Menu_Setup, null, this.ShowSyncSetup));
+            body.Children.Add(MobileUi.ListRow("reopen", AppStrings.Sync_Menu_Setup, null, () => this.ShowSyncSetup()));
         }
         else
         {

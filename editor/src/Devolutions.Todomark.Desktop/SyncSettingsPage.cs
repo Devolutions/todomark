@@ -93,6 +93,9 @@ internal static class SyncSettingsPage
         connected.Children.Add(window.PageRow(SyncStrings.Connected_NewSheets, SyncStrings.Connected_NewSheets_Desc, newSheets));
         connected.Children.Add(window.PageRow(SyncStrings.Device_Name, SyncStrings.Device_Desc, new TextBlock { Text = sync.Device, VerticalAlignment = VerticalAlignment.Center }));
 
+        // The other device's setup, without typing: the repository and its secrets as a code its camera reads.
+        Button phone = new() { Content = SyncStrings.Phone_Button };
+        phone.Click += async (_, _) => await new SyncPhoneDialog(sync, settings).ShowDialog(window);
         Button changeService = new() { Content = SyncStrings.Connected_Service };
         changeService.Click += (_, _) =>
         {
@@ -106,6 +109,7 @@ internal static class SyncSettingsPage
             Update();
         };
         StackPanel buttons = new() { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 14, 0, 0) };
+        buttons.Children.Add(phone);
         buttons.Children.Add(changeService);
         buttons.Children.Add(off);
         connected.Children.Add(buttons);
@@ -122,6 +126,7 @@ internal static class SyncSettingsPage
             where.Text = settings.SyncProvider == GitHubSyncProvider.Id
                 ? string.Format(CultureInfo.CurrentCulture, SyncStrings.Connected_GitHub, settings.SyncOptions.GetValueOrDefault("owner") + "/" + settings.SyncOptions.GetValueOrDefault("repository"))
                 : string.Format(CultureInfo.CurrentCulture, SyncStrings.Connected_Shared, settings.SyncOptions.GetValueOrDefault("path"));
+            phone.IsVisible = settings.SyncProvider == GitHubSyncProvider.Id;
             state.Text = sync.StatusText;
             folderPath.Text = sync.Library;
             encryption.Text = settings.SyncOptions.GetValueOrDefault(SyncProviderRegistry.EncryptedOption) == "true" ? SyncStrings.Connected_Encrypt_All : SyncStrings.Connected_Encrypt_Marked;

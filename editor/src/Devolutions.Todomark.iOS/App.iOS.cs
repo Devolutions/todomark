@@ -15,5 +15,17 @@ public partial class App
         {
             Dispatcher.UIThread.Post(() => this.MainView?.OpenFile(file));
         }
+        else if (e is ProtocolActivatedEventArgs { Uri: { } link } && link.Scheme == Devolutions.Todomark.Sync.SyncInvite.Scheme)
+        {
+            // The code a computer shows to set up sync here, read by the camera.
+            if (this.MainView is { } view)
+            {
+                Dispatcher.UIThread.Post(() => view.OpenSyncLink(link.OriginalString));
+            }
+            else
+            {
+                Mobile.MainView.PendingSyncLink = link.OriginalString;
+            }
+        }
     }
 }
