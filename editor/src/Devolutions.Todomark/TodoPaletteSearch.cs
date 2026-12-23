@@ -20,8 +20,17 @@ public sealed record TodoPaletteItem(TodoPaletteKind Kind, string Title, string 
 {
     public object? Tag { get; init; }
 
-    // How many badges end a task's title, read from its line (TodoLabels.CountAtEnd).
-    public int BadgesAtEnd { get; init; }
+    // A task's "{Group}" badges, which start its Title, and where the words after them begin.
+    public IReadOnlyList<string> Badges { get; init; } = [];
+
+    public int WordsStart { get; init; }
+
+    public static TodoPaletteItem ForTask(TodoTask task, string detail)
+    {
+        TodoBadgedTitle title = TodoLabels.Badged(task);
+        string badges = string.Concat(title.Badges.Select(static b => "{" + b + "} "));
+        return new TodoPaletteItem(TodoPaletteKind.Task, badges + title.Words, detail) { Badges = title.Badges, WordsStart = badges.Length };
+    }
 
     // The same place or command across two openings of the palette, for its Recent list.
     public string Key => this.Kind + "|" + this.Title + "|" + this.Detail;

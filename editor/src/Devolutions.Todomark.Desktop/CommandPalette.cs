@@ -208,22 +208,18 @@ public sealed class CommandPalette : Panel
         HashSet<int> hits = [.. match.Highlight];
 
         // A task's "{Group}" is drawn as a badge, as in the list; the words carry the highlight.
-        (IReadOnlyList<TodoLabel> badges, _, int textStart, int textEnd) = item.Kind == TodoPaletteKind.Task
-            ? TodoLabels.Badged(item.Title, item.BadgesAtEnd)
-            : new TodoBadgedTitle([], item.Title, 0, item.Title.Length);
-
         if (hits.Count == 0)
         {
-            title.Text = item.Title[textStart..textEnd];
+            title.Text = item.Title[item.WordsStart..];
         }
         else
         {
             // Runs of matched and unmatched characters; the matched ones bold, in the brand colour.
-            for (int i = textStart; i < textEnd;)
+            for (int i = item.WordsStart; i < item.Title.Length;)
             {
                 bool hit = hits.Contains(i);
                 int j = i;
-                while (j < textEnd && hits.Contains(j) == hit)
+                while (j < item.Title.Length && hits.Contains(j) == hit)
                 {
                     j++;
                 }
@@ -243,12 +239,12 @@ public sealed class CommandPalette : Panel
         Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("22,*,Auto"), Margin = new Thickness(8, 0) };
         grid.Children.Add(new TextBlock { Text = Glyph(item.Kind), Foreground = this.brush("text-300"), VerticalAlignment = VerticalAlignment.Center, FontSize = 13 });
         Control text = title;
-        if (badges.Count > 0)
+        if (item.Badges.Count > 0)
         {
             DockPanel line = new() { LastChildFill = true };
-            foreach (TodoLabel badge in badges)
+            foreach (string badge in item.Badges)
             {
-                Border pill = new() { CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Background = this.brush("fill-400"), Child = new TextBlock { Text = badge.Name, FontSize = 12, Foreground = this.brush("text-400") } };
+                Border pill = new() { CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Background = this.brush("fill-400"), Child = new TextBlock { Text = badge, FontSize = 12, Foreground = this.brush("text-400") } };
                 DockPanel.SetDock(pill, Dock.Left);
                 line.Children.Add(pill);
             }

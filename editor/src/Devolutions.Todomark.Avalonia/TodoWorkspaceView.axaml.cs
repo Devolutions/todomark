@@ -2014,12 +2014,13 @@ public partial class TodoWorkspaceView : UserControl
         if (this.Editor.SelectionStart + this.Editor.SelectionLength <= caretLine.EndOffset)
         {
             string line = this.Editor.Document.GetText(caretLine).Remove(this.Editor.SelectionStart - caretLine.Offset, this.Editor.SelectionLength);
-            if (Devolutions.Todomark.Import.TodoPasteConverter.OntoEmptyTask(line, converted?.Text ?? text) is { } tasks)
+            this.viewModel.SetText(this.Editor.Text);
+            if (Devolutions.Todomark.Import.TodoPasteConverter.OntoEmptyTask(this.viewModel.Document, caretLine.LineNumber - 1, line, converted?.Text ?? text) is { } tasks)
             {
-                string lines = tasks.Text.Replace("\n", eol);
                 int at = caretLine.Offset;
-                this.Editor.Document.Replace(at, caretLine.Length, lines);
-                this.Editor.CaretOffset = at + lines.Length;
+                int end = this.Editor.Document.GetLineByNumber(caretLine.LineNumber + tasks.Replaced - 1).EndOffset;
+                this.Editor.Document.Replace(at, end - at, tasks.Text.Replace("\n", eol));
+                this.Editor.CaretOffset = at + tasks.Text[..tasks.Caret].Replace("\n", eol).Length;
                 this.Editor.TextArea.Caret.BringCaretToView();
                 if (converted != null)
                 {

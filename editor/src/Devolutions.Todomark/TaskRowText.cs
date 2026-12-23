@@ -7,7 +7,10 @@ using System.Linq;
 // ("Read about the @vendor licence terms") stays as that word instead of leaving a gap.
 public static class TaskRowText
 {
-    public static string Title(TodoTask task) => WithoutImagePaths(task, TitleWithWords(task));
+    public static string Title(TodoTask task) => WithoutImagePaths(task, TitleWithWords(task, task.Text));
+
+    // The title with its "{Group}" badges apart, for rows that draw them in front of the words.
+    public static TodoBadgedTitle Badged(TodoTask task) => TodoLabels.Badged(task, Title(task), text => WithoutImagePaths(task, TitleWithWords(task, text)));
 
     // The image links of a line that say only where the file is ([[work.assets/photo.jpg]]), as written.
     public static IReadOnlyList<string> ImageLinks(TodoTask task) => task.Markers
@@ -40,15 +43,15 @@ public static class TaskRowText
         return string.Join(' ', title.Split(' ', System.StringSplitOptions.RemoveEmptyEntries));
     }
 
-    private static string TitleWithWords(TodoTask task)
+    private static string TitleWithWords(TodoTask task, string text)
     {
-        List<TodoMarker> words = task.Markers.Where(m => m.Type is TodoMarkerType.Tag or TodoMarkerType.Person && m.Value == null && m.Name != null && TodoParser.IsInSentence(task.Text, m, task.Markers)).ToList();
+        List<TodoMarker> words = task.Markers.Where(m => m.Type is TodoMarkerType.Tag or TodoMarkerType.Person && m.Value == null && m.Name != null && TodoParser.IsInSentence(text, m, task.Markers)).ToList();
         if (words.Count == 0)
         {
-            return task.Title;
+            return TodoParser.TitleOf(text, task.Markers);
         }
 
-        string title = TodoParser.TitleOf(task.Text, task.Markers.Except(words).ToList());
+        string title = TodoParser.TitleOf(text, task.Markers.Except(words).ToList());
         foreach (TodoMarker word in words)
         {
             title = title.Replace(word.Raw, word.Name, System.StringComparison.Ordinal);

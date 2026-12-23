@@ -839,9 +839,9 @@ public sealed class TodoCalendarView : UserControl
         }
 
         DockPanel line = new() { LastChildFill = true };
-        foreach (TodoLabel badge in badged.Badges)
+        foreach (string badge in badged.Badges)
         {
-            Border pill = new() { CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0), Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Top, Child = new TextBlock { Text = badge.Name, FontSize = 11 } };
+            Border pill = new() { CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0), Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Top, Child = new TextBlock { Text = badge, FontSize = 11 } };
             Res(pill, Border.BackgroundProperty, "fill-400");
             Res((TextBlock)pill.Child, TextBlock.ForegroundProperty, "text-400");
             DockPanel.SetDock(pill, Dock.Left);

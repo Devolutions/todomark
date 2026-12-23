@@ -334,11 +334,11 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
     public string ImageName => "🖼 " + System.IO.Path.GetFileName(this.ImageFile ?? string.Empty);
 
     // "{Group}" badges are drawn apart (Badges), in front of the title. A task that is nothing but badges keeps them in it.
-    private TodoBadgedTitle Badged => TodoLabels.Badged(this.Task.Title.Length > 0 ? TaskRowText.Title(this.Task) : this.Task.Text, TodoLabels.CountAtEnd(this.Task.Text));
+    private TodoBadgedTitle Badged => TaskRowText.Badged(this.Task);
 
-    public string Title => this.Badged.Words;
+    public string Title => this.Task.Title.Length > 0 ? this.Badged.Words : this.Task.Text;
 
-    public IReadOnlyList<string> Badges => [.. this.Badged.Badges.Select(static b => b.Name)];
+    public IReadOnlyList<string> Badges => this.Badged.Badges;
 
     public bool HasBadges => this.Badges.Count > 0;
 

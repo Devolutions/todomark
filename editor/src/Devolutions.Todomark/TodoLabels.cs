@@ -18,12 +18,8 @@ public enum TodoLabelKind
 // the name after @ or @@ for a tag or a category.
 public sealed record TodoLabel(TodoLabelKind Kind, string Name, int Start, int End);
 
-// A title whose badges are drawn apart: the badges in line order, and where its words start and end. A title that is nothing
-// but badges keeps them as its words.
-public sealed record TodoBadgedTitle(IReadOnlyList<TodoLabel> Badges, string Title, int Start, int End)
-{
-    public string Words => this.Title[this.Start..this.End];
-}
+// A title whose badges are drawn apart. A title that is nothing but badges keeps them as its words.
+public sealed record TodoBadgedTitle(IReadOnlyList<string> Badges, string Words);
 
 // Three ways to put a word on a task, and the moves between them.
 // - A badge, "{Forum}" at the start or the end of the words, is an editor convention: the format reads it as plain text, the
@@ -52,42 +48,34 @@ public static partial class TodoLabels
         return badges;
     }
 
-    // A task's title with its badges apart, for rows and cards. The end is decided on the line as written: the title has lost
-    // its backticks, so "Use `{x}`" would look like a badge there.
-    public static TodoBadgedTitle Badged(TodoTask task) => Badged(task.Title, CountAtEnd(task.Text));
+    // A task's title with its badges apart, for cards. Badges are read on the line as written: the title has lost its backticks,
+    // so "Use `{x}`" would look like a badge there.
+    public static TodoBadgedTitle Badged(TodoTask task) => Badged(task, task.Title, text => TodoParser.TitleOf(text, task.Markers));
 
-    public static int CountAtEnd(string text) => AtEnd(text, End(Leading(text))).Count;
-
-    public static TodoBadgedTitle Badged(string title, int atEnd)
+    // The same for another title: titleOf makes it from the line's text with the badges blanked, where every marker keeps its place.
+    public static TodoBadgedTitle Badged(TodoTask task, string whole, Func<string, string> titleOf)
     {
-        List<TodoLabel> badges = Leading(title);
-        int start = End(badges);
-        int end = title.Length;
-        if (atEnd > 0)
+        IReadOnlyList<TodoLabel> badges = Badges(task.Text);
+        if (badges.Count == 0)
         {
-            List<TodoLabel> last = [.. AtEnd(title, start).TakeLast(atEnd)];
-            end = last.Count > 0 ? last[0].Start : end;
-            badges.AddRange(last);
+            return new TodoBadgedTitle([], whole);
         }
 
-        while (start < end && char.IsWhiteSpace(title[start]))
+        char[] blanked = task.Text.ToCharArray();
+        foreach (TodoLabel badge in badges)
         {
-            start++;
+            Array.Fill(blanked, ' ', badge.Start, badge.End - badge.Start);
         }
 
-        while (end > start && char.IsWhiteSpace(title[end - 1]))
-        {
-            end--;
-        }
-
-        return badges.Count == 0 || start == end ? new TodoBadgedTitle([], title, 0, title.Length) : new TodoBadgedTitle(badges, title, start, end);
+        string words = titleOf(new string(blanked));
+        return words.Length == 0 ? new TodoBadgedTitle([], whole) : new TodoBadgedTitle([.. badges.Select(static b => b.Name)], words);
     }
 
     // A title for plain text (a status line, a notification): "{Certificates} Generate" reads "Certificates · Generate".
     public static string Plain(TodoTask task)
     {
         TodoBadgedTitle title = Badged(task);
-        return string.Join(" · ", title.Badges.Select(static b => b.Name).Append(title.Words));
+        return string.Join(" · ", title.Badges.Append(title.Words));
     }
 
     private static int End(List<TodoLabel> badges) => badges.Count == 0 ? 0 : badges[^1].End;
@@ -303,14 +291,15 @@ public static partial class TodoLabels
         return line;
     }
 
-    // The label's span and one space beside it, so no double space or stray space is left; never the box's own space.
+    // The label's span and one space beside it, so no double space or stray space is left; never the box's own
+    // space, nor the one before a badge that touches this one, which it needs to stay a badge.
     private static string Remove(string line, int start, int end, int textStart)
     {
         if (end < line.Length && line[end] == ' ')
         {
             end++;
         }
-        else if (start > textStart && line[start - 1] == ' ')
+        else if (start > textStart && line[start - 1] == ' ' && !(end < line.Length && line[end] == '{'))
         {
             start--;
         }
