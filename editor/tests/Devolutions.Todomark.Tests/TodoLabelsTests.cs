@@ -13,15 +13,52 @@ public sealed class TodoLabelsTests
     [InlineData("Call {Bob} later", new string[0])]
     [InlineData("{} empty", new string[0])]
     [InlineData("{ spaced} no", new string[0])]
-    public void BadgesLeadTheText(string text, string[] names)
+    [InlineData("Paste many lines {Rd}", new[] { "Rd" })]
+    [InlineData("Paste many lines {Rd}  ", new[] { "Rd" })]
+    [InlineData("{Ops} Paste {Rd}{Release notes} {Hub}", new[] { "Ops", "Rd", "Release notes", "Hub" })]
+    [InlineData("Paste {Rd} -> 2027-02-01 @effort=easy #bob", new[] { "Rd" })]
+    [InlineData("Paste {Rd} @work {Hub}", new[] { "Rd", "Hub" })]
+    [InlineData("Paste {Rd} (PR 12)", new string[0])]
+    [InlineData("Paste {Rd} [[work]]", new string[0])]
+    [InlineData("Paste {Rd} https://example.com", new string[0])]
+    [InlineData("Set ${name}", new string[0])]
+    [InlineData("Set ${name}{other}", new string[0])]
+    [InlineData("Write `{Rd}`", new string[0])]
+    [InlineData("Write `a {Rd}` {Hub}", new[] { "Hub" })]
+    [InlineData("Return { x }", new string[0])]
+    [InlineData("{Rd}", new[] { "Rd" })]
+    [InlineData("}", new string[0])]
+    public void BadgesStartOrEndTheText(string text, string[] names)
     {
         Assert.Equal(names, TodoLabels.Badges(text).Select(static b => b.Name));
     }
 
-    [Fact]
-    public void WithoutBadgesKeepsTheWords()
+    // The words of a row or a card, with the badges drawn apart.
+    [Theory]
+    [InlineData("{Inherited} {Asset} Asset from the parent", "Asset from the parent", "Inherited,Asset")]
+    [InlineData("Paste many lines {Rd}", "Paste many lines", "Rd")]
+    [InlineData("{Ops} Paste {Rd} @work -> 2027-02-01", "Paste", "Ops,Rd")]
+    [InlineData("Write `{Rd}`", "Write {Rd}", "")]
+    [InlineData("Write `a {Rd}` {Hub}", "Write a {Rd}", "Hub")]
+    [InlineData("{Only} @work", "{Only}", "")]
+    [InlineData("{Only} @work {Two}", "{Only} {Two}", "")]
+    [InlineData("Plain", "Plain", "")]
+    public void ATitleGivesItsWordsAndBadges(string text, string words, string badges)
     {
-        Assert.Equal("Asset from the parent", TodoLabels.WithoutBadges("{Inherited} {Asset} Asset from the parent"));
+        TodoBadgedTitle title = TodoLabels.Badged(TodoParser.Parse("[ ] " + text).Tasks[0]);
+        Assert.Equal(words, title.Words);
+        Assert.Equal(badges, string.Join(",", title.Badges.Select(static b => b.Name)));
+    }
+
+    // Converting a badge at the end, and adding one in front of a line that ends with one.
+    [Theory]
+    [InlineData("[ ] Paste {Rd} @work", TodoLabelKind.Badge, TodoLabelKind.Tag, "[ ] Paste @work @rd")]
+    [InlineData("[ ] Paste {Rd}", TodoLabelKind.Badge, TodoLabelKind.Category, "[ ] Paste @@rd")]
+    [InlineData("[ ] Paste {Rd} @work", TodoLabelKind.Tag, TodoLabelKind.Badge, "[ ] {work} Paste {Rd}")]
+    [InlineData("[ ] Paste {Rd} @rd", TodoLabelKind.Tag, TodoLabelKind.Badge, "[ ] Paste {Rd}")]
+    public void ABadgeAtTheEndConverts(string line, TodoLabelKind from, TodoLabelKind to, string expected)
+    {
+        Assert.Equal(expected, TodoLabels.ConvertKind(line, from, to));
     }
 
     [Fact]

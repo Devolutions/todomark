@@ -401,7 +401,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                     spans.Add(new Span(textStart + close, 1, SpanKind.Hide, null, null));
                 }
 
-                // "{Group}" at the start of the text: plain text to the format, a badge on screen.
+                // "{Group}" at the start or the end of the words: plain text to the format, a badge on screen.
                 if (!closed)
                 {
                     foreach (TodoLabel badge in TodoLabels.Badges(task.Text))

@@ -1404,7 +1404,7 @@ public partial class MainWindow : Window
 
     private void OnReminderDue(SheetTab tab, TodoTask task)
     {
-        this.notifications?.Show(new Notification(string.Format(CultureInfo.CurrentCulture, WindowStrings.Notice_Reminder_Title, tab.Title), TodoLabels.Plain(task.Title), NotificationType.Information, TimeSpan.FromSeconds(30), () => this.Activate(tab)));
+        this.notifications?.Show(new Notification(string.Format(CultureInfo.CurrentCulture, WindowStrings.Notice_Reminder_Title, tab.Title), TodoLabels.Plain(task), NotificationType.Information, TimeSpan.FromSeconds(30), () => this.Activate(tab)));
         if (!this.IsVisible)
         {
             // Shown, not brought in front: a reminder must not take the keys someone is typing in another app.

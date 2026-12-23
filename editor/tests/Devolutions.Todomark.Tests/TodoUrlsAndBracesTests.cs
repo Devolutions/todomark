@@ -28,6 +28,32 @@ public sealed class TodoUrlsAndBracesTests
         Assert.Null(TodoPasteConverter.Convert("NEXT\r\n[ ] {Connection} IP list\r\n[X] Local stats\r\n", new DateTime(2027, 1, 11)));
     }
 
+    // Several lines pasted on an empty task: every plain one becomes a task, and nothing else changes.
+    [Theory]
+    [InlineData("[ ] ", "a\nb\nc", "[ ] a\n[ ] b\n[ ] c")]
+    [InlineData("[ ]", "a\r\nb\r\n", "[ ] a\n[ ] b")]
+    [InlineData("    [/] ", "a\nb", "    [/] a\n    [ ] b")]
+    [InlineData("[ ] ", "[ ] a\nb\nc", "[ ] a\n[ ] b\n[ ] c")]
+    [InlineData("[ ] ", "a\n[x] b\nc", "[ ] a\n[x] b\n[ ] c")]
+    [InlineData("[ ] ", "a\n  b\nc", "[ ] a\n  [ ] b\n[ ] c")]
+    [InlineData("[ ] ", "  a\n    b", "[ ] a\n  [ ] b")]
+    [InlineData("[ ] ", "[ ] a\n    detail\nb", "[ ] a\n    detail\n[ ] b")]
+    [InlineData("[ ] ", "[ ] a\n[ ] b", "[ ] a\n[ ] b")]
+    [InlineData("[ ] ", "[x] a", "[x] a")]
+    [InlineData("[ ] ", "a\n\nb", "[ ] a\n\n[ ] b")]
+    [InlineData("[ ] ", "1. a\n2. b", "[ ] a\n[ ] b")]
+    [InlineData("[ ] ", "# Next\na", "# Next\n[ ] a")]
+    [InlineData("[ ] ", "[ ] a\n\nNEXT\n[ ] b", "[ ] a\n\nNEXT\n[ ] b")]
+    [InlineData("[ ] ", "one line", null)]
+    [InlineData("[ ] ", "one line\n", null)]
+    [InlineData("[ ] words", "a\nb", null)]
+    [InlineData("", "a\nb", null)]
+    [InlineData("[ ] ", "\n\n", null)]
+    public void SeveralLinesPastedOnAnEmptyTask(string line, string pasted, string? expected)
+    {
+        Assert.Equal(expected, TodoPasteConverter.OntoEmptyTask(line, pasted)?.Text);
+    }
+
     [Fact]
     public void PasteOfPlainTodomarkStaysAsIs()
     {

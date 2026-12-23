@@ -82,7 +82,7 @@ Everything a person can write, on one page. Each row links to its rule.
 | `[[work.assets/shot.png]]` | A link to an image | [Images](#images) |
 | `` `@Inject` `` | Literal text: nothing inside is a marker | [Reading rules](#reading-rules) |
 
-**What an editor may add.** Not stored as such: `{Forum}` at the start of a task is text that an editor may draw as a [badge](#badges), and `friday` typed at the end of a line may become `-> 2027-01-15` ([typed dates](#typed-dates)).
+**What an editor may add.** Not stored as such: `{Forum}` at the start or the end of a task is text that an editor may draw as a [badge](#badges), and `friday` typed at the end of a line may become `-> 2027-01-15` ([typed dates](#typed-dates)).
 
 ## Vocabulary
 
@@ -815,15 +815,16 @@ A click edits the line where it was clicked, including on a chip. Ctrl+click ope
 
 ### Badges
 
-Many hand-kept lists name a group in braces at the start of a task: `[ ] {Forum} {Release notes} Reply to Bob`. To the format this is text, part of the title like any other word. An editor may draw each leading `{Name}` as a badge:
+Many hand-kept lists name a group in braces at the start of a task: `[ ] {Forum} {Release notes} Reply to Bob`. To the format this is text, part of the title like any other word. An editor may draw each `{Name}` at the start or the end of the words as a badge:
 
-- Only at the start of the text, one or more, with or without spaces between them. Braces later in the text stay text: they are often code or a remark.
+- At the start of the text, one or more, with or without spaces between them. Braces between words stay text: they are often code or a remark.
+- At the end of the words, one or more, after a space: `[ ] Reply to Bob {Forum}`. Markers may follow (`{Forum} -> 2027-01-15 @effort=easy`), so adding one never undoes a badge; a word or a link after it makes it text. `${name}` and `` `{name}` `` are text.
 - A name is 1 to 40 letters, digits, spaces, `.`, `_` or `-`, starting with a letter or digit and not ending with a space.
 - A click on a badge shows the tasks that have it, as a search for `"{Name}"`.
 
 An editor may offer to turn a badge, a tag or a category into either of the other two, for one task, every task with that name, or the selected tasks, as one edit that one undo reverts:
 
-- A badge becomes a tag or a category written at the end of the line; its name is lower-cased, and spaces and other characters a name cannot hold become `-`: `{Release notes}` becomes `@release-notes`. A tag or a category becomes a badge placed after the badges already there.
+- A badge becomes a tag or a category written at the end of the line; its name is lower-cased, and spaces and other characters a name cannot hold become `-`: `{Release notes}` becomes `@release-notes`. A tag or a category becomes a badge placed at the start, after the badges already there.
 - A task has one category. Making a label the category turns the one the task had into a tag, so nothing is lost; converting many tasks at once keeps each task's category and adds the label as a tag instead.
 - Names compare as the marker they would be, without case. A task that already has the target loses only the source label; nothing is written twice.
 - A tag with a value (`@area=infra`) or with a `/` does not convert. An editor lists only the conversions that would change something.
@@ -847,5 +848,5 @@ Questions earlier drafts left open, and how this draft answers them.
 | The first or the last when a field is written twice | The first on a task line; the last in the header. | A person reading a line stops at the first date; a header is a list of assignments. |
 | A copy of each closed occurrence of a recurring task | No. | The `> date who: done` note is the history; a copy per occurrence would grow the archive every week. |
 | Cleaning up old `@day` tags | Kept by default; `set clean-day = on` removes them. | An old `@day` records when a task was planned. |
-| `{Group}` at the start of a task as a marker | No. It stays text; an editor may draw it as a badge and convert it to a tag or a category ([Badges](#badges)). | Hand-kept lists already use it, and braces in the middle of a line are often code. A marker would change the title of every such task; a display convention changes nothing in the file. |
+| `{Group}` at the start or the end of a task as a marker | No. It stays text; an editor may draw it as a badge and convert it to a tag or a category ([Badges](#badges)). | Hand-kept lists already use it, and braces in the middle of a line are often code. A marker would change the title of every such task; a display convention changes nothing in the file. |
 | A shorter extension than `.todomark` | Keep `.todomark`. | `.todo` is used by other formats and a short code means nothing to a reader. `.txt` and `.md` stay valid for anyone who wants short names. |

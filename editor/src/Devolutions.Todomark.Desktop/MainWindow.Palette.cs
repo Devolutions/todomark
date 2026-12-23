@@ -151,7 +151,7 @@ public partial class MainWindow
             {
                 string section = task.Section?.Name.Trim() ?? string.Empty;
                 string detail = several && section.Length > 0 ? section + " · " + sheet : section.Length > 0 ? section : sheet;
-                tasks.Add(new TodoPaletteItem(TodoPaletteKind.Task, task.Title, detail) { Tag = (tab, task.Line) });
+                tasks.Add(new TodoPaletteItem(TodoPaletteKind.Task, task.Title, detail) { Tag = (tab, task.Line), BadgesAtEnd = TodoLabels.CountAtEnd(task.Text) });
                 foreach (TodoMarker tag in task.Tags)
                 {
                     if (tag.Name is { Length: > 0 } name)

@@ -207,30 +207,23 @@ public sealed class CommandPalette : Panel
         TextBlock title = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14 };
         HashSet<int> hits = [.. match.Highlight];
 
-        // A task's leading "{Group}" is drawn as a badge, as in the list; the words after it carry the highlight.
-        IReadOnlyList<TodoLabel> badges = item.Kind == TodoPaletteKind.Task ? TodoLabels.Badges(item.Title) : [];
-        int textStart = 0;
-        if (badges.Count > 0)
-        {
-            textStart = badges[^1].End;
-            while (textStart < item.Title.Length && item.Title[textStart] == ' ')
-            {
-                textStart++;
-            }
-        }
+        // A task's "{Group}" is drawn as a badge, as in the list; the words carry the highlight.
+        (IReadOnlyList<TodoLabel> badges, _, int textStart, int textEnd) = item.Kind == TodoPaletteKind.Task
+            ? TodoLabels.Badged(item.Title, item.BadgesAtEnd)
+            : new TodoBadgedTitle([], item.Title, 0, item.Title.Length);
 
         if (hits.Count == 0)
         {
-            title.Text = item.Title[textStart..];
+            title.Text = item.Title[textStart..textEnd];
         }
         else
         {
             // Runs of matched and unmatched characters; the matched ones bold, in the brand colour.
-            for (int i = textStart; i < item.Title.Length;)
+            for (int i = textStart; i < textEnd;)
             {
                 bool hit = hits.Contains(i);
                 int j = i;
-                while (j < item.Title.Length && hits.Contains(j) == hit)
+                while (j < textEnd && hits.Contains(j) == hit)
                 {
                     j++;
                 }

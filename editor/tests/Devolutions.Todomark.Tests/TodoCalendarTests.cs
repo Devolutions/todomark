@@ -81,9 +81,11 @@ public class TodoCalendarTests
     [Fact]
     public void BadgesReadAsPlainWords()
     {
-        Assert.Equal("Certificates · Generate", TodoLabels.Plain("{Certificates} Generate"));
-        Assert.Equal("Plain", TodoLabels.Plain("Plain"));
-        Assert.Equal("{Only}", TodoLabels.Plain("{Only}"));
+        static string Plain(string text) => TodoLabels.Plain(TodoParser.Parse("[ ] " + text).Tasks[0]);
+        Assert.Equal("Certificates · Generate", Plain("{Certificates} Generate"));
+        Assert.Equal("Certificates · Generate", Plain("Generate {Certificates} @ops"));
+        Assert.Equal("Plain", Plain("Plain"));
+        Assert.Equal("{Only}", Plain("{Only}"));
     }
 
     [Fact]

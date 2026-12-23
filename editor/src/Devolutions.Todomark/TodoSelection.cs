@@ -124,7 +124,7 @@ public static class TodoSelection
         return lines;
     }
 
-    private static string? BulletBody(string trimmed)
+    internal static string? BulletBody(string trimmed)
     {
         if (trimmed.Length > 1 && trimmed[0] is '-' or '*' or '•' or '+' or '–' && trimmed[1] == ' ')
         {
@@ -143,7 +143,7 @@ public static class TodoSelection
     }
 
     // "- [ ] x" and "- [x] x" from Markdown already carry their box.
-    private static bool BoxStart(string body) => body.Length >= 4 && body[0] == '[' && body[2] == ']' && body[3] == ' ';
+    internal static bool BoxStart(string body) => body.Length >= 4 && body[0] == '[' && body[2] == ']' && body[3] == ' ';
 
     public static List<string> Apply(TodoDocument doc, TodoSelectionAction action, int line, int start, int end, int endLine, DateTime now)
     {

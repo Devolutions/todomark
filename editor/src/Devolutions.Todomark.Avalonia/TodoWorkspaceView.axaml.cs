@@ -2007,16 +2007,40 @@ public partial class TodoWorkspaceView : UserControl
         }
 
         Devolutions.Todomark.Import.TodoPasteResult? converted = Devolutions.Todomark.Import.TodoPasteConverter.Convert(text, this.viewModel.Now);
+        string eol = this.viewModel.Document.Eol;
+        AvaloniaEdit.Document.DocumentLine caretLine = this.Editor.Document.GetLineByOffset(this.Editor.SelectionStart);
+
+        // On an empty task the pasted lines take the place of its line: every one a task, and no second box after the first.
+        if (this.Editor.SelectionStart + this.Editor.SelectionLength <= caretLine.EndOffset)
+        {
+            string line = this.Editor.Document.GetText(caretLine).Remove(this.Editor.SelectionStart - caretLine.Offset, this.Editor.SelectionLength);
+            if (Devolutions.Todomark.Import.TodoPasteConverter.OntoEmptyTask(line, converted?.Text ?? text) is { } tasks)
+            {
+                string lines = tasks.Text.Replace("\n", eol);
+                int at = caretLine.Offset;
+                this.Editor.Document.Replace(at, caretLine.Length, lines);
+                this.Editor.CaretOffset = at + lines.Length;
+                this.Editor.TextArea.Caret.BringCaretToView();
+                if (converted != null)
+                {
+                    this.ShowPasted(converted);
+                }
+                else if (tasks.Added)
+                {
+                    this.viewModel.Status = WorkspaceStrings.Message_PastedTasks;
+                }
+
+                return;
+            }
+        }
+
         if (converted == null)
         {
             this.Editor.Paste();
             return;
         }
 
-        string eol = this.viewModel.Document.Eol;
-
         // Pasted under an indented line, every pasted line takes that indent, so the lines stay in one block.
-        AvaloniaEdit.Document.DocumentLine caretLine = this.Editor.Document.GetLineByOffset(this.Editor.SelectionStart);
         string before = this.Editor.Document.GetText(caretLine.Offset, this.Editor.SelectionStart - caretLine.Offset);
         string indent = before.Length > 0 && before.Trim().Length == 0 ? before : string.Empty;
         string insert = converted.Text.Replace("\n", eol + indent);
@@ -2027,10 +2051,12 @@ public partial class TodoWorkspaceView : UserControl
 
         this.Editor.Document.Replace(this.Editor.SelectionStart, this.Editor.SelectionLength, insert);
         this.Editor.TextArea.Caret.BringCaretToView();
-        this.viewModel.Status = converted.NotExact > 0
-            ? string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_PastedNotExact, converted.Source, converted.NotExact)
-            : string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_Pasted, converted.Source);
+        this.ShowPasted(converted);
     }
+
+    private void ShowPasted(Devolutions.Todomark.Import.TodoPasteResult converted) => this.viewModel!.Status = converted.NotExact > 0
+        ? string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_PastedNotExact, converted.Source, converted.NotExact)
+        : string.Format(CultureInfo.CurrentCulture, WorkspaceStrings.Message_Pasted, converted.Source);
 
     // Links are copied by file name: the usual paste target is a sheet in the same folder.
     private string SheetReference()

@@ -159,6 +159,7 @@
   <data name="Message_WrapOff" xml:space="preserve"><value>Zeilenumbruch aus: lange Zeilen scrollen seitwärts  ·  Alt+Z</value></data>
   <data name="Message_ImageNotFound" xml:space="preserve"><value>Bild nicht gefunden: {0}</value></data>
   <data name="Message_Pasted" xml:space="preserve"><value>Als Todomark aus {0} eingefügt  ·  Strg+Z, dann fügt Strg+Umschalt+V unverändert ein</value></data>
+  <data name="Message_PastedTasks" xml:space="preserve"><value>Jede eingefügte Zeile ist jetzt eine Aufgabe  ·  Strg+Z, dann fügt Strg+Umschalt+V unverändert ein</value></data>
   <data name="Message_PastedNotExact" xml:space="preserve"><value>Als Todomark aus {0} eingefügt ({1} als Tags oder Text beibehalten)  ·  Strg+Z, dann fügt Strg+Umschalt+V unverändert ein</value></data>
   <data name="Message_Copied" xml:space="preserve"><value>Kopiert: {0}</value></data>
   <data name="Message_SortedByStatus" xml:space="preserve"><value>{0} Aufgaben nach Status sortiert  ·  Strg+Z macht es rückgängig</value></data>

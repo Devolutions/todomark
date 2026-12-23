@@ -18,9 +18,17 @@ public enum TodoLabelKind
 // the name after @ or @@ for a tag or a category.
 public sealed record TodoLabel(TodoLabelKind Kind, string Name, int Start, int End);
 
+// A title whose badges are drawn apart: the badges in line order, and where its words start and end. A title that is nothing
+// but badges keeps them as its words.
+public sealed record TodoBadgedTitle(IReadOnlyList<TodoLabel> Badges, string Title, int Start, int End)
+{
+    public string Words => this.Title[this.Start..this.End];
+}
+
 // Three ways to put a word on a task, and the moves between them.
-// - A badge, "{Forum}" at the start of the text, is an editor convention: the format reads it as plain text, the editor
-//   draws it as a badge. Several may lead the text: "{Inherited} {Asset} Asset from the parent".
+// - A badge, "{Forum}" at the start or the end of the words, is an editor convention: the format reads it as plain text, the
+//   editor draws it as a badge. There may be several: "{Inherited} {Asset} Asset from the parent". Braces between words stay
+//   text, being often code.
 // - A tag, "@forum", and a category, "@@forum", are markers of the format.
 // Only tags without a value move: "@area=forum" stays where it is.
 public static partial class TodoLabels
@@ -36,8 +44,55 @@ public static partial class TodoLabels
         return TodoParser.TaskRegex().Match(line, indent, line.Length - indent) is { Success: true } m ? m.Groups[2].Index : -1;
     }
 
-    // The badges leading a task's text, with offsets in that text.
+    // The badges leading and ending a task's text, with offsets in that text.
     public static IReadOnlyList<TodoLabel> Badges(string text)
+    {
+        List<TodoLabel> badges = Leading(text);
+        badges.AddRange(AtEnd(text, End(badges)));
+        return badges;
+    }
+
+    // A task's title with its badges apart, for rows and cards. The end is decided on the line as written: the title has lost
+    // its backticks, so "Use `{x}`" would look like a badge there.
+    public static TodoBadgedTitle Badged(TodoTask task) => Badged(task.Title, CountAtEnd(task.Text));
+
+    public static int CountAtEnd(string text) => AtEnd(text, End(Leading(text))).Count;
+
+    public static TodoBadgedTitle Badged(string title, int atEnd)
+    {
+        List<TodoLabel> badges = Leading(title);
+        int start = End(badges);
+        int end = title.Length;
+        if (atEnd > 0)
+        {
+            List<TodoLabel> last = [.. AtEnd(title, start).TakeLast(atEnd)];
+            end = last.Count > 0 ? last[0].Start : end;
+            badges.AddRange(last);
+        }
+
+        while (start < end && char.IsWhiteSpace(title[start]))
+        {
+            start++;
+        }
+
+        while (end > start && char.IsWhiteSpace(title[end - 1]))
+        {
+            end--;
+        }
+
+        return badges.Count == 0 || start == end ? new TodoBadgedTitle([], title, 0, title.Length) : new TodoBadgedTitle(badges, title, start, end);
+    }
+
+    // A title for plain text (a status line, a notification): "{Certificates} Generate" reads "Certificates · Generate".
+    public static string Plain(TodoTask task)
+    {
+        TodoBadgedTitle title = Badged(task);
+        return string.Join(" · ", title.Badges.Select(static b => b.Name).Append(title.Words));
+    }
+
+    private static int End(List<TodoLabel> badges) => badges.Count == 0 ? 0 : badges[^1].End;
+
+    private static List<TodoLabel> Leading(string text)
     {
         List<TodoLabel> badges = [];
         int at = 0;
@@ -51,19 +106,49 @@ public static partial class TodoLabels
         return badges;
     }
 
-    // A title for plain text (a status line, a notification): "{Certificates} Generate" reads "Certificates · Generate".
-    public static string Plain(string text)
+    // The badges after the last word, from "from" on. Markers may stand between and after them, so a due date or a tag added at
+    // the end of the line leaves the badge one; a link is part of the words. A space comes before, which "${name}" has not.
+    private static List<TodoLabel> AtEnd(string text, int from)
     {
-        IReadOnlyList<TodoLabel> badges = Badges(text);
-        string words = WithoutBadges(text);
-        return badges.Count == 0 || words.Length == 0 ? text : string.Join(" · ", badges.Select(static b => b.Name)) + " · " + words;
-    }
+        List<TodoLabel> badges = [];
+        if (text.IndexOf('}', from) < 0)
+        {
+            return badges;
+        }
 
-    // The task text without its leading badges, for rows and cards that draw the badges apart.
-    public static string WithoutBadges(string text)
-    {
-        IReadOnlyList<TodoLabel> badges = Badges(text);
-        return badges.Count == 0 ? text : text[badges[^1].End..].TrimStart();
+        List<TodoMarker> markers = TodoParser.ParseMarkers(text);
+        int end = text.Length;
+        while (true)
+        {
+            while (end > from && char.IsWhiteSpace(text[end - 1]))
+            {
+                end--;
+            }
+
+            if (markers.Find(m => m.End == end && m.Start >= from) is { Type: not (TodoMarkerType.SheetLink or TodoMarkerType.Link) } marker)
+            {
+                end = marker.Start;
+                continue;
+            }
+
+            // Badges may touch: "{A}{B}" counts whole, or not at all.
+            List<TodoLabel> run = [];
+            int at = end;
+            while (at > from && text[at - 1] == '}' && text.LastIndexOf('{', at - 1) is var open && open >= from
+                && BadgeRegex().Match(text, open) is { Success: true } m && m.Index + m.Length == at)
+            {
+                run.Insert(0, new TodoLabel(TodoLabelKind.Badge, m.Groups["name"].Value, open, at));
+                at = open;
+            }
+
+            if (run.Count == 0 || (at > 0 && !char.IsWhiteSpace(text[at - 1])))
+            {
+                return badges;
+            }
+
+            badges.InsertRange(0, run);
+            end = at;
+        }
     }
 
     // Every badge, value-less tag and category of a task line, in line order.
@@ -152,10 +237,10 @@ public static partial class TodoLabels
         if (to == TodoLabelKind.Badge)
         {
             // After the badges already there, in front of the words.
-            IReadOnlyList<TodoLabel> badges = Badges(without[textStart..]);
+            List<TodoLabel> badges = Leading(without[textStart..]);
             if (badges.Count > 0)
             {
-                int after = textStart + badges[^1].End;
+                int after = textStart + End(badges);
                 return without[..after] + " {" + name + "}" + without[after..];
             }
 

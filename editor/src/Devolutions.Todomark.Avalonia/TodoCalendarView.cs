@@ -801,7 +801,7 @@ public sealed class TodoCalendarView : UserControl
             {
                 this.pressed = task;
                 this.pressedAt = e.GetPosition(this);
-                this.ghost.Child = new TextBlock { Text = TodoLabels.Plain(task.Title), FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 12, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
+                this.ghost.Child = new TextBlock { Text = TodoLabels.Plain(task), FontFamily = new FontFamily(TodoAppearance.Font), FontSize = 12, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis };
                 e.Pointer.Capture(this);
                 e.Handled = true;
             }
@@ -828,20 +828,18 @@ public sealed class TodoCalendarView : UserControl
         return chip;
     }
 
-    // The title's words after its time, with each leading "{Group}" drawn as a badge in front, as in the list.
+    // The title's words after its time, with each "{Group}" drawn as a badge in front, as in the list.
     private static Control Badged(TextBlock title, string prefix, TodoTask task)
     {
-        IReadOnlyList<TodoLabel> badges = TodoLabels.Badges(task.Title);
-        string words = TodoLabels.WithoutBadges(task.Title);
-        if (badges.Count == 0 || words.Length == 0)
+        TodoBadgedTitle badged = TodoLabels.Badged(task);
+        title.Text = prefix + badged.Words;
+        if (badged.Badges.Count == 0)
         {
-            title.Text = prefix + task.Title;
             return title;
         }
 
-        title.Text = prefix + words;
         DockPanel line = new() { LastChildFill = true };
-        foreach (TodoLabel badge in badges)
+        foreach (TodoLabel badge in badged.Badges)
         {
             Border pill = new() { CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0), Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Top, Child = new TextBlock { Text = badge.Name, FontSize = 11 } };
             Res(pill, Border.BackgroundProperty, "fill-400");

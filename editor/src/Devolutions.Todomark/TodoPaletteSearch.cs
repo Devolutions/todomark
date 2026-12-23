@@ -20,6 +20,9 @@ public sealed record TodoPaletteItem(TodoPaletteKind Kind, string Title, string 
 {
     public object? Tag { get; init; }
 
+    // How many badges end a task's title, read from its line (TodoLabels.CountAtEnd).
+    public int BadgesAtEnd { get; init; }
+
     // The same place or command across two openings of the palette, for its Recent list.
     public string Key => this.Kind + "|" + this.Title + "|" + this.Detail;
 }
