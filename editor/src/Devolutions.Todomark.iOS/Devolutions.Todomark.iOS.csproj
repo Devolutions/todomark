@@ -59,7 +59,8 @@
         <Compile Include="..\Devolutions.Todomark.Android\MobileSettings.cs" Link="MobileSettings.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MobileSync.cs" Link="MobileSync.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MobileUi.cs" Link="MobileUi.cs" />
-        <Compile Include="..\Devolutions.Todomark.Android\MobileTaskList.cs" Link="MobileTaskList.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\MobileEdits.cs" Link="MobileEdits.cs" />
+        <Compile Include="..\Devolutions.Todomark.Android\MobileTasks.cs" Link="MobileTasks.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MainView.Shell.cs" Link="MainView.Shell.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MainView.Details.cs" Link="MainView.Details.cs" />
         <Compile Include="..\Devolutions.Todomark.Android\MainView.Home.cs" Link="MainView.Home.cs" />

@@ -20,7 +20,7 @@ public sealed partial class MainView
 {
     private void ShowDetails(TodoTask task, bool focusNote = false)
     {
-        if (this.sheet?.ViewModel.Document is not { } doc || this.list.Current(task) is not { } t)
+        if (this.sheet?.ViewModel.Document is not { } doc || this.edits.Current(task) is not { } t)
         {
             return;
         }
@@ -58,7 +58,7 @@ public sealed partial class MainView
                 && lines.Take(current.Line).SequenceEqual(now.Lines.Take(current.Line))
                 && lines.Skip(lines.Count - tail).SequenceEqual(now.Lines.Skip(current.End));
             int at = current.Line;
-            this.list.Apply(lines);
+            this.edits.Apply(lines);
             if (inPlace && this.sheet.ViewModel.Document.AllTasks().FirstOrDefault(x => x.Line == at) is { } after)
             {
                 this.ShowDetails(after);
@@ -75,12 +75,12 @@ public sealed partial class MainView
 
         // The title, editable as the line itself.
         Grid head = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
-        Border circle = MobileTaskList.Circle(t, 28);
+        Border circle = MobileTasks.Circle(t, 28);
         circle.Margin = new Thickness(0, 6, 12, 0);
         Border circleHit = new() { Child = circle, Background = Brushes.Transparent };
         void Toggle() => Change((d, x) => TodoActions.ToggleDone(d, x, me, DateTime.Now));
         circleHit.Tapped += (_, _) => Toggle();
-        MobileTaskList.AsCheckBox(circleHit, t, Toggle);
+        MobileTasks.AsCheckBox(circleHit, t, Toggle);
         head.Children.Add(circleHit);
         // A photo's link stays out of the box and is put back on save: the words are edited, the photo is kept.
         IReadOnlyList<string> photos = TaskRowText.ImageLinks(t);
@@ -101,7 +101,7 @@ public sealed partial class MainView
             {
                 shown = typed;
                 line = current.Line;
-                this.list.Apply(SetText(now, current, text));
+                this.edits.Apply(SetText(now, current, text));
                 if (this.sheet?.ViewModel.Document is { } saved && line < saved.Lines.Count)
                 {
                     raw = saved.Lines[line];
@@ -124,7 +124,7 @@ public sealed partial class MainView
         body.Children.Add(head);
 
         // A photo taken for the line, large enough to read what it shows.
-        if (this.list.ImageFile(t) is { } photoFile)
+        if (this.edits.ImageFile(t) is { } photoFile)
         {
             try
             {
@@ -158,8 +158,8 @@ public sealed partial class MainView
         body.Children.Add(statuses);
 
         // Due, priority: chips with the value they set; the current one lit.
-        DateTime? due = MobileTaskList.DueDate(t);
-        body.Children.Add(MobileUi.SectionLabel(AppStrings.Details_Due + (due is { } d0 ? " · " + MobileTaskList.DueText(d0) : string.Empty)));
+        DateTime? due = MobileTasks.DueDate(t);
+        body.Children.Add(MobileUi.SectionLabel(AppStrings.Details_Due + (due is { } d0 ? " · " + MobileTasks.DueText(d0) : string.Empty)));
         WrapPanel dates = new();
         foreach ((string label, int? days) in new (string, int?)[] { (AppStrings.Date_Today, 0), (AppStrings.Date_Tomorrow, 1), (AppStrings.Date_NextWeek, 7), (AppStrings.Date_Clear, null) })
         {
@@ -210,7 +210,7 @@ public sealed partial class MainView
                     if (this.sheet?.ViewModel.Document is { } now && Find(now) is { } current && Within(now, current) != target)
                     {
                         (List<string> lines, _) = TodoEdits.MoveToSection(now, current.Line, current.End, target, null);
-                        this.list.Apply(lines);
+                        this.edits.Apply(lines);
                         this.CloseSheet();
                         this.ShowToast(string.Format(CultureInfo.CurrentCulture, AppStrings.Toast_Moved, name));
                     }
@@ -273,7 +273,7 @@ public sealed partial class MainView
         {
             if (this.sheet?.ViewModel.Document is { } now && Find(now) is { } current)
             {
-                this.list.Apply(TodoActions.DeleteTasks(now, [current.Line]));
+                this.edits.Apply(TodoActions.DeleteTasks(now, [current.Line]));
                 this.CloseSheet();
                 this.ShowToast(string.Format(CultureInfo.CurrentCulture, AppStrings.Toast_Deleted, TaskRowText.Title(current)));
             }

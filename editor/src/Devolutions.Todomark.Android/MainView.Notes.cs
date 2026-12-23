@@ -1,8 +1,11 @@
 namespace Devolutions.Todomark.Mobile;
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -12,9 +15,11 @@ using Avalonia.Threading;
 using Devolutions.Todomark.Mobile.Resources;
 using Devolutions.Todomark.Views;
 
-// Typing in List 2.0: the sheet as one page to type on, the desktop's editor in the phone's font. A capsule of keys floats
-// over the keyboard; the line's date, priority and colour are in a panel that takes the keyboard's place, and only when
-// asked for.
+// The list is text first: a page to read and type on, as a notepad is, not a to-do app's rows. What is added here (keys,
+// the properties, the statuses) writes the same plain text one could type, and never stands between a tap and the caret.
+// Typing in the list: the sheet as one page to type on, the desktop's editor in the phone's font. A capsule of keys floats
+// over the keyboard; the line's status, date, priority and colour are in a panel that takes the keyboard's place, and the first
+// key, in a colour of its own, goes from one to the other.
 public sealed partial class MainView
 {
     private readonly Border notesBar = new() { IsVisible = false };
@@ -27,21 +32,9 @@ public sealed partial class MainView
     // The day picker is open in the panel.
     private bool notesPicking;
 
-    private bool NotesShown => this.screen == Screen.Notes && this.sheet != null;
+    private bool NotesShown => this.screen == Screen.List && this.sheet != null;
 
     private bool NotesTyping => this.NotesShown && this.sheet!.View.TextEditor.TextArea.IsKeyboardFocusWithin;
-
-    // The list sheets open in: the one of the two last picked in the bar of screens.
-    private Screen ListScreen => this.settings.NotesList ? Screen.Notes : Screen.List;
-
-    private void UseList(Screen picked)
-    {
-        if (picked is Screen.List or Screen.Notes && this.settings.NotesList != (picked == Screen.Notes))
-        {
-            this.settings.NotesList = picked == Screen.Notes;
-            this.settings.Save();
-        }
-    }
 
     // A sheet shown here for the first time starts where its caret was left.
     private void ShowNotesCaret()
@@ -67,32 +60,25 @@ public sealed partial class MainView
     private void BuildNotesBars()
     {
         StackPanel keys = new() { Orientation = Orientation.Horizontal };
-        void Key(string icon, string tip, Action<TodoWorkspaceView> click, string brush = "text-300")
+        Button Key(string icon, string tip, Action<TodoWorkspaceView> click)
         {
             Button key = MobileUi.IconButton(icon, tip, () =>
             {
                 if (this.sheet is { } open)
                 {
                     click(open.View);
+                    this.RefillNotesPanel();
+                    this.UpdateNotesKeys();
                 }
             });
             // The text keeps the focus, so the keyboard stays.
             key.Focusable = false;
-            ((TodoIcon)key.Content!).Res(TodoIcon.ForegroundProperty, brush);
             keys.Children.Add(key);
+            return key;
         }
 
-        Key("settings", AppStrings.Notes_Properties, _ => this.OpenNotesPanel(), "text-brand");
-        Key("checkbox", AppStrings.Notes_Task, static v => v.ToggleNotesTask());
-        Key("sections", AppStrings.Notes_Heading, static v => v.ToggleNotesHeading());
-        Key("note", AppStrings.Notes_Under, static v => v.WriteUnderNotesTask());
-        Key("outdent", AppStrings.Notes_Outdent, static v => v.IndentNotes(outdent: true));
-        Key("indent", AppStrings.Notes_Indent, static v => v.IndentNotes(outdent: false));
-        Key("undo", AppStrings.Toast_Undo, static v => v.UndoLast());
-        Key("paste", AppStrings.Notes_Paste, static v => v.PasteNotes());
-
-        // Last, past the edge on most phones: the caret by one character, held to keep going, and to the end of the line.
-        void Arrow(string icon, string tip, Action<TodoWorkspaceView> move)
+        // Held to keep going: the caret's arrows, and the keys that move a line.
+        RepeatButton Repeat(string icon, string tip, Action<TodoWorkspaceView> move)
         {
             RepeatButton key = new()
             {
@@ -117,14 +103,60 @@ public sealed partial class MainView
                 if (this.sheet is { } open)
                 {
                     move(open.View);
+                    this.RefillNotesPanel();
+                    this.UpdateNotesKeys();
                 }
             };
             keys.Children.Add(key);
+            return key;
         }
 
-        Arrow("arrowleft", AppStrings.Keys_Left, static v => v.MoveNotesCaret(-1));
-        Arrow("arrow", AppStrings.Keys_Right, static v => v.MoveNotesCaret(1));
-        Arrow("lineend", AppStrings.Keys_LineEnd, static v => v.MoveNotesCaretToEnd());
+        // Always in this order, the most used first: a key is where the thumb left it. One that has nothing to do on the
+        // caret's line is dimmed, never taken away.
+        Key("checkbox", AppStrings.Notes_Task, static v => v.ToggleNotesTask());
+        Key("sections", AppStrings.Notes_Heading, static v => v.ToggleNotesHeading());
+        // Typed with the names the sheet already has: they take the keys' place while the mark is being written.
+        Button Mark(string icon, string tip, char mark) => Key(icon, tip, v =>
+        {
+            v.StartNotesMark(mark);
+            if (this.notesPanel.IsVisible)
+            {
+                this.CloseNotesPanel(type: true);
+            }
+        });
+        this.notesTaskKeys.Add(Mark("tag", AppStrings.Notes_Tag, '@'));
+        this.notesTaskKeys.Add(Mark("person", AppStrings.Notes_Person, '#'));
+
+        // Held, it redoes. The finger's release after a hold is not a tap.
+        bool undoHeld = false;
+        Button undo = Key("undo", AppStrings.Notes_UndoRedo, v =>
+        {
+            if (!undoHeld)
+            {
+                v.UndoLast();
+            }
+
+            undoHeld = false;
+        });
+        undo.ContextRequested += (_, e) =>
+        {
+            undoHeld = true;
+            this.sheet?.View.RedoLast();
+            e.Handled = true;
+        };
+        undo.PointerPressed += (_, _) => undoHeld = false;
+        Key("outdent", AppStrings.Notes_Outdent, static v => v.IndentNotes(outdent: true));
+        Key("indent", AppStrings.Notes_Indent, static v => v.IndentNotes(outdent: false));
+        this.notesNoteKey = Key("note", AppStrings.Notes_Under, static v => v.WriteUnderNotesTask());
+        this.notesMoveKeys.Add(Repeat("moveup", AppStrings.Notes_MoveUp, static v => v.MoveNotesLine(up: true)));
+        this.notesMoveKeys.Add(Repeat("movedown", AppStrings.Notes_MoveDown, static v => v.MoveNotesLine(up: false)));
+        this.notesCamera = Key("camera", AppStrings.Capture_Photo, async _ => await this.PhotoInNotes());
+        Key("paste", AppStrings.Notes_Paste, static v => v.PasteNotes());
+
+        // Last: the caret by one character, held to keep going, and to the end of the line.
+        Repeat("arrowleft", AppStrings.Keys_Left, static v => v.MoveNotesCaret(-1));
+        Repeat("arrow", AppStrings.Keys_Right, static v => v.MoveNotesCaret(1));
+        Repeat("lineend", AppStrings.Keys_LineEnd, static v => v.MoveNotesCaretToEnd());
 
         // With text selected, what can be done with it takes their place.
         void Clip(string label, string icon, Action<TodoWorkspaceView> click)
@@ -147,9 +179,22 @@ public sealed partial class MainView
         this.notesKeys = MobileUi.ChipRow(keys);
         this.notesClipRow = MobileUi.ChipRow(this.notesClip);
         this.notesClipRow.IsVisible = false;
+        this.notesNamesRow = MobileUi.ChipRow(this.notesNames);
+        this.notesNamesRow.IsVisible = false;
 
         // The keys scroll under the capsule's round ends.
-        Border keysRow = new() { Child = new Panel { Children = { this.notesKeys, this.notesClipRow } }, Height = 44, Margin = new Thickness(4), CornerRadius = new CornerRadius(22), ClipToBounds = true };
+        // First and apart from them, never scrolled away: the key between the keyboard and the line's properties. The
+        // others change the line; this one changes what is under the bar.
+        this.notesSwitch = MobileUi.IconButton("settings", AppStrings.Notes_Properties, this.SwitchNotesPanel);
+        this.notesSwitch.Focusable = false;
+        this.UpdateNotesSwitch();
+        Border divider = new() { Width = 1, Height = 24, Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center };
+        divider.Res(Border.BackgroundProperty, "border-200");
+        Panel scrolled = new() { Children = { this.notesKeys, this.notesClipRow, this.notesNamesRow } };
+        Grid.SetColumn(divider, 1);
+        Grid.SetColumn(scrolled, 2);
+        Grid row = new() { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"), Children = { this.notesSwitch, divider, scrolled } };
+        Border keysRow = new() { Child = row, Height = 44, Margin = new Thickness(4), CornerRadius = new CornerRadius(22), ClipToBounds = true };
         Border capsule = MobileUi.Floating(keysRow, 26);
         capsule.Margin = new Thickness(12, 6, 12, 8);
         this.notesBar.Child = capsule;
@@ -163,13 +208,195 @@ public sealed partial class MainView
 
     private Control? notesClipRow;
 
+    // The tags or people to pick from, while one is being typed.
+    private readonly StackPanel notesNames = new() { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+
+    private ScrollViewer? notesNamesRow;
+
+    private Button? notesCamera;
+
+    // Tags and people are a task's.
+    private readonly List<Button> notesTaskKeys = [];
+
+    private readonly List<Button> notesMoveKeys = [];
+
+    private Button? notesNoteKey;
+
+    private static void Dim(Button? key, bool usable)
+    {
+        if (key != null)
+        {
+            // Not disabled: that look is a grey disc, heavier than the key it mutes.
+            key.IsHitTestVisible = usable;
+            key.Opacity = usable ? 1 : 0.3;
+        }
+    }
+
+    private void ShowNotesNames(IReadOnlyList<string> names)
+    {
+        this.notesNames.Children.Clear();
+        if (names.Count > 0)
+        {
+            Button close = MobileUi.IconButton("close", AppStrings.Notes_Keys, () =>
+            {
+                this.sheet?.View.DropNotesMark();
+                this.ShowNotesNames([]);
+            }, 18);
+            close.Focusable = false;
+            this.notesNames.Children.Add(close);
+        }
+
+        foreach (string name in names)
+        {
+            Button chip = MobileUi.Chip(name, false, () => this.sheet?.View.PickNotesSuggestion(name));
+            chip.Focusable = false;
+            this.notesNames.Children.Add(chip);
+        }
+
+        if (this.notesNamesRow != null)
+        {
+            this.notesNamesRow.Offset = default;
+        }
+
+        this.UpdateNotesKeys();
+    }
+
+    // A photo on the line being typed: kept beside the sheet, its link where the caret is.
+    private async Task PhotoInNotes()
+    {
+        if (this.sheet is not { Store: { } store } open || await this.PhotoOrNull() is not { } photo || this.sheet != open)
+        {
+            return;
+        }
+
+        try
+        {
+            open.View.InsertNotesLink(SavePhoto(open.ViewModel.Document, store.Path, photo).Link);
+            this.sync.Edited();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || MobilePlatform.IsError(ex))
+        {
+            this.ShowToast(SaveProblem(ex), undo: false);
+        }
+    }
+
+    // A box held: its statuses, in a sheet from the bottom, with no need to open the properties.
+    private void OnNotesBoxHeld(int index)
+    {
+        if (this.sheet is not { } open || open.ViewModel.Document.LineInfo[index].Task is not { } task)
+        {
+            return;
+        }
+
+        if (this.NotesTyping)
+        {
+            this.EndNotesTyping();
+        }
+
+        this.CloseNotesPanel(type: false);
+        string line = open.ViewModel.Document.Lines[index];
+        StackPanel body = new();
+        body.Children.Add(MobileUi.Text(TaskRowText.Title(task), 17, "text-400", FontWeight.SemiBold));
+        body.Children.Add(MobileUi.SectionLabel(AppStrings.Details_Status));
+        WrapPanel statuses = new();
+        foreach (Button chip in StatusChips(open.ViewModel.Document, task, c =>
+        {
+            this.CloseSheet();
+            // A sync may have changed the lines since: never another task's status.
+            if (this.sheet == open && index < open.ViewModel.Document.Lines.Count && open.ViewModel.Document.Lines[index] == line)
+            {
+                open.View.SetNotesStatus(index, c);
+                this.ToastStatus(open, task, c);
+            }
+        }))
+        {
+            chip.Margin = new Thickness(0, 0, 8, 8);
+            statuses.Children.Add(chip);
+        }
+
+        body.Children.Add(statuses);
+        this.ShowSheet(body);
+    }
+
+    // The task may have left for the Done section: its name, and a way back.
+    private void ToastStatus(MobileSheet open, TodoTask task, char status)
+    {
+        string name = open.ViewModel.Document.Statuses.FirstOrDefault(s => s.Char == status)?.Name ?? status.ToString();
+        this.ShowToast(char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..] + ": " + TaskRowText.Title(task), () => open.View.UndoLast());
+    }
+
+    private static IEnumerable<Button> StatusChips(TodoDocument doc, TodoTask task, Action<char> pick) =>
+        doc.Statuses.Where(static s => !s.Unknown).Select(s => MobileUi.Chip(s.Name, s.Char == task.Char, () => pick(s.Char)));
+
+    // Between the keyboard and the line's properties: it shows the one it goes to.
+    private Button? notesSwitch;
+
+    private void SwitchNotesPanel()
+    {
+        if (this.notesPanel.IsVisible)
+        {
+            this.CloseNotesPanel(type: true);
+        }
+        else
+        {
+            this.OpenNotesPanel();
+        }
+    }
+
+    private void UpdateNotesSwitch()
+    {
+        if (this.notesSwitch?.Content is not TodoIcon icon)
+        {
+            return;
+        }
+
+        bool panel = this.notesPanel.IsVisible;
+        string tip = panel ? AppStrings.Notes_Keyboard : AppStrings.Notes_Properties;
+        icon.Kind = panel ? "keyboard" : "settings";
+        if (panel)
+        {
+            icon.Res(TodoIcon.ForegroundProperty, "fill-100");
+            this.notesSwitch.Res(Button.BackgroundProperty, "accent-purple-500");
+        }
+        else
+        {
+            icon.Res(TodoIcon.ForegroundProperty, "accent-purple-500");
+            this.notesSwitch.Background = Brushes.Transparent;
+        }
+
+        Avalonia.Automation.AutomationProperties.SetName(this.notesSwitch, tip);
+        ToolTip.SetTip(this.notesSwitch, tip);
+    }
+
+    // The keys work with the panel open too: it then shows the line as they left it, or the line they went to.
+    private void RefillNotesPanel()
+    {
+        if (this.notesPanel.IsVisible)
+        {
+            this.FillNotesPanel();
+        }
+    }
+
     private void UpdateNotesKeys()
     {
-        bool selected = this.sheet?.View.HasNotesSelection == true;
-        if (this.notesKeys != null && this.notesClipRow != null && this.notesClipRow.IsVisible != selected)
+        if (this.notesKeys == null || this.notesClipRow == null || this.notesNamesRow == null || this.notesCamera == null)
         {
-            this.notesClipRow.IsVisible = selected;
-            this.notesKeys.IsVisible = !selected;
+            return;
+        }
+
+        bool selected = this.sheet?.View.HasNotesSelection == true;
+        bool names = !selected && this.notesNames.Children.Count > 0 && !this.notesPanel.IsVisible;
+        this.notesClipRow.IsVisible = selected;
+        this.notesNamesRow.IsVisible = names;
+        this.notesKeys.IsVisible = !selected && !names;
+        // Photos are kept beside the sheet, which a file opened from another app has no room for.
+        this.notesCamera.IsVisible = this.sheet?.Store != null;
+        if (this.NotesShown && this.sheet!.View.NotesLineInfo is { } info)
+        {
+            bool blank = this.NotesLineText().Trim().Length == 0;
+            this.notesTaskKeys.ForEach(k => Dim(k, info.Kind == TodoLineKind.Task));
+            Dim(this.notesNoteKey, info.Kind != TodoLineKind.Heading);
+            this.notesMoveKeys.ForEach(k => Dim(k, !blank));
         }
     }
 
@@ -193,7 +420,7 @@ public sealed partial class MainView
     public void LeaveNotes()
     {
         this.notesResume = this.NotesTyping || (this.NotesShown && DateTime.UtcNow - this.notesClosed < TimeSpan.FromSeconds(1));
-        this.settings.NotesOpen = this.screen == Screen.Notes;
+        this.settings.NotesOpen = this.screen == Screen.List;
         this.RememberNotesPlace();
         this.settings.Save();
     }
@@ -239,6 +466,7 @@ public sealed partial class MainView
         // The keyboard goes and the panel takes its place; the caret stays on its line, above.
         this.EndNotesTyping();
         this.notesPanel.IsVisible = true;
+        this.UpdateNotesKeys();
         this.UpdateFloating();
         Dispatcher.UIThread.Post(() => open.View.TextEditor.TextArea.Caret.BringCaretToView(), DispatcherPriority.Background);
     }
@@ -296,7 +524,8 @@ public sealed partial class MainView
         name.TextWrapping = TextWrapping.NoWrap;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         head.Children.Add(name);
-        Button back = MobileUi.Chip(AppStrings.Acc_Done, true, () => this.CloseNotesPanel(type: true));
+        // Back to reading; the key in the bar goes back to typing.
+        Button back = MobileUi.Chip(AppStrings.Acc_Done, true, () => this.CloseNotesPanel(type: false));
         back.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(back, 1);
         head.Children.Add(back);
@@ -334,7 +563,29 @@ public sealed partial class MainView
 
     private void FillNotesTask(StackPanel body, TodoWorkspaceView view, TodoTask task, Action<Action> then)
     {
-        DateTime? due = MobileTaskList.DueDate(task);
+        StackPanel statuses = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
+        statuses.Children.AddRange(StatusChips(this.sheet!.ViewModel.Document, task, c =>
+        {
+            if (!this.NotesPanelIsCurrent())
+            {
+                return;
+            }
+
+            if (view.SetNotesStatus(view.NotesLine, c))
+            {
+                this.FillNotesPanel();
+            }
+            else
+            {
+                // It went to Done, as the sheet asks: the panel does not stay on the line that took its place.
+                this.CloseNotesPanel(type: false);
+                this.ToastStatus(this.sheet!, task, c);
+            }
+        }));
+        body.Children.Add(MobileUi.SectionLabel(AppStrings.Details_Status));
+        body.Children.Add(MobileUi.ChipRow(statuses));
+
+        DateTime? due = MobileTasks.DueDate(task);
         StackPanel dates = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
         foreach ((string label, int days) in new[] { (AppStrings.Date_Today, 0), (AppStrings.Date_Tomorrow, 1), (AppStrings.Date_NextWeek, 7) })
         {
@@ -344,7 +595,7 @@ public sealed partial class MainView
         }
 
         bool other = due is { } d && d != DateTime.Today && d != DateTime.Today.AddDays(1) && d != DateTime.Today.AddDays(7);
-        dates.Children.Add(MobileUi.Chip(other ? MobileTaskList.DueText(due!.Value) : AppStrings.Date_Pick, other || this.notesPicking, () => then(() => this.notesPicking = !this.notesPicking), "planned"));
+        dates.Children.Add(MobileUi.Chip(other ? MobileTasks.DueText(due!.Value) : AppStrings.Date_Pick, other || this.notesPicking, () => then(() => this.notesPicking = !this.notesPicking), "planned"));
         if (task.Due != null)
         {
             dates.Children.Add(MobileUi.Chip(AppStrings.Date_Clear, false, () => then(() => view.EditNotesTask(WithoutDue))));
@@ -383,7 +634,7 @@ public sealed partial class MainView
             c => TodoTaskStyle.HasColor(task, c),
             c => then(() => view.EditNotesTask(t => TodoTaskStyle.HasColor(task, c) ? TodoTaskStyle.RemoveColor(t, c).TrimEnd() : TodoTaskStyle.AddColor(t.TrimEnd(), c)))));
 
-        // Status, notes, section, delete: the details every other screen opens.
+        // Notes, section, delete: the task's details.
         Button more = MobileUi.ListRow("info", AppStrings.Notes_AllDetails, null, () =>
         {
             this.CloseNotesPanel(type: false);

@@ -41,6 +41,7 @@
     <StreamGeometry x:Key="icon.info">M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v5M12 8h.01</StreamGeometry>
     <StreamGeometry x:Key="icon.snooze">M12 6a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15zM12 10v3.5l2.5 2M10 2.5h4</StreamGeometry>
     <StreamGeometry x:Key="icon.tag">M4 4h7l9 9l-7 7l-9-9zM8.5 8.5h.01</StreamGeometry>
+    <StreamGeometry x:Key="icon.person">M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM4.5 20.5c0-3.6 3.3-5.5 7.5-5.5s7.5 1.9 7.5 5.5</StreamGeometry>
     <StreamGeometry x:Key="icon.note">M4 20h4L19 9l-4-4L4 16z</StreamGeometry>
     <StreamGeometry x:Key="icon.back">M15 6l-6 6l6 6</StreamGeometry>
     <StreamGeometry x:Key="icon.right">M9 6l6 6l-6 6</StreamGeometry>
@@ -48,6 +49,8 @@
     <StreamGeometry x:Key="icon.dot">M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z</StreamGeometry>
     <StreamGeometry x:Key="icon.check">M20 6L9 17l-5-5</StreamGeometry>
     <StreamGeometry x:Key="icon.arrow">M5 12h14M12 5l7 7l-7 7</StreamGeometry>
+    <StreamGeometry x:Key="icon.moveup">M12 19V5M5 12l7-7l7 7</StreamGeometry>
+    <StreamGeometry x:Key="icon.movedown">M12 5v14M5 12l7 7l7-7</StreamGeometry>
     <StreamGeometry x:Key="icon.arrowleft">M19 12H5M12 5l-7 7l7 7</StreamGeometry>
     <StreamGeometry x:Key="icon.lineend">M3 12h13M10 6l6 6l-6 6M20 5v14</StreamGeometry>
     <StreamGeometry x:Key="icon.reopen">M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5</StreamGeometry>
@@ -60,6 +63,7 @@
     <StreamGeometry x:Key="icon.checkbox">M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 12l3 3l5-6</StreamGeometry>
     <StreamGeometry x:Key="icon.indent">M3 5h18M11 12h10M3 19h18M3 9l4 3l-4 3</StreamGeometry>
     <StreamGeometry x:Key="icon.outdent">M3 5h18M11 12h10M3 19h18M7 9l-4 3l4 3</StreamGeometry>
+    <StreamGeometry x:Key="icon.keyboard">M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8</StreamGeometry>
     <StreamGeometry x:Key="icon.undo">M8 14L3 9l5-5M3 9h11a6 6 0 0 1 0 12h-4</StreamGeometry>
     <StreamGeometry x:Key="icon.warning">M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01</StreamGeometry>
 </ResourceDictionary>

@@ -1253,7 +1253,11 @@ public partial class TodoWorkspaceView : UserControl
             }
 
             this.foundLine.Show(found);
-            this.Editor.TextArea.Focus();
+            if (!this.IsNotes)
+            {
+                // On the phone a line is gone to, to read it: the focus would bring the keyboard over it.
+                this.Editor.TextArea.Focus();
+            }
         }, DispatcherPriority.Background);
     }
 
@@ -1780,7 +1784,8 @@ public partial class TodoWorkspaceView : UserControl
         int boxStart = TodoParser.IndentOf(doc.Lines[index]).Length;
         double pointerX = e.GetPosition(this.Editor.TextArea.TextView).X;
         bool onBox = doc.LineInfo[index] is { Kind: TodoLineKind.Task } && column >= boxStart && column <= boxStart + 3
-            && pointerX <= this.ColumnLeft(index, Math.Min(boxStart + 3, doc.Lines[index].Length)) + (this.IsNotes ? 6 : 2);
+            && pointerX <= this.ColumnLeft(index, Math.Min(boxStart + 3, doc.Lines[index].Length)) + 2;
+        onBox |= this.IsNotes && this.OnNotesBox(doc, index, position.Value.VisualColumn, pointerX);
         if (this.IsNotes && pointer.IsRightButtonPressed)
         {
             return;
@@ -1867,18 +1872,7 @@ public partial class TodoWorkspaceView : UserControl
                 return;
             }
 
-            Action tick = () =>
-            {
-                this.viewModel.SetText(this.Editor.Text);
-                TodoDocument now = this.viewModel.Document;
-                if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
-                {
-                    List<string> toggled = TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now);
-                    this.ApplyLines(toggled, index, CaretAfterRewrite(now.Lines[index], toggled, index, TaskTextStart(now.Lines[index])));
-                }
-
-                this.RefocusEditor();
-            };
+            Action tick = () => this.TickLine(index);
             if (this.IsNotes)
             {
                 // Not captured, so a scroll that starts on a box still scrolls.
@@ -1888,6 +1882,24 @@ public partial class TodoWorkspaceView : UserControl
 
             this.BeginBoxPress(e, task, tick);
         }
+    }
+
+    private void TickLine(int index)
+    {
+        if (this.viewModel == null)
+        {
+            return;
+        }
+
+        this.viewModel.SetText(this.Editor.Text);
+        TodoDocument now = this.viewModel.Document;
+        if (index < now.LineInfo.Count && now.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } current })
+        {
+            List<string> toggled = TodoActions.ToggleDone(now, current, this.viewModel.Me, this.viewModel.Now);
+            this.ApplyLines(toggled, index, CaretAfterRewrite(now.Lines[index], toggled, index, TaskTextStart(now.Lines[index])));
+        }
+
+        this.RefocusEditor();
     }
 
     // ---------- links ----------

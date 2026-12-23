@@ -475,7 +475,7 @@ public sealed partial class TodoPreviewGenerator(Func<TodoDocument> document, Fu
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },
-            [ToolTip.TipProperty] = Fmt(ViewStrings.Box_Tip, tip),
+            [ToolTip.TipProperty] = Fmt(this.HangingBoxes ? ViewStrings.Box_TipTouch : ViewStrings.Box_Tip, tip),
 
             // Shown left of the box, so it never covers the next line of the sheet.
             [ToolTip.PlacementProperty] = PlacementMode.Left,

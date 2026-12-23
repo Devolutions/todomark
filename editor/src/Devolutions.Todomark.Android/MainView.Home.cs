@@ -126,7 +126,7 @@ public sealed partial class MainView
         List<HomeSheet> sheets = this.HomeSheets();
         string? current = this.CurrentLocal();
 
-        int today = sheets.Sum(static s => s.Doc.AllTasks().Count(t => MobileTaskList.IsToday(t, s.Doc)));
+        int today = sheets.Sum(static s => s.Doc.AllTasks().Count(t => MobileTasks.IsToday(t, s.Doc)));
         if (today > 0)
         {
             body.Children.Add(this.TodayBadge(today, sheets));
@@ -269,14 +269,14 @@ public sealed partial class MainView
             if (s.Loose > 0 || s.Outline.Count == 0)
             {
                 // The tasks above the first heading: no section for the capture line, a group of their own in the list.
-                content.Children.Add(this.SectionRow(s, AppStrings.Section_Tasks, null, MobileTaskList.LooseSection, s.Loose, false));
+                content.Children.Add(this.SectionRow(s, AppStrings.Section_Tasks, null, MobileTasks.LooseSection, s.Loose, false));
             }
 
             for (int i = 0; i < s.Outline.Count; i++)
             {
                 TodoOutlineEntry entry = s.Outline[i];
                 bool done = s.IsDone(entry);
-                content.Children.Add(this.SectionRow(s, entry.Name, entry.Name, MobileTaskList.SectionKey(s.Outline, i), done ? entry.Closed : entry.Open, done));
+                content.Children.Add(this.SectionRow(s, entry.Name, entry.Name, MobileTasks.SectionKey(s.Outline, i), done ? entry.Closed : entry.Open, done));
             }
         }
 
@@ -319,7 +319,7 @@ public sealed partial class MainView
         count.Margin = new Thickness(8, 0, 14, 0);
         Grid.SetColumn(count, 2);
         inner.Children.Add(count);
-        Button open = Ghost(inner, () => this.SetScreen(this.ListScreen));
+        Button open = Ghost(inner, () => this.SetScreen(Screen.List));
         open.Padding = new Thickness(0);
         ToolTip.SetTip(open, AppStrings.Sheet_File_Tip);
         return Card(open, true);
@@ -342,33 +342,36 @@ public sealed partial class MainView
             BorderThickness = new Thickness(0),
         };
         badge.Res(Button.BackgroundProperty, "accent-brand-100");
-        badge.Click += (_, _) => this.ShowToday(sheets);
+        badge.Click += (_, _) => this.ShowToday([.. sheets.Select(s => ((string?)s.Title, s.Doc.AllTasks().Where(t => MobileTasks.IsToday(t, s.Doc)).ToList(), (Action<TodoTask>)(task => this.OpenAtTask(s.Name, task))))]);
         return badge;
     }
 
-    // What is due by today, or planned for it, in every sheet: a list to pick from, not a screen of its own.
-    private void ShowToday(List<HomeSheet> sheets)
+    // What is due by today, or planned for it, in every sheet or in one: a list to pick from, not a screen of its own. A
+    // tap goes to the task in its sheet.
+    private void ShowToday(IReadOnlyList<(string? Title, List<TodoTask> Due, Action<TodoTask> Go)> sheets)
     {
         StackPanel body = new();
         body.Children.Add(MobileUi.SectionLabel(AppStrings.Filter_Today));
-        foreach (HomeSheet s in sheets)
+        foreach ((string? title, List<TodoTask> due, Action<TodoTask> go) in sheets)
         {
-            List<TodoTask> due = s.Doc.AllTasks().Where(t => MobileTaskList.IsToday(t, s.Doc)).ToList();
             if (due.Count == 0)
             {
                 continue;
             }
 
-            TextBlock label = MobileUi.Text(s.Title, 13, "text-200", FontWeight.Medium);
-            label.Margin = new Thickness(4, 10, 0, 2);
-            body.Children.Add(label);
+            if (title != null)
+            {
+                TextBlock label = MobileUi.Text(title, 13, "text-200", FontWeight.Medium);
+                label.Margin = new Thickness(4, 10, 0, 2);
+                body.Children.Add(label);
+            }
+
             foreach (TodoTask task in due)
             {
                 body.Children.Add(MobileUi.ListRow(null, TaskRowText.Title(task), null, () =>
                 {
                     this.CloseSheet();
-                    this.OpenSheet(s.Name, null, rows: true);
-                    this.list.SetFilter("today");
+                    go(task);
                 }));
             }
         }
@@ -406,23 +409,21 @@ public sealed partial class MainView
 
         body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_More));
         body.Children.Add(MobileUi.ListRow("theme", AppStrings.Menu_Theme, null, this.ToggleTheme));
+        body.Children.Add(MobileUi.ListRow("sample", AppStrings.Menu_Sample, null, this.OpenSample));
         body.Children.Add(MobileUi.ListRow("help", AppStrings.Menu_About, null, this.ShowAbout));
     }
 
-    // Opened from Home: the list last used shows it. Today and a search always open List, which can show a part of a
-    // sheet: with only the section tapped when one was (its "All" chip shows the rest), whole otherwise. Its section
-    // becomes where the capture line adds; a sheet opened by its name takes the capture line along, to its inbox.
-    // "section" is where the capture line then adds, by name; "shown" is what the list shows alone, as the list names
-    // it (MobileTaskList.SectionKey, or its LooseSection), when that is not simply the section.
-    private void OpenSheet(string name, string? section, string? shown = null, bool rows = false)
+    // Opened from Home, whole, at the section tapped when one was. That section becomes where the capture line adds; a
+    // sheet opened by its name takes the capture line along, to its inbox. "section" is where the capture line then adds,
+    // by name; "shown" is where the list goes, as the list names it (MobileTasks.SectionKey, or its LooseSection), when
+    // that is not simply the section.
+    private void OpenSheet(string name, string? section, string? shown = null)
     {
         if (name != this.CurrentLocal())
         {
             this.OpenLocal(name);
         }
 
-        // A filter left from Today would hide the section or line asked for; Today sets its own again after this.
-        this.list.SetFilter(null);
         if (section != null)
         {
             this.SetTarget(name, section);
@@ -432,16 +433,35 @@ public sealed partial class MainView
             this.SetTarget(name, null);
         }
 
-        this.SetScreen(rows ? Screen.List : this.ListScreen);
-        this.list.SetSection(shown ?? section);
+        this.SetScreen(Screen.List);
         if (this.NotesShown && (shown ?? section) is { } place)
         {
             // Once the text is laid out: it may be another sheet's, just opened. The tasks above the first heading are at
             // its top.
-            this.notesSection = place == MobileTaskList.LooseSection ? null : place;
+            this.notesSection = place == MobileTasks.LooseSection ? null : place;
             this.RefreshNotesChips();
             Dispatcher.UIThread.Post(() => this.NotesGoTo(this.notesSection), DispatcherPriority.Background);
         }
+    }
+
+    // A search result, or a line of Today: its sheet opens at that line, with the text around it.
+    private void OpenAtTask(string name, TodoTask task)
+    {
+        this.OpenSheet(name, null);
+        if (name == this.CurrentLocal())
+        {
+            this.GoToTask(task);
+        }
+    }
+
+    // The line in the open sheet, lit as a search result is; to read, so without the keyboard.
+    private void GoToTask(TodoTask task)
+    {
+        this.SetScreen(Screen.List);
+        this.notesSection = null;
+        this.RefreshNotesChips();
+        int line = this.edits.Current(task)?.Line ?? task.Line;
+        Dispatcher.UIThread.Post(() => this.sheet?.ViewModel.RevealLine(line), DispatcherPriority.Background);
     }
 
     private void SetSize(string name, string size)
@@ -615,18 +635,6 @@ public sealed partial class MainView
             this.captureBox.Margin = new Thickness(this.cameraButton.IsVisible ? 0 : 4, 0, 0, 0);
             Avalonia.Automation.AutomationProperties.SetName(this.cameraButton, this.pendingPhoto != null ? AppStrings.Capture_PhotoTaken : AppStrings.Capture_Photo);
         }
-
-        string? inList = sheetName == this.OpenTarget() ? section : null;
-        if (this.list.TargetSection != inList)
-        {
-            this.list.TargetSection = inList;
-
-            // Drawn again even off screen: opening a sheet from Home retargets it after the list was drawn.
-            if (!this.list.IsEditing)
-            {
-                this.list.Refresh();
-            }
-        }
     }
 
     // Every sheet's sections, but the one finished tasks go to: the one picked is where the capture line adds.
@@ -669,20 +677,33 @@ public sealed partial class MainView
         this.ShowSheet(body);
     }
 
-    private async Task CapturePhoto()
+    // The photo taken; null when it was not, with a toast when something went wrong.
+    private async Task<byte[]?> PhotoOrNull()
     {
-        byte[]? photo = null;
         try
         {
-            photo = await this.TakePhoto();
+            return await this.TakePhoto();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException || MobilePlatform.IsError(ex))
         {
             App.Log(ex);
             this.ShowToast(string.Format(CultureInfo.CurrentCulture, AppStrings.Capture_PhotoFailed, ex.Message), undo: false);
+            return null;
         }
+    }
 
-        if (photo == null)
+    // Written beside the sheet, in its images folder.
+    private static (string File, string Link) SavePhoto(TodoDocument doc, string sheetPath, byte[] photo)
+    {
+        (string file, string link) = TodoImages.PastePath(doc, sheetPath, DateTime.Now, File.Exists, "photo", ".jpg");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllBytes(file, photo);
+        return (file, link);
+    }
+
+    private async Task CapturePhoto()
+    {
+        if (await this.PhotoOrNull() is not { } photo)
         {
             return;
         }
@@ -714,15 +735,13 @@ public sealed partial class MainView
             if (photo != null)
             {
                 TodoDocument doc = (open ? this.sheet?.ViewModel.Document : ReadSheet(sheetName)) ?? TodoParser.Parse(string.Empty);
-                (photoFile, string link) = TodoImages.PastePath(doc, path, DateTime.Now, File.Exists, "photo", ".jpg");
-                Directory.CreateDirectory(Path.GetDirectoryName(photoFile)!);
-                File.WriteAllBytes(photoFile, photo);
+                (photoFile, string link) = SavePhoto(doc, path, photo);
                 text = (text + " " + link).Trim();
             }
 
             if (open)
             {
-                if (!this.list.AddLine(section, text))
+                if (!this.edits.AddLine(section, text))
                 {
                     return;
                 }
@@ -734,7 +753,7 @@ public sealed partial class MainView
                     // Only while the add is still the last change: an edit made since is not the one to take back.
                     if (this.sheet?.ViewModel.Document is { } still && string.Join('\n', still.Lines) == afterAdd)
                     {
-                        this.list.Undo();
+                        this.edits.Undo();
                         DeleteQuietly(added);
                     }
                 });
@@ -918,7 +937,7 @@ public sealed partial class MainView
             this.searchResults.Children.Add(MobileUi.SectionLabel(s.Title + " · " + found.Count.ToString(CultureInfo.CurrentCulture)));
             foreach (TodoTask task in found)
             {
-                this.searchResults.Children.Add(this.ResultRow(s, task, query));
+                this.searchResults.Children.Add(this.ResultRow(s, task));
             }
 
             shown += found.Count;
@@ -930,11 +949,11 @@ public sealed partial class MainView
         }
     }
 
-    private Control ResultRow(HomeSheet s, TodoTask task, string query)
+    private Control ResultRow(HomeSheet s, TodoTask task)
     {
-        // The circle checks the line where it is, as in the list; the rest of the row opens its sheet.
+        // The circle checks the line where it is, as in the list; the rest of the row goes to it in its sheet.
         Grid outer = new() { ColumnDefinitions = new ColumnDefinitions("48,*") };
-        Border circle = MobileTaskList.Circle(task, 20);
+        Border circle = MobileTasks.Circle(task, 20);
         circle.HorizontalAlignment = HorizontalAlignment.Center;
         circle.VerticalAlignment = VerticalAlignment.Center;
         Button check = Ghost(circle, () => this.ToggleFromSearch(s, task));
@@ -956,7 +975,7 @@ public sealed partial class MainView
         }
 
         row.Children.Add(words);
-        Button button = Ghost(row, () => this.OpenSearchResult(s.Name, query));
+        Button button = Ghost(row, () => this.OpenAtTask(s.Name, task));
         button.Padding = new Thickness(4, 0);
         Grid.SetColumn(button, 1);
         outer.Children.Add(button);
@@ -968,7 +987,7 @@ public sealed partial class MainView
     {
         if (s.Name == this.CurrentLocal())
         {
-            this.list.ToggleDone(task);
+            this.edits.ToggleDone(task);
         }
         else
         {
@@ -1005,17 +1024,6 @@ public sealed partial class MainView
 
         this.FillResults();
         this.RefreshHome();
-    }
-
-    // A result opens its sheet in List with the same words searched there, so the line shows among its own.
-    private void OpenSearchResult(string name, string query)
-    {
-        this.OpenSheet(name, null, rows: true);
-        this.searchOpen = true;
-        this.UpdateSearchButton();
-        this.searchBox.Text = query;
-        this.list.SetSearch(query);
-        this.Focus();
     }
 }
 

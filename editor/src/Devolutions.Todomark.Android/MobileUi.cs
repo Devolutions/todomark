@@ -29,6 +29,27 @@ internal static class MobileUi
         return control;
     }
 
+    // The app's icon (Assets/logo.svg of the desktop app) as shapes: sharp at any size, and no picture to ship.
+    public static Control Logo(double size)
+    {
+        IBrush blue = new SolidColorBrush(Color.Parse("#146EF5"));
+        Avalonia.Controls.Shapes.Rectangle back = new() { Width = 186, Height = 186, RadiusX = 30, RadiusY = 30, Fill = blue };
+        Canvas.SetLeft(back, 64);
+        Canvas.SetTop(back, 64);
+        Avalonia.Controls.Shapes.Rectangle sheet = new() { Width = 202, Height = 202, RadiusX = 34, RadiusY = 34, Fill = Brushes.White, Stroke = blue, StrokeThickness = 22 };
+        Canvas.SetLeft(sheet, 6);
+        Canvas.SetTop(sheet, 6);
+        Avalonia.Controls.Shapes.Path check = new()
+        {
+            Data = Geometry.Parse("M58 110 L93 145 L156 76"),
+            Stroke = blue,
+            StrokeThickness = 26,
+            StrokeLineCap = PenLineCap.Round,
+            StrokeJoin = PenLineJoin.Round,
+        };
+        return new Viewbox { Width = size, Height = size, Child = new Canvas { Width = 256, Height = 256, Children = { back, sheet, check } } };
+    }
+
     public static TodoIcon Icon(string kind, double size = 20, string? brush = null)
     {
         TodoIcon icon = new() { Kind = kind, Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };

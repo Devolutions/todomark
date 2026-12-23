@@ -25,10 +25,7 @@ public sealed class MobileSettings
 
     public bool WordWrap { get; set; } = true;
 
-    // List 2.0 is the list last used: Home opens sheets in it.
-    public bool NotesList { get; set; }
-
-    // The app was left on List 2.0: it starts there again, ready to type.
+    // The app was left on the list: it starts there again, ready to type.
     public bool NotesOpen { get; set; }
 
     // Where the caret was left in each sheet's notes, by path in the sheets folder.
