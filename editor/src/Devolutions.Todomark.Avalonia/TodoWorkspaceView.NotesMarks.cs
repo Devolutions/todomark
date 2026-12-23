@@ -64,7 +64,8 @@ public partial class TodoWorkspaceView
         // The tags that wait for a value (@every=) are left to those who type them: the common ones are in the properties.
         // Those the line already has are not offered again.
         string text = this.Editor.Document.GetText(line);
-        HashSet<string> there = new(text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
+        // "@work," is the tag @work: the punctuation after a name is not part of it.
+        HashSet<string> there = new(text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(static w => w.TrimEnd(',', '.', ';', ':', '!', '?', ')')), StringComparer.OrdinalIgnoreCase);
         return TodoCompletion.Suggest(this.viewModel.Document, text, mark.EndOffset - line.Offset, this.viewModel.Now) is { } offer
             ? [.. offer.Items.Select(static i => i.Insert).Where(i => !i.EndsWith('=') && !there.Contains(i)).Take(MostNotesSuggestions)]
             : [];
@@ -103,9 +104,13 @@ public partial class TodoWorkspaceView
             return;
         }
 
-        bool apart = caret == document.GetLineByOffset(caret).Offset || char.IsWhiteSpace(document.GetCharAt(caret - 1));
+        DocumentLine line = document.GetLineByOffset(caret);
+        bool apart = caret == line.Offset || char.IsWhiteSpace(document.GetCharAt(caret - 1));
         string text = (apart ? string.Empty : " ") + mark;
-        document.Insert(caret, text);
+
+        // Before a word, a space keeps the name being typed apart from it; the caret stays before that space.
+        bool before = caret < line.EndOffset && !char.IsWhiteSpace(document.GetCharAt(caret));
+        document.Insert(caret, before ? text + " " : text);
         this.Editor.CaretOffset = caret + text.Length;
         this.Editor.TextArea.Caret.BringCaretToView();
     }
@@ -187,6 +192,18 @@ public partial class TodoWorkspaceView
         return true;
     }
 
+    // The task written on a line, read from the text as it is now; null when the line is not a task's first.
+    public TodoTask? NotesTaskAt(int index)
+    {
+        if (this.viewModel is not { } vm)
+        {
+            return null;
+        }
+
+        vm.SetText(this.Editor.Text);
+        return index >= 0 && index < vm.Document.LineInfo.Count && vm.Document.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } task } && task.Line == index ? task : null;
+    }
+
     // Sets a line's status. False when the task is no longer on that line: closed, it may have gone to Done.
     public bool SetNotesStatus(int index, char status)
     {
@@ -202,10 +219,10 @@ public partial class TodoWorkspaceView
             return false;
         }
 
-        string title = TaskRowText.Title(task);
         List<string> changed = TodoActions.SetStatus(now, task, status, vm.Me, vm.Now);
         this.ApplyLines(changed, index, CaretAfterRewrite(now.Lines[index], changed, index, TaskTextStart(now.Lines[index])));
-        vm.SetText(this.Editor.Text);
-        return index < vm.Document.LineInfo.Count && vm.Document.LineInfo[index] is { Kind: TodoLineKind.Task, Task: { } after } && TaskRowText.Title(after) == title;
+
+        // In place when every other line is as it was: a task of the same words may have taken the place of one that left.
+        return changed.Count == now.Lines.Count && Enumerable.Range(0, changed.Count).All(i => i == index || changed[i] == now.Lines[i]);
     }
 }

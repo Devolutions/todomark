@@ -283,17 +283,26 @@ public sealed partial class MainView
     // A box held: its statuses, in a sheet from the bottom, with no need to open the properties.
     private void OnNotesBoxHeld(int index)
     {
-        if (this.sheet is not { } open || open.ViewModel.Document.LineInfo[index].Task is not { } task)
+        if (this.sheet is not { } open || index >= open.View.TextEditor.Document.LineCount)
         {
             return;
         }
 
+        // Ending the typing may take an empty line away above this one: the line is followed, not its number.
+        AvaloniaEdit.Document.TextDocument text = open.View.TextEditor.Document;
+        AvaloniaEdit.Document.TextAnchor held = text.CreateAnchor(text.GetLineByNumber(index + 1).Offset);
         if (this.NotesTyping)
         {
             this.EndNotesTyping();
         }
 
         this.CloseNotesPanel(type: false);
+        if (held.IsDeleted || open.View.NotesTaskAt(held.Line - 1) is not { } task)
+        {
+            return;
+        }
+
+        index = held.Line - 1;
         string line = open.ViewModel.Document.Lines[index];
         StackPanel body = new();
         body.Children.Add(MobileUi.Text(TaskRowText.Title(task), 17, "text-400", FontWeight.SemiBold));
@@ -303,7 +312,7 @@ public sealed partial class MainView
         {
             this.CloseSheet();
             // A sync may have changed the lines since: never another task's status.
-            if (this.sheet == open && index < open.ViewModel.Document.Lines.Count && open.ViewModel.Document.Lines[index] == line)
+            if (c != task.Char && this.sheet == open && index < open.ViewModel.Document.Lines.Count && open.ViewModel.Document.Lines[index] == line)
             {
                 open.View.SetNotesStatus(index, c);
                 this.ToastStatus(open, task, c);
@@ -566,7 +575,8 @@ public sealed partial class MainView
         StackPanel statuses = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
         statuses.Children.AddRange(StatusChips(this.sheet!.ViewModel.Document, task, c =>
         {
-            if (!this.NotesPanelIsCurrent())
+            // The status it already has: nothing to change, and nothing for Undo to take back.
+            if (c == task.Char || !this.NotesPanelIsCurrent())
             {
                 return;
             }
