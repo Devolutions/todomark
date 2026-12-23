@@ -95,4 +95,15 @@
   <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} Listen werden aus {1} mit {2} synchronisiert.</value></data>
   <data name="Connected_NewSheets" xml:space="preserve"><value>Neue Listen synchronisieren</value></data>
   <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>Eine neue Liste wird im synchronisierten Ordner gespeichert, sobald Sie sie verlassen, benannt nach ihrer ersten Überschrift.</value></data>
+  <data name="Phone_Button" xml:space="preserve"><value>Telefon hinzufügen…</value></data>
+  <data name="Phone_Title" xml:space="preserve"><value>Telefon hinzufügen</value></data>
+  <data name="Phone_Heading" xml:space="preserve"><value>{0} auf einem Telefon einrichten</value></data>
+  <data name="Phone_Intro" xml:space="preserve"><value>Installieren Sie Todomark auf dem Telefon, richten Sie dann die Kamera auf diesen Code und öffnen Sie den angezeigten Link. Todomark öffnet sich mit ausgefüllter Synchronisierungseinrichtung. Zeigt die Kamera den Link nur als Text an, kopieren Sie ihn und fügen Sie ihn in Todomarks Einrichtung in das Feld „Repository“ ein.</value></data>
+  <data name="Phone_WithoutKey" xml:space="preserve"><value>Das Repository und die Passphrase. Das Telefon fragt nach einem eigenen GitHub-Schlüssel.</value></data>
+  <data name="Phone_WithKey" xml:space="preserve"><value>Auch den GitHub-Schlüssel dieses Computers: Auf dem Telefon ist nichts einzugeben.</value></data>
+  <data name="Phone_Warning" xml:space="preserve"><value>Der Code enthält, was oben gewählt ist, und jede Kamera kann ihn lesen. Zeigen Sie ihn nur dort, wo niemand sonst diesen Bildschirm sehen oder fotografieren kann. Er wird nach einer Minute ausgeblendet oder sobald dieses Fenster nicht mehr im Vordergrund ist.</value></data>
+  <data name="Phone_Hidden" xml:space="preserve"><value>Der Code ist ausgeblendet.</value></data>
+  <data name="Phone_Show" xml:space="preserve"><value>Code anzeigen</value></data>
+  <data name="Phone_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Phone_Code" xml:space="preserve"><value>Einrichtungscode für das Telefon</value></data>
 </root>

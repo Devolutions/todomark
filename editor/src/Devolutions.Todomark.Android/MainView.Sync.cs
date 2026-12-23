@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Devolutions.Todomark.Sync;
 using Devolutions.Todomark.Views;
 using Devolutions.Todomark.Mobile.Resources;
 using Devolutions.Todomark.Sync.Encryption;
@@ -49,7 +50,7 @@ public sealed partial class MainView
     {
         if (!this.sync.IsOn)
         {
-            items.Add(this.Item(AppStrings.Sync_Menu_Setup, "reopen", this.ShowSyncSetup));
+            items.Add(this.Item(AppStrings.Sync_Menu_Setup, "reopen", () => this.ShowSyncSetup()));
             return;
         }
 
@@ -81,7 +82,7 @@ public sealed partial class MainView
 
     // One screen: the repository, its key, an optional passphrase for encrypted sheets. Connecting runs a first sync,
     // which merges what the phone has with what the repository has; nothing is kept if it fails.
-    private void ShowSyncSetup()
+    private void ShowSyncSetup(SyncInvite? invite = null)
     {
         TextBox repo = new() { PlaceholderText = "you/todomark-library", Text = this.sync.IsOn ? this.sync.Where : null };
         TextBox token = new() { PasswordChar = '•', PlaceholderText = this.sync.Secrets.Has(GitHubSyncProvider.TokenSecret) ? AppStrings.Sync_Token_Kept : "github_pat_…" };
@@ -112,6 +113,29 @@ public sealed partial class MainView
                 passphrase,
             },
         };
+
+        // From the computer's code, or its link pasted where the repository goes: every box it has something for.
+        TextBlock filled = new() { Text = AppStrings.Sync_Invite_Filled, TextWrapping = TextWrapping.Wrap, FontSize = 12, FontWeight = FontWeight.SemiBold, IsVisible = false };
+        body.Children.Insert(2, filled);
+        void Fill(SyncInvite from)
+        {
+            repo.Text = from.Owner + "/" + from.Repository;
+            token.Text = from.Token ?? token.Text;
+            passphrase.Text = from.Passphrase ?? passphrase.Text;
+            filled.IsVisible = true;
+        }
+
+        repo.TextChanged += (_, _) =>
+        {
+            if (SyncInvite.Parse(repo.Text) is { } pasted)
+            {
+                Fill(pasted);
+            }
+        };
+        if (invite != null)
+        {
+            Fill(invite);
+        }
 
         Button connect = new() { Content = AppStrings.Sync_Connect, Classes = { "accent" } };
         Button cancel = new() { Content = AppStrings.About_Close };
@@ -173,6 +197,41 @@ public sealed partial class MainView
 
         // Taller than the screen once the keyboard is up: the whole form scrolls.
         this.ShowOverlay(new StackPanel { Spacing = 8, Children = { new ScrollViewer { Content = body, MaxHeight = 480 }, problem } }, TodoDialogButtons.ActionFirst ? [connect, cancel] : [cancel, connect]);
+    }
+
+    // The link of the computer's "Add a phone" code, opened from the camera: the setup screen, filled in. Nothing
+    // connects before the person has seen the repository and said so; a link can come from anywhere.
+    public void OpenSyncLink(string link)
+    {
+        if (SyncInvite.Parse(link) is { } invite)
+        {
+            // The link may be what started the app: the screen under the setup has to be there first.
+            void Open() => Avalonia.Threading.Dispatcher.UIThread.Post(() => this.ShowSyncSetup(invite), Avalonia.Threading.DispatcherPriority.Background);
+            if (this.IsLoaded)
+            {
+                Open();
+            }
+            else
+            {
+                this.Loaded += (_, _) => Open();
+            }
+        }
+        else
+        {
+            this.Status(AppStrings.Sync_Invite_Bad);
+        }
+    }
+
+    // A link that came before the view was there.
+    public static string? PendingSyncLink { get; set; }
+
+    private void OpenPendingSyncLink()
+    {
+        if (PendingSyncLink is { } link)
+        {
+            PendingSyncLink = null;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => this.OpenSyncLink(link));
+        }
     }
 
     private static TextBlock Label(string text) => new() { Text = text, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 10, 0, 0) };

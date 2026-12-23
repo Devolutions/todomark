@@ -54,6 +54,13 @@ public sealed class TodomarkApplication : AvaloniaAndroidApplication<App>
     Categories = [Intent.CategoryDefault],
     DataSchemes = ["content"],
     DataMimeTypes = ["application/octet-stream"])]
+
+// todomark://sync?…, the link in the code a computer shows to set up sync here (SyncInvite).
+[IntentFilter(
+    [Intent.ActionView],
+    Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
+    DataScheme = "todomark",
+    DataHost = "sync")]
 public sealed class MainActivity : AvaloniaMainActivity
 {
     private const int PhotoRequest = 0x7D01;

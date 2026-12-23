@@ -190,6 +190,28 @@ public static class SyncStrings
 
     public static string Connected_NewSheets_Desc => Get("Connected_NewSheets_Desc");
 
+    public static string Phone_Button => Get("Phone_Button");
+
+    public static string Phone_Title => Get("Phone_Title");
+
+    public static string Phone_Heading => Get("Phone_Heading");
+
+    public static string Phone_Intro => Get("Phone_Intro");
+
+    public static string Phone_WithoutKey => Get("Phone_WithoutKey");
+
+    public static string Phone_WithKey => Get("Phone_WithKey");
+
+    public static string Phone_Warning => Get("Phone_Warning");
+
+    public static string Phone_Hidden => Get("Phone_Hidden");
+
+    public static string Phone_Show => Get("Phone_Show");
+
+    public static string Phone_Close => Get("Phone_Close");
+
+    public static string Phone_Code => Get("Phone_Code");
+
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);
 }

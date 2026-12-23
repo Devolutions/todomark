@@ -172,4 +172,6 @@
   <data name="Notes_SelectAll" xml:space="preserve"><value>Select all</value></data>
   <data name="Date_Pick" xml:space="preserve"><value>Pick a day…</value></data>
   <data name="Notes_Under" xml:space="preserve"><value>Text under the task</value></data>
+  <data name="Sync_Invite_Filled" xml:space="preserve"><value>Filled in from your computer&apos;s code. Check the repository, then connect.</value></data>
+  <data name="Sync_Invite_Bad" xml:space="preserve"><value>That link is not a Todomark sync setup.</value></data>
 </root>

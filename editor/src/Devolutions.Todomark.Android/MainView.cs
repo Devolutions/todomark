@@ -145,6 +145,7 @@ public sealed partial class MainView : UserControl
         this.popupKeys = KeyDownEvent.AddClassHandler<OverlayPopupHost>((_, e) => this.OnWindowKeyDown(this, e), RoutingStrategies.Tunnel);
 
         this.OpenPending();
+        this.OpenPendingSyncLink();
         this.ResumeNotes();
     }
 
