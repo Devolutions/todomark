@@ -66,8 +66,6 @@ public static class SyncStrings
 
     public static string Chip_Error => Get("Chip_Error");
 
-    public static string Chip_Tip => Get("Chip_Tip");
-
     public static string Chip_Name => Get("Chip_Name");
 
     public static string Error_SameFolder => Get("Error_SameFolder");
@@ -180,12 +178,6 @@ public static class SyncStrings
 
     public static string Where_Folder => Get("Where_Folder");
 
-    public static string Chip_Tip_None => Get("Chip_Tip_None");
-
-    public static string Chip_Tip_One => Get("Chip_Tip_One");
-
-    public static string Chip_Tip_Many => Get("Chip_Tip_Many");
-
     public static string Connected_NewSheets => Get("Connected_NewSheets");
 
     public static string Connected_NewSheets_Desc => Get("Connected_NewSheets_Desc");
@@ -211,6 +203,20 @@ public static class SyncStrings
     public static string Phone_Close => Get("Phone_Close");
 
     public static string Phone_Code => Get("Phone_Code");
+
+    public static string Tip_Last => Get("Tip_Last");
+
+    public static string Tip_Sheets => Get("Tip_Sheets");
+
+    public static string Tip_NoSheets => Get("Tip_NoSheets");
+
+    public static string Tip_Folder => Get("Tip_Folder");
+
+    public static string Tip_With => Get("Tip_With");
+
+    public static string Tip_ClickSync => Get("Tip_ClickSync");
+
+    public static string Tip_ClickAttention => Get("Tip_ClickAttention");
 
     // The key itself when even English lacks it, so a missing string shows up instead of an empty label.
     private static string Get(string key) => global::Devolutions.Todomark.TodoKeyText.Here(Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key);

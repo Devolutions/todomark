@@ -33,7 +33,6 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Hors ligne</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>En pause</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Problème de synchro</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Cliquez pour synchroniser maintenant, ou pour voir ce qui demande votre attention.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>État de la synchronisation</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>Le dossier partagé ne peut pas être le dossier de bibliothèque ni s&apos;y trouver.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Écrivez le dépôt sous la forme propriétaire/nom.</value></data>
@@ -90,9 +89,6 @@
   <data name="Connected_Service" xml:space="preserve"><value>Changer de service</value></data>
   <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
   <data name="Where_Folder" xml:space="preserve"><value>le dossier partagé {0}</value></data>
-  <data name="Chip_Tip_None" xml:space="preserve"><value>Rien ne se synchronise encore : {0} ne contient aucune feuille. Déplacez-en une depuis le menu de son onglet.</value></data>
-  <data name="Chip_Tip_One" xml:space="preserve"><value>1 feuille se synchronise de {1} avec {2}.</value></data>
-  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} feuilles se synchronisent de {1} avec {2}.</value></data>
   <data name="Connected_NewSheets" xml:space="preserve"><value>Synchroniser les nouvelles feuilles</value></data>
   <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>Une nouvelle feuille est enregistrée dans le dossier synchronisé dès que vous la quittez, nommée d&apos;après son premier titre.</value></data>
   <data name="Phone_Button" xml:space="preserve"><value>Ajouter un téléphone…</value></data>
@@ -106,4 +102,11 @@
   <data name="Phone_Show" xml:space="preserve"><value>Afficher le code</value></data>
   <data name="Phone_Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="Phone_Code" xml:space="preserve"><value>Code de configuration pour le téléphone</value></data>
+  <data name="Tip_Last" xml:space="preserve"><value>Dernière synchro</value></data>
+  <data name="Tip_Sheets" xml:space="preserve"><value>Feuilles</value></data>
+  <data name="Tip_NoSheets" xml:space="preserve"><value>Aucune pour l&apos;instant : déplacez-en une depuis le menu de son onglet</value></data>
+  <data name="Tip_Folder" xml:space="preserve"><value>Dossier</value></data>
+  <data name="Tip_With" xml:space="preserve"><value>Avec</value></data>
+  <data name="Tip_ClickSync" xml:space="preserve"><value>Cliquez pour synchroniser maintenant</value></data>
+  <data name="Tip_ClickAttention" xml:space="preserve"><value>Cliquez pour voir ce qui demande votre attention</value></data>
 </root>

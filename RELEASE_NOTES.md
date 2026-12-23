@@ -4,6 +4,7 @@ and appends GitHub's list of merged pull requests after it. Add a line when a ch
 comment) once the release is out.
 -->
 ## Highlights
+- **A sync badge that reads at a glance**: the status bar shows sync as a small badge with a coloured dot, tinted when something needs you. Its tooltip is now a short card: last sync, sheets, folder and service, one per line.
 - **Add a phone with a code**: Settings › Sync › Add a phone shows a QR code with your repository and passphrase and, if you choose, this computer's GitHub key. Point the phone's camera at it and Todomark opens with its sync setup filled in, ready to connect. The code hides after a minute.
 - **Ignored text and renamed headings**: what the file holds but nothing reads now looks it. A second due date, a setting written again further down or a colour for a section that no longer exists is greyed and struck, and the status bar says why. Renaming a heading offers to update its links and its colour. A `###` straight under a `#` is indented one step, not two.
 - **Subsections and section colours**: Tab on a heading makes it a subsection of the one above (Shift+Tab moves it back), also from its right-click menu. A section with subsections counts their tasks and folds in the side panel, a subsection's lane on the board names its project, and a colour picked on a heading shows on its tasks in Today, Planned and search. The colour is kept on one header line (`section Q1 launch = @color=blue`), so headings keep their exact names. A sheet without subsections or colours looks as before.
