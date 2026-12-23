@@ -333,19 +333,12 @@ public sealed class TodoRowViewModel(TodoTask task, string? why, bool blocked, s
 
     public string ImageName => "🖼 " + System.IO.Path.GetFileName(this.ImageFile ?? string.Empty);
 
-    // Leading "{Group}" badges are drawn apart (Badges), in front of the title.
-    public string Title
-    {
-        get
-        {
-            string title = this.Task.Title.Length > 0 ? TaskRowText.Title(this.Task) : this.Task.Text;
-            string words = TodoLabels.WithoutBadges(title);
-            return words.Length > 0 ? words : title;
-        }
-    }
+    // "{Group}" badges are drawn apart (Badges), in front of the title. A task that is nothing but badges keeps them in it.
+    private TodoBadgedTitle Badged => TaskRowText.Badged(this.Task);
 
-    // A task that is nothing but badges keeps them in its title instead.
-    public IReadOnlyList<string> Badges => TodoLabels.WithoutBadges(this.Task.Text).Length == 0 ? [] : [.. TodoLabels.Badges(this.Task.Text).Select(static b => b.Name)];
+    public string Title => this.Task.Title.Length > 0 ? this.Badged.Words : this.Task.Text;
+
+    public IReadOnlyList<string> Badges => this.Badged.Badges;
 
     public bool HasBadges => this.Badges.Count > 0;
 
@@ -859,7 +852,7 @@ public sealed partial class TodoWorkspaceViewModel : ObservableObject
         string when = day is { } d
             ? d.ToString("ddd d MMM", System.Globalization.CultureInfo.CurrentCulture) + (at is { } t ? " " + t.ToString("t", System.Globalization.CultureInfo.CurrentCulture) : string.Empty)
             : ViewStrings.Cal_NoDate;
-        this.Status = Undoable(Fmt(ViewStrings.Cal_Status_Moved, TodoLabels.Plain(task.Title), when));
+        this.Status = Undoable(Fmt(ViewStrings.Cal_Status_Moved, TodoLabels.Plain(task), when));
         return true;
     }
 

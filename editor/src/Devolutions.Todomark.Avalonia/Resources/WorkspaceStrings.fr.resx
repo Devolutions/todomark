@@ -159,6 +159,7 @@
   <data name="Message_WrapOff" xml:space="preserve"><value>Retour à la ligne désactivé&#160;: les longues lignes défilent latéralement  ·  Alt+Z</value></data>
   <data name="Message_ImageNotFound" xml:space="preserve"><value>Image introuvable&#160;: {0}</value></data>
   <data name="Message_Pasted" xml:space="preserve"><value>Collé en Todomark depuis {0}  ·  Ctrl+Z, puis Ctrl+Maj+V colle tel quel</value></data>
+  <data name="Message_PastedTasks" xml:space="preserve"><value>Chaque ligne collée est maintenant une tâche  ·  Ctrl+Z, puis Ctrl+Maj+V colle tel quel</value></data>
   <data name="Message_PastedNotExact" xml:space="preserve"><value>Collé en Todomark depuis {0} ({1} conservés comme tags ou texte)  ·  Ctrl+Z, puis Ctrl+Maj+V colle tel quel</value></data>
   <data name="Message_Copied" xml:space="preserve"><value>Copié&#160;: {0}</value></data>
   <data name="Message_SortedByStatus" xml:space="preserve"><value>{0} tâches triées par statut  ·  Ctrl+Z pour annuler</value></data>

@@ -318,6 +318,8 @@ public static class WorkspaceStrings
 
     public static string Message_Pasted => Get("Message_Pasted");
 
+    public static string Message_PastedTasks => Get("Message_PastedTasks");
+
     public static string Message_PastedNotExact => Get("Message_PastedNotExact");
 
     public static string Message_Copied => Get("Message_Copied");

@@ -124,7 +124,7 @@ public static class TodoSelection
         return lines;
     }
 
-    private static string? BulletBody(string trimmed)
+    internal static string? BulletBody(string trimmed)
     {
         if (trimmed.Length > 1 && trimmed[0] is '-' or '*' or '•' or '+' or '–' && trimmed[1] == ' ')
         {

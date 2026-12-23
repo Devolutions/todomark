@@ -159,6 +159,7 @@
   <data name="Message_WrapOff" xml:space="preserve"><value>Word wrap off: long lines scroll sideways  ·  Alt+Z</value></data>
   <data name="Message_ImageNotFound" xml:space="preserve"><value>Image not found: {0}</value></data>
   <data name="Message_Pasted" xml:space="preserve"><value>Pasted as Todomark from {0}  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is</value></data>
+  <data name="Message_PastedTasks" xml:space="preserve"><value>Each pasted line is now a task  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is</value></data>
   <data name="Message_PastedNotExact" xml:space="preserve"><value>Pasted as Todomark from {0} ({1} kept as tags or text)  ·  Ctrl+Z, then Ctrl+Shift+V pastes as is</value></data>
   <data name="Message_Copied" xml:space="preserve"><value>Copied {0}</value></data>
   <data name="Message_SortedByStatus" xml:space="preserve"><value>Sorted {0} tasks by status  ·  Ctrl+Z undoes it</value></data>
