@@ -442,7 +442,7 @@ jobs:
           $notes = @()
           $notesFile = '../source/RELEASE_NOTES.md'
           if (Test-Path -LiteralPath $notesFile) {
-            $previous = (gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=50" --jq '.[] | select(.draft | not) | .body') -join "`n"
+            $previous = (gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .body') -join "`n"
             $highlights = Join-Path $env:RUNNER_TEMP 'highlights.md'
             ../source/packaging/release-highlights.ps1 -Path $notesFile -Previous $previous -OutFile $highlights
             if ((Get-Item -LiteralPath $highlights).Length -gt 0) {
