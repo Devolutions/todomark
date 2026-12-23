@@ -21,6 +21,11 @@ public partial class TodoWorkspaceView
 
     private void OnStatusChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.IsSaveVisible))
+        {
+            this.UpdateStatusParts();
+        }
+
         if (e.PropertyName == nameof(TodoWorkspaceViewModel.Status) && this.viewModel is { } model)
         {
             this.ShowToast(model.Status);
@@ -159,8 +164,9 @@ public partial class TodoWorkspaceView
     // Parts hidden from the right-click menu; each part also hides itself when it has nothing to say.
     private void UpdateStatusParts()
     {
-        // The hairline closes the file's group: not drawn when that group is empty.
-        this.StatusDivider.IsVisible = this.ShownInStatusBar("save") || this.StatusExtraHost.Content is not null;
+        // The hairline closes the file's group: not drawn when nothing of that group shows (an untouched new sheet has
+        // no save state to tell).
+        this.StatusDivider.IsVisible = (this.ShownInStatusBar("save") && this.viewModel?.IsSaveVisible == true) || this.StatusExtraHost.Content is Control { IsVisible: true };
         this.PartSave.IsVisible = this.ShownInStatusBar("save");
         this.PartOpen.IsVisible = this.ShownInStatusBar("open");
         this.PartDoing.IsVisible = this.ShownInStatusBar("doing");
