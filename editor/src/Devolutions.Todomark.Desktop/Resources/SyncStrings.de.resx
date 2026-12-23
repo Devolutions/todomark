@@ -33,7 +33,6 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>Pausiert</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Sync-Problem</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Klicken, um jetzt zu synchronisieren oder zu sehen, was Ihre Aufmerksamkeit braucht.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>Synchronisierungsstatus</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>Der freigegebene Ordner darf nicht der Bibliotheksordner sein oder darin liegen.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Schreiben Sie das Repository als Besitzer/Name.</value></data>
@@ -90,9 +89,6 @@
   <data name="Connected_Service" xml:space="preserve"><value>Dienst wechseln</value></data>
   <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
   <data name="Where_Folder" xml:space="preserve"><value>dem freigegebenen Ordner {0}</value></data>
-  <data name="Chip_Tip_None" xml:space="preserve"><value>Noch wird nichts synchronisiert: {0} enthält keine Listen. Verschieben Sie eine über das Menü ihres Tabs.</value></data>
-  <data name="Chip_Tip_One" xml:space="preserve"><value>1 Liste wird aus {1} mit {2} synchronisiert.</value></data>
-  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} Listen werden aus {1} mit {2} synchronisiert.</value></data>
   <data name="Connected_NewSheets" xml:space="preserve"><value>Neue Listen synchronisieren</value></data>
   <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>Eine neue Liste wird im synchronisierten Ordner gespeichert, sobald Sie sie verlassen, benannt nach ihrer ersten Überschrift.</value></data>
   <data name="Phone_Button" xml:space="preserve"><value>Telefon hinzufügen…</value></data>
@@ -106,4 +102,11 @@
   <data name="Phone_Show" xml:space="preserve"><value>Code anzeigen</value></data>
   <data name="Phone_Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Phone_Code" xml:space="preserve"><value>Einrichtungscode für das Telefon</value></data>
+  <data name="Tip_Last" xml:space="preserve"><value>Letzte Synchronisierung</value></data>
+  <data name="Tip_Sheets" xml:space="preserve"><value>Listen</value></data>
+  <data name="Tip_NoSheets" xml:space="preserve"><value>Noch keine: Verschieben Sie eine über das Menü ihres Tabs</value></data>
+  <data name="Tip_Folder" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Tip_With" xml:space="preserve"><value>Mit</value></data>
+  <data name="Tip_ClickSync" xml:space="preserve"><value>Klicken, um jetzt zu synchronisieren</value></data>
+  <data name="Tip_ClickAttention" xml:space="preserve"><value>Klicken, um zu sehen, was Ihre Aufmerksamkeit braucht</value></data>
 </root>

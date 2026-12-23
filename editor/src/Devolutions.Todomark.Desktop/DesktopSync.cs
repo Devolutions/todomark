@@ -463,22 +463,23 @@ internal sealed class DesktopSync : IDisposable
 
         LastSync = DateTimeOffset.Now;
         var text = string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_UpToDate, LastSync.Value.ToString("t", CultureInfo.CurrentCulture));
+        List<string> notes = [];
         if (result.Conflicts > 0)
         {
-            text += " " + SyncStrings.Status_Conflicts;
+            notes.Add(SyncStrings.Status_Conflicts);
         }
 
         if (result.NeedPassphrase.Count > 0)
         {
-            text += " " + string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_NeedPassphrase, result.NeedPassphrase.Count);
+            notes.Add(string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_NeedPassphrase, result.NeedPassphrase.Count));
         }
 
         if (result.StillReadableInHistory.Count > 0)
         {
-            text += " " + string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_History, result.StillReadableInHistory.Count);
+            notes.Add(string.Format(CultureInfo.CurrentCulture, SyncStrings.Status_History, result.StillReadableInHistory.Count));
         }
 
-        SetStatus(SyncChipState.UpToDate, text);
+        SetStatus(SyncChipState.UpToDate, string.Join(' ', [text, .. notes]), notes);
     }
 
     // A save anywhere in the library (this app, another editor, an agent) asks for a push after a quiet moment.
@@ -518,10 +519,15 @@ internal sealed class DesktopSync : IDisposable
 
     private void Post(SyncChipState state, string text) => Dispatcher.UIThread.Post(() => SetStatus(state, text));
 
-    private void SetStatus(SyncChipState state, string text)
+    // What the badge's tooltip says under its rows: nothing when all is well and the rows say it already, what a sync
+    // left to look at, or the whole sentence of a state that is not "synced".
+    public IReadOnlyList<string> StatusNotes { get; private set; } = [];
+
+    private void SetStatus(SyncChipState state, string text, IReadOnlyList<string>? notes = null)
     {
         State = state;
         StatusText = text;
+        StatusNotes = notes ?? (state is SyncChipState.Off or SyncChipState.Syncing ? [] : [text]);
         StatusChanged?.Invoke();
     }
 }

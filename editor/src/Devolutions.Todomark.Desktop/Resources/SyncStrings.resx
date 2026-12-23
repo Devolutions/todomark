@@ -33,7 +33,6 @@
   <data name="Chip_Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Chip_Paused" xml:space="preserve"><value>Paused</value></data>
   <data name="Chip_Error" xml:space="preserve"><value>Sync problem</value></data>
-  <data name="Chip_Tip" xml:space="preserve"><value>Click to sync now, or to see what needs your attention.</value></data>
   <data name="Chip_Name" xml:space="preserve"><value>Sync status</value></data>
   <data name="Error_SameFolder" xml:space="preserve"><value>The shared folder can&apos;t be the library folder or inside it.</value></data>
   <data name="Error_NoRepo" xml:space="preserve"><value>Write the repository as owner/name.</value></data>
@@ -90,9 +89,6 @@
   <data name="Connected_Service" xml:space="preserve"><value>Change service</value></data>
   <data name="Where_GitHub" xml:space="preserve"><value>GitHub ({0})</value></data>
   <data name="Where_Folder" xml:space="preserve"><value>the shared folder {0}</value></data>
-  <data name="Chip_Tip_None" xml:space="preserve"><value>Nothing syncs yet: {0} has no sheets. Move one in from its tab menu.</value></data>
-  <data name="Chip_Tip_One" xml:space="preserve"><value>1 sheet syncs from {1} with {2}.</value></data>
-  <data name="Chip_Tip_Many" xml:space="preserve"><value>{0} sheets sync from {1} with {2}.</value></data>
   <data name="Connected_NewSheets" xml:space="preserve"><value>Sync new sheets</value></data>
   <data name="Connected_NewSheets_Desc" xml:space="preserve"><value>A new sheet is saved in the folder that syncs once you leave it, named from its first heading.</value></data>
   <data name="Phone_Button" xml:space="preserve"><value>Add a phone…</value></data>
@@ -106,4 +102,11 @@
   <data name="Phone_Show" xml:space="preserve"><value>Show the code</value></data>
   <data name="Phone_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Phone_Code" xml:space="preserve"><value>Setup code for the phone</value></data>
+  <data name="Tip_Last" xml:space="preserve"><value>Last sync</value></data>
+  <data name="Tip_Sheets" xml:space="preserve"><value>Sheets</value></data>
+  <data name="Tip_NoSheets" xml:space="preserve"><value>None yet: move one in from its tab menu</value></data>
+  <data name="Tip_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Tip_With" xml:space="preserve"><value>With</value></data>
+  <data name="Tip_ClickSync" xml:space="preserve"><value>Click to sync now</value></data>
+  <data name="Tip_ClickAttention" xml:space="preserve"><value>Click to see what needs your attention</value></data>
 </root>

@@ -2246,20 +2246,91 @@ public partial class MainWindow : Window
             SyncChipState.Error => SyncStrings.Chip_Error,
             _ => SyncStrings.Chip_UpToDate,
         };
-        this.SyncChipIcon.Kind = this.sync.State == SyncChipState.Error ? "warning" : this.sync.State == SyncChipState.UpToDate ? "check" : "reopen";
-        // What syncs, said plainly: how many sheets from which folder to where, or that nothing does yet.
+        string colour = this.sync.State switch
+        {
+            SyncChipState.Error => "accent-danger-500",
+            SyncChipState.Offline or SyncChipState.Paused => "accent-warning-500",
+            SyncChipState.Syncing => "accent-brand-500",
+            _ => "accent-success-500",
+        };
+        this.SyncChipDot[!Avalonia.Controls.Shapes.Shape.FillProperty] = this.Brush(colour);
+
+        // A state that asks for something tints the whole badge; the others stay quiet, with only the dot in colour.
+        string? tint = this.sync.State switch
+        {
+            SyncChipState.Error => "danger",
+            SyncChipState.Offline or SyncChipState.Paused => "warning",
+            _ => null,
+        };
+        this.SyncChip[!Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty] = this.Brush(tint is null ? "fill-100" : "accent-" + tint + "-100");
+        this.SyncChip[!Avalonia.Controls.Primitives.TemplatedControl.BorderBrushProperty] = this.Brush(tint is null ? "border-200" : "accent-" + tint + "-500");
+        this.SyncChipText.FontWeight = tint is null ? Avalonia.Media.FontWeight.Medium : Avalonia.Media.FontWeight.SemiBold;
+        this.SyncChipText[!TextBlock.ForegroundProperty] = this.Brush(tint is null ? "text-300" : "text-400");
+        ToolTip.SetTip(this.SyncChip, this.SyncTip(where, colour));
+    }
+
+    private Avalonia.Data.BindingBase Brush(string key) => this.GetResourceObservable(key, static v => v is Avalonia.Media.Color c ? new Avalonia.Media.SolidColorBrush(c) : v).ToBinding();
+
+    // The badge's tooltip, as a small card rather than a paragraph: the state, then one fact per row (when, how many
+    // sheets, which folder, with what), what needs attention if anything, and what a click does.
+    // The state's colour is on the dot and on what needs attention; the values are bold, their names dimmed.
+    private Control SyncTip(string where, string colour)
+    {
+        StackPanel card = new() { Spacing = 6, MaxWidth = 340 };
+        card.Children.Add(new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 7,
+            Children =
+            {
+                new Avalonia.Controls.Shapes.Ellipse { Width = 9, Height = 9, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, [!Avalonia.Controls.Shapes.Shape.FillProperty] = this.Brush(colour) },
+                new TextBlock { Text = this.SyncChipText.Text, FontSize = 14, FontWeight = Avalonia.Media.FontWeight.Bold },
+            },
+        });
         if (this.sync.IsOn)
         {
+            Grid rows = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowSpacing = 2, ColumnSpacing = 12 };
+            void Row(string name, string value)
+            {
+                TextBlock label = new() { Text = name, FontSize = 12, Opacity = 0.65 };
+                TextBlock text = new() { Text = value, FontSize = 12, FontWeight = Avalonia.Media.FontWeight.SemiBold, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+                rows.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                Grid.SetRow(label, rows.RowDefinitions.Count - 1);
+                Grid.SetRow(text, rows.RowDefinitions.Count - 1);
+                Grid.SetColumn(text, 1);
+                rows.Children.Add(label);
+                rows.Children.Add(text);
+            }
+
+            if (this.sync.LastSync is { } last)
+            {
+                Row(SyncStrings.Tip_Last, last.ToString(last.Date == DateTimeOffset.Now.Date ? "t" : "g", CultureInfo.CurrentCulture));
+            }
+
             int sheets = this.sync.SheetCount();
-            string what = sheets == 0
-                ? string.Format(CultureInfo.CurrentCulture, SyncStrings.Chip_Tip_None, this.sync.Library)
-                : string.Format(CultureInfo.CurrentCulture, sheets == 1 ? SyncStrings.Chip_Tip_One : SyncStrings.Chip_Tip_Many, sheets, this.sync.Library, where);
-            ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + what + Environment.NewLine + SyncStrings.Chip_Tip);
+            Row(SyncStrings.Tip_Sheets, sheets == 0 ? SyncStrings.Tip_NoSheets : sheets.ToString(CultureInfo.CurrentCulture));
+            Row(SyncStrings.Tip_Folder, this.sync.Library);
+            Row(SyncStrings.Tip_With, where);
+            card.Children.Add(rows);
         }
-        else
+
+        foreach (string note in this.sync.StatusNotes)
         {
-            ToolTip.SetTip(this.SyncChip, this.sync.StatusText + Environment.NewLine + SyncStrings.Chip_Tip);
+            // The colour is on a mark in front, not on the words: orange text on a light tooltip is hard to read.
+            Avalonia.Controls.Shapes.Ellipse mark = new() { Width = 7, Height = 7, Margin = new Thickness(1, 5, 0, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
+            mark[!Avalonia.Controls.Shapes.Shape.FillProperty] = this.Brush(this.sync.State == SyncChipState.Error ? "accent-danger-500" : "accent-warning-500");
+            TextBlock line = new() { Text = note, FontSize = 12, FontWeight = Avalonia.Media.FontWeight.SemiBold, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+            Grid.SetColumn(line, 1);
+            card.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 7, Children = { mark, line } });
         }
+
+        card.Children.Add(new TextBlock
+        {
+            Text = this.sync.NeedsRemovalConfirm || this.sync.State == SyncChipState.Error ? SyncStrings.Tip_ClickAttention : SyncStrings.Tip_ClickSync,
+            FontSize = 12,
+            Opacity = 0.65,
+        });
+        return card;
     }
 
     private async void OnSyncChip(object? sender, RoutedEventArgs e)
