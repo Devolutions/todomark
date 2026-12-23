@@ -4,6 +4,7 @@ and appends GitHub's list of merged pull requests after it. Add a line when a ch
 comment) once the release is out.
 -->
 ## Highlights
+- **Sync in the status bar**: the sync badge moved from the title bar to the bottom bar, right after the save state. A thin line now separates the file's state from the task counts, and the in-progress and overdue counts carry a coloured dot.
 - **A sync badge that reads at a glance**: the status bar shows sync as a small badge with a coloured dot, tinted when something needs you. Its tooltip is now a short card: last sync, sheets, folder and service, one per line.
 - **Add a phone with a code**: Settings › Sync › Add a phone shows a QR code with your repository and passphrase and, if you choose, this computer's GitHub key. Point the phone's camera at it and Todomark opens with its sync setup filled in, ready to connect. The code hides after a minute.
 - **Ignored text and renamed headings**: what the file holds but nothing reads now looks it. A second due date, a setting written again further down or a colour for a section that no longer exists is greyed and struck, and the status bar says why. Renaming a heading offers to update its links and its colour. A `###` straight under a `#` is indented one step, not two.

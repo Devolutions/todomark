@@ -116,6 +116,21 @@ public partial class MainWindow : Window
             Devolutions.Todomark.Views.TodoSettingsWindow.SyncOn = () => this.sync.IsOn;
         }
 
+        this.syncChip = new Button
+        {
+            Classes = { "sb" },
+            IsVisible = false,
+            [Avalonia.Automation.AutomationProperties.NameProperty] = SyncStrings.Chip_Name,
+            Content = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, Children = { this.syncChipDot, this.syncChipText } },
+        };
+        this.syncChip.Click += this.OnSyncChip;
+        this.model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainWindowViewModel.ActiveTab))
+            {
+                this.PlaceSyncChip();
+            }
+        };
         this.sync.StatusChanged += this.ShowSyncStatus;
         this.Activated += (_, _) => this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Active);
         this.Deactivated += (_, _) => this.sync.SetActivity(Devolutions.Todomark.Sync.SyncActivity.Background);
@@ -2223,7 +2238,35 @@ public partial class MainWindow : Window
     // The app's settings, with or without a sheet open; ShowApp keeps it to one window.
     public async void OpenAppSettings() => await Devolutions.Todomark.Views.TodoSettingsWindow.ShowApp(this);
 
-    // The title bar chip: hidden while sync is off; a click syncs now, or opens Settings > Sync when it needs the user.
+    // The sync badge, in the status bar of the sheet in front, right after its save state: a dot in the state's colour
+    // and one word, the rest in its tooltip. Hidden while sync is off; a click syncs now, or opens Settings > Sync when
+    // it needs the user.
+    private readonly Button syncChip;
+    private readonly Avalonia.Controls.Shapes.Ellipse syncChipDot = new() { Width = 7, Height = 7, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+    private readonly TextBlock syncChipText = new();
+    private SheetTab? syncChipTab;
+
+    // One badge for the window: it leaves the bar it was in before it enters the next one.
+    private void PlaceSyncChip()
+    {
+        SheetTab? tab = this.sync.State == SyncChipState.Off ? null : this.model.ActiveTab;
+        if (ReferenceEquals(tab, this.syncChipTab))
+        {
+            return;
+        }
+
+        if (this.syncChipTab is { } old)
+        {
+            old.View.StatusBarExtra = null;
+        }
+
+        this.syncChipTab = tab;
+        if (tab is not null)
+        {
+            tab.View.StatusBarExtra = this.syncChip;
+        }
+    }
+
     private void ShowSyncStatus()
     {
         SheetTab.EncryptionRule = this.sync.IsOn ? this.sync.WillEncrypt : null;
@@ -2237,8 +2280,8 @@ public partial class MainWindow : Window
             tab.RefreshEncrypted();
         }
 
-        this.SyncChip.IsVisible = this.sync.State != SyncChipState.Off;
-        this.SyncChipText.Text = this.sync.State switch
+        this.syncChip.IsVisible = this.sync.State != SyncChipState.Off;
+        this.syncChipText.Text = this.sync.State switch
         {
             SyncChipState.Syncing => SyncStrings.Chip_Syncing,
             SyncChipState.Offline => SyncStrings.Chip_Offline,
@@ -2253,7 +2296,7 @@ public partial class MainWindow : Window
             SyncChipState.Syncing => "accent-brand-500",
             _ => "accent-success-500",
         };
-        this.SyncChipDot[!Avalonia.Controls.Shapes.Shape.FillProperty] = this.Brush(colour);
+        this.syncChipDot[!Avalonia.Controls.Shapes.Shape.FillProperty] = this.Brush(colour);
 
         // A state that asks for something tints the whole badge; the others stay quiet, with only the dot in colour.
         string? tint = this.sync.State switch
@@ -2262,11 +2305,21 @@ public partial class MainWindow : Window
             SyncChipState.Offline or SyncChipState.Paused => "warning",
             _ => null,
         };
-        this.SyncChip[!Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty] = this.Brush(tint is null ? "fill-100" : "accent-" + tint + "-100");
-        this.SyncChip[!Avalonia.Controls.Primitives.TemplatedControl.BorderBrushProperty] = this.Brush(tint is null ? "border-200" : "accent-" + tint + "-500");
-        this.SyncChipText.FontWeight = tint is null ? Avalonia.Media.FontWeight.Medium : Avalonia.Media.FontWeight.SemiBold;
-        this.SyncChipText[!TextBlock.ForegroundProperty] = this.Brush(tint is null ? "text-300" : "text-400");
-        ToolTip.SetTip(this.SyncChip, this.SyncTip(where, colour));
+        // Quiet, it looks like "Saved" beside it; tinted, it is the one coloured thing in the bar.
+        if (tint is null)
+        {
+            this.syncChip.ClearValue(Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
+            this.syncChipText.ClearValue(TextBlock.ForegroundProperty);
+        }
+        else
+        {
+            this.syncChip[!Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty] = this.Brush("accent-" + tint + "-100");
+            this.syncChipText[!TextBlock.ForegroundProperty] = this.Brush("text-400");
+        }
+
+        this.syncChipText.FontWeight = tint is null ? Avalonia.Media.FontWeight.Normal : Avalonia.Media.FontWeight.SemiBold;
+        this.PlaceSyncChip();
+        ToolTip.SetTip(this.syncChip, this.SyncTip(where, colour));
     }
 
     private Avalonia.Data.BindingBase Brush(string key) => this.GetResourceObservable(key, static v => v is Avalonia.Media.Color c ? new Avalonia.Media.SolidColorBrush(c) : v).ToBinding();
@@ -2284,7 +2337,7 @@ public partial class MainWindow : Window
             Children =
             {
                 new Avalonia.Controls.Shapes.Ellipse { Width = 9, Height = 9, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, [!Avalonia.Controls.Shapes.Shape.FillProperty] = this.Brush(colour) },
-                new TextBlock { Text = this.SyncChipText.Text, FontSize = 14, FontWeight = Avalonia.Media.FontWeight.Bold },
+                new TextBlock { Text = this.syncChipText.Text, FontSize = 14, FontWeight = Avalonia.Media.FontWeight.Bold },
             },
         });
         if (this.sync.IsOn)
