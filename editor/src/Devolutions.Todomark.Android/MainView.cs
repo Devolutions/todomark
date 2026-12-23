@@ -93,14 +93,7 @@ public sealed partial class MainView : UserControl
         {
             if (this.sheet != null && this.searchOpen)
             {
-                if (this.screen == Screen.List)
-                {
-                    this.list.SetSearch(this.searchBox.Text ?? string.Empty);
-                }
-                else
-                {
-                    this.sheet.ViewModel.SearchText = this.searchBox.Text ?? string.Empty;
-                }
+                this.sheet.ViewModel.SearchText = this.searchBox.Text ?? string.Empty;
             }
         };
         this.searchBox.KeyDown += (_, e) =>
@@ -124,8 +117,8 @@ public sealed partial class MainView : UserControl
         this.sync.StatusChanged += this.OnSyncStatus;
         if (this.settings.NotesOpen)
         {
-            // List 2.0 opens where it was left, ready to type.
-            this.screen = Screen.Notes;
+            // The list opens where it was left, ready to type.
+            this.screen = Screen.List;
             this.notesResume = true;
         }
 
@@ -204,28 +197,16 @@ public sealed partial class MainView : UserControl
             this.EndNotesTyping();
             e.Handled = true;
         }
-        else if (this.list.IsEditing)
-        {
-            this.list.CommitEdit();
-            this.Focus();
-            e.Handled = true;
-        }
-        else if (this.screen == Screen.List && this.list.Filter != null)
-        {
-            this.list.SetFilter(null);
-            e.Handled = true;
-        }
         else if (this.screen is Screen.Text or Screen.Calendar)
         {
             this.SetScreen(Screen.List);
-
             e.Handled = true;
         }
         else if (this.screen == Screen.Board && this.sheet?.View.CloseOverlays() == true)
         {
             e.Handled = true;
         }
-        else if (this.screen is Screen.List or Screen.Notes or Screen.Board or Screen.Search)
+        else if (this.screen is Screen.List or Screen.Board or Screen.Search)
         {
             // A sheet, or the search, goes back to Home; Back on Home leaves the app, as on any first screen.
             this.SetScreen(Screen.Home);
@@ -275,7 +256,6 @@ public sealed partial class MainView : UserControl
 
     public void SaveAll()
     {
-        this.list.CommitEdit();
         this.sheet?.SaveNow();
         this.settings.Save();
     }
@@ -293,14 +273,25 @@ public sealed partial class MainView : UserControl
         this.OpenLocal(name);
     }
 
-    private void OpenLocal(string fileName)
+    // The tour of the format the desktop's menu opens: a sheet of its own here, to keep, change or delete. Opened again,
+    // it is the same one.
+    private void OpenSample()
+    {
+        string name = AppStrings.Sheet_Sample + ".todomark";
+        // Read from its first line, where any other sheet opens at its end, to add to it.
+        this.settings.NotesPlaces.TryAdd(name, 0);
+        this.OpenLocal(name, TodoSample.Create(DateTime.Now));
+        this.SetScreen(Screen.List);
+    }
+
+    private void OpenLocal(string fileName, string? text = null)
     {
         string path = Path.Combine(MobileSettings.SheetsFolder, fileName);
         if (!File.Exists(path))
         {
             Directory.CreateDirectory(MobileSettings.SheetsFolder);
             // One section to add to: the sheet's name is already its title, so the heading is not that again.
-            string first = "# " + AppStrings.Sheet_FirstSection + "\n\n";
+            string first = text ?? "# " + AppStrings.Sheet_FirstSection + "\n\n";
             TodoFileStore.WriteTextSafely(path, first);
             if (fileName == DefaultSheet)
             {
@@ -362,8 +353,13 @@ public sealed partial class MainView : UserControl
         // shows Done in its place and puts the keyboard away at each line.
         Avalonia.Input.TextInput.TextInputOptions.SetMultiline(next.View.TextEditor.TextArea, true);
         Avalonia.Input.TextInput.TextInputOptions.SetReturnKeyType(next.View.TextEditor.TextArea, Avalonia.Input.TextInput.TextInputReturnKeyType.Return);
-        // What List 2.0 shows and lets take the focus depends on whether its text is being typed in.
+        // What the list shows and lets take the focus depends on whether its text is being typed in.
         next.View.TextEditor.TextArea.GotFocus += (_, _) => this.OnNotesTextFocused();
+        next.View.NotesScrolled += this.OnNotesScrolled;
+        next.View.NotesBoxHeld += this.OnNotesBoxHeld;
+        next.View.NotesLineChanged += this.UpdateNotesKeys;
+        next.View.NotesSuggested += this.ShowNotesNames;
+        this.ShowNotesNames([]);
         next.View.TextEditor.TextArea.LostFocus += (_, _) => Dispatcher.UIThread.Post(this.UpdateNotes);
         next.View.NotesSelectionChanged += this.UpdateNotesKeys;
         next.View.NotesCaret = this.CurrentLocal() is { } local && this.settings.NotesPlaces.TryGetValue(local, out int place) ? place : int.MaxValue;
@@ -378,10 +374,7 @@ public sealed partial class MainView : UserControl
             this.settings.Save();
         }
 
-        // The capture line's section, marked in the list when it is in this sheet.
-        (string addSheet, string? addSection) = this.AddTarget();
-        this.list.TargetSection = addSheet == this.OpenTarget() ? addSection : null;
-        this.list.Attach(next);
+        this.edits.Attach(next);
         this.SetScreen(this.screen);
         ToolTip.SetTip(this.title, next.Document != null ? AppStrings.Sheet_File_Tip : null);
         this.SetSearchOpen(false);
@@ -389,8 +382,8 @@ public sealed partial class MainView : UserControl
 
     private void OnSheetPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        // List 2.0's pills follow the sheet's sections as they are typed.
-        if (e.PropertyName == nameof(TodoWorkspaceViewModel.Text) && this.screen == Screen.Notes)
+        // The list's pills follow the sheet's sections as they are typed.
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.Text) && this.screen == Screen.List)
         {
             this.RefreshNotesChips();
             if (this.notesPanel.IsVisible)
@@ -408,7 +401,7 @@ public sealed partial class MainView : UserControl
             }
         }
 
-        if (e.PropertyName != nameof(TodoWorkspaceViewModel.SearchText) || this.sheet == null || this.screen == Screen.List)
+        if (e.PropertyName != nameof(TodoWorkspaceViewModel.SearchText) || this.sheet == null)
         {
             return;
         }
@@ -439,7 +432,6 @@ public sealed partial class MainView : UserControl
         if (!open)
         {
             this.searchBox.Text = string.Empty;
-            this.list.SetSearch(string.Empty);
             if (this.sheet != null)
             {
                 this.sheet.ViewModel.SearchText = string.Empty;
@@ -473,8 +465,8 @@ public sealed partial class MainView : UserControl
             this.sheet.ViewModel.Status = text;
         }
 
-        // The list has no status bar, and List 2.0 hides the editor's: what it says shows in a toast.
-        if (this.screen is Screen.List or Screen.Notes or Screen.Home)
+        // The list hides the editor's status bar, and Home has none: what it says shows in a toast.
+        if (this.screen is Screen.List or Screen.Home)
         {
             this.ShowToast(text, undo: false);
         }
@@ -534,6 +526,7 @@ public sealed partial class MainView : UserControl
             this.settings.Save();
         };
         items.Add(dark);
+        items.Add(this.Item(AppStrings.Menu_Sample, "sample", this.OpenSample));
         items.Add(this.Item(AppStrings.Menu_About, "help", this.ShowAbout));
         menu.ItemsSource = items;
     }
@@ -611,7 +604,7 @@ public sealed partial class MainView : UserControl
             }
 
             this.OpenLocal(name ?? suggested);
-            this.SetScreen(this.ListScreen);
+            this.SetScreen(Screen.List);
             return null;
         });
     }

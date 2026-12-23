@@ -35,6 +35,9 @@ public partial class TodoWorkspaceView
     // A finger held on a word, and the word: moving it extends the selection.
     private (int From, int To)? notesHeld;
 
+    // Held on a box: its release is not a tap either.
+    private bool notesBoxHeld;
+
     public bool IsNotes
     {
         get => this.GetValue(IsNotesProperty);
@@ -43,6 +46,9 @@ public partial class TodoWorkspaceView
 
     // The caret came to another line, or its line changed.
     public event Action? NotesLineChanged;
+
+    // A finger scrolls the text, past the first few points of it.
+    public event Action? NotesScrolled;
 
     private void ApplyNotes()
     {
@@ -55,6 +61,8 @@ public partial class TodoWorkspaceView
 
         TodoHangingFormatter.Install(area.TextView, () => this.IsNotes);
         this.Editor.Options.LineHeightFactor = this.IsNotes ? 1.5f : 1f;
+        // On a phone a flick reaches the end easily: it stops at the last line, not at an empty page under it.
+        this.Editor.Options.AllowScrollBelowDocument = !this.IsNotes;
         this.Editor.Padding = this.IsNotes ? new Thickness(16, 4, 12, 4) : this.IsCompact ? new Thickness(10, 8, 10, 8) : new Thickness(20, 10, 20, 10);
         TextInputOptions.SetMultiline(area, true);
         TextInputOptions.SetAutoCapitalization(area, this.IsNotes);
@@ -91,6 +99,7 @@ public partial class TodoWorkspaceView
             }
         }, RoutingStrategies.Bubble, handledEventsToo: true);
         area.TextEntering += this.OnNotesEntering;
+        this.Editor.TextChanged += (_, _) => this.QueueNotesSuggestions(typed: true);
         area.AddHandler(KeyDownEvent, this.OnNotesKeyDown, RoutingStrategies.Tunnel);
         area.LostFocus += (_, _) => this.FinishNotesLine();
         area.TextView.DocumentChanged += (_, _) =>
@@ -105,6 +114,22 @@ public partial class TodoWorkspaceView
         area.AddHandler(PointerMovedEvent, this.OnNotesMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         area.AddHandler(ContextRequestedEvent, this.OnNotesHeld, RoutingStrategies.Tunnel);
         this.Editor.AddHandler(TappedEvent, this.OnNotesTapped, RoutingStrategies.Bubble, handledEventsToo: true);
+        double scrolled = 0;
+        this.Editor.AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            scrolled = 0;
+            this.notesBoxHeld = false;
+            this.notesTouch = e.GetPosition(this.Editor);
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        this.Editor.AddHandler(ScrollGestureEvent, (_, e) =>
+        {
+            double before = Math.Abs(scrolled);
+            scrolled += e.Delta.Y;
+            if (this.IsNotes && before < ScrollMeant && Math.Abs(scrolled) >= ScrollMeant)
+            {
+                this.NotesScrolled?.Invoke();
+            }
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
         area.Caret.PositionChanged += (_, _) =>
         {
             if (this.IsNotes)
@@ -116,6 +141,7 @@ public partial class TodoWorkspaceView
                 }
 
                 this.NotesLineChanged?.Invoke();
+                this.QueueNotesSuggestions(typed: false);
             }
         };
     }
@@ -149,12 +175,41 @@ public partial class TodoWorkspaceView
 
     // ---------- fingers ----------
 
+    // Where the finger last came down, in the editor.
+    private Point notesTouch;
+
+    // How far the text moves before the finger is taken to be scrolling it.
+    private const double ScrollMeant = 24;
+
+    // The room around a box that is still the box: with it, about a finger's width.
+    private const double BoxReach = 14;
+
+    // The box and what is just beside it, on the task's first row: next to it a finger means the box, not the first letter.
+    private bool OnNotesBox(TodoDocument doc, int index, int visualColumn, double x)
+    {
+        if (doc.LineInfo[index] is not { Kind: TodoLineKind.Task })
+        {
+            return false;
+        }
+
+        VisualLine? line = this.Editor.TextArea.TextView.GetVisualLine(index + 1);
+        if (line == null || (visualColumn > 0 && line.GetTextLine(visualColumn) != line.TextLines[0]))
+        {
+            return false;
+        }
+
+        string text = doc.Lines[index];
+        int box = TodoParser.IndentOf(text).Length;
+        return x >= this.ColumnLeft(index, box) - BoxReach && x <= this.ColumnLeft(index, Math.Min(box + 3, text.Length)) + BoxReach;
+    }
+
     private void OnNotesReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (this.notesHeld != null)
+        if (this.notesHeld != null || this.notesBoxHeld)
         {
             // Lifted after selecting: not a tap, which would drop the selection.
             this.notesHeld = null;
+            this.notesBoxHeld = false;
             e.Pointer.Capture(null);
             e.Handled = true;
             return;
@@ -186,7 +241,7 @@ public partial class TodoWorkspaceView
         this.SelectNotes(Math.Min(word.From, at), Math.Max(word.To, at));
     }
 
-    // Held (or right-clicked): the word under the finger is selected.
+    // Held (or right-clicked): the word under the finger is selected; on a box, the statuses are offered.
     private void OnNotesHeld(object? sender, ContextRequestedEventArgs e)
     {
         if (!this.IsNotes)
@@ -199,6 +254,19 @@ public partial class TodoWorkspaceView
         if (!e.TryGetPosition(this.Editor, out Point point) || this.Editor.GetPositionFromPoint(point) is not { } position)
         {
             return;
+        }
+
+        if (this.viewModel != null)
+        {
+            this.viewModel.SetText(this.Editor.Text);
+            int index = position.Line - 1;
+            if (index < this.viewModel.Document.LineInfo.Count && e.TryGetPosition(this.Editor.TextArea.TextView, out Point inText)
+                && this.OnNotesBox(this.viewModel.Document, index, position.VisualColumn, inText.X))
+            {
+                this.notesBoxHeld = true;
+                this.NotesBoxHeld?.Invoke(index);
+                return;
+            }
         }
 
         this.Editor.TextArea.Focus();
@@ -264,8 +332,28 @@ public partial class TodoWorkspaceView
         }
 
         TextView view = this.Editor.TextArea.TextView;
-        if (e.GetPosition(view).Y + view.ScrollOffset.Y <= view.DocumentHeight)
+        Point at = e.GetPosition(view);
+        Point lifted = e.GetPosition(this.Editor);
+        if (Math.Abs(lifted.X - this.notesTouch.X) >= 10 || Math.Abs(lifted.Y - this.notesTouch.Y) >= 10)
         {
+            // A quick swipe that ends here is a tap for Avalonia too: it scrolled, and asks for no keyboard.
+            return;
+        }
+
+        if (at.Y + view.ScrollOffset.Y <= view.DocumentHeight)
+        {
+            // In the margin left of the text, which the text itself hears nothing of: the box beside it.
+            if (at.X < 0 && this.viewModel != null && view.GetVisualLineFromVisualTop(at.Y + view.ScrollOffset.Y) is { } row)
+            {
+                this.viewModel.SetText(this.Editor.Text);
+                int index = row.FirstDocumentLine.LineNumber - 1;
+                if (index < this.viewModel.Document.LineInfo.Count && at.Y + view.ScrollOffset.Y < row.VisualTop + row.TextLines[0].Height
+                    && this.OnNotesBox(this.viewModel.Document, index, 0, Math.Max(at.X, -BoxReach)))
+                {
+                    this.TickLine(index);
+                }
+            }
+
             return;
         }
 

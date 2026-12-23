@@ -42,6 +42,10 @@ public static class AppStrings
 
     public static string Menu_Theme => Get("Menu_Theme");
 
+    public static string Menu_Sample => Get("Menu_Sample");
+
+    public static string Sheet_Sample => Get("Sheet_Sample");
+
     public static string Menu_About => Get("Menu_About");
 
     public static string Sheet_Default => Get("Sheet_Default");
@@ -190,8 +194,6 @@ public static class AppStrings
 
     public static string Home_Target_Default => Get("Home_Target_Default");
 
-    public static string Home_Target_Here => Get("Home_Target_Here");
-
     public static string Capture_Placeholder => Get("Capture_Placeholder");
 
     public static string Capture_PhotoPlaceholder => Get("Capture_PhotoPlaceholder");
@@ -212,8 +214,6 @@ public static class AppStrings
 
     public static string Tab_List => Get("Tab_List");
 
-    public static string Tab_List2 => Get("Tab_List2");
-
     public static string Notes_Done => Get("Notes_Done");
 
     public static string Keys_Left => Get("Keys_Left");
@@ -224,43 +224,21 @@ public static class AppStrings
 
     public static string Tab_Board => Get("Tab_Board");
 
-    public static string More_Tip => Get("More_Tip");
-
     public static string Section_All => Get("Section_All");
-
-    public static string Section_Count => Get("Section_Count");
 
     public static string Section_Tasks => Get("Section_Tasks");
 
-    public static string Section_Add => Get("Section_Add");
-
     public static string Swipe_Done => Get("Swipe_Done");
-
-    public static string Swipe_Tomorrow => Get("Swipe_Tomorrow");
 
     public static string Toast_Done => Get("Toast_Done");
 
     public static string Toast_Reopened => Get("Toast_Reopened");
-
-    public static string Toast_Snoozed => Get("Toast_Snoozed");
 
     public static string Toast_Deleted => Get("Toast_Deleted");
 
     public static string Toast_Moved => Get("Toast_Moved");
 
     public static string Toast_Undo => Get("Toast_Undo");
-
-    public static string New_Placeholder => Get("New_Placeholder");
-
-    public static string Acc_Date => Get("Acc_Date");
-
-    public static string Acc_Priority => Get("Acc_Priority");
-
-    public static string Acc_Tag => Get("Acc_Tag");
-
-    public static string Acc_Section => Get("Acc_Section");
-
-    public static string Acc_Note => Get("Acc_Note");
 
     public static string Acc_Done => Get("Acc_Done");
 
@@ -292,8 +270,6 @@ public static class AppStrings
 
     public static string Date_Clear => Get("Date_Clear");
 
-    public static string Date_Overdue => Get("Date_Overdue");
-
     public static string Priority_Low => Get("Priority_Low");
 
     public static string Priority_Medium => Get("Priority_Medium");
@@ -302,13 +278,9 @@ public static class AppStrings
 
     public static string Filter_Title => Get("Filter_Title");
 
-    public static string Filter_All => Get("Filter_All");
-
     public static string Filter_Today => Get("Filter_Today");
 
     public static string Filter_Important => Get("Filter_Important");
-
-    public static string Filter_Planned => Get("Filter_Planned");
 
     public static string Title_More => Get("Title_More");
 
@@ -324,11 +296,25 @@ public static class AppStrings
 
     public static string Sheets_More => Get("Sheets_More");
 
-    public static string Empty_Section => Get("Empty_Section");
-
     public static string Empty_Filter => Get("Empty_Filter");
 
+    public static string Details_Status => Get("Details_Status");
+
+    public static string Notes_Tag => Get("Notes_Tag");
+
+    public static string Notes_Person => Get("Notes_Person");
+
+    public static string Notes_Keys => Get("Notes_Keys");
+
+    public static string Notes_MoveUp => Get("Notes_MoveUp");
+
+    public static string Notes_MoveDown => Get("Notes_MoveDown");
+
+    public static string Notes_UndoRedo => Get("Notes_UndoRedo");
+
     public static string Notes_Properties => Get("Notes_Properties");
+
+    public static string Notes_Keyboard => Get("Notes_Keyboard");
 
     public static string Notes_Task => Get("Notes_Task");
 

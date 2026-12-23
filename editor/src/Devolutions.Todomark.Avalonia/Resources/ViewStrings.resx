@@ -229,6 +229,7 @@
   <data name="Status_SectionMoved_End" xml:space="preserve"><value>Moved the {0} section to the end</value></data>
   <data name="Status_SectionMoved_Before" xml:space="preserve"><value>Moved the {0} section before {1}</value></data>
   <data name="Box_Tip" xml:space="preserve"><value>{0} · click: done · right-click: choose a status</value></data>
+  <data name="Box_TipTouch" xml:space="preserve"><value>{0} · tap: done · hold: choose a status</value></data>
   <data name="Priority_High" xml:space="preserve"><value>High priority</value></data>
   <data name="Priority_Medium" xml:space="preserve"><value>Medium priority</value></data>
   <data name="Priority_Low" xml:space="preserve"><value>Low priority</value></data>

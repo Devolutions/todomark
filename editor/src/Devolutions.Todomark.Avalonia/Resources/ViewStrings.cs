@@ -458,6 +458,8 @@ public static class ViewStrings
 
     public static string Box_Tip => Get("Box_Tip");
 
+    public static string Box_TipTouch => Get("Box_TipTouch");
+
     public static string Priority_High => Get("Priority_High");
 
     public static string Priority_Medium => Get("Priority_Medium");
