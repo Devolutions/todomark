@@ -410,7 +410,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           path: source
-          sparse-checkout: RELEASE_NOTES.md
+          sparse-checkout: |
+            RELEASE_NOTES.md
+            packaging/release-highlights.ps1
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v7
         with:
@@ -434,15 +436,21 @@ jobs:
             "$($hash.Hash.ToLowerInvariant())  $($_.Name)"
           } | Set-Content -Encoding utf8NoBOM SHA256SUMS.txt
           $assetNames = $assets.Name
-          gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" `
-            -f "ref=refs/tags/$env:TAG" -f "sha=$env:GITHUB_SHA" --silent
           # RELEASE_NOTES.md holds the highlights of this release in users' words; GitHub appends the list of merged
-          # pull requests after them. Emptied after each release.
+          # pull requests after them. Those an earlier release already had are left out. Before the tag is made, so
+          # a failure here leaves nothing half published.
           $notes = @()
           $notesFile = '../source/RELEASE_NOTES.md'
-          if ((Test-Path -LiteralPath $notesFile) -and (Get-Content -LiteralPath $notesFile -Raw).Trim()) {
-            $notes = @('--notes-file', $notesFile)
+          if (Test-Path -LiteralPath $notesFile) {
+            $previous = (gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=50" --jq '.[] | select(.draft | not) | .body') -join "`n"
+            $highlights = Join-Path $env:RUNNER_TEMP 'highlights.md'
+            ../source/packaging/release-highlights.ps1 -Path $notesFile -Previous $previous -OutFile $highlights
+            if ((Get-Item -LiteralPath $highlights).Length -gt 0) {
+              $notes = @('--notes-file', $highlights)
+            }
           }
+          gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" `
+            -f "ref=refs/tags/$env:TAG" -f "sha=$env:GITHUB_SHA" --silent
           gh release create $env:TAG --repo $env:GITHUB_REPOSITORY `
             --verify-tag --generate-notes @notes @assetNames SHA256SUMS.txt
 
