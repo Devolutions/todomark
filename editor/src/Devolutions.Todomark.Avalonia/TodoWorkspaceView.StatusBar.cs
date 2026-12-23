@@ -21,6 +21,11 @@ public partial class TodoWorkspaceView
 
     private void OnStatusChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(TodoWorkspaceViewModel.IsSaveVisible))
+        {
+            this.UpdateStatusParts();
+        }
+
         if (e.PropertyName == nameof(TodoWorkspaceViewModel.Status) && this.viewModel is { } model)
         {
             this.ShowToast(model.Status);
@@ -144,9 +149,24 @@ public partial class TodoWorkspaceView
         this.UpdateStatusParts();
     }
 
+    // A control of the host's, shown right after the save state: the desktop puts its sync badge here. It takes the
+    // bar's own button look when it has the class "sb". One control sits in one bar: the host moves it to the sheet in front.
+    public Control? StatusBarExtra
+    {
+        get => this.StatusExtraHost.Content as Control;
+        set
+        {
+            this.StatusExtraHost.Content = value;
+            this.UpdateStatusParts();
+        }
+    }
+
     // Parts hidden from the right-click menu; each part also hides itself when it has nothing to say.
     private void UpdateStatusParts()
     {
+        // The hairline closes the file's group: not drawn when nothing of that group shows (an untouched new sheet has
+        // no save state to tell).
+        this.StatusDivider.IsVisible = (this.ShownInStatusBar("save") && this.viewModel?.IsSaveVisible == true) || this.StatusExtraHost.Content is Control { IsVisible: true };
         this.PartSave.IsVisible = this.ShownInStatusBar("save");
         this.PartOpen.IsVisible = this.ShownInStatusBar("open");
         this.PartDoing.IsVisible = this.ShownInStatusBar("doing");

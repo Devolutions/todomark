@@ -511,6 +511,7 @@ public partial class TodoWorkspaceView : UserControl
         this.viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
         this.viewModel.SectionsChanged += this.OnSectionsChanged;
         this.viewModel.PropertyChanged += this.OnStatusChanged;
+        this.UpdateStatusParts();
         this.viewModel.PropertyChanged += this.OnTaskPanelViewModelChanged;
         this.viewModel.PropertyChanged += this.OnCompactViewModelChanged;
         this.viewModel.Touch = this.IsCompact;
