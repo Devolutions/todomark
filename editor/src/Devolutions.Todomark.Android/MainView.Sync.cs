@@ -133,7 +133,7 @@ public sealed partial class MainView
             form);
 
         // From the computer's code, or its link pasted where the repository goes: every box it has something for. What it
-        // settles is not asked again; a connection that fails brings it all back.
+        // settles is not asked again; anything wrong brings it all back, to be corrected.
         void Fill(SyncInvite from)
         {
             repo.Text = from.Owner + "/" + from.Repository;
@@ -164,6 +164,7 @@ public sealed partial class MainView
             {
                 problem.Text = text;
                 problem.IsVisible = true;
+                tokenPart.IsVisible = passphrasePart.IsVisible = true;
             }
 
             // "you/todomark-library", or the repository's address pasted from the browser.
@@ -210,7 +211,6 @@ public sealed partial class MainView
 
             connect.IsEnabled = cancel.IsEnabled = true;
             connect.Content = AppStrings.Sync_Connect;
-            tokenPart.IsVisible = passphrasePart.IsVisible = true;
             Problem(failed);
         };
 

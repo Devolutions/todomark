@@ -691,6 +691,8 @@ public sealed partial class MainView
             Screen.Calendar => AppStrings.Title_Calendar,
             _ => this.sheet == null ? string.Empty : this.sheet.Document != null ? this.sheet.Title : LocalTitle(this.sheet.Store!.Path),
         };
+        // The icon alone says nothing to a screen reader: on Home the button is named for what it opens.
+        Avalonia.Automation.AutomationProperties.SetName(this.titleButton, this.screen == Screen.Home ? AppStrings.Menu_Tip : this.title.Text);
         this.UpdateSyncLine();
     }
 
