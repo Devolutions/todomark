@@ -370,7 +370,7 @@ public sealed partial class MainView
         else
         {
             icon.Res(TodoIcon.ForegroundProperty, "accent-purple-500");
-            this.notesSwitch.Background = Brushes.Transparent;
+            this.notesSwitch.Res(Button.BackgroundProperty, NoFill);
         }
 
         Avalonia.Automation.AutomationProperties.SetName(this.notesSwitch, tip);

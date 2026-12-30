@@ -62,7 +62,12 @@
   <data name="Sync_Off_Question" xml:space="preserve"><value>Arrêter la synchronisation ? Vos feuilles restent sur ce téléphone et dans le dépôt ; seul le lien entre les deux disparaît, et la clé est oubliée.</value></data>
   <data name="Sync_Off_Yes" xml:space="preserve"><value>Désactiver</value></data>
   <data name="Sync_Setup_Title" xml:space="preserve"><value>Synchroniser avec GitHub</value></data>
-  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Vos feuilles vont dans un dépôt GitHub privé, le même que celui de l’application de bureau. Déjà configuré sur un ordinateur ? Utilisez le même dépôt ici, avec une nouvelle clé.</value></data>
+  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Vos feuilles vont dans un dépôt GitHub privé, le même que celui de l’application de bureau.</value></data>
+  <data name="Sync_Computer_Title" xml:space="preserve"><value>Déjà synchronisé sur un ordinateur ?</value></data>
+  <data name="Sync_Computer_Step1" xml:space="preserve"><value>1. Sur l’ordinateur, ouvrez Paramètres, puis Synchronisation, puis Ajouter un téléphone…</value></data>
+  <data name="Sync_Computer_Step2" xml:space="preserve"><value>2. Choisissez l’option qui inclut la clé GitHub de l’ordinateur : il n’y a alors rien à saisir ici.</value></data>
+  <data name="Sync_Computer_Step3" xml:space="preserve"><value>3. Pointez l’appareil photo de ce téléphone vers le code et ouvrez le lien affiché.</value></data>
+  <data name="Sync_ByHand" xml:space="preserve"><value>Configurer à la main</value></data>
   <data name="Sync_Repo_Name" xml:space="preserve"><value>Dépôt</value></data>
   <data name="Sync_Repo_Help" xml:space="preserve"><value>GitHub s’ouvre avec le formulaire rempli : touchez Create repository en bas, puis tapez son nom ici, par exemple vous/todomark-library.</value></data>
   <data name="Sync_Repo_Button" xml:space="preserve"><value>Créer le dépôt sur GitHub</value></data>
@@ -145,9 +150,6 @@
   <data name="Title_Calendar" xml:space="preserve"><value>Vue calendrier</value></data>
   <data name="Title_PlainText" xml:space="preserve"><value>Modifier en texte brut</value></data>
   <data name="Title_BackToList" xml:space="preserve"><value>Retour à la liste</value></data>
-  <data name="Sheets_Add" xml:space="preserve"><value>Ajouter</value></data>
-  <data name="Sheets_Sync" xml:space="preserve"><value>Synchronisation</value></data>
-  <data name="Sheets_More" xml:space="preserve"><value>Plus</value></data>
   <data name="Empty_Filter" xml:space="preserve"><value>Aucune tâche ne correspond</value></data>
   <data name="Details_Status" xml:space="preserve"><value>Statut</value></data>
   <data name="Notes_Tag" xml:space="preserve"><value>Étiquette</value></data>

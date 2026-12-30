@@ -62,7 +62,12 @@
   <data name="Sync_Off_Question" xml:space="preserve"><value>Stop syncing? Your sheets stay on this phone and in the repository; only the link between them goes, and the key is forgotten.</value></data>
   <data name="Sync_Off_Yes" xml:space="preserve"><value>Turn off</value></data>
   <data name="Sync_Setup_Title" xml:space="preserve"><value>Sync with GitHub</value></data>
-  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Your sheets go to a private GitHub repository, the same one the desktop app syncs with. Already set up on a computer? Use the same repository here, with a new key.</value></data>
+  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Your sheets go to a private GitHub repository, the same one the desktop app syncs with.</value></data>
+  <data name="Sync_Computer_Title" xml:space="preserve"><value>Already syncing on a computer?</value></data>
+  <data name="Sync_Computer_Step1" xml:space="preserve"><value>1. On the computer, open Settings, then Sync, then Add a phone…</value></data>
+  <data name="Sync_Computer_Step2" xml:space="preserve"><value>2. Choose the option that includes the computer&apos;s GitHub key: there is nothing to type here then.</value></data>
+  <data name="Sync_Computer_Step3" xml:space="preserve"><value>3. Point this phone&apos;s camera at the code and open the link it shows.</value></data>
+  <data name="Sync_ByHand" xml:space="preserve"><value>Set up by hand</value></data>
   <data name="Sync_Repo_Name" xml:space="preserve"><value>Repository</value></data>
   <data name="Sync_Repo_Help" xml:space="preserve"><value>GitHub opens with the form filled in: tap Create repository at the bottom, then type its name here, such as you/todomark-library.</value></data>
   <data name="Sync_Repo_Button" xml:space="preserve"><value>Create the repository on GitHub</value></data>
@@ -145,9 +150,6 @@
   <data name="Title_Calendar" xml:space="preserve"><value>Calendar view</value></data>
   <data name="Title_PlainText" xml:space="preserve"><value>Edit as plain text</value></data>
   <data name="Title_BackToList" xml:space="preserve"><value>Back to the list</value></data>
-  <data name="Sheets_Add" xml:space="preserve"><value>Add</value></data>
-  <data name="Sheets_Sync" xml:space="preserve"><value>Sync</value></data>
-  <data name="Sheets_More" xml:space="preserve"><value>More</value></data>
   <data name="Empty_Filter" xml:space="preserve"><value>No task matches</value></data>
   <data name="Details_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Notes_Tag" xml:space="preserve"><value>Tag</value></data>
