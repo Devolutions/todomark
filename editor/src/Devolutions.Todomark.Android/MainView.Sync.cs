@@ -80,8 +80,9 @@ public sealed partial class MainView
             TodoDialogButtons.ActionFirst ? [yes, no] : [no, yes]);
     }
 
-    // One screen: the repository, its key, an optional passphrase for encrypted sheets. Connecting runs a first sync,
-    // which merges what the phone has with what the repository has; nothing is kept if it fails.
+    // First the short way, for someone who already syncs on a computer: its code fills everything in. By hand, one form:
+    // the repository, its key, an optional passphrase for encrypted sheets. Connecting runs a first sync, which merges
+    // what the phone has with what the repository has; nothing is kept if it fails.
     private void ShowSyncSetup(SyncInvite? invite = null)
     {
         TextBox repo = new() { PlaceholderText = "you/todomark-library", Text = this.sync.IsOn ? this.sync.Where : null };
@@ -92,37 +93,56 @@ public sealed partial class MainView
         Avalonia.Automation.AutomationProperties.SetName(token, AppStrings.Sync_Token_Name);
         Avalonia.Automation.AutomationProperties.SetName(passphrase, AppStrings.Sync_Passphrase_Name);
 
-        StackPanel body = new()
+        static TextBlock Help(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.8 };
+        static StackPanel Part(params Control[] children)
         {
-            Spacing = 6,
-            Margin = new Thickness(0, 0, 14, 0),
-            Children =
-            {
-                new TextBlock { Text = AppStrings.Sync_Setup_Title, FontSize = 18, FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = AppStrings.Sync_Setup_Intro, TextWrapping = TextWrapping.Wrap },
-                Label(AppStrings.Sync_Repo_Name),
-                new TextBlock { Text = AppStrings.Sync_Repo_Help, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.8 },
-                this.OpenButton(AppStrings.Sync_Repo_Button, RepoPage),
-                repo,
-                Label(AppStrings.Sync_Token_Name),
-                new TextBlock { Text = AppStrings.Sync_Token_Help, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.8 },
-                this.OpenButton(AppStrings.Sync_Token_Button, TokenPage),
-                token,
-                Label(AppStrings.Sync_Passphrase_Name),
-                new TextBlock { Text = AppStrings.Sync_Passphrase_Help, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.8 },
-                passphrase,
-            },
-        };
+            StackPanel part = new() { Spacing = 6 };
+            part.Children.AddRange(children);
+            return part;
+        }
 
-        // From the computer's code, or its link pasted where the repository goes: every box it has something for.
-        TextBlock filled = new() { Text = AppStrings.Sync_Invite_Filled, TextWrapping = TextWrapping.Wrap, FontSize = 12, FontWeight = FontWeight.SemiBold, IsVisible = false };
-        body.Children.Insert(2, filled);
+        Button connect = new() { Content = AppStrings.Sync_Connect, Classes = { "accent" } };
+        Button cancel = new() { Content = AppStrings.About_Close };
+
+        TextBlock filled = new() { Text = AppStrings.Sync_Invite_Filled, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold, IsVisible = false };
+        StackPanel repoNew = Part(Help(AppStrings.Sync_Repo_Help), this.OpenButton(AppStrings.Sync_Repo_Button, RepoPage));
+        StackPanel tokenPart = Part(Label(AppStrings.Sync_Token_Name), Help(AppStrings.Sync_Token_Help), this.OpenButton(AppStrings.Sync_Token_Button, TokenPage), token);
+        StackPanel passphrasePart = Part(Label(AppStrings.Sync_Passphrase_Name), Help(AppStrings.Sync_Passphrase_Help), passphrase);
+        StackPanel form = Part(Label(AppStrings.Sync_Repo_Name), repoNew, repo, tokenPart, passphrasePart);
+
+        Button byHand = new() { Content = AppStrings.Sync_ByHand, Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        StackPanel computer = Part(
+            Label(AppStrings.Sync_Computer_Title),
+            new TextBlock { Text = AppStrings.Sync_Computer_Step1, TextWrapping = TextWrapping.Wrap },
+            new TextBlock { Text = AppStrings.Sync_Computer_Step2, TextWrapping = TextWrapping.Wrap },
+            new TextBlock { Text = AppStrings.Sync_Computer_Step3, TextWrapping = TextWrapping.Wrap },
+            byHand);
+        void ShowForm(bool shown)
+        {
+            computer.IsVisible = !shown;
+            form.IsVisible = connect.IsVisible = shown;
+        }
+
+        ShowForm(invite != null);
+        byHand.Click += (_, _) => ShowForm(true);
+        StackPanel body = Part(
+            new TextBlock { Text = AppStrings.Sync_Setup_Title, FontSize = 18, FontWeight = FontWeight.SemiBold },
+            new TextBlock { Text = AppStrings.Sync_Setup_Intro, TextWrapping = TextWrapping.Wrap },
+            filled,
+            computer,
+            form);
+
+        // From the computer's code, or its link pasted where the repository goes: every box it has something for. What it
+        // settles is not asked again; anything wrong brings it all back, to be corrected.
         void Fill(SyncInvite from)
         {
             repo.Text = from.Owner + "/" + from.Repository;
             token.Text = from.Token ?? token.Text;
             passphrase.Text = from.Passphrase ?? passphrase.Text;
             filled.IsVisible = true;
+            repoNew.IsVisible = false;
+            tokenPart.IsVisible = from.Token == null;
+            passphrasePart.IsVisible = false;
         }
 
         repo.TextChanged += (_, _) =>
@@ -137,8 +157,6 @@ public sealed partial class MainView
             Fill(invite);
         }
 
-        Button connect = new() { Content = AppStrings.Sync_Connect, Classes = { "accent" } };
-        Button cancel = new() { Content = AppStrings.About_Close };
         cancel.Click += (_, _) => this.CloseOverlay();
         connect.Click += async (_, _) =>
         {
@@ -146,6 +164,7 @@ public sealed partial class MainView
             {
                 problem.Text = text;
                 problem.IsVisible = true;
+                tokenPart.IsVisible = passphrasePart.IsVisible = true;
             }
 
             // "you/todomark-library", or the repository's address pasted from the browser.
@@ -195,8 +214,12 @@ public sealed partial class MainView
             Problem(failed);
         };
 
-        // Taller than the screen once the keyboard is up: the whole form scrolls.
-        this.ShowOverlay(new StackPanel { Spacing = 8, Children = { new ScrollViewer { Content = body, MaxHeight = 480 }, problem } }, TodoDialogButtons.ActionFirst ? [connect, cancel] : [cancel, connect]);
+        // As tall as it needs, up to the screen; with the keyboard up, the form scrolls and what went wrong stays in sight. The
+        // scroll bar is in the card's margin, clear of the boxes.
+        body.Margin = new Thickness(0, 0, 14, 0);
+        DockPanel.SetDock(problem, Dock.Bottom);
+        problem.Margin = new Thickness(0, 8, 0, 0);
+        this.ShowOverlay(new DockPanel { Children = { problem, new ScrollViewer { Content = body, Margin = new Thickness(0, 0, -14, 0) } } }, TodoDialogButtons.ActionFirst ? [connect, cancel] : [cancel, connect]);
     }
 
     // The link of the computer's "Add a phone" code, opened from the camera: the setup screen, filled in. Nothing

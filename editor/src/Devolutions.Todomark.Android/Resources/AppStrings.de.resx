@@ -62,7 +62,12 @@
   <data name="Sync_Off_Question" xml:space="preserve"><value>Synchronisierung beenden? Ihre Listen bleiben auf diesem Telefon und im Repository; nur die Verbindung entfällt, und der Schlüssel wird vergessen.</value></data>
   <data name="Sync_Off_Yes" xml:space="preserve"><value>Ausschalten</value></data>
   <data name="Sync_Setup_Title" xml:space="preserve"><value>Mit GitHub synchronisieren</value></data>
-  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Ihre Listen landen in einem privaten GitHub-Repository, demselben wie in der Desktop-App. Schon auf einem Computer eingerichtet? Verwenden Sie hier dasselbe Repository mit einem neuen Schlüssel.</value></data>
+  <data name="Sync_Setup_Intro" xml:space="preserve"><value>Ihre Listen landen in einem privaten GitHub-Repository, demselben wie in der Desktop-App.</value></data>
+  <data name="Sync_Computer_Title" xml:space="preserve"><value>Synchronisieren Sie schon auf einem Computer?</value></data>
+  <data name="Sync_Computer_Step1" xml:space="preserve"><value>1. Öffnen Sie auf dem Computer Einstellungen, dann Synchronisierung, dann Telefon hinzufügen…</value></data>
+  <data name="Sync_Computer_Step2" xml:space="preserve"><value>2. Wählen Sie die Option mit dem GitHub-Schlüssel des Computers: Dann ist hier nichts einzugeben.</value></data>
+  <data name="Sync_Computer_Step3" xml:space="preserve"><value>3. Richten Sie die Kamera dieses Telefons auf den Code und öffnen Sie den angezeigten Link.</value></data>
+  <data name="Sync_ByHand" xml:space="preserve"><value>Von Hand einrichten</value></data>
   <data name="Sync_Repo_Name" xml:space="preserve"><value>Repository</value></data>
   <data name="Sync_Repo_Help" xml:space="preserve"><value>GitHub öffnet sich mit ausgefülltem Formular: Tippen Sie unten auf Create repository und geben Sie dann den Namen hier ein, etwa sie/todomark-library.</value></data>
   <data name="Sync_Repo_Button" xml:space="preserve"><value>Repository auf GitHub erstellen</value></data>
@@ -145,9 +150,6 @@
   <data name="Title_Calendar" xml:space="preserve"><value>Kalenderansicht</value></data>
   <data name="Title_PlainText" xml:space="preserve"><value>Als reinen Text bearbeiten</value></data>
   <data name="Title_BackToList" xml:space="preserve"><value>Zurück zur Liste</value></data>
-  <data name="Sheets_Add" xml:space="preserve"><value>Hinzufügen</value></data>
-  <data name="Sheets_Sync" xml:space="preserve"><value>Synchronisierung</value></data>
-  <data name="Sheets_More" xml:space="preserve"><value>Mehr</value></data>
   <data name="Empty_Filter" xml:space="preserve"><value>Keine passende Aufgabe</value></data>
   <data name="Details_Status" xml:space="preserve"><value>Status</value></data>
   <data name="Notes_Tag" xml:space="preserve"><value>Tag</value></data>

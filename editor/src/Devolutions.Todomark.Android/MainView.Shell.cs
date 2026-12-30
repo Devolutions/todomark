@@ -85,11 +85,24 @@ public sealed partial class MainView
         this.titleChevron.Margin = new Thickness(6, 4, 0, 0);
         this.titleButton.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { this.titleLogo, this.title, this.titleChevron } };
         Avalonia.Automation.AutomationProperties.SetName(this.titleLogo, "Todomark");
-        this.titleButton.Click += (_, _) => this.ShowTitleSheet();
-        ToolTip.SetTip(this.titleButton, AppStrings.Filter_Title);
+        // On Home, the app's icon is the menu, in place of the More button of the other screens; on the list, the sheet's name opens
+        // what it can show.
+        this.titleButton.Click += (_, _) =>
+        {
+            if (this.screen == Screen.Home)
+            {
+                this.ShowMenu(this.titleButton);
+            }
+            else
+            {
+                this.ShowTitleSheet();
+            }
+        };
         this.backButton = MobileUi.IconButton("back", AppStrings.Title_BackToList, () => this.SetScreen(Screen.List), 24);
         this.backButton.IsVisible = false;
     }
+
+    private Control? barActions;
 
     private Control BuildAppBar()
     {
@@ -102,7 +115,7 @@ public sealed partial class MainView
         Grid.SetColumn(this.searchBox, 1);
         bar.Children.Add(this.searchBox);
 
-        // Search and More: in a glass capsule on iOS, plain icons on Android. Home has More alone.
+        // Search and More: in a glass capsule on iOS, plain icons on Android. Home has neither: its icon is the menu.
         ((TodoIcon)this.menuButton.Content!).Kind = MobileUi.IsApple ? "more" : "morev";
         this.menuButton.Padding = new Thickness(11);
         this.searchButton.Padding = new Thickness(11);
@@ -137,14 +150,20 @@ public sealed partial class MainView
         StackPanel actions = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { this.searchButton, this.menuButton } };
         Control capsule = MobileUi.IsApple ? MobileUi.Floating(actions, 22) : actions;
         capsule.VerticalAlignment = VerticalAlignment.Center;
+        this.barActions = capsule;
         StackPanel right = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { capsule, this.doneButton } };
         Grid.SetColumn(right, 2);
         bar.Children.Add(right);
         return bar;
     }
 
+    // No fill, as a resource. A plain value set over a colour bound to the theme leaves that binding alive, and the next
+    // change of theme brings the colour back: only another binding ends it.
+    private const string NoFill = "todomark-no-fill";
+
     private Grid BuildFloatingBar()
     {
+        this.Resources[NoFill] = Brushes.Transparent;
         UniformGrid items = new() { Columns = 4, Margin = new Thickness(MobileUi.IsApple ? 4.5 : 6) };
         foreach ((Screen s, string icon, string label) in new[] { (Screen.Home, "home", AppStrings.Tab_Home), (Screen.List, "list", AppStrings.Tab_List), (Screen.Board, "board", AppStrings.Tab_Board), (Screen.Search, "search", AppStrings.Tab_Search) })
         {
@@ -626,8 +645,8 @@ public sealed partial class MainView
                 }
                 else
                 {
-                    pill.Background = Brushes.Transparent;
-                    pill.ClearValue(TextElement.ForegroundProperty);
+                    pill.Res(Border.BackgroundProperty, NoFill);
+                    pill.Res(TextElement.ForegroundProperty, "text-300");
                 }
 
                 continue;
@@ -640,7 +659,7 @@ public sealed partial class MainView
             }
             else
             {
-                tab.Background = Brushes.Transparent;
+                tab.Res(Button.BackgroundProperty, NoFill);
             }
         }
 
@@ -654,10 +673,15 @@ public sealed partial class MainView
     {
         bool sub = this.screen is Screen.Text or Screen.Calendar;
         this.backButton!.IsVisible = sub;
-        this.titleChevron.IsVisible = this.screen == Screen.List;
-        this.titleButton.IsHitTestVisible = this.screen == Screen.List;
+        this.titleChevron.IsVisible = this.titleButton.IsHitTestVisible = this.screen is Screen.List or Screen.Home;
+        ToolTip.SetTip(this.titleButton, this.screen == Screen.Home ? AppStrings.Menu_Tip : AppStrings.Filter_Title);
         this.searchButton.IsVisible = this.screen is Screen.List or Screen.Board;
         this.titleLogo.IsVisible = this.screen == Screen.Home;
+        if (this.barActions != null)
+        {
+            this.barActions.IsVisible = this.screen != Screen.Home;
+        }
+
         this.title.IsVisible = this.screen != Screen.Home;
         this.title.Text = this.screen switch
         {
@@ -667,6 +691,8 @@ public sealed partial class MainView
             Screen.Calendar => AppStrings.Title_Calendar,
             _ => this.sheet == null ? string.Empty : this.sheet.Document != null ? this.sheet.Title : LocalTitle(this.sheet.Store!.Path),
         };
+        // The icon alone says nothing to a screen reader: on Home the button is named for what it opens.
+        Avalonia.Automation.AutomationProperties.SetName(this.titleButton, this.screen == Screen.Home ? AppStrings.Menu_Tip : this.title.Text);
         this.UpdateSyncLine();
     }
 

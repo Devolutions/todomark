@@ -126,6 +126,16 @@ public static class AppStrings
 
     public static string Sync_Setup_Intro => Get("Sync_Setup_Intro");
 
+    public static string Sync_Computer_Title => Get("Sync_Computer_Title");
+
+    public static string Sync_Computer_Step1 => Get("Sync_Computer_Step1");
+
+    public static string Sync_Computer_Step2 => Get("Sync_Computer_Step2");
+
+    public static string Sync_Computer_Step3 => Get("Sync_Computer_Step3");
+
+    public static string Sync_ByHand => Get("Sync_ByHand");
+
     public static string Sync_Repo_Name => Get("Sync_Repo_Name");
 
     public static string Sync_Repo_Help => Get("Sync_Repo_Help");
@@ -289,12 +299,6 @@ public static class AppStrings
     public static string Title_PlainText => Get("Title_PlainText");
 
     public static string Title_BackToList => Get("Title_BackToList");
-
-    public static string Sheets_Add => Get("Sheets_Add");
-
-    public static string Sheets_Sync => Get("Sheets_Sync");
-
-    public static string Sheets_More => Get("Sheets_More");
 
     public static string Empty_Filter => Get("Empty_Filter");
 

@@ -26,7 +26,7 @@ using Devolutions.Todomark.Views;
 // views below it, in the layout for small screens. One sheet is open at a time.
 public sealed partial class MainView : UserControl
 {
-    // The sheet every start begins with until another is chosen; created with one empty section on the first start.
+    // The sheet created when the folder has none, on the first start or once the last one is deleted, with one empty section.
     public const string DefaultSheet = "tasks.todomark";
 
     private readonly MobileSettings settings = MobileSettings.Load();
@@ -72,14 +72,7 @@ public sealed partial class MainView : UserControl
         };
         ToolTip.SetTip(this.menuButton, AppStrings.Menu_Tip);
         Avalonia.Automation.AutomationProperties.SetName(this.menuButton, AppStrings.Menu_Tip);
-        // A new menu each time: the sheets and the file's commands change between openings, and a flyout keeps the items
-        // its first opening showed.
-        this.menuButton.Click += (_, _) =>
-        {
-            MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
-            this.FillMenu(menu);
-            menu.ShowAt(this.menuButton);
-        };
+        this.menuButton.Click += (_, _) => this.ShowMenu(this.menuButton);
 
         this.searchButton = new Button
         {
@@ -486,6 +479,15 @@ public sealed partial class MainView : UserControl
     // does not get one written back into it. Only an empty folder starts with that one.
     private static string FirstSheet() => LocalSheets().FirstOrDefault() ?? DefaultSheet;
 
+    // A new menu each time: the sheets and the file's commands change between openings, and a flyout keeps the items its
+    // first opening showed.
+    private void ShowMenu(Control from)
+    {
+        MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        this.FillMenu(menu);
+        menu.ShowAt(from);
+    }
+
     private void FillMenu(MenuFlyout menu)
     {
         List<object> items = [new MenuItem { Header = AppStrings.Menu_Sheets, IsEnabled = false, FontSize = 11, FontWeight = FontWeight.Bold }];
@@ -509,9 +511,9 @@ public sealed partial class MainView : UserControl
         items.Add(this.Item(AppStrings.Menu_SaveCopy, "save", () => _ = this.SaveCopy()));
         if (this.sheet?.Document != null)
         {
-            items.Add(this.Item(AppStrings.Menu_CloseFile, "close", () => this.OpenLocal(DefaultSheet)));
+            items.Add(this.Item(AppStrings.Menu_CloseFile, "close", () => this.OpenLocal(FirstSheet())));
         }
-        else if (current != null && current != DefaultSheet)
+        else if (current != null)
         {
             items.Add(this.Item(AppStrings.Menu_RenameSheet, "edit", () => this.AskRename(current)));
             items.Add(this.Item(AppStrings.Menu_DeleteSheet, "close", () => this.AskDelete(current)));
@@ -521,11 +523,7 @@ public sealed partial class MainView : UserControl
         this.AddSyncItems(items);
         items.Add(new Separator());
         MenuItem dark = new() { Header = AppStrings.Menu_Theme, ToggleType = MenuItemToggleType.CheckBox, IsChecked = this.ActualThemeVariant != ThemeVariant.Light, Icon = new TodoIcon { Kind = "theme" } };
-        dark.Click += (_, _) =>
-        {
-            this.ApplyTheme(this.ActualThemeVariant == ThemeVariant.Light ? "Dark" : "Light");
-            this.settings.Save();
-        };
+        dark.Click += (_, _) => this.ToggleTheme();
         items.Add(dark);
         items.Add(this.Item(AppStrings.Menu_Sample, "sample", this.OpenSample));
         items.Add(this.Item(AppStrings.Menu_About, "help", this.ShowAbout));
@@ -616,8 +614,15 @@ public sealed partial class MainView : UserControl
         string leaf = Path.GetFileName(fileName);
         string stem = TodoImages.SheetStem(leaf);
         string extension = leaf[stem.Length..];
-        this.AskSheetName(stem, AppStrings.Name_Rename, typed =>
+        // The first sheet is shown under a name that is not its file's: left as it is, nothing is renamed.
+        string shown = leaf == DefaultSheet ? AppStrings.Sheet_Default : stem;
+        this.AskSheetName(shown, AppStrings.Name_Rename, typed =>
         {
+            if (typed.Trim() == shown)
+            {
+                return null;
+            }
+
             (string? name, string? problem) = CheckName(typed, folder, extension, fileName);
             return problem ?? (name == null || name == fileName ? null : this.RenameSheet(fileName, name));
         });
@@ -952,6 +957,8 @@ public sealed partial class MainView : UserControl
 
     private void AskDelete(string fileName)
     {
+        // The name the menu shows: the first sheet's is not its file's.
+        string title = fileName == DefaultSheet ? AppStrings.Sheet_Default : MobileSheet.TrimExtension(fileName);
         Button yes = new() { Content = AppStrings.Delete_Yes, Classes = { "accent" } };
         Button no = new() { Content = AppStrings.Delete_No };
         yes.Click += (_, _) =>
@@ -1017,12 +1024,13 @@ public sealed partial class MainView : UserControl
             this.sheet?.Dispose();
             this.sheet = null;
             this.Forget(fileName);
-            this.OpenLocal(DefaultSheet);
-            this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Deleted, MobileSheet.TrimExtension(fileName)));
+            // Another sheet of the folder; with none left, a new empty one.
+            this.OpenLocal(FirstSheet());
+            this.Status(string.Format(CultureInfo.CurrentCulture, AppStrings.Status_Deleted, title));
         };
         no.Click += (_, _) => this.CloseOverlay();
         this.ShowOverlay(
-            new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, AppStrings.Delete_Question, MobileSheet.TrimExtension(fileName)), TextWrapping = TextWrapping.Wrap, FontSize = 15 },
+            new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, AppStrings.Delete_Question, title), TextWrapping = TextWrapping.Wrap, FontSize = 15 },
             TodoDialogButtons.ActionFirst ? [yes, no] : [no, yes]);
     }
 
@@ -1055,9 +1063,11 @@ public sealed partial class MainView : UserControl
             row.Children.Add(button);
         }
 
+        // The buttons first: a body taller than the screen gets what is left, and they stay in reach.
+        DockPanel.SetDock(row, Dock.Bottom);
         Border card = new()
         {
-            Child = new StackPanel { Children = { body, row } },
+            Child = new DockPanel { Children = { row, body } },
             Padding = new Thickness(24),
             Margin = new Thickness(24),
             MaxWidth = 440,

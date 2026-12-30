@@ -379,38 +379,16 @@ public sealed partial class MainView
         this.ShowSheet(body);
     }
 
-    // New sheets, files, sync and settings, under the tiles.
+    // Under the tiles, only another sheet, and a question from sync that waits for an answer: files, sync and the app's own
+    // commands are in the menu.
     private void AddHomeFooter(StackPanel body)
     {
-        body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_Add));
+        if (this.sync.IsOn && this.sync.NeedsRemovalConfirm)
+        {
+            body.Children.Add(MobileUi.ListRow("warning", AppStrings.Sync_Menu_ConfirmRemovals, null, this.sync.ConfirmRemovals));
+        }
+
         body.Children.Add(MobileUi.ListRow("new", AppStrings.Menu_NewSheet, null, this.NewSheet));
-        body.Children.Add(MobileUi.ListRow("open", AppStrings.Menu_OpenFile, null, () => _ = this.PickAndOpen()));
-        body.Children.Add(MobileUi.ListRow("import", AppStrings.Menu_Import, null, () => _ = this.PickAndImport()));
-
-        body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_Sync));
-        if (!this.sync.IsOn)
-        {
-            body.Children.Add(MobileUi.ListRow("reopen", AppStrings.Sync_Menu_Setup, null, () => this.ShowSyncSetup()));
-        }
-        else
-        {
-            body.Children.Add(MobileUi.ListRow("reopen", "GitHub · " + this.sync.Where, null, this.sync.SyncNow));
-            TextBlock status = MobileUi.Text(this.sync.StatusText, 13, "text-200");
-            status.Margin = new Thickness(38, 6, 0, 8);
-            body.Children.Add(status);
-            if (this.sync.NeedsRemovalConfirm)
-            {
-                body.Children.Add(MobileUi.ListRow("warning", AppStrings.Sync_Menu_ConfirmRemovals, null, this.sync.ConfirmRemovals));
-            }
-
-            body.Children.Add(MobileUi.ListRow("reopen", AppStrings.Sync_Menu_Now, null, this.sync.SyncNow));
-            body.Children.Add(MobileUi.ListRow("close", AppStrings.Sync_Menu_Off, null, this.AskSyncOff));
-        }
-
-        body.Children.Add(MobileUi.SectionLabel(AppStrings.Sheets_More));
-        body.Children.Add(MobileUi.ListRow("theme", AppStrings.Menu_Theme, null, this.ToggleTheme));
-        body.Children.Add(MobileUi.ListRow("sample", AppStrings.Menu_Sample, null, this.OpenSample));
-        body.Children.Add(MobileUi.ListRow("help", AppStrings.Menu_About, null, this.ShowAbout));
     }
 
     // Opened from Home, whole, at the section tapped when one was. That section becomes where the capture line adds; a
