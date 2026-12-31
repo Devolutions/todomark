@@ -195,15 +195,97 @@ public sealed partial class MainView
 
         if (!MobileUi.IsApple)
         {
-            return MaterialBar(items);
+            return this.MaterialBar(items);
         }
 
         // iOS: the tab bar floats in a glass capsule, kept to a phone's width on a tablet or a phone on its side.
         Border capsule = MobileUi.Floating(items, 31);
         capsule.Height = 62;
         capsule.MaxWidth = 420;
-        capsule.Margin = new Thickness(21, 8, 21, 26);
+        this.tabCapsule = capsule;
+        this.ReachEdges();
         return new Grid { VerticalAlignment = VerticalAlignment.Bottom, Children = { capsule } };
+    }
+
+    // The gap around the iOS tab bar, the same at its sides and under it.
+    private const double TabCapsuleGap = 21;
+
+    // iOS only: null on Android, whose bar goes across.
+    private Border? tabCapsule;
+
+    // Android only: Material's bar and the row of screens in it.
+    private Border? navigationBar;
+
+    private UniformGrid? navigationItems;
+
+    // The card of the sheet or the dialog that is open.
+    private Border? sheetCard;
+
+    private Border? overlayCard;
+
+    // The window keeps the whole view clear of the notch and the home indicator (or Android's gesture bar) with this view's
+    // padding. What goes to the edge of the screen goes back over that area, and only its content stays out of it.
+    private void ReachEdges()
+    {
+        Thickness safe = this.Padding;
+        Thickness reach = new(-safe.Left, -safe.Top, -safe.Right, -safe.Bottom);
+
+        // The shade behind a sheet or a dialog covers the whole screen.
+        this.sheetLayer.Margin = reach;
+        this.overlay.Margin = reach;
+        if (this.sheetCard != null)
+        {
+            // A tall one stops under the status bar, with the keyboard up too.
+            this.sheetCard.Margin = new Thickness(0, safe.Top + 8, 0, 0);
+            this.sheetCard.Padding = new Thickness(18 + safe.Left, 10, 18 + safe.Right, Math.Max(28, safe.Bottom + 12));
+        }
+
+        if (this.overlayCard != null)
+        {
+            this.overlayCard.Margin = new Thickness(24 + safe.Left, 24 + safe.Top, 24 + safe.Right, 24 + safe.Bottom);
+        }
+
+        this.notesPanel.Margin = new Thickness(-safe.Left, 0, -safe.Right, -safe.Bottom);
+        this.notesPanel.Padding = new Thickness(16 + safe.Left, 6, 16 + safe.Right, Math.Max(20, safe.Bottom + 12));
+
+        // iOS: the gap under the tab bar is from the edge of the screen, as the system's own tab bar has it.
+        if (this.tabCapsule != null)
+        {
+            this.tabCapsule.Margin = new Thickness(TabCapsuleGap, 8, TabCapsuleGap, TabCapsuleGap - safe.Bottom);
+        }
+
+        // Android: the bar's color goes on under the gesture bar, as Material has it.
+        if (this.navigationBar != null && this.navigationItems != null)
+        {
+            this.navigationBar.Height = 80 + safe.Bottom;
+            this.navigationBar.Margin = new Thickness(-safe.Left, 0, -safe.Right, -safe.Bottom);
+            this.navigationItems.Margin = new Thickness(safe.Left, 12, safe.Right, 16 + safe.Bottom);
+        }
+    }
+
+    // The padding comes once the window is up, and changes as the phone turns.
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == PaddingProperty)
+        {
+            this.ReachEdges();
+            this.UpdateFloating();
+        }
+    }
+
+    // How far the screen's content stays from the bottom of the view. The board and the list do not scroll under the bar, so
+    // they are kept above it; with the bar hidden (a card or a line typed) they reach the keyboard. On iOS the other screens
+    // scroll under the bar down to the edge of the screen.
+    private double BottomRoom()
+    {
+        if (this.floatingBar is not { IsVisible: true })
+        {
+            return 0;
+        }
+
+        double under = this.tabCapsule != null ? this.Padding.Bottom : 0;
+        return (this.screen is Screen.Board or Screen.List ? MobileUi.BoardRoom : 0) - under;
     }
 
     private readonly Dictionary<Screen, Border> pills = new();
@@ -216,11 +298,13 @@ public sealed partial class MainView
     }
 
     // Android: Material 3's navigation bar across the bottom.
-    private static Grid MaterialBar(UniformGrid items)
+    private Grid MaterialBar(UniformGrid items)
     {
-        items.Margin = new Thickness(0, 12, 0, 16);
-        Border nav = new() { Child = items, Height = 80 };
+        Border nav = new() { Child = items };
         nav.Res(Border.BackgroundProperty, "fill-200");
+        this.navigationBar = nav;
+        this.navigationItems = items;
+        this.ReachEdges();
         return new Grid { VerticalAlignment = VerticalAlignment.Bottom, Children = { nav } };
     }
 
@@ -391,9 +475,7 @@ public sealed partial class MainView
             this.captureBar.IsVisible = this.screen == Screen.Board;
         }
 
-        // The board and the list do not scroll under the bar, so they are kept above it; with the bar hidden (a card or
-        // a line typed) they reach the keyboard.
-        this.sheetHost.Margin = new Thickness(0, 0, 0, this.screen is Screen.Board or Screen.List && this.floatingBar.IsVisible ? MobileUi.BoardRoom : 0);
+        this.sheetHost.Margin = new Thickness(0, 0, 0, this.BottomRoom());
     }
 
     // The keyboard opening or closing changes what the bottom shows.
@@ -724,7 +806,6 @@ public sealed partial class MainView
         {
             Child = inner,
             CornerRadius = new CornerRadius(28, 28, 0, 0),
-            Padding = new Thickness(18, 10, 18, 28),
             VerticalAlignment = VerticalAlignment.Bottom,
             BoxShadow = BoxShadows.Parse("0 -4 24 0 #26000000"),
         };
@@ -738,6 +819,8 @@ public sealed partial class MainView
                 this.CloseSheet();
             }
         };
+        this.sheetCard = card;
+        this.ReachEdges();
         this.sheetLayer.Children.Clear();
         this.sheetLayer.Children.Add(scrim);
         this.sheetLayer.Children.Add(card);
@@ -754,6 +837,7 @@ public sealed partial class MainView
         // A box in the sheet keeps what was typed in it.
         this.Focus();
         this.sheetLayer.IsVisible = false;
+        this.sheetCard = null;
         this.sheetLayer.Children.Clear();
     }
 

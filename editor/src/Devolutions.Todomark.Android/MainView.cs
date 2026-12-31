@@ -485,6 +485,14 @@ public sealed partial class MainView : UserControl
     {
         MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
         this.FillMenu(menu);
+        menu.Opened += (_, _) =>
+        {
+            // Taller than the screen (a phone on its side), it scrolls in the height there is, rather than run off its end.
+            if (menu.Items.OfType<MenuItem>().FirstOrDefault()?.FindAncestorOfType<MenuFlyoutPresenter>() is { } shown)
+            {
+                shown.MaxHeight = Math.Max(120, this.Bounds.Height - this.Padding.Top - this.Padding.Bottom);
+            }
+        };
         menu.ShowAt(from);
     }
 
@@ -1069,7 +1077,6 @@ public sealed partial class MainView : UserControl
         {
             Child = new DockPanel { Children = { row, body } },
             Padding = new Thickness(24),
-            Margin = new Thickness(24),
             MaxWidth = 440,
             CornerRadius = new CornerRadius(12),
             VerticalAlignment = VerticalAlignment.Center,
@@ -1084,6 +1091,8 @@ public sealed partial class MainView : UserControl
                 this.CloseOverlay();
             }
         };
+        this.overlayCard = card;
+        this.ReachEdges();
         this.overlay.Children.Clear();
         this.overlay.Children.Add(scrim);
         this.overlay.Children.Add(card);
@@ -1093,6 +1102,7 @@ public sealed partial class MainView : UserControl
     private void CloseOverlay()
     {
         this.overlay.IsVisible = false;
+        this.overlayCard = null;
         this.overlay.Children.Clear();
     }
 }
