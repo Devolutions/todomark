@@ -23,6 +23,7 @@
   <data name="AllSheets_Label" xml:space="preserve"><value>All open sheets</value></data>
   <data name="AllSheets_Tip" xml:space="preserve"><value>Show the tasks of every open sheet here, each with its sheet's name</value></data>
   <data name="Editor_Watermark" xml:space="preserve"><value>- and a space start a task, Enter adds the next one, Enter on an empty one ends the list · # starts a section · plain text stays a note · F1: how it works</value></data>
+  <data name="Editor_Watermark_Phone" xml:space="preserve"><value>- for a task, # for a section</value></data>
   <data name="Row_Box_Tip" xml:space="preserve"><value>Click: done · right-click: choose a status</value></data>
   <data name="Row_Box_Name" xml:space="preserve"><value>Change status</value></data>
   <data name="Row_Edit_Name" xml:space="preserve"><value>Edit the task here</value></data>

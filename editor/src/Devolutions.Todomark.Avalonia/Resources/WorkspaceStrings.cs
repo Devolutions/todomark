@@ -46,6 +46,8 @@ public static class WorkspaceStrings
 
     public static string Editor_Watermark => Get("Editor_Watermark");
 
+    public static string Editor_Watermark_Phone => Get("Editor_Watermark_Phone");
+
     public static string Row_Box_Tip => Get("Row_Box_Tip");
 
     public static string Row_Box_Name => Get("Row_Box_Name");

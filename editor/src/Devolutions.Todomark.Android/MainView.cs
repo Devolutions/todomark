@@ -37,7 +37,7 @@ public sealed partial class MainView : UserControl
 
     // The desktop's search sits in its title bar: here it takes the title's place, and shows while a filter is on, so
     // a filter set from the status bar or a label can always be seen and cleared.
-    private readonly TextBox searchBox = new() { PlaceholderText = AppStrings.Search_Placeholder, VerticalAlignment = VerticalAlignment.Center, IsVisible = false, Margin = new Thickness(0, 4, 0, 4) };
+    private readonly TextBox searchBox = new() { PlaceholderText = AppStrings.Search_Placeholder, VerticalAlignment = VerticalAlignment.Center, IsVisible = false, Margin = new Thickness(0, 4, 8, 4) };
 
     private readonly Button searchButton;
 

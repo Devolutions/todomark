@@ -236,12 +236,10 @@ public sealed partial class MainView
 
         head.Children.Add(fold);
 
-        StackPanel nameLine = new() { Orientation = Orientation.Horizontal };
         TextBlock name = MobileUi.Text(s.Title, 17, "text-400", FontWeight.SemiBold);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
-        nameLine.Children.Add(name);
 
-        StackPanel words = new() { VerticalAlignment = VerticalAlignment.Center, Spacing = 1, Children = { nameLine } };
+        StackPanel words = new() { VerticalAlignment = VerticalAlignment.Center, Spacing = 1, Children = { name } };
         string summary = string.Join(" · ", s.Outline.Where(e => !s.IsDone(e)).Select(static e => e.Name + " " + e.Open.ToString(CultureInfo.CurrentCulture)));
         if (!large && summary.Length > 0)
         {
@@ -250,7 +248,7 @@ public sealed partial class MainView
             words.Children.Add(line);
         }
 
-        StackPanel right = new() { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        StackPanel right = new() { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         right.Children.Add(MobileUi.Text(string.Format(CultureInfo.CurrentCulture, AppStrings.Home_Left, s.Left), 14, "text-200"));
         right.Children.Add(MobileUi.Icon("right", 16, "text-200"));
         Grid inner = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -493,10 +491,11 @@ public sealed partial class MainView
         TodoIcon chevron = MobileUi.Icon("chevron", 14, "text-200");
         chevron.Margin = new Thickness(4, 0, 0, 0);
         chevron.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(chevron, 1);
         Button target = new()
         {
             Classes = { "ghost" },
-            Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { this.targetText, chevron } },
+            Content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { this.targetText, chevron } },
             HorizontalAlignment = HorizontalAlignment.Left,
             MinHeight = 40,
             Padding = new Thickness(16, 0, 12, 0),

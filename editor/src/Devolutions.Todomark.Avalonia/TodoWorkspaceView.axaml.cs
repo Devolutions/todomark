@@ -1760,6 +1760,9 @@ public partial class TodoWorkspaceView : UserControl
         TextViewPosition? position = this.Editor.GetPositionFromPoint(e.GetPosition(this.Editor));
         if (position == null)
         {
+            // On a phone, under the text: the text area would take the focus as the finger comes down, and bring the keyboard up
+            // under a swipe. Only a tap there writes (OnNotesTapped).
+            e.Handled = this.IsNotes && e.Pointer.Type == PointerType.Touch;
             return;
         }
 
