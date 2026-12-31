@@ -83,7 +83,12 @@ public sealed partial class MainView
         this.title.LetterSpacing = 0;
         this.title.Res(TextBlock.ForegroundProperty, "text-400");
         this.titleChevron.Margin = new Thickness(6, 4, 0, 0);
-        this.titleButton.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { this.titleLogo, this.title, this.titleChevron } };
+        // A long name ends with an ellipsis before the arrow, which stays in sight.
+        this.title.TextTrimming = TextTrimming.CharacterEllipsis;
+        this.title.TextWrapping = TextWrapping.NoWrap;
+        Grid.SetColumn(this.title, 1);
+        Grid.SetColumn(this.titleChevron, 2);
+        this.titleButton.Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { this.titleLogo, this.title, this.titleChevron } };
         Avalonia.Automation.AutomationProperties.SetName(this.titleLogo, "Todomark");
         // On Home, the app's icon is the menu, in place of the More button of the other screens; on the list, the sheet's name opens
         // what it can show.
@@ -352,7 +357,8 @@ public sealed partial class MainView
             this.toast.VerticalAlignment = VerticalAlignment.Top;
             this.toast.Margin = new Thickness(36, 8, 36, 0);
             this.toast.CornerRadius = new CornerRadius(24);
-            this.toast.Background = new SolidColorBrush(Color.Parse("#E61A2030"));
+            // Over the title, which must not show through, and lighter than the dark theme's page.
+            this.toast.Background = new SolidColorBrush(Color.Parse("#36415A"));
         }
         else
         {

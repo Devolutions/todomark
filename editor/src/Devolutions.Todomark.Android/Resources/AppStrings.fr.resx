@@ -94,8 +94,8 @@
   <data name="Sync_Status_NeedPassphrase" xml:space="preserve"><value>{0} feuille(s) chiffrée(s) demandent la phrase secrète.</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Accueil</value></data>
   <data name="Tab_Search" xml:space="preserve"><value>Recherche</value></data>
-  <data name="Home_Left" xml:space="preserve"><value>{0} restantes</value></data>
-  <data name="Home_DoneCount" xml:space="preserve"><value>{0} terminées</value></data>
+  <data name="Home_Left" xml:space="preserve"><value>{0} à faire</value></data>
+  <data name="Home_DoneCount" xml:space="preserve"><value>Terminé : {0}</value></data>
   <data name="Home_Expand" xml:space="preserve"><value>Déplier</value></data>
   <data name="Home_Collapse" xml:space="preserve"><value>Replier</value></data>
   <data name="Home_Today" xml:space="preserve"><value>Aujourd&apos;hui · {0}</value></data>

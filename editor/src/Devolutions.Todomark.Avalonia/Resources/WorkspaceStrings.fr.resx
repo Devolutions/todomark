@@ -23,6 +23,7 @@
   <data name="AllSheets_Label" xml:space="preserve"><value>Toutes les feuilles ouvertes</value></data>
   <data name="AllSheets_Tip" xml:space="preserve"><value>Afficher ici les tâches de toutes les feuilles ouvertes, chacune avec le nom de sa feuille</value></data>
   <data name="Editor_Watermark" xml:space="preserve"><value>- et une espace commencent une tâche, Entrée ajoute la suivante, Entrée sur une tâche vide termine la liste · # commence une section · le texte simple reste une note · F1&#160;: comment ça marche</value></data>
+  <data name="Editor_Watermark_Phone" xml:space="preserve"><value>- pour une tâche, # pour une section</value></data>
   <data name="Row_Box_Tip" xml:space="preserve"><value>Clic&#160;: terminé · clic droit&#160;: choisir un statut</value></data>
   <data name="Row_Box_Name" xml:space="preserve"><value>Changer le statut</value></data>
   <data name="Row_Edit_Name" xml:space="preserve"><value>Modifier la tâche ici</value></data>

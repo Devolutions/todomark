@@ -504,11 +504,11 @@
                                                                                     <ItemsControl.ItemTemplate>
                                                                                         <DataTemplate x:DataType="vm:TodoCardChip">
                                                                                             <Border Classes="chip" Classes.overdue="{Binding IsOverdue}" Classes.today="{Binding IsToday}" ToolTip.Tip="{Binding Tip}">
-                                                                                                <StackPanel Orientation="Horizontal" Spacing="3">
-                                                                                                    <v:TodoIcon Kind="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="11" Height="11" Thickness="2" VerticalAlignment="Center" />
-                                                                                                    <Ellipse Width="7" Height="7" Fill="{Binding Dot}" IsVisible="{Binding HasDot}" VerticalAlignment="Center" Margin="1,0,1,0" />
-                                                                                                    <TextBlock Text="{Binding Text}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
-                                                                                                </StackPanel>
+                                                                                                <Grid ColumnDefinitions="Auto,Auto,*">
+                                                                                                    <v:TodoIcon Kind="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="11" Height="11" Thickness="2" VerticalAlignment="Center" Margin="0,0,3,0" />
+                                                                                                    <Ellipse Grid.Column="1" Width="7" Height="7" Fill="{Binding Dot}" IsVisible="{Binding HasDot}" VerticalAlignment="Center" Margin="1,0,4,0" />
+                                                                                                    <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                                                                                                </Grid>
                                                                                             </Border>
                                                                                         </DataTemplate>
                                                                                     </ItemsControl.ItemTemplate>

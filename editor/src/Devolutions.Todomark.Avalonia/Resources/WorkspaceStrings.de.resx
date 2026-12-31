@@ -23,6 +23,7 @@
   <data name="AllSheets_Label" xml:space="preserve"><value>Alle offenen Blätter</value></data>
   <data name="AllSheets_Tip" xml:space="preserve"><value>Die Aufgaben aller offenen Blätter hier anzeigen, jeweils mit dem Namen ihres Blatts</value></data>
   <data name="Editor_Watermark" xml:space="preserve"><value>- und ein Leerzeichen beginnen eine Aufgabe, Eingabe fügt die nächste hinzu, Eingabe auf einer leeren beendet die Liste · # beginnt einen Abschnitt · normaler Text bleibt eine Notiz · F1: so funktioniert es</value></data>
+  <data name="Editor_Watermark_Phone" xml:space="preserve"><value>- für eine Aufgabe, # für einen Abschnitt</value></data>
   <data name="Row_Box_Tip" xml:space="preserve"><value>Klick: erledigt · Rechtsklick: Status wählen</value></data>
   <data name="Row_Box_Name" xml:space="preserve"><value>Status ändern</value></data>
   <data name="Row_Edit_Name" xml:space="preserve"><value>Aufgabe hier bearbeiten</value></data>

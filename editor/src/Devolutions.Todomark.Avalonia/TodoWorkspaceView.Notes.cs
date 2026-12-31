@@ -14,6 +14,7 @@ using global::Avalonia.VisualTree;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
+using Devolutions.Todomark.Views.Resources;
 
 // The list as a page of notes, for a phone: the same editor and the same file as the desktop's list, in the phone's own
 // font, with nothing that opens by itself while one types. "- " starts a task, "# " a heading, the rest is free text. The
@@ -63,6 +64,7 @@ public partial class TodoWorkspaceView
         this.Editor.Options.LineHeightFactor = this.IsNotes ? 1.5f : 1f;
         // On a phone a flick reaches the end easily: it stops at the last line, not at an empty page under it.
         this.Editor.Options.AllowScrollBelowDocument = !this.IsNotes;
+        this.Editor.Watermark = this.IsNotes ? WorkspaceStrings.Editor_Watermark_Phone : WorkspaceStrings.Editor_Watermark;
         this.Editor.Padding = this.IsNotes ? new Thickness(16, 4, 12, 4) : this.IsCompact ? new Thickness(10, 8, 10, 8) : new Thickness(20, 10, 20, 10);
         TextInputOptions.SetMultiline(area, true);
         TextInputOptions.SetAutoCapitalization(area, this.IsNotes);
@@ -111,6 +113,15 @@ public partial class TodoWorkspaceView
         };
         this.InitializeHandles(area);
         area.AddHandler(PointerReleasedEvent, this.OnNotesReleased, RoutingStrategies.Tunnel);
+        this.Editor.AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            // Before the text area hears of it: under the text, it is what the finger lifts from, and takes the focus first.
+            if (this.notesHeld == null && !this.notesBoxHeld && this.handleDrag == null && this.NotesSwiped(e))
+            {
+                this.notesPress = null;
+                e.Handled = true;
+            }
+        }, RoutingStrategies.Tunnel);
         area.AddHandler(PointerMovedEvent, this.OnNotesMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         area.AddHandler(ContextRequestedEvent, this.OnNotesHeld, RoutingStrategies.Tunnel);
         this.Editor.AddHandler(TappedEvent, this.OnNotesTapped, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -201,6 +212,15 @@ public partial class TodoWorkspaceView
         string text = doc.Lines[index];
         int box = TodoParser.IndentOf(text).Length;
         return x >= this.ColumnLeft(index, box) - BoxReach && x <= this.ColumnLeft(index, Math.Min(box + 3, text.Length)) + BoxReach;
+    }
+
+    // A swipe with nothing left to scroll (the end of the sheet, or a short one) lifts here like a tap, and the text would
+    // take the focus and bring the keyboard up.
+    private bool NotesSwiped(PointerReleasedEventArgs e)
+    {
+        Point now = e.GetPosition(this.Editor);
+        return this.IsNotes && e.Pointer.Type == PointerType.Touch
+            && (Math.Abs(now.X - this.notesTouch.X) >= 10 || Math.Abs(now.Y - this.notesTouch.Y) >= 10);
     }
 
     private void OnNotesReleased(object? sender, PointerReleasedEventArgs e)
@@ -364,8 +384,7 @@ public partial class TodoWorkspaceView
         }
 
         this.Editor.CaretOffset = document.TextLength;
-        this.Editor.TextArea.Focus();
-        this.Editor.TextArea.Caret.BringCaretToView();
+        this.StartNotesTyping();
     }
 
     // ---------- the bar of keys and the line's properties ----------
