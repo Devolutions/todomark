@@ -24,7 +24,7 @@ public sealed partial class MainView
 {
     private readonly Border notesBar = new() { IsVisible = false };
 
-    private readonly Border notesPanel = new() { IsVisible = false, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(16, 6, 16, 20) };
+    private readonly Border notesPanel = new() { IsVisible = false, BorderThickness = new Thickness(0, 1, 0, 0) };
 
     // The sheet last shown here, its caret already brought into view.
     private MobileSheet? notesSheet;

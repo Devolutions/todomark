@@ -20,7 +20,7 @@ internal static class MobileUi
     public static double BarRoom => IsApple ? 122 : 112;
 
     // What the board leaves at the bottom for the bar of screens, which it does not scroll under.
-    public static double BoardRoom => IsApple ? 102 : 88;
+    public static double BoardRoom => IsApple ? 97 : 88;
 
     public static T Res<T>(this T control, AvaloniaProperty property, string key)
         where T : AvaloniaObject
